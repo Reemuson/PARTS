@@ -119,9 +119,9 @@
 		},
 		{
 			"kind": "capacitor",
-			"part_number": "RC5308d4.5",
+			"part_number": "RC5308",
 			"subtype": "ceramic",
-			"package": "CAP-DISC@p5",
+			"package": "CAP-DISC@p5@d4.5",
 			"spec": {
 				"capacitance": "4.7pF",
 				"voltage": "50V",
@@ -149,7 +149,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5310",
 			"subtype": "ceramic",
-			"package": "CAP-DISC@p5d4.5",
+			"package": "CAP-DISC@p5d@4.5",
 			"spec": {
 				"capacitance": "6.8pF",
 				"voltage": "50V",
@@ -695,7 +695,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5480",
 			"subtype": "monolithic",
-			"package": "capacitor_mono@p5",
+			"package": "CAP-BEAD@w4@h3@p5",
 			"spec": {
 				"capacitance": "10nF",
 				"voltage": "50V",
@@ -709,7 +709,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5482",
 			"subtype": "monolithic",
-			"package": "capacitor_mono@p5",
+			"package": "CAP-BEAD@w4@h3@p5",
 			"spec": {
 				"capacitance": "22nF",
 				"voltage": "50V",
@@ -723,7 +723,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5486",
 			"subtype": "monolithic",
-			"package": "capacitor_mono@p5",
+			"package": "CAP-BEAD@w4@h3@p5",
 			"spec": {
 				"capacitance": "47nF",
 				"voltage": "50V",
@@ -737,7 +737,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5490",
 			"subtype": "monolithic",
-			"package": "capacitor_mono@p5",
+			"package": "CAP-BEAD@w4@h3@p5",
 			"spec": {
 				"capacitance": "100nF",
 				"voltage": "50V",
@@ -751,7 +751,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5494",
 			"subtype": "monolithic",
-			"package": "capacitor_mono@p5",
+			"package": "CAP-BEAD@w4@h3@p5",
 			"spec": {
 				"capacitance": "220nF",
 				"voltage": "50V",
@@ -765,7 +765,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5498",
 			"subtype": "monolithic",
-			"package": "capacitor_mono@p5",
+			"package": "CAP-BEAD@w4@h3@p5",
 			"spec": {
 				"capacitance": "470nF",
 				"voltage": "50V",
@@ -779,7 +779,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5480",
 			"subtype": "monolithic",
-			"package": "capacitor_mono@p5",
+			"package": "CAP-BEAD@w4@h3@p5",
 			"spec": {
 				"capacitance": "1µF",
 				"voltage": "50V",

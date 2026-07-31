@@ -715,6 +715,17 @@ def _seed_current_renderables() -> None:
         },
     )
 
+    _register_outline(
+        "CAP-BEAD",
+        domain="GEN",
+        group="Capacitor Bead",
+        family_id="capacitor_bead",
+        params={
+            "body_diameter_mm": 7.0,
+            "lead_diameter_mm": 0.6,
+        },
+    )
+
 
 _seed_full_outline_registry()
 _seed_current_renderables()

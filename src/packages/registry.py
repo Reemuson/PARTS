@@ -11,6 +11,7 @@ from src.packages.model import resolved_package_t
 from src.packages.diode_axial import draw_axial_package
 
 from src.packages.capacitor_disc import draw_capacitor_disc
+from src.packages.capacitor_bead import draw_capacitor_bead
 
 from src.packages.to92 import draw_to92_package
 from src.packages.to204 import draw_to204_package
@@ -175,6 +176,24 @@ def _draw_capacitor_disc(
     @return		None.
     """
     draw_capacitor_disc(canvas, rect, pkg, spec)
+
+
+def _draw_capacitor_bead(
+    canvas: Canvas,
+    rect: simple_rect,
+    pkg: resolved_package_t,
+    spec: Optional[object],
+) -> None:
+    """
+    @brief		Draw bead ceramic capacitor package.
+
+    @param canvas	ReportLab canvas.
+    @param rect		Target rectangle.
+    @param pkg		Resolved package.
+    @param spec		Optional device spec.
+    @return		None.
+    """
+    draw_capacitor_bead(canvas, rect, pkg, spec)
 
 
 def _draw_to92_moulded(
@@ -460,6 +479,7 @@ register_family("axial_round_body", _draw_axial_round_body)
 register_family("melf", _draw_melf)
 
 register_family("capacitor_disc", _draw_capacitor_disc)
+register_family("capacitor_bead", _draw_capacitor_bead)
 
 register_family("to92_moulded", _draw_to92_moulded)
 register_family("to204_diamond", _draw_to204_diamond)
