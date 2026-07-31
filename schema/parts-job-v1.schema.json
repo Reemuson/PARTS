@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://parts.example/schema/parts-job-v1.schema.json",
+  "title": "PARTS v0.2 job",
+  "type": "object",
+  "required": ["schema_version", "title", "layout", "labels"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {"type": "string", "minLength": 1},
+    "schema_version": {"const": 1},
+    "title": {"$ref": "#/$defs/non_empty_string"},
+    "layout": {
+      "enum": ["AVERY_5260", "AVERY_L7157", "AVERY_L7144", "EJ_RANGE_24"]
+    },
+    "options": {"$ref": "#/$defs/options"},
+    "metadata": {"type": "object"},
+    "labels": {
+      "type": "array",
+      "minItems": 1,
+      "contains": {"type": "object"},
+      "items": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/label"}]}
+    }
+  },
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": ".*\\S.*"
+    },
+    "optional_non_empty_string": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": ".*\\S.*"
+    },
+    "quantity": {"$ref": "#/$defs/non_empty_string"},
+    "package": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/non_empty_string"},
+        "lead_pitch_mm": {"type": "number"},
+        "body_diameter_mm": {"type": "number"},
+        "body_width_mm": {"type": "number"},
+        "body_height_mm": {"type": "number"},
+        "body_length_mm": {"type": "number"},
+        "body_colour": {"$ref": "#/$defs/optional_non_empty_string"}
+      }
+    },
+    "pinout": {
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/non_empty_string"}
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {"draw_outlines": {"type": "boolean"}}
+    },
+    "label_common": {
+      "type": "object",
+      "required": ["kind", "subtype"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"type": "string"},
+        "subtype": {"$ref": "#/$defs/non_empty_string"},
+        "part_number": {"$ref": "#/$defs/optional_non_empty_string"},
+        "package": {"$ref": "#/$defs/package"},
+        "spec": {"type": "object"},
+        "pinout": {"$ref": "#/$defs/pinout"},
+        "metadata": {"type": "object"}
+      }
+    },
+    "resistor_spec": {
+      "type": "object",
+      "required": ["resistance"],
+      "additionalProperties": false,
+      "properties": {
+        "resistance": {"$ref": "#/$defs/quantity"},
+        "tolerance": {"$ref": "#/$defs/quantity"},
+        "power_rating": {"$ref": "#/$defs/quantity"},
+        "temperature_coefficient": {"$ref": "#/$defs/quantity"}
+      }
+    },
+    "diode_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reverse_voltage": {"$ref": "#/$defs/quantity"},
+        "forward_current": {"$ref": "#/$defs/quantity"},
+        "forward_voltage": {"$ref": "#/$defs/quantity"},
+        "reverse_recovery_time": {"$ref": "#/$defs/quantity"},
+        "zener_voltage": {"$ref": "#/$defs/quantity"},
+        "zener_test_current": {"$ref": "#/$defs/quantity"},
+        "power_dissipation": {"$ref": "#/$defs/quantity"},
+        "stand_off_voltage": {"$ref": "#/$defs/quantity"},
+        "breakdown_voltage": {"$ref": "#/$defs/quantity"},
+        "clamp_voltage": {"$ref": "#/$defs/quantity"},
+        "peak_current": {"$ref": "#/$defs/quantity"},
+        "peak_power": {"$ref": "#/$defs/quantity"},
+        "directionality": {"enum": ["unidirectional", "bidirectional"]},
+        "luminous_intensity": {"$ref": "#/$defs/quantity"},
+        "wavelength": {"$ref": "#/$defs/quantity"},
+        "viewing_angle": {"$ref": "#/$defs/quantity"},
+        "lens": {"$ref": "#/$defs/optional_non_empty_string"},
+        "minimum_capacitance": {"$ref": "#/$defs/quantity"},
+        "maximum_capacitance": {"$ref": "#/$defs/quantity"},
+        "test_voltage": {"$ref": "#/$defs/quantity"}
+      }
+    },
+    "transistor_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "polarity": {"enum": ["npn", "pnp"]},
+        "channel": {"enum": ["n", "p"]},
+        "mode": {"enum": ["enhancement", "depletion"]},
+        "power_dissipation": {"$ref": "#/$defs/quantity"},
+        "collector_emitter_voltage": {"$ref": "#/$defs/quantity"},
+        "continuous_collector_current": {"$ref": "#/$defs/quantity"},
+        "peak_collector_current": {"$ref": "#/$defs/quantity"},
+        "dc_current_gain_min": {"$ref": "#/$defs/quantity"},
+        "dc_current_gain_max": {"$ref": "#/$defs/quantity"},
+        "transition_frequency": {"$ref": "#/$defs/quantity"},
+        "base_emitter_on_voltage": {"$ref": "#/$defs/quantity"},
+        "drain_source_voltage": {"$ref": "#/$defs/quantity"},
+        "continuous_drain_current": {"$ref": "#/$defs/quantity"},
+        "peak_drain_current": {"$ref": "#/$defs/quantity"},
+        "drain_source_on_resistance": {"$ref": "#/$defs/quantity"},
+        "gate_threshold_voltage": {"$ref": "#/$defs/quantity"},
+        "gate_charge": {"$ref": "#/$defs/quantity"},
+        "zero_gate_drain_current": {"$ref": "#/$defs/quantity"},
+        "gate_source_cutoff_voltage": {"$ref": "#/$defs/quantity"},
+        "transconductance": {"$ref": "#/$defs/quantity"},
+        "collector_emitter_saturation_voltage": {"$ref": "#/$defs/quantity"},
+        "maximum_gate_emitter_voltage": {"$ref": "#/$defs/quantity"},
+        "switching_energy": {"$ref": "#/$defs/quantity"}
+      }
+    },
+    "capacitor_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "capacitance": {"$ref": "#/$defs/quantity"},
+        "rated_voltage": {"$ref": "#/$defs/quantity"},
+        "tolerance": {"$ref": "#/$defs/quantity"},
+        "dielectric": {"$ref": "#/$defs/optional_non_empty_string"},
+        "temperature_range": {"$ref": "#/$defs/optional_non_empty_string"},
+        "esr": {"$ref": "#/$defs/quantity"},
+        "ripple_current": {"$ref": "#/$defs/quantity"},
+        "leakage_current": {"$ref": "#/$defs/quantity"},
+        "minimum_capacitance": {"$ref": "#/$defs/quantity"},
+        "maximum_capacitance": {"$ref": "#/$defs/quantity"},
+        "test_frequency": {"$ref": "#/$defs/quantity"}
+      }
+    },
+    "integrated_circuit_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "function": {"$ref": "#/$defs/optional_non_empty_string"},
+        "family": {"$ref": "#/$defs/optional_non_empty_string"},
+        "supply_voltage": {"$ref": "#/$defs/quantity"},
+        "channel_count": {"type": "integer", "minimum": 1}
+      }
+    },
+    "label": {
+      "oneOf": [
+        {
+          "allOf": [
+            {"$ref": "#/$defs/label_common"},
+            {"properties": {"kind": {"const": "resistor"}, "subtype": {"const": "fixed"}, "spec": {"$ref": "#/$defs/resistor_spec"}}, "required": ["spec"]}
+          ]
+        },
+        {
+          "allOf": [
+            {"$ref": "#/$defs/label_common"},
+            {"properties": {"kind": {"const": "diode"}, "part_number": {"$ref": "#/$defs/non_empty_string"}, "spec": {"$ref": "#/$defs/diode_spec"}}, "required": ["part_number"]}
+          ]
+        },
+        {
+          "allOf": [
+            {"$ref": "#/$defs/label_common"},
+            {"properties": {"kind": {"const": "transistor"}, "part_number": {"$ref": "#/$defs/non_empty_string"}, "spec": {"$ref": "#/$defs/transistor_spec"}}, "required": ["part_number", "spec"]}
+          ]
+        },
+        {
+          "allOf": [
+            {"$ref": "#/$defs/label_common"},
+            {"properties": {"kind": {"const": "capacitor"}, "spec": {"$ref": "#/$defs/capacitor_spec"}}, "required": ["spec"]}
+          ]
+        },
+        {
+          "allOf": [
+            {"$ref": "#/$defs/label_common"},
+            {"properties": {"kind": {"const": "integrated_circuit"}, "part_number": {"$ref": "#/$defs/non_empty_string"}, "spec": {"$ref": "#/$defs/integrated_circuit_spec"}}, "required": ["part_number"]}
+          ]
+        }
+      ]
+    }
+  }
+}

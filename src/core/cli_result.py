@@ -17,6 +17,7 @@ class render_result_t:
     labels_rendered: int
     pages_rendered: int
     output_path: str
+    warnings: list[str]
 
 
 @dataclass(frozen=True)

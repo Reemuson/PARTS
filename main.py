@@ -8,7 +8,9 @@
 import re
 import sys
 from datetime import datetime
+import os
 from pathlib import Path
+import tempfile
 from typing import List, Optional
 
 from reportlab.pdfgen.canvas import Canvas
@@ -20,6 +22,8 @@ from src.core.cli_output import print_error, print_success
 from src.core.cli_result import error_report_t, render_result_t
 from src.core.errors import cli_usage_error_t, config_error_t, io_error_t, parts_error_t
 from src.core.fonts import load_font_family
+from src.packages.registry import FAMILY_DRAWERS
+from src.packages.resolve import resolve_package
 from src.render_engine import render_labels
 
 
@@ -50,7 +54,13 @@ def _resolve_output_path(
     @return			Output PDF path.
     """
     if override_output_path is not None:
-        return str(override_output_path)
+        output_path = Path(override_output_path)
+        if output_path.suffix.lower() != ".pdf":
+            raise cli_usage_error_t(
+                "Invalid output path",
+                detail="Explicit output paths must end in .pdf",
+            )
+        return str(output_path)
 
     out_dir = Path("out")
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -59,6 +69,65 @@ def _resolve_output_path(
     title_stem = _slugify_filename(job_title)
 
     return str(out_dir / f"{timestamp}_{title_stem}.pdf")
+
+
+def _collect_warnings(labels: list[object]) -> list[str]:
+    warnings: list[str] = []
+    for index, label in enumerate(labels):
+        package = getattr(label, "package", "")
+        if not package:
+            continue
+
+        resolved = resolve_package(str(package))
+        if resolved is None:
+            warnings.append(f"W_PACKAGE_UNKNOWN labels[{index}].package: {package}")
+            continue
+
+        if resolved.family_id not in FAMILY_DRAWERS:
+            warnings.append(
+                f"W_PACKAGE_TEXT_ONLY labels[{index}].package: {resolved.print_id}"
+            )
+    return warnings
+
+
+def _render_atomically(job_config, output_path: str, font_family: str):
+    destination = Path(output_path)
+    try:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        raise io_error_t("Failed to create output directory", detail=str(exc))
+
+    temporary_path: str | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="wb",
+            suffix=".pdf",
+            prefix=f".{destination.stem}.",
+            dir=destination.parent,
+            delete=False,
+        ) as temporary:
+            temporary_path = temporary.name
+
+        canvas = Canvas(temporary_path, pagesize=job_config.layout.pagesize)
+        counts = render_labels(
+            canvas,
+            job_config.layout,
+            job_config.labels,
+            job_config.options,
+            font_family,
+        )
+        canvas.save()
+        os.replace(temporary_path, destination)
+        temporary_path = None
+        return counts
+    except OSError as exc:
+        raise io_error_t("Failed to publish PDF", detail=str(exc))
+    finally:
+        if temporary_path is not None:
+            try:
+                os.unlink(temporary_path)
+            except OSError:
+                pass
 
 
 def main(argv: List[str]) -> int:
@@ -75,7 +144,8 @@ def main(argv: List[str]) -> int:
         try:
             config_path = resolve_config_path(args)
         except cli_usage_error_t as exc:
-            print_help_to_stderr(argv)
+            if not args.json:
+                print_help_to_stderr(argv)
             print_error(
                 error_report_t(
                     exit_code=codes.usage_error,
@@ -86,36 +156,36 @@ def main(argv: List[str]) -> int:
             )
             return codes.usage_error
 
-        font_family = load_font_family(argv)
+        font_family = load_font_family()
 
         job_config = load_job_config(config_path)
         output_path = _resolve_output_path(job_config.title, args.output_path)
 
-        canvas = Canvas(
-            output_path,
-            pagesize=job_config.layout.pagesize,
-        )
-
-        counts = render_labels(
-            canvas,
-            job_config.layout,
-            job_config.labels,
-            job_config.options,
-            font_family,
-        )
-
-        canvas.save()
+        counts = _render_atomically(job_config, output_path, font_family)
+        warnings = _collect_warnings(job_config.labels)
 
         print_success(
             render_result_t(
                 labels_rendered=int(counts.labels_rendered),
                 pages_rendered=int(counts.pages_rendered),
                 output_path=str(output_path),
+                warnings=warnings,
             ),
             is_quiet=bool(args.quiet),
             as_json=bool(args.json),
         )
         return codes.ok
+
+    except cli_usage_error_t as exc:
+        print_error(
+            error_report_t(
+                exit_code=codes.usage_error,
+                message=exc.message,
+                detail=exc.detail,
+            ),
+            as_json="--json" in argv,
+        )
+        return codes.usage_error
 
     except io_error_t as exc:
         print_error(

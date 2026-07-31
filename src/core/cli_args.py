@@ -10,6 +10,11 @@ import sys
 from src.core.errors import cli_usage_error_t
 
 
+class _argument_parser_t(argparse.ArgumentParser):
+    def error(self, message: str) -> None:
+        raise cli_usage_error_t("Invalid command-line arguments", detail=message)
+
+
 def build_argument_parser() -> argparse.ArgumentParser:
     """
     @brief	Build the argument parser.
@@ -22,7 +27,7 @@ def build_argument_parser() -> argparse.ArgumentParser:
         "  python main.py ./cfg.json --output ./out/labels.pdf",
         "  python main.py ./cfg.json --json",
     ]
-    parser = argparse.ArgumentParser(
+    parser = _argument_parser_t(
         prog="main.py",
         description="Generate PARTS component labels as a PDF.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -42,19 +47,13 @@ def build_argument_parser() -> argparse.ArgumentParser:
         help="Output PDF path. Default: ./out/<timestamp>_<title>.pdf",
     )
 
-    parser.add_argument(
+    output_group = parser.add_mutually_exclusive_group()
+    output_group.add_argument(
         "--quiet",
         action="store_true",
         help="Suppress non-error output.",
     )
-
-    parser.add_argument(
-        "--verbose",
-        action="store_true",
-        help="Enable extra diagnostic output.",
-    )
-
-    parser.add_argument(
+    output_group.add_argument(
         "--json",
         action="store_true",
         help="Emit machine-readable JSON status.",

@@ -23,7 +23,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5301",
 			"subtype": "ceramic",
-			"package": "CAP-DISC@p5d4.5",
+			"package": "CAP-DISC@p5@d4.5",
 			"spec": {
 				"capacitance": "1.2pF",
 				"voltage": "50V",
@@ -37,7 +37,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5302",
 			"subtype": "ceramic",
-			"package": "CAP-DISC@p5d4.5",
+			"package": "CAP-DISC@p5@d4.5",
 			"spec": {
 				"capacitance": "1.5pF",
 				"voltage": "50V",
@@ -51,7 +51,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5303",
 			"subtype": "ceramic",
-			"package": "CAP-DISC@p5d4.5",
+			"package": "CAP-DISC@p5@d4.5",
 			"spec": {
 				"capacitance": "1.8pF",
 				"voltage": "50V",
@@ -65,7 +65,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5304",
 			"subtype": "ceramic",
-			"package": "CAP-DISC@p5d4.5",
+			"package": "CAP-DISC@p5@d4.5",
 			"spec": {
 				"capacitance": "2.2pF",
 				"voltage": "50V",
@@ -79,7 +79,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5305",
 			"subtype": "ceramic",
-			"package": "CAP-DISC@p5d4.5",
+			"package": "CAP-DISC@p5@d4.5",
 			"spec": {
 				"capacitance": "2.7pF",
 				"voltage": "50V",
@@ -93,7 +93,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5306",
 			"subtype": "ceramic",
-			"package": "CAP-DISC@p5d4.5",
+			"package": "CAP-DISC@p5@d4.5",
 			"spec": {
 				"capacitance": "3.3pF",
 				"voltage": "50V",
@@ -107,7 +107,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5307",
 			"subtype": "ceramic",
-			"package": "CAP-DISC@p5d4.5",
+			"package": "CAP-DISC@p5@d4.5",
 			"spec": {
 				"capacitance": "3.9pF",
 				"voltage": "50V",
@@ -163,7 +163,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5311",
 			"subtype": "ceramic",
-			"package": "CAP-DISC@p5d4.5",
+			"package": "CAP-DISC@p5@d4.5",
 			"spec": {
 				"capacitance": "8.2pF",
 				"voltage": "50V",
@@ -177,7 +177,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5312",
 			"subtype": "ceramic",
-			"package": "CAP-DISC@p5d4.5",
+			"package": "CAP-DISC@p5@d4.5",
 			"spec": {
 				"capacitance": "10pF",
 				"voltage": "50V",
@@ -191,7 +191,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5313",
 			"subtype": "ceramic",
-			"package": "CAP-DISC@p5d4.5",
+			"package": "CAP-DISC@p5d@4.5",
 			"spec": {
 				"capacitance": "12pF",
 				"voltage": "50V",
@@ -205,7 +205,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5314",
 			"subtype": "ceramic",
-			"package": "CAP-DISC@p5d4.5",
+			"package": "CAP-DISC@p5d@4.5",
 			"spec": {
 				"capacitance": "15pF",
 				"voltage": "50V",
@@ -219,7 +219,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5315",
 			"subtype": "ceramic",
-			"package": "CAP-DISC@p5d4.5",
+			"package": "CAP-DISC@p5d@4.5",
 			"spec": {
 				"capacitance": "18pF",
 				"voltage": "50V",
@@ -233,7 +233,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5316",
 			"subtype": "ceramic",
-			"package": "CAP-DISC@p5d4.5",
+			"package": "CAP-DISC@p5d@4.5",
 			"spec": {
 				"capacitance": "22pF",
 				"voltage": "50V",
@@ -247,7 +247,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5317",
 			"subtype": "ceramic",
-			"package": "CAP-DISC@p5d4.5",
+			"package": "CAP-DISC@p5d@4.5",
 			"spec": {
 				"capacitance": "27pF",
 				"voltage": "50V",
@@ -261,7 +261,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5318",
 			"subtype": "ceramic",
-			"package": "CAP-DISC@p5d4.5",
+			"package": "CAP-DISC@p5d@4.5",
 			"spec": {
 				"capacitance": "33pF",
 				"voltage": "50V",
@@ -275,7 +275,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5319",
 			"subtype": "ceramic",
-			"package": "CAP-DISC@p5d4.5",
+			"package": "CAP-DISC@p5d@4.5",
 			"spec": {
 				"capacitance": "39pF",
 				"voltage": "50V",
@@ -289,7 +289,7 @@
 			"kind": "capacitor",
 			"part_number": "RC5320",
 			"subtype": "ceramic",
-			"package": "CAP-DISC@p5d4.5",
+			"package": "CAP-DISC@p5d@4.5",
 			"spec": {
 				"capacitance": "47pF",
 				"voltage": "50V",

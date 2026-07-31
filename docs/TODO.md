@@ -23,31 +23,31 @@ Gate:
 
 ## Phase 1: Establish a safe baseline
 
-- [ ] `BASE-001` Add `pyproject.toml` with supported Python and tool settings.
-- [ ] `BASE-002` Add `pytest` and a small test structure.
-- [ ] `BASE-003` Add Ruff format and lint checks.
-- [ ] `BASE-004` Add type checks for new and changed modules.
-- [ ] `BASE-005` Add a dependency lock for repeatable rendering.
-- [ ] `BASE-006` Add GitHub Actions for Linux and Windows.
-- [ ] `BASE-007` Add tests for page indexing and blank entries.
-- [ ] `BASE-008` Add tests for current package resolution.
-- [ ] `BASE-009` Add tests for current resistor and capacitor helpers.
-- [ ] `BASE-010` Record the current package, symbol, and example inventories.
+- [x] `BASE-001` Add `pyproject.toml` with supported Python and tool settings.
+- [x] `BASE-002` Add `pytest` and a small test structure.
+- [x] `BASE-003` Add Ruff format and lint checks.
+- [x] `BASE-004` Add type checks for new and changed modules.
+- [x] `BASE-005` Add a dependency lock for repeatable rendering.
+- [x] `BASE-006` Add GitHub Actions for Linux and Windows.
+- [x] `BASE-007` Add tests for page indexing and blank entries.
+- [x] `BASE-008` Add tests for current package resolution.
+- [x] `BASE-009` Add tests for current resistor and capacitor helpers.
+- [x] `BASE-010` Record the current package, symbol, and example inventories.
 
 Gate:
 
 - [ ] Pure logic tests pass on each supported Python version.
-- [ ] The recorded inventories expose missing drawers and invalid examples.
+- [x] The recorded inventories expose missing drawers and invalid examples.
 
 ## Phase 2: Make clean execution work
 
-- [ ] `RUN-001` Select one Unicode-capable bold font with a redistribution licence.
-- [ ] `RUN-002` Store the font and licence under `assets/fonts`.
-- [ ] `RUN-003` Resolve the font path relative to installed source.
-- [ ] `RUN-004` Remove the unreachable `--roboto` behaviour.
-- [ ] `RUN-005` Test glyph coverage for `Ω`, `µ`, `λ`, `θ`, and `±`.
-- [ ] `RUN-006` Add a clean-environment CLI smoke test.
-- [ ] `RUN-007` Record baseline PDF fixtures before layout changes.
+- [x] `RUN-001` Select one Unicode-capable bold font with a redistribution licence.
+- [x] `RUN-002` Store the font and licence under `assets/fonts`.
+- [x] `RUN-003` Resolve the font path relative to installed source.
+- [x] `RUN-004` Remove the unreachable `--roboto` behaviour.
+- [x] `RUN-005` Test glyph coverage for `Ω`, `µ`, `λ`, `θ`, and `±`.
+- [x] `RUN-006` Add a clean-environment CLI smoke test.
+- [x] `RUN-007` Record baseline PDF fixtures before layout changes.
 
 Gate:
 
@@ -56,47 +56,47 @@ Gate:
 
 ## Phase 3: Stabilise the CLI and output
 
-- [ ] `CLI-001` Remove `--verbose` from the v0.2 interface.
-- [ ] `CLI-002` Make `--quiet` and `--json` mutually exclusive.
-- [ ] `CLI-003` Return JSON for argument failures when `--json` is present.
-- [ ] `CLI-004` Require explicit output paths to end in `.pdf`.
-- [ ] `CLI-005` Create missing output parent directories.
-- [ ] `CLI-006` Create temporary PDFs in the destination directory.
-- [ ] `CLI-007` Replace the final PDF only after successful rendering.
-- [ ] `CLI-008` Preserve an existing PDF after any failure.
-- [ ] `CLI-009` Return ordered warnings in human and JSON output.
-- [ ] `CLI-010` Test every exit code and output stream.
+- [x] `CLI-001` Remove `--verbose` from the v0.2 interface.
+- [x] `CLI-002` Make `--quiet` and `--json` mutually exclusive.
+- [x] `CLI-003` Return JSON for argument failures when `--json` is present.
+- [x] `CLI-004` Require explicit output paths to end in `.pdf`.
+- [x] `CLI-005` Create missing output parent directories.
+- [x] `CLI-006` Create temporary PDFs in the destination directory.
+- [x] `CLI-007` Replace the final PDF only after successful rendering.
+- [x] `CLI-008` Preserve an existing PDF after any failure.
+- [x] `CLI-009` Return ordered warnings in human and JSON output.
+- [x] `CLI-010` Test every exit code and output stream.
 
 Gate:
 
-- [ ] CLI tests cover success, warnings, and each error class.
-- [ ] Failed commands leave no partial output.
+- [x] CLI tests cover success, warnings, and each error class.
+- [x] Failed commands leave no partial output.
 
 ## Phase 4: Add schema version 1 and typed models
 
-- [ ] `CFG-001` Add `schema/parts-job-v1.schema.json` with JSON Schema 2020-12.
-- [ ] `CFG-002` Support the optional `$schema` editor hint.
-- [ ] `CFG-003` Require `schema_version`, `title`, `layout`, and `labels`.
-- [ ] `CFG-004` Define the common label envelope.
-- [ ] `CFG-005` Add a discriminated schema branch for each supported kind.
-- [ ] `CFG-006` Reject unknown fields outside `metadata`.
-- [ ] `CFG-007` Reject type coercion and empty optional values.
-- [ ] `CFG-008` Add stable field paths to all configuration errors.
-- [ ] `CFG-009` Add immutable job and kind-specific label models.
-- [ ] `CFG-010` Replace the large optional specification models.
-- [ ] `CFG-011` Add exact specification models for each subtype.
-- [ ] `CFG-012` Add a decimal quantity parser with recognised units.
-- [ ] `CFG-013` Reject invalid, negative, NaN, and infinite values.
-- [ ] `CFG-014` Add immutable job and label metadata.
-- [ ] `CFG-015` Add `integrated_circuit` and remove legacy `active`.
-- [ ] `CFG-016` Reject `draw_both_sides` and `draw_center_line`.
-- [ ] `CFG-017` Return no partial job after any validation failure.
+- [x] `CFG-001` Add `schema/parts-job-v1.schema.json` with JSON Schema 2020-12.
+- [x] `CFG-002` Support the optional `$schema` editor hint.
+- [x] `CFG-003` Require `schema_version`, `title`, `layout`, and `labels`.
+- [x] `CFG-004` Define the common label envelope.
+- [x] `CFG-005` Add a discriminated schema branch for each supported kind.
+- [x] `CFG-006` Reject unknown fields outside `metadata`.
+- [x] `CFG-007` Reject type coercion and empty optional values.
+- [x] `CFG-008` Add stable field paths to all configuration errors.
+- [x] `CFG-009` Add immutable job and kind-specific label models.
+- [x] `CFG-010` Replace the large optional specification models.
+- [x] `CFG-011` Add exact specification models for each subtype.
+- [x] `CFG-012` Add a decimal quantity parser with recognised units.
+- [x] `CFG-013` Reject invalid, negative, NaN, and infinite values.
+- [x] `CFG-014` Add immutable job and label metadata.
+- [x] `CFG-015` Add `integrated_circuit` and remove legacy `active`.
+- [x] `CFG-016` Reject `draw_both_sides` and `draw_center_line`.
+- [x] `CFG-017` Return no partial job after any validation failure.
 
 Gate:
 
-- [ ] Positive tests cover every root field and supported kind.
-- [ ] Negative tests cover required types, units, and unknown fields.
-- [ ] Raw dictionaries do not pass beyond the configuration boundary.
+- [x] Positive tests cover every root field and supported kind.
+- [x] Negative tests cover required types, units, and unknown fields.
+- [x] Raw dictionaries do not pass beyond the configuration boundary.
 
 ## Phase 5: Replace package strings with package objects
 

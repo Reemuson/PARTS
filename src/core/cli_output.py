@@ -24,12 +24,15 @@ def print_success(
     @param as_json	Whether to emit JSON.
     @return		None.
     """
-    if is_quiet:
-        return
-
     if as_json:
         payload = {"ok": True, "result": asdict(result)}
         print(json.dumps(payload, ensure_ascii=False), file=sys.stdout)
+        return
+
+    for warning in result.warnings:
+        print(f"WARNING: {warning}", file=sys.stderr)
+
+    if is_quiet:
         return
 
     msg = (
