@@ -27,6 +27,7 @@ from src.model.devices import (
     resistor_label_t,
     transistor_label_t,
 )
+from src.preflight import planned_label_t, render_plan_t
 
 
 @dataclass(frozen=True)
@@ -45,6 +46,7 @@ def render_labels(
     labels: List[Optional[label_t]],
     options: render_options_t,
     font_family: str,
+    plan: render_plan_t | None = None,
 ) -> render_counts_t:
     """
     @brief		Render labels onto a PDF canvas.
@@ -64,9 +66,11 @@ def render_labels(
     canvas.setTitle(f"Component Labels - {layout.paper_name}")
     _begin_page(canvas, layout, bool(options.draw_outlines))
 
+    entries = plan.entries if plan is not None else None
     for position, label in enumerate(labels):
-        row = (position // cols) % rows
-        col = position % cols
+        entry = entries[position] if entries is not None else None
+        row = entry.row if entry is not None else (position // cols) % rows
+        col = entry.column if entry is not None else position % cols
 
         if position > 0 and row == 0 and col == 0:
             _end_page(canvas)
@@ -76,15 +80,11 @@ def render_labels(
         if label is None:
             continue
 
-        _draw_single_label(
-            canvas,
-            layout,
-            int(row),
-            int(col),
-            label,
-            options,
-            font_family,
-        )
+        arguments = (canvas, layout, int(row), int(col), label, options, font_family)
+        if entry is None:
+            _draw_single_label(*arguments)
+        else:
+            _draw_single_label(*arguments, entry)
         labels_rendered += 1
 
     _end_page(canvas)
@@ -103,6 +103,7 @@ def _draw_single_label(
     label: label_t,
     options: render_options_t,
     font_family: str,
+    entry: planned_label_t | None = None,
 ) -> None:
     """
     @brief		Draw a single label at the given grid position.
@@ -117,65 +118,31 @@ def _draw_single_label(
     @warning		Raises render_error_t on unknown label types.
     """
 
-    if isinstance(label, resistor_label_t):
-        draw_resistor_label(
-            canvas,
-            layout,
-            row,
-            column,
-            label,
-            font_family,
-        )
-        return
-
-    if isinstance(label, diode_label_t):
-        draw_diode_label(
-            canvas,
-            layout,
-            row,
-            column,
-            label,
-            font_family,
-        )
-        return
-
-    if isinstance(label, capacitor_label_t):
-        draw_capacitor_label(
-            canvas,
-            layout,
-            row,
-            column,
-            label,
-            font_family,
-        )
-        return
-
-    if isinstance(label, transistor_label_t):
-        draw_transistor_label(
-            canvas,
-            layout,
-            row,
-            column,
-            label,
-            font_family,
-        )
-        return
-
-    if isinstance(label, active_label_t):
-        draw_active_label(
-            canvas,
-            layout,
-            row,
-            column,
-            label,
-            font_family,
-        )
-        return
-
-    raise render_error_t(
-        "Unknown label type",
-        detail=str(type(label)),
-    )
+    canvas.saveState()
+    try:
+        rect = entry.region if entry is not None else None
+        if rect is not None:
+            path = canvas.beginPath()
+            path.rect(rect.left, rect.bottom, rect.width, rect.height)
+            canvas.clipPath(path, stroke=0, fill=0)
+        if isinstance(label, resistor_label_t):
+            draw_resistor_label(canvas, layout, row, column, label, font_family)
+            return
+        if isinstance(label, diode_label_t):
+            draw_diode_label(canvas, layout, row, column, label, font_family)
+            return
+        if isinstance(label, capacitor_label_t):
+            draw_capacitor_label(canvas, layout, row, column, label, font_family)
+            return
+        if isinstance(label, transistor_label_t):
+            draw_transistor_label(canvas, layout, row, column, label, font_family)
+            return
+        if isinstance(label, active_label_t):
+            draw_active_label(canvas, layout, row, column, label, font_family)
+            return
+        raise render_error_t("Unknown label type", detail=str(type(label)))
+    finally:
+        canvas.restoreState()
 
 
 def _begin_page(

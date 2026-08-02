@@ -8,6 +8,7 @@ Provides unified margins, centre-line drawing and standard font sizes.
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.colors import black
 from reportlab.lib.units import inch
+from src.render_policy import FONT_ROLE_MINIMUM_SIZES
 
 
 # ---------------------------------------------------------------------------
@@ -20,6 +21,8 @@ label_fonts = {
     "spec": 0.075 * inch,
     "smd": 0.070 * inch,
 }
+
+label_font_minimums = FONT_ROLE_MINIMUM_SIZES
 
 
 # ---------------------------------------------------------------------------

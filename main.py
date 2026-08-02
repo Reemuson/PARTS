@@ -22,9 +22,9 @@ from src.core.cli_output import print_error, print_success
 from src.core.cli_result import error_report_t, render_result_t
 from src.core.errors import cli_usage_error_t, config_error_t, io_error_t, parts_error_t
 from src.core.fonts import load_font_family
-from src.packages.registry import FAMILY_DRAWERS
-from src.packages.resolve import resolve_package
+from src.packages.schema_v1 import resolve_schema_package
 from src.render_engine import render_labels
+from src.preflight import preflight_job
 
 
 def _slugify_filename(text: str) -> str:
@@ -74,23 +74,21 @@ def _resolve_output_path(
 def _collect_warnings(labels: list[object]) -> list[str]:
     warnings: list[str] = []
     for index, label in enumerate(labels):
-        package = getattr(label, "package", "")
+        package = getattr(label, "package", None)
         if not package:
             continue
-
-        resolved = resolve_package(str(package))
-        if resolved is None:
-            warnings.append(f"W_PACKAGE_UNKNOWN labels[{index}].package: {package}")
-            continue
-
-        if resolved.family_id not in FAMILY_DRAWERS:
+        package_id = package if isinstance(package, str) else package.get("id")
+        resolved = resolve_schema_package(
+            {"id": package_id}, path=f"labels[{index}].package"
+        )
+        for warning in resolved.warnings:
             warnings.append(
-                f"W_PACKAGE_TEXT_ONLY labels[{index}].package: {resolved.print_id}"
+                f"W_PACKAGE_TEXT_ONLY {warning.path}: {resolved.package.printable_id}"
             )
     return warnings
 
 
-def _render_atomically(job_config, output_path: str, font_family: str):
+def _render_atomically(job_config, output_path: str, font_family: str, plan=None):
     destination = Path(output_path)
     try:
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -115,6 +113,7 @@ def _render_atomically(job_config, output_path: str, font_family: str):
             job_config.labels,
             job_config.options,
             font_family,
+            plan,
         )
         canvas.save()
         os.replace(temporary_path, destination)
@@ -159,9 +158,12 @@ def main(argv: List[str]) -> int:
         font_family = load_font_family()
 
         job_config = load_job_config(config_path)
+        plan = preflight_job(
+            job_config.typed_job, font_family=font_family, layout=job_config.layout
+        )
         output_path = _resolve_output_path(job_config.title, args.output_path)
 
-        counts = _render_atomically(job_config, output_path, font_family)
+        counts = _render_atomically(job_config, output_path, font_family, plan)
         warnings = _collect_warnings(job_config.labels)
 
         print_success(

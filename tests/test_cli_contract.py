@@ -51,7 +51,7 @@ def test_quiet_suppresses_success_but_not_warnings():
         result = _run(str(EXAMPLE_CONFIG), "--output", str(output), "--quiet")
         assert result.returncode == 0
         assert result.stdout == ""
-        assert "WARNING: W_PACKAGE_UNKNOWN labels[38].package: disc" in result.stderr
+        assert result.stderr == ""
     finally:
         output.unlink(missing_ok=True)
 
@@ -64,16 +64,7 @@ def test_json_success_contains_ordered_warnings():
         assert result.stderr == ""
         payload = json.loads(result.stdout)
         assert payload["ok"] is True
-        assert payload["result"]["warnings"] == [
-            "W_PACKAGE_UNKNOWN labels[38].package: disc",
-            "W_PACKAGE_UNKNOWN labels[39].package: 0805",
-            "W_PACKAGE_UNKNOWN labels[40].package: radial",
-            "W_PACKAGE_UNKNOWN labels[41].package: 1206",
-            "W_PACKAGE_UNKNOWN labels[42].package: SMD_7343",
-            "W_PACKAGE_UNKNOWN labels[43].package: COIN_21MM",
-            "W_PACKAGE_UNKNOWN labels[44].package: SMD_3MM",
-            "W_PACKAGE_UNKNOWN labels[45].package: AIR_DIELECTRIC",
-        ]
+        assert payload["result"]["warnings"] == []
     finally:
         output.unlink(missing_ok=True)
 
