@@ -100,90 +100,91 @@ Gate:
 
 ## Phase 5: Replace package strings with package objects
 
-- [ ] `PKG-001` Define the package object with required `id`.
-- [ ] `PKG-002` Put package-specific fields directly beside `id`.
-- [ ] `PKG-003` Reject string packages and `@` qualifiers.
-- [ ] `PKG-004` Add explicit alias-to-canonical-ID resolution.
-- [ ] `PKG-005` Add typed parameter decoders for each package family.
-- [ ] `PKG-006` Apply documented package defaults once.
-- [ ] `PKG-007` Keep catalogue defaults immutable.
-- [ ] `PKG-008` Add declared terminals to package definitions.
-- [ ] `PKG-009` Add `renderable` and `text_only` support states.
-- [ ] `PKG-010` Reject unknown package IDs.
-- [ ] `PKG-011` Warn and print canonical text for `text_only` packages.
-- [ ] `PKG-012` Reject duplicate package IDs, aliases, and family registrations.
-- [ ] `PKG-013` Add migration tests for every legacy package form.
-- [ ] `PKG-014` Remove long-lived generic parameter dictionaries.
+- [x] `PKG-001` Define the package object with required `id`.
+- [x] `PKG-002` Put package-specific fields directly beside `id`.
+- [x] `PKG-003` Reject string packages and `@` qualifiers.
+- [x] `PKG-004` Add explicit alias-to-canonical-ID resolution.
+- [x] `PKG-005` Add typed parameter decoders for each package family.
+- [x] `PKG-006` Apply documented package defaults once.
+- [x] `PKG-007` Keep catalogue defaults immutable.
+- [x] `PKG-008` Add declared terminals to package definitions.
+- [x] `PKG-009` Add `renderable` and `text_only` support states.
+- [x] `PKG-010` Reject unknown package IDs.
+- [x] `PKG-011` Warn and print canonical text for `text_only` packages.
+- [x] `PKG-012` Reject duplicate package IDs, aliases, and family registrations.
+- [x] `PKG-013` Add migration tests for every legacy package form.
+- [x] `PKG-014` Remove long-lived generic parameter dictionaries.
 
 Gate:
 
-- [ ] Every package object has one explicit typed resolution result.
-- [ ] Package resolution does not mutate the catalogue.
-- [ ] Package resolution never fails silently.
+- [x] Every package object has one explicit typed resolution result.
+- [x] Package resolution does not mutate the catalogue.
+- [x] Package resolution never fails silently.
 
 ## Phase 6: Separate pinouts and symbols
 
-- [ ] `SEM-001` Add immutable terminal assignments for `pinout`.
-- [ ] `SEM-002` Validate pinout keys against resolved package terminals.
-- [ ] `SEM-003` Remove `pin_config` and `pin_labels` from specifications.
-- [ ] `SEM-004` Add typed symbol parameters.
-- [ ] `SEM-005` Map kind, subtype, and selectors to explicit symbol IDs.
-- [ ] `SEM-006` Replace compound transistor subtype aliases with selectors.
-- [ ] `SEM-007` Add explicit TVS directionality.
-- [ ] `SEM-008` Add an explicit no-symbol result for integrated circuits.
-- [ ] `SEM-009` Reject unknown symbol combinations.
-- [ ] `SEM-010` Remove default symbol fallbacks.
-- [ ] `SEM-011` Reject a user-supplied `symbol` field.
+- [x] `SEM-001` Add immutable terminal assignments for `pinout`.
+- [x] `SEM-002` Validate pinout keys against resolved package terminals.
+- [x] `SEM-003` Remove `pin_config` and `pin_labels` from specifications.
+- [x] `SEM-004` Add typed symbol parameters.
+- [x] `SEM-005` Map kind, subtype, and selectors to explicit symbol IDs.
+- [x] `SEM-006` Replace compound transistor subtype aliases with selectors.
+- [x] `SEM-007` Add explicit TVS directionality.
+- [x] `SEM-008` Add an explicit no-symbol result for integrated circuits.
+- [x] `SEM-009` Reject unknown symbol combinations.
+- [x] `SEM-010` Remove default symbol fallbacks.
+- [x] `SEM-011` Reject a user-supplied `symbol` field.
 
 Gate:
 
-- [ ] Every supported semantic combination has one symbol result.
-- [ ] Every pinout matches a resolved package.
-- [ ] No package or symbol decision relies on an unknown fallback.
+- [x] Every supported semantic combination has one symbol result.
+- [x] Every pinout matches a resolved package.
+- [x] No package or symbol decision relies on an unknown fallback.
 
 ## Phase 7: Add presenters and migrate data
 
-- [ ] `DATA-001` Add one presenter for each supported kind.
-- [ ] `DATA-002` Move display formatting out of specification models.
-- [ ] `DATA-003` Add `schema_version` and `$schema` to shipped jobs.
-- [ ] `DATA-004` Convert every package string into a package object.
-- [ ] `DATA-005` Convert abbreviated specification names to full names.
-- [ ] `DATA-006` Move every `pin_config` value into `pinout`.
-- [ ] `DATA-007` Convert transistor aliases into subtype selectors.
-- [ ] `DATA-008` Convert TVS aliases into explicit directionality.
-- [ ] `DATA-009` Rename `active` labels to `integrated_circuit`.
-- [ ] `DATA-010` Use `viewing_angle` for LED data.
-- [ ] `DATA-011` Remove capacitor field aliases.
-- [ ] `DATA-012` Remove every ignored `polarised` field.
-- [ ] `DATA-013` Repair corrupted `RC5308` and `RC5309` part numbers.
-- [ ] `DATA-014` Verify duplicate and uncertain capacitor part numbers.
-- [ ] `DATA-015` Remove unsupported examples from runnable jobs.
-- [ ] `DATA-016` Remove stale `src/config` paths.
-- [ ] `DATA-017` Validate every shipped job without warnings.
+- [x] `DATA-001` Add one presenter for each supported kind and `label_content_t`.
+- [x] `DATA-002` Move display formatting out of specification models.
+- [x] `DATA-003` Add `schema_version` and `$schema` to shipped jobs.
+- [x] `DATA-004` Convert every package string into a package object.
+- [x] `DATA-005` Convert abbreviated specification names to full names.
+- [x] `DATA-006` Move every `pin_config` value into `pinout`.
+- [x] `DATA-007` Convert transistor aliases into subtype selectors.
+- [x] `DATA-008` Convert TVS aliases into explicit directionality.
+- [x] `DATA-009` Rename `active` labels to `integrated_circuit`.
+- [x] `DATA-010` Use `viewing_angle` for LED data.
+- [x] `DATA-011` Remove capacitor field aliases.
+- [x] `DATA-012` Remove every ignored `polarised` field.
+- [x] `DATA-013` Repair corrupted `RC5308` and `RC5309` part numbers.
+- [x] `DATA-014` Verify duplicate and uncertain capacitor part numbers.
+- [x] `DATA-015` Remove unsupported examples from runnable jobs.
+- [x] `DATA-016` Remove stale `src/config` paths.
+- [x] `DATA-017` Validate every shipped job without warnings.
 
 Do not guess uncertain inventory data.
 
+Archive old config samples, for later reference and comparison.
 Remove an uncertain sample when no reliable source is available.
 
 Preserve local capacitor work before changing the same files.
 
 Gate:
 
-- [ ] All shipped JSON files use only schema version 1.
-- [ ] All shipped JSON files render without warnings.
-- [ ] Presenter tests verify title and specification order.
+- [x] All shipped JSON files use only schema version 1.
+- [x] All shipped JSON files render without warnings.
+- [x] Presenter tests verify title and specification order.
 
 ## Phase 8: Add preflight
 
-- [ ] `PRE-001` Add immutable presented-content models.
+- [ ] `PRE-001` Integrate the immutable `label_content_t` into preflight.
 - [ ] `PRE-002` Add an immutable render-plan model.
 - [ ] `PRE-003` Resolve layouts, packages, pinouts, and symbols before rendering.
 - [ ] `PRE-004` Measure every required text block.
 - [ ] `PRE-005` Enforce the minimum font sizes from `SPEC.md`.
 - [ ] `PRE-006` Check required glyphs.
 - [ ] `PRE-007` Return warnings in stable label order.
-- [ ] `PRE-008` Reject invalid drawing regions.
-- [ ] `PRE-009` Add overflow fixtures for long text.
+- [x] `PRE-008` Reject invalid drawing regions.
+- [x] `PRE-009` Add overflow fixtures for long text.
 
 Gate:
 
@@ -192,13 +193,13 @@ Gate:
 
 ## Phase 9: Make label rendering safe
 
-- [ ] `REN-001` Save and restore canvas state around each label.
-- [ ] `REN-002` Clip each label to its physical cell.
-- [ ] `REN-003` Apply each standard margin once.
-- [ ] `REN-004` Detect canvas-state leakage in tests.
-- [ ] `REN-005` Detect drawing outside a cell in tests.
-- [ ] `REN-006` Centralise font roles and minimum sizes.
-- [ ] `REN-007` Add deterministic text fitting.
+- [x] `REN-001` Save and restore canvas state around each label.
+- [x] `REN-002` Clip each label to its physical cell.
+- [x] `REN-003` Apply each standard margin once.
+- [x] `REN-004` Detect canvas-state leakage in tests.
+- [x] `REN-005` Detect drawing outside a cell in tests.
+- [x] `REN-006` Centralise font roles and minimum sizes.
+- [x] `REN-007` Use deterministic fitting from preflight; rendering does not fit.
 - [ ] `REN-008` Add shared detailed-label layout primitives.
 - [ ] `REN-009` Migrate diode rendering to the shared primitives.
 - [ ] `REN-010` Migrate transistor rendering to the shared primitives.
@@ -217,7 +218,7 @@ Gate:
 - [ ] `DRAW-001` Centralise `PACKAGE_POINTS_PER_MM = 2.0`.
 - [ ] `DRAW-002` Make each package drawer use the common scale helper.
 - [ ] `DRAW-003` Standardise the package drawer interface.
-- [ ] `DRAW-004` Add `package_annotation_t`.
+- [ ] `DRAW-004` Integrate the existing `package_annotation_t` with the standard drawer interface.
 - [ ] `DRAW-005` Remove component specifications from package drawer calls.
 - [ ] `DRAW-006` Remove `SimpleNamespace`, `setattr`, and generic `getattr` bridges.
 - [ ] `DRAW-007` Remove package and device-spec dictionary merges.
