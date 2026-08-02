@@ -60,12 +60,8 @@ def test_catalogue_ids_that_are_also_aliases():
 def test_irregular_qualifiers_are_located():
     config_path = Path(__file__).parents[1] / "config" / "capacitors_config.json"
     labels = json.loads(config_path.read_text(encoding="utf-8"))["labels"]
-    irregular = {
-        index: labels[index]["package"]
-        for index in range(len(labels))
-        if isinstance(labels[index], dict)
-        and labels[index].get("package") in {"CAP-DISC@p5d4.5", "CAP-DISC@p5d@4.5"}
-    }
-    assert irregular == {
-        **{index: "CAP-DISC@p5d@4.5" for index in [10, 13, 14, 15, 16, 17, 18, 19, 20]},
-    }
+    assert all(
+        not isinstance(label, dict)
+        or "@" not in str(label.get("package", {}).get("id", ""))
+        for label in labels
+    )

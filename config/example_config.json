@@ -1,516 +1,565 @@
 {
-	"title": "PARTS Example Config (Mixed Components)",
-	"layout": "AVERY_L7144",
-	"options": {
-		"draw_outlines": true
-	},
-	"labels": [
-		{
-			"kind": "diode",
-			"part_number": "1N4007",
-			"subtype": "rectifier",
-			"package": "DO-41",
-			"spec": {
-				"vr": "1000V",
-				"if": "1A"
-			}
-		},
-		{
-			"kind": "diode",
-			"part_number": "UF4007",
-			"subtype": "fast",
-			"package": "DO-41",
-			"spec": {
-				"vr": "1000V",
-				"if": "1A",
-				"trr": "50ns"
-			}
-		},
-		{
-			"kind": "diode",
-			"part_number": "SM4004",
-			"subtype": "fast",
-			"package": "DO-214-AC",
-			"spec": {
-				"vr": "400V",
-				"if": "1A",
-				"trr": "1.5µs"
-			}
-		},
-		{
-			"kind": "diode",
-			"part_number": "SS14",
-			"subtype": "schottky",
-			"package": "DO-214-AC",
-			"spec": {
-				"vr": "40V",
-				"if": "1A"
-			}
-		},
-		{
-			"kind": "diode",
-			"part_number": "SM5822",
-			"subtype": "schottky",
-			"package": "DO-214-AB",
-			"spec": {
-				"vr": "40V",
-				"if": "3A"
-			}
-		},
-		{
-			"kind": "diode",
-			"part_number": "1N5711",
-			"subtype": "schottky",
-			"package": "DO-35@blue",
-			"spec": {
-				"vr": "70V",
-				"if": "15mA"
-			}
-		},
-		{
-			"kind": "diode",
-			"part_number": "1N4148",
-			"subtype": "signal",
-			"package": "DO-35@glass",
-			"spec": {
-				"vr": "100V",
-				"if": "150mA",
-				"trr": "4ns"
-			}
-		},
-		{
-			"kind": "diode",
-			"part_number": "FR307",
-			"subtype": "fast",
-			"package": "DO-201",
-			"spec": {
-				"vr": "1000V",
-				"if": "3A",
-				"trr": "500ns"
-			}
-		},
-		{
-			"kind": "diode",
-			"part_number": "6A10",
-			"subtype": "rectifier",
-			"package": "R-6",
-			"spec": {
-				"vr": "1000V",
-				"if": "6A"
-			}
-		},
-		{
-			"kind": "diode",
-			"part_number": "BY229",
-			"subtype": "fast",
-			"package": "TO-220-AC",
-			"spec": {
-				"vr": "600V",
-				"if": "8A",
-				"trr": "145ns",
-				"pin_config": "K A"
-			}
-		},
-		{
-			"kind": "diode",
-			"part_number": "MBR20100CT",
-			"subtype": "schottky",
-			"package": "TO-220",
-			"spec": {
-				"vr": "100V",
-				"if": "20A",
-				"pin_config": "A1 K A2"
-			}
-		},
-		{
-			"kind": "diode",
-			"part_number": "1N4753",
-			"subtype": "zener",
-			"package": "DO-41@metallic",
-			"spec": {
-				"vz": "36V",
-				"pd": "1W"
-			}
-		},
-		{
-			"kind": "diode",
-			"part_number": "1N4742",
-			"subtype": "zener",
-			"package": "DO-41@glass",
-			"spec": {
-				"vz": "12V",
-				"pd": "1W"
-			}
-		},
-		{
-			"kind": "diode",
-			"part_number": "1N5374",
-			"subtype": "zener",
-			"package": "T-18",
-			"spec": {
-				"vz": "75V",
-				"pd": "5W"
-			}
-		},
-		{
-			"kind": "diode",
-			"part_number": "BAV99",
-			"subtype": "diode",
-			"package": "SOT-23",
-			"spec": {
-				"vr": "70V",
-				"if": "200mA",
-				"pin_config": "A K KA"
-			}
-		},
-		{
-			"kind": "diode",
-			"part_number": "1N5819",
-			"subtype": "schottky",
-			"package": "DO-41",
-			"spec": {
-				"vr": "40V",
-				"if": "1A"
-			}
-		},
-		{
-			"kind": "diode",
-			"part_number": "BPW34",
-			"subtype": "photodiode",
-			"package": "TO-18",
-			"spec": {
-				"vr": "60V"
-			}
-		},
-		{
-			"kind": "diode",
-			"part_number": "SMBJ58CA",
-			"subtype": "tvs-bi",
-			"package": "DO-214-AA",
-			"spec": {
-				"vr": "58V"
-			}
-		},
-		{
-			"kind": "diode",
-			"part_number": "SMBJ24A",
-			"subtype": "tvs-uni",
-			"package": "DO-214-AA",
-			"spec": {
-				"vr": "24V"
-			}
-		},
-		{
-			"kind": "diode",
-			"part_number": "BB112",
-			"subtype": "varicap",
-			"package": "DO-35@glass",
-			"spec": {
-				"vr": "30V"
-			}
-		},
-		{
-			"kind": "diode",
-			"part_number": "ZD0152",
-			"subtype": "led",
-			"package": "LED5MM",
-			"spec": {
-				"wavelength": "660nm",
-				"if": "20mA",
-				"vf": "1.7V",
-				"iv": "1200mcd",
-				"viewing_angle": "15°",
-				"lens": "waterclear"
-			}
-		},
-		{
-			"kind": "diode",
-			"part_number": "ZD0180",
-			"subtype": "led",
-			"package": "LED5MM",
-			"spec": {
-				"wavelength": "470nm",
-				"if": "20mA",
-				"vf": "3.3V",
-				"iv": "350mcd",
-				"viewing_angle": "40°",
-				"lens": "diffused"
-			}
-		},
-		{
-			"kind": "resistor",
-			"value_ohms": 10
-		},
-		{
-			"kind": "resistor",
-			"value_ohms": 220
-		},
-		{
-			"kind": "resistor",
-			"value_ohms": 4700
-		},
-		{
-			"kind": "resistor",
-			"value_ohms": 100000
-		},
-		{
-			"kind": "transistor",
-			"part_number": "BC547",
-			"subtype": "npn",
-			"package": "to92",
-			"spec": {
-				"pin_config": "c b e",
-				"v_ceo": "45V",
-				"i_c_max": "100mA",
-				"p_d": "500mW",
-				"h_fe": "110–800",
-				"f_t": "300MHz"
-			}
-		},
-		{
-			"kind": "transistor",
-			"part_number": "MJ2955",
-			"subtype": "pnp",
-			"package": "to3",
-			"spec": {
-				"pin_config": "c b e",
-				"v_ceo": "-60V",
-				"i_c_cont": "-15A",
-				"p_d": "115W",
-				"h_fe": "20–70",
-				"f_t": "2.5MHz"
-			}
-		},
-		{
-			"kind": "transistor",
-			"part_number": "BD681",
-			"subtype": "darlington_npn",
-			"package": "to126",
-			"spec": {
-				"pin_config": "e c b",
-				"v_ceo": "100V",
-				"i_c_cont": "4A",
-				"i_c_max": "5A",
-				"p_d": "40W",
-				"h_fe": "750"
-			}
-		},
-		{
-			"kind": "transistor",
-			"part_number": "IRLZ44N",
-			"subtype": "nmos_enh",
-			"package": "to220",
-			"spec": {
-				"pin_config": "g d s",
-				"v_ds": "55V",
-				"i_d_cont": "47A"
-			}
-		},
-		{
-			"kind": "transistor",
-			"part_number": "FQP27P06",
-			"subtype": "pmos_enh",
-			"package": "to220",
-			"spec": {
-				"pin_config": "g d s",
-				"v_ds": "-60V",
-				"i_d_cont": "-27A"
-			}
-		},
-		{
-			"kind": "transistor",
-			"part_number": "J113",
-			"subtype": "jfet_n",
-			"package": "to92",
-			"spec": {
-				"pin_config": "d s g",
-				"v_ds": "35V"
-			}
-		},
-		{
-			"kind": "transistor",
-			"part_number": "IRG4PC50U",
-			"subtype": "igbt_n",
-			"package": "to-247",
-			"spec": {
-				"pin_config": "g c e",
-				"v_ceo": "600V",
-				"i_c_cont": "30A"
-			}
-		},
-		{
-			"kind": "transistor",
-			"part_number": "BT136-600E",
-			"subtype": "triac",
-			"package": "to220",
-			"spec": {
-				"pin_config": "mt1 mt2 g",
-				"v_ds": "600V",
-				"i_d_cont": "4A"
-			}
-		},
-		{
-			"kind": "transistor",
-			"part_number": "C106D",
-			"subtype": "scr",
-			"package": "to220",
-			"spec": {
-				"pin_config": "a k g",
-				"v_ds": "400V",
-				"i_d_cont": "4A"
-			}
-		},
-		{
-			"kind": "transistor",
-			"part_number": "CMPT404A",
-			"subtype": "pnp",
-			"package": "SOT-23",
-			"spec": {
-				"pin_config": "b e c",
-				"v_ceo": "-35V",
-				"i_c_cont": "-150mA",
-				"p_d": "350mW",
-				"h_fe": "100–400"
-			}
-		},
-		{
-			"kind": "transistor",
-			"part_number": "BFR193W",
-			"subtype": "npn",
-			"package": "SOT-323",
-			"spec": {
-				"pin_config": "b e c",
-				"v_ceo": "12V",
-				"i_c_cont": "80mA",
-				"p_d": "580mW",
-				"h_fe": "70–140",
-				"f_t": "8GHz"
-			}
-		},
-		{
-			"kind": "transistor",
-			"part_number": "SS8050",
-			"subtype": "npn",
-			"package": "TO-243-AA",
-			"spec": {
-				"pin_config": "b c e c",
-				"v_ceo": "25V",
-				"i_c_cont": "1.5A",
-				"p_d": "625mW",
-				"h_fe": "120–200",
-				"f_t": "100MHz"
-			}
-		},
-		{
-			"kind": "capacitor",
-			"part_number": "RC5300",
-			"subtype": "ceramic",
-			"package": "disc",
-			"spec": {
-				"capacitance": "1pF",
-				"voltage": "50V",
-				"tolerance": "+-5%",
-				"dielectric": "C0G",
-				"temperature_range": "-55 to +125°C",
-				"polarised": false
-			}
-		},
-		{
-			"kind": "capacitor",
-			"part_number": "GRM21BZ71E106KE15L",
-			"subtype": "ceramic",
-			"package": "0805",
-			"spec": {
-				"capacitance": "10µF",
-				"voltage": "25V",
-				"tolerance": "10%",
-				"dielectric": "X7R",
-				"temperature_range": "-55 to +125°C",
-				"polarised": false
-			}
-		},
-		{
-			"kind": "capacitor",
-			"part_number": "UHE1E471MPD6",
-			"subtype": "electrolytic",
-			"package": "radial",
-			"spec": {
-				"capacitance": "470µF",
-				"voltage": "25V",
-				"tolerance": "20%",
-				"temperature_range": "-40 to +105°C",
-				"polarised": true,
-				"ripple_current": "1.8A",
-				"esr": "0.06ohm",
-				"leakage_current": "0.01CV"
-			}
-		},
-		{
-			"kind": "capacitor",
-			"part_number": "T491A106M016AT",
-			"subtype": "tantalum",
-			"package": "1206",
-			"spec": {
-				"capacitance": "10µF",
-				"voltage": "16V",
-				"tolerance": "10%",
-				"temperature_range": "-55 to +125°C",
-				"polarised": true,
-				"esr": "2.5ohm",
-				"leakage_current": "1uA"
-			}
-		},
-		{
-			"kind": "capacitor",
-			"part_number": "POLYMER_330UF_6V3",
-			"subtype": "polymer",
-			"package": "SMD_7343",
-			"spec": {
-				"capacitance": "330µF",
-				"voltage": "6.3V",
-				"tolerance": "20%",
-				"temperature_range": "-55 to +105°C",
-				"polarised": true,
-				"esr": "0.02ohm",
-				"ripple_current": "5.0A"
-			}
-		},
-		{
-			"kind": "capacitor",
-			"part_number": "SUPERCAP_1F_5V5",
-			"subtype": "supercap",
-			"package": "COIN_21MM",
-			"spec": {
-				"capacitance": "1F",
-				"voltage": "5.5V",
-				"tolerance": "-20 to +80%",
-				"polarised": true,
-				"leakage_current": "10uA",
-				"esr": "30ohm"
-			}
-		},
-		{
-			"kind": "capacitor",
-			"part_number": "TRIMMER_2_20PF",
-			"subtype": "trimmer",
-			"package": "SMD_3MM",
-			"spec": {
-				"cmin": "2pF",
-				"cmax": "20pF",
-				"vtest": "1MHz",
-				"polarised": false
-			}
-		},
-		{
-			"kind": "capacitor",
-			"part_number": "VARIABLE_10_200PF",
-			"subtype": "variable",
-			"package": "AIR_DIELECTRIC",
-			"spec": {
-				"cmin": "10pF",
-				"cmax": "200pF",
-				"polarised": false
-			}
-		}
-	]
+  "$schema": "../schema/parts-job-v1.schema.json",
+  "schema_version": 1,
+  "title": "PARTS Example Config (Mixed Components)",
+  "layout": "AVERY_L7144",
+  "options": {
+    "draw_outlines": true
+  },
+  "labels": [
+    {
+      "kind": "diode",
+      "part_number": "1N4007",
+      "subtype": "rectifier",
+      "package": {
+        "id": "DO-204-AL"
+      },
+      "spec": {
+        "reverse_voltage": "1000 V",
+        "forward_current": "1 A"
+      }
+    },
+    {
+      "kind": "diode",
+      "part_number": "UF4007",
+      "subtype": "fast_recovery",
+      "package": {
+        "id": "DO-204-AL"
+      },
+      "spec": {
+        "reverse_voltage": "1000 V",
+        "forward_current": "1 A",
+        "reverse_recovery_time": "50 ns"
+      }
+    },
+    {
+      "kind": "diode",
+      "part_number": "SM4004",
+      "subtype": "fast_recovery",
+      "package": {
+        "id": "DO-214-AC"
+      },
+      "spec": {
+        "reverse_voltage": "400 V",
+        "forward_current": "1 A",
+        "reverse_recovery_time": "1.5µs"
+      }
+    },
+    {
+      "kind": "diode",
+      "part_number": "SS14",
+      "subtype": "schottky",
+      "package": {
+        "id": "DO-214-AC"
+      },
+      "spec": {
+        "reverse_voltage": "40 V",
+        "forward_current": "1 A"
+      }
+    },
+    {
+      "kind": "diode",
+      "part_number": "SM5822",
+      "subtype": "schottky",
+      "package": {
+        "id": "DO-214-AB"
+      },
+      "spec": {
+        "reverse_voltage": "40 V",
+        "forward_current": "3 A"
+      }
+    },
+    {
+      "kind": "diode",
+      "part_number": "1N5711",
+      "subtype": "schottky",
+      "package": {
+        "id": "DO-204-AH",
+        "material": "blue"
+      },
+      "spec": {
+        "reverse_voltage": "70 V",
+        "forward_current": "15 mA"
+      }
+    },
+    {
+      "kind": "diode",
+      "part_number": "1N4148",
+      "subtype": "signal",
+      "package": {
+        "id": "DO-204-AH",
+        "material": "glass"
+      },
+      "spec": {
+        "reverse_voltage": "100 V",
+        "forward_current": "150 mA",
+        "reverse_recovery_time": "4 ns"
+      }
+    },
+    {
+      "kind": "diode",
+      "part_number": "FR307",
+      "subtype": "fast_recovery",
+      "package": {
+        "id": "DO-201-AD"
+      },
+      "spec": {
+        "reverse_voltage": "1000 V",
+        "forward_current": "3 A",
+        "reverse_recovery_time": "500 ns"
+      }
+    },
+    {
+      "kind": "diode",
+      "part_number": "6A10",
+      "subtype": "rectifier",
+      "package": {
+        "id": "R-6"
+      },
+      "spec": {
+        "reverse_voltage": "1000 V",
+        "forward_current": "6 A"
+      }
+    },
+    {
+      "kind": "diode",
+      "part_number": "BY229",
+      "subtype": "fast_recovery",
+      "package": {
+        "id": "TO-220-AB"
+      },
+      "spec": {
+        "reverse_voltage": "600 V",
+        "forward_current": "8 A",
+        "reverse_recovery_time": "145 ns"
+      },
+      "pinout": {
+        "1": "K",
+        "2": "A"
+      }
+    },
+    {
+      "kind": "diode",
+      "part_number": "MBR20100CT",
+      "subtype": "schottky",
+      "package": {
+        "id": "TO-220-AB"
+      },
+      "spec": {
+        "reverse_voltage": "100 V",
+        "forward_current": "20 A"
+      },
+      "pinout": {
+        "1": "A1",
+        "2": "K",
+        "3": "A2"
+      }
+    },
+    {
+      "kind": "diode",
+      "part_number": "1N4753",
+      "subtype": "zener",
+      "package": {
+        "id": "DO-204-AL",
+        "material": "metallic"
+      },
+      "spec": {
+        "zener_voltage": "36 V",
+        "power_dissipation": "1 W"
+      }
+    },
+    {
+      "kind": "diode",
+      "part_number": "1N4742",
+      "subtype": "zener",
+      "package": {
+        "id": "DO-204-AL",
+        "material": "glass"
+      },
+      "spec": {
+        "zener_voltage": "12 V",
+        "power_dissipation": "1 W"
+      }
+    },
+    {
+      "kind": "diode",
+      "part_number": "1N5374",
+      "subtype": "zener",
+      "package": {
+        "id": "T-18"
+      },
+      "spec": {
+        "zener_voltage": "75 V",
+        "power_dissipation": "5 W"
+      }
+    },
+    {
+      "kind": "diode",
+      "part_number": "BAV99",
+      "subtype": "standard",
+      "package": {
+        "id": "SOT-23"
+      },
+      "spec": {
+        "reverse_voltage": "70 V",
+        "forward_current": "200 mA"
+      },
+      "pinout": {
+        "1": "A",
+        "2": "K",
+        "3": "KA"
+      }
+    },
+    {
+      "kind": "diode",
+      "part_number": "1N5819",
+      "subtype": "schottky",
+      "package": {
+        "id": "DO-204-AL"
+      },
+      "spec": {
+        "reverse_voltage": "40 V",
+        "forward_current": "1 A"
+      }
+    },
+    {
+      "kind": "diode",
+      "part_number": "BPW34",
+      "subtype": "photodiode",
+      "package": {
+        "id": "TO-206-AA"
+      },
+      "spec": {
+        "reverse_voltage": "60 V"
+      }
+    },
+    {
+      "kind": "diode",
+      "part_number": "SMBJ58CA",
+      "subtype": "tvs",
+      "package": {
+        "id": "DO-214-AA"
+      },
+      "spec": {
+        "reverse_voltage": "58 V",
+        "directionality": "unidirectional"
+      }
+    },
+    {
+      "kind": "diode",
+      "part_number": "SMBJ24A",
+      "subtype": "tvs",
+      "package": {
+        "id": "DO-214-AA"
+      },
+      "spec": {
+        "reverse_voltage": "24 V",
+        "directionality": "unidirectional"
+      }
+    },
+    {
+      "kind": "diode",
+      "part_number": "BB112",
+      "subtype": "varactor",
+      "package": {
+        "id": "DO-204-AH",
+        "material": "glass"
+      },
+      "spec": {
+        "reverse_voltage": "30 V"
+      }
+    },
+    {
+      "kind": "diode",
+      "part_number": "ZD0152",
+      "subtype": "led",
+      "package": {
+        "id": "5MM ROUND T/H"
+      },
+      "spec": {
+        "wavelength": "660nm",
+        "forward_current": "20 mA",
+        "forward_voltage": "1.7 V",
+        "luminous_intensity": "1200mcd",
+        "viewing_angle": "15°",
+        "lens": "waterclear"
+      }
+    },
+    {
+      "kind": "diode",
+      "part_number": "ZD0180",
+      "subtype": "led",
+      "package": {
+        "id": "5MM ROUND T/H"
+      },
+      "spec": {
+        "wavelength": "470nm",
+        "forward_current": "20 mA",
+        "forward_voltage": "3.3 V",
+        "luminous_intensity": "350mcd",
+        "viewing_angle": "40°",
+        "lens": "diffused"
+      }
+    },
+    {
+      "kind": "resistor",
+      "subtype": "fixed",
+      "spec": {
+        "resistance": "10 Ω"
+      }
+    },
+    {
+      "kind": "resistor",
+      "subtype": "fixed",
+      "spec": {
+        "resistance": "220 Ω"
+      }
+    },
+    {
+      "kind": "resistor",
+      "subtype": "fixed",
+      "spec": {
+        "resistance": "4700 Ω"
+      }
+    },
+    {
+      "kind": "resistor",
+      "subtype": "fixed",
+      "spec": {
+        "resistance": "100000 Ω"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BC547",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-92"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "45 V",
+        "peak_collector_current": "100 mA",
+        "power_dissipation": "500 mW",
+        "transition_frequency": "300 MHz",
+        "dc_current_gain_min": "110",
+        "dc_current_gain_max": "800"
+      },
+      "pinout": {
+        "1": "c",
+        "2": "b",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "MJ2955",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-204-AA"
+      },
+      "spec": {
+        "polarity": "pnp",
+        "collector_emitter_voltage": "60 V",
+        "continuous_collector_current": "15 A",
+        "power_dissipation": "115 W",
+        "transition_frequency": "2.5 MHz",
+        "dc_current_gain_min": "20",
+        "dc_current_gain_max": "70"
+      },
+      "pinout": {
+        "1": "c",
+        "2": "b",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BD681",
+      "subtype": "darlington",
+      "package": {
+        "id": "TO-225-AA"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "100 V",
+        "continuous_collector_current": "4 A",
+        "peak_collector_current": "5 A",
+        "power_dissipation": "40 W",
+        "dc_current_gain_min": "750"
+      },
+      "pinout": {
+        "1": "e",
+        "2": "c",
+        "3": "b"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "IRLZ44N",
+      "subtype": "mosfet",
+      "package": {
+        "id": "TO-220-AB"
+      },
+      "spec": {
+        "channel": "n",
+        "mode": "enhancement",
+        "drain_source_voltage": "55 V",
+        "continuous_drain_current": "47 A"
+      },
+      "pinout": {
+        "1": "g",
+        "2": "d",
+        "3": "s"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "FQP27P06",
+      "subtype": "mosfet",
+      "package": {
+        "id": "TO-220-AB"
+      },
+      "spec": {
+        "channel": "p",
+        "mode": "enhancement",
+        "drain_source_voltage": "60 V",
+        "continuous_drain_current": "27 A"
+      },
+      "pinout": {
+        "1": "g",
+        "2": "d",
+        "3": "s"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "J113",
+      "subtype": "jfet",
+      "package": {
+        "id": "TO-92"
+      },
+      "spec": {
+        "channel": "n",
+        "drain_source_voltage": "35 V"
+      },
+      "pinout": {
+        "1": "d",
+        "2": "s",
+        "3": "g"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "IRG4PC50U",
+      "subtype": "igbt",
+      "package": {
+        "id": "TO-247"
+      },
+      "spec": {
+        "channel": "n",
+        "collector_emitter_voltage": "600 V",
+        "continuous_collector_current": "30 A"
+      },
+      "pinout": {
+        "1": "g",
+        "2": "c",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BT136-600E",
+      "subtype": "triac",
+      "package": {
+        "id": "TO-220-AB"
+      },
+      "spec": {
+        "drain_source_voltage": "600 V",
+        "continuous_drain_current": "4 A"
+      },
+      "pinout": {
+        "1": "mt1",
+        "2": "mt2",
+        "3": "g"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "C106D",
+      "subtype": "scr",
+      "package": {
+        "id": "TO-220-AB"
+      },
+      "spec": {
+        "drain_source_voltage": "400 V",
+        "continuous_drain_current": "4 A"
+      },
+      "pinout": {
+        "1": "a",
+        "2": "k",
+        "3": "g"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "CMPT404A",
+      "subtype": "bjt",
+      "package": {
+        "id": "SOT-23"
+      },
+      "spec": {
+        "polarity": "pnp",
+        "collector_emitter_voltage": "35 V",
+        "continuous_collector_current": "150 mA",
+        "power_dissipation": "350 mW",
+        "dc_current_gain_min": "100",
+        "dc_current_gain_max": "400"
+      },
+      "pinout": {
+        "1": "b",
+        "2": "e",
+        "3": "c"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BFR193W",
+      "subtype": "bjt",
+      "package": {
+        "id": "SOT-323"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "12 V",
+        "continuous_collector_current": "80 mA",
+        "power_dissipation": "580 mW",
+        "transition_frequency": "8GHz",
+        "dc_current_gain_min": "70",
+        "dc_current_gain_max": "140"
+      },
+      "pinout": {
+        "1": "b",
+        "2": "e",
+        "3": "c"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "SS8050",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-243-AA"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "25 V",
+        "continuous_collector_current": "1.5 A",
+        "power_dissipation": "625 mW",
+        "transition_frequency": "100 MHz",
+        "dc_current_gain_min": "120",
+        "dc_current_gain_max": "200"
+      }
+    }
+  ]
 }
