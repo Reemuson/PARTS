@@ -44,7 +44,8 @@
         "body_width_mm": {"type": "number"},
         "body_height_mm": {"type": "number"},
         "body_length_mm": {"type": "number"},
-        "body_colour": {"$ref": "#/$defs/optional_non_empty_string"}
+        "body_colour": {"$ref": "#/$defs/optional_non_empty_string"},
+        "material": {"$ref": "#/$defs/optional_non_empty_string"}
       }
     },
     "pinout": {

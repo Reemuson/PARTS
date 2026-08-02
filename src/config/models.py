@@ -13,6 +13,13 @@ from typing import Any, Mapping
 
 from src.config.schema_validation import validate_schema_v1
 from src.core.errors import config_error_t
+from src.packages.schema_v1 import resolved_package_v1_t, resolve_schema_package
+from src.config.semantics import (
+    decode_pinout,
+    resolve_symbol,
+    resolved_symbol_t,
+    terminal_assignment_t,
+)
 
 
 @dataclass(frozen=True)
@@ -65,9 +72,10 @@ class label_base_t:
     kind: str
     subtype: str
     part_number: str | None = None
-    package: package_data_t | None = None
-    pinout: Mapping[str, str] = MappingProxyType({})
+    package: resolved_package_v1_t | None = None
+    pinout: tuple[terminal_assignment_t, ...] = ()
     metadata: Mapping[str, Any] = MappingProxyType({})
+    symbol: resolved_symbol_t = resolved_symbol_t("unresolved", MappingProxyType({}))
 
 
 @dataclass(frozen=True)
@@ -118,7 +126,8 @@ _UNITS = {
     "F": ("capacitance", "F"), "pF": ("capacitance", "pF"), "nF": ("capacitance", "nF"), "µF": ("capacitance", "µF"), "uF": ("capacitance", "µF"), "mF": ("capacitance", "mF"),
     "W": ("power", "W"), "mW": ("power", "mW"),
     "s": ("time", "s"), "ms": ("time", "ms"), "µs": ("time", "µs"), "us": ("time", "µs"),
-    "Hz": ("frequency", "Hz"), "kHz": ("frequency", "kHz"), "MHz": ("frequency", "MHz"),
+    "ns": ("time", "ns"), "mcd": ("luminous_intensity", "mcd"),
+    "Hz": ("frequency", "Hz"), "kHz": ("frequency", "kHz"), "MHz": ("frequency", "MHz"), "GHz": ("frequency", "GHz"),
     "mm": ("length", "mm"), "nm": ("length", "nm"), "°": ("angle", "°"),
     "%": ("percent", "%"), "°C": ("temperature", "°C"), "C": ("temperature", "°C"),
 }
@@ -133,8 +142,8 @@ def parse_quantity(
     reference_category: str | None = None,
     allow_negative_temperature: bool = False,
 ) -> quantity_t:
-    if value.lstrip().startswith("±"):
-        if field != "tolerance":
+    if value.lstrip().startswith(chr(0xB1)):
+        if not field.endswith(".tolerance") and field != "tolerance":
             raise _quantity_error(field, "the ± marker is valid only for tolerances")
         value = value.lstrip()[1:].lstrip()
     match = _QUANTITY_RE.fullmatch(value)
@@ -155,8 +164,9 @@ def parse_quantity(
         raise _quantity_error(field, "negative electrical magnitudes are not allowed")
     if magnitude < 0 and category == "temperature" and not allow_negative_temperature:
         raise _quantity_error(field, "negative values are allowed only in temperature ranges")
-    expected = reference_category or _FIELD_CATEGORY.get(field)
-    if field == "tolerance":
+    field_name = field.rsplit(".", 1)[-1]
+    expected = reference_category or _FIELD_CATEGORY.get(field_name)
+    if field_name == "tolerance":
         if category not in {"percent", reference_category}:
             raise _quantity_error(field, "tolerance unit is incompatible with its measured quantity")
     elif expected and category != expected:
@@ -205,7 +215,16 @@ def _validate_semantics(data: Mapping[str, Any]) -> None:
 
 def _decode_label(raw: Mapping[str, Any], index: int) -> label_t:
     kind = raw["kind"]
-    common = dict(kind=kind, subtype=raw["subtype"], part_number=raw.get("part_number"), package=_decode_package(raw.get("package"), index), pinout=MappingProxyType(dict(raw.get("pinout", {}))), metadata=MappingProxyType(dict(raw.get("metadata", {}))))
+    package = _decode_package(raw.get("package"), index)
+    common = dict(
+        kind=kind,
+        subtype=raw["subtype"],
+        part_number=raw.get("part_number"),
+        package=package,
+        pinout=decode_pinout(raw.get("pinout"), package, path=f"labels[{index}].pinout"),
+        metadata=MappingProxyType(dict(raw.get("metadata", {}))),
+        symbol=resolve_symbol(raw, path=f"labels[{index}]"),
+    )
     spec = raw.get("spec", {})
     if kind == "resistor":
         return resistor_label_t(**common, spec=resistor_spec_t(parse_quantity(spec["resistance"], f"labels[{index}].spec.resistance", reference_category="resistance"), _optional_quantity(spec, "tolerance", index, "resistance"), _optional_quantity(spec, "power_rating", index), _optional_quantity(spec, "temperature_coefficient", index)))
@@ -223,7 +242,7 @@ def _decode_spec(spec: Mapping[str, Any], index: int, kind: str) -> dict[str, An
     result: dict[str, Any] = {}
     for field, value in spec.items():
         path = f"labels[{index}].spec.{field}"
-        if isinstance(value, str) and field not in {"polarity", "channel", "mode", "directionality", "lens", "dielectric", "temperature_range", "function", "family"}:
+        if isinstance(value, str) and field not in {"polarity", "channel", "mode", "directionality", "lens", "dielectric", "temperature_range", "function", "family", "dc_current_gain_min", "dc_current_gain_max"}:
             reference = None
             if field == "tolerance":
                 reference = "capacitance" if kind == "capacitor" else "resistance"
@@ -245,8 +264,7 @@ def _parse_temperature_range(value: str, path: str) -> tuple[quantity_t, quantit
     )
 
 
-def _decode_package(value: Mapping[str, Any] | None, index: int) -> package_data_t | None:
+def _decode_package(value: Mapping[str, Any] | None, index: int) -> resolved_package_v1_t | None:
     if value is None:
         return None
-    fields = {key: value[key] for key in value if key != "id"}
-    return package_data_t(value["id"], **{key: Decimal(str(raw)) for key, raw in fields.items() if key != "body_colour"}, body_colour=value.get("body_colour"))
+    return resolve_schema_package(value, path=f"labels[{index}].package").package
