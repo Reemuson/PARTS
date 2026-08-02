@@ -621,6 +621,129 @@ The resistor presenter can use its specialised visual layout.
 
 Diode, transistor, capacitor, and integrated-circuit presenters shall use shared layout primitives.
 
+### 13.1 Detailed label text
+
+A standard detailed label shall show these elements in order; the established
+per-kind tables below override this structure where legacy behaviour is
+specialized or provisional:
+
+1. The part number as the title.
+2. The resolved printable package designation.
+3. A horizontal divider.
+4. Zero to six ordered specification lines.
+
+If `part_number` is optional and absent, the kind shall define the derived title.
+
+Specification lines shall use compact engineering notation:
+
+`<caption> = <value>`
+
+Examples include `V_R = 40 V`, `I_F = 1 A`, and `R_DS(on) = 35 mΩ`.
+
+Captions shall use established symbols and rendered subscripts. They shall not use
+schema field names, expanded descriptions, prose, or unit names.
+
+Each specification shall occupy one line. Lines shall not wrap. Missing optional
+values shall not create blank lines.
+
+Each kind and subtype shall define the exact displayed fields, captions, order,
+combination rules, and omission rules. A presenter shall not depend on JSON or
+dictionary order.
+
+No kind shall define more than six specification lines. This limit is a presentation
+rule, not an instruction to truncate an arbitrary list.
+
+The `AVERY_L7144` layout shall accommodate the title, package designation, divider,
+and six specification lines without overlap. Preflight shall report an error when
+required text cannot fit within the permitted font sizes.
+
+### 13.2 Established detailed-label snapshots
+
+The following tables describe the known-good pre-refactor implementation. The
+order is the order emitted by the established formatter or renderer. It is not
+derived from schema, JSON, dictionary, or presenter order.
+
+#### Resistor (specialized label)
+
+| Element | Established rendering |
+|---|---|
+| Title | `resistor_value_t.format_value()` followed by `Ω`; for example `1k Ω` |
+| Package text | None |
+| Divider | None |
+| Specifications | None; the label instead shows three- and four-digit SMD codes and the EIA-96 code |
+
+The resistor value formatter uses compact engineering notation (`1`, `1k`,
+`4.7k`, and so on). The three- and four-digit codes and EIA-96 code are
+displayed in the established body layout. This specialized layout is not a
+detailed-label line list.
+
+#### Diode
+
+| Element | Established rendering |
+|---|---|
+| Title | Required part number |
+| Package text | Resolved printable package designation |
+| Divider | Horizontal divider after package text |
+| Specification order | `V_R`, `I_F`, `V_F`, conditional `T_rr`, `V_Z`, `I_ZT`, `P_D`, `V_BR`, `V_WM`, `V_C`, `I_pk`, `P_pk`, `I_V`, `λ`, `θ`, then varactor capacitance range |
+
+Each populated scalar is rendered as `<caption> = <value>`, preserving compact
+engineering units and rendered subscripts. `T_rr` is omitted for Schottky,
+zener, TVS, LED, and varactor subtypes, and retained for other subtypes when
+populated. The varactor range is a combined line: `min–max pF` or
+`min–max pF @ test`.
+
+#### Transistor
+
+| Subtype group | Exact established specification order |
+|---|---|
+| BJT and Darlington | `V_CEO`, `I_C`, `I_CM`, `P_D`, `h_FE`, `f_T`, `V_BE(on)` |
+| MOSFET | `V_DS`, `I_D`, `I_DM`, `R_DS(on)`, `V_GS(th)`, `Q_G` |
+| JFET | `I_DSS`, `V_GS(off)`, `g_m` |
+| IGBT | `V_CES`, `V_CE(sat)`, `V_GE(max)`, `E_sw`, `Q_G` |
+| SCR and TRIAC | No subtype-specific formatter fields; only populated fields from the same formatter are shown |
+
+The title is the required part number, followed by the resolved printable
+package designation, divider, and populated lines in the applicable row above.
+Selectors and pin configuration are not displayed specification lines.
+The legacy LED formatter accepts `lens` but does not display it.
+
+#### Capacitor (provisional)
+
+| Element or subtype | Established rendering |
+|---|---|
+| Title | Part number; when absent, capacitance or the variable minimum capacitance |
+| Package text | Not drawn by the established capacitor renderer; the package drawing is drawn separately |
+| Secondary text | Capitalized subtype; ceramic, monolithic, and film may add a dielectric knockout tag |
+| Divider | Horizontal divider after the subtype line |
+| Fixed capacitance | `C = <capacitance>` |
+| Variable/trimmer | `C = <minimum>–<maximum>` with optional `@ <test frequency>` |
+| Remaining order | `V_R`, optional dielectric except for ceramic/monolithic, `T_op`, `ESR`, `I_ripple`, `I_leak` |
+
+Tolerance is not a normal specification line. When present, the established
+renderer adds a knockout tolerance tag to the capacitance line. Exact ordering
+for all combinations of dielectric, tolerance, temperature, ESR, ripple, and
+leakage fields remains provisional because the shipped schema-v1 presenter and
+the legacy capacitor formatter describe different field sets.
+
+The schema-v1 presenter is not an authority for this table: it uses expanded
+captions and a different field order from the legacy formatter. Those conflicts
+remain until the renderer migration explicitly replaces the established
+contract.
+
+#### Integrated circuit
+
+Integrated-circuit detailed-label text is future v0.2 scope. No established
+contract is selected here.
+
+#### Established conflicts and six-line rule
+
+The legacy diode and transistor formatters emit every populated field in their
+fixed groups, and the capacitor formatter can also emit more than six lines.
+The legacy renderers draw every returned line. Therefore the normative maximum
+of six is a presentation constraint for the formal v0.2 contract, but is not
+enforced by the pre-refactor implementation. This conflict is recorded rather
+than silently truncating or reordering established output.
+
 ## 14. Package drawing
 
 Package dimensions shall use millimetres in the package catalogue.
