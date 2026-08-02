@@ -5,3 +5,6 @@ out/*
 !out/example_output.pdf
 
 AGENTS.md
+
+# Internal working documentation
+.docs/
