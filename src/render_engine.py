@@ -28,6 +28,7 @@ from src.model.devices import (
     transistor_label_t,
 )
 from src.preflight import planned_label_t, render_plan_t
+from src.render_slices.typed_diode import draw_typed_diode, typed_diode_plan_t
 
 
 @dataclass(frozen=True)
@@ -47,6 +48,7 @@ def render_labels(
     options: render_options_t,
     font_family: str,
     plan: render_plan_t | None = None,
+    typed_diode_plan: typed_diode_plan_t | None = None,
 ) -> render_counts_t:
     """
     @brief		Render labels onto a PDF canvas.
@@ -78,6 +80,11 @@ def render_labels(
             _begin_page(canvas, layout, bool(options.draw_outlines))
 
         if label is None:
+            continue
+
+        if typed_diode_plan is not None and position == typed_diode_plan.position:
+            draw_typed_diode(canvas, typed_diode_plan, font_family)
+            labels_rendered += 1
             continue
 
         arguments = (canvas, layout, int(row), int(col), label, options, font_family)

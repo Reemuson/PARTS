@@ -186,6 +186,13 @@ Gate:
 - [x] `PRE-008` Reject invalid drawing regions.
 - [x] `PRE-009` Add overflow fixtures for long text.
 
+Proof slice: an isolated typed UF4003 diode path now records complete text,
+geometry, symbol, and DO-204-AL package decisions and is pixel-identical to
+the established baseline.  The default CLI route remains legacy; PRE-001
+through PRE-007, REN-008 through REN-013, DRAW-003 through DRAW-008 and
+DRAW-013, and the Phase 8/9 gates remain incomplete pending production
+routing migration.
+
 Gate:
 
 - [ ] A failed preflight does not create a temporary PDF.
