@@ -10,6 +10,7 @@ then rasterised with `pdftoppm` at 72 DPI, first page only, using PNG output.
 | `diode.png` | `config/diodes_config.json` | 596 x 842 |
 | `transistor.png` | `config/transistors_config.json` | 596 x 842 |
 | `integrated_circuit.png` | temporary `.docs/ic-baseline.json` | 596 x 842 |
+| `resistor.png` | `config/resistors_e12_config.json` | 596 x 842 |
 
 Comparisons use exact PNG dimensions and pixel bytes after rendering with the
 same rasteriser and DPI. The IC source is intentionally internal because no
