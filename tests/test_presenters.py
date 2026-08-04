@@ -1,8 +1,20 @@
+from dataclasses import FrozenInstanceError, replace
+import json
+from pathlib import Path
+
+import pytest
+
 from src.config.models import decode_schema_v1
+from src.presentation.models import (
+    capacitor_application_t,
+    capacitor_safety_class_t,
+    capacitor_technology_t,
+)
 from src.presentation.presenters import (
     present_capacitor,
     present_diode,
     present_integrated_circuit,
+    present_label,
     present_resistor,
     present_transistor,
 )
@@ -18,30 +30,28 @@ def decode(label):
     return decode_schema_v1(job).labels[0]
 
 
-def test_resistor_presentation_derives_title_and_orders_values():
-    content = present_resistor(
-        decode(
-            {
-                "kind": "resistor",
-                "subtype": "fixed",
-                "spec": {
-                    "resistance": "10 kΩ",
-                    "power_rating": "0.25 W",
-                    "tolerance": "1 %",
-                },
-            }
-        )
+def test_resistor_presentation_is_compact_and_deterministic():
+    label = decode(
+        {
+            "kind": "resistor",
+            "subtype": "fixed",
+            "spec": {
+                "resistance": "10000 ohm",
+                "power_rating": "0.25 W",
+                "tolerance": "1 %",
+            },
+        }
     )
-    assert content.title == "10 kΩ"
-    assert content.secondary_text == "fixed"
-    assert content.specification_lines == (
-        ("Resistance", "10 kΩ"),
-        ("Tolerance", "1 %"),
-        ("Power rating", "0.25 W"),
-    )
+    first = present_resistor(label)
+    assert first == present_resistor(label)
+    with pytest.raises(FrozenInstanceError):
+        first.title = "changed"
+    assert first.title == "10000 \u03a9"
+    assert first.component_classification == "Fixed Resistor"
+    assert first.specification_lines == ("R = 10000 \u03a9 \u00b11 %", "P = 0.25 W")
 
 
-def test_diode_presentation_uses_part_number_and_field_order():
+def test_diode_compact_order_omits_semantic_lens_selector():
     content = present_diode(
         decode(
             {
@@ -57,14 +67,11 @@ def test_diode_presentation_uses_part_number_and_field_order():
         )
     )
     assert content.title == "D1"
-    assert content.specification_lines == (
-        ("Forward voltage", "2 V"),
-        ("Wavelength", "630 nm"),
-        ("Lens", "clear"),
-    )
+    assert content.component_classification == "LED"
+    assert content.specification_lines == ("V_F = 2 V", "\u03bb = 630 nm")
 
 
-def test_transistor_presentation_places_selectors_before_ratings():
+def test_transistor_compact_policy_excludes_selectors():
     content = present_transistor(
         decode(
             {
@@ -74,42 +81,166 @@ def test_transistor_presentation_places_selectors_before_ratings():
                 "spec": {
                     "mode": "enhancement",
                     "drain_source_voltage": "30 V",
+                    "continuous_drain_current": "5 A",
                     "channel": "n",
                 },
             }
         )
     )
-    assert content.title == "Q1"
+    assert content.specification_lines == ("V_DS = 30 V", "I_D = 5 A")
+    assert content.component_classification == "MOSFET"
+
+
+def test_bjt_gain_range_combination_fits_six_lines():
+    content = present_transistor(
+        decode(
+            {
+                "kind": "transistor",
+                "subtype": "bjt",
+                "part_number": "Q2",
+                "spec": {
+                    "polarity": "npn",
+                    "collector_emitter_voltage": "40 V",
+                    "continuous_collector_current": "1 A",
+                    "peak_collector_current": "2 A",
+                    "power_dissipation": "1 W",
+                    "dc_current_gain_min": "100",
+                    "dc_current_gain_max": "300",
+                    "transition_frequency": "100 MHz",
+                },
+            }
+        )
+    )
     assert content.specification_lines == (
-        ("Channel", "n"),
-        ("Mode", "enhancement"),
-        ("Drain-source voltage", "30 V"),
+        "V_CEO = 40 V",
+        "I_C = 1 A",
+        "I_CM = 2 A",
+        "P_D = 1 W",
+        "h_FE = 100\u2013300",
+        "f_T = 100 MHz",
     )
 
 
-def test_capacitor_presentation_derives_title_and_formats_temperature_range():
+def test_seven_required_visible_lines_fail_deterministically():
+    label = decode(
+        {
+            "kind": "transistor",
+            "subtype": "bjt",
+            "part_number": "Q3",
+            "spec": {
+                "polarity": "npn",
+                "collector_emitter_voltage": "40 V",
+                "continuous_collector_current": "1 A",
+                "peak_collector_current": "2 A",
+                "power_dissipation": "1 W",
+                "dc_current_gain_min": "100",
+                "transition_frequency": "100 MHz",
+                "base_emitter_on_voltage": "0.7 V",
+            },
+        }
+    )
+    with pytest.raises(ValueError, match="exceeds six lines"):
+        present_transistor(label)
+
+
+def test_capacitor_fixed_format_classification_badge_and_package_separation():
     content = present_capacitor(
         decode(
             {
                 "kind": "capacitor",
                 "subtype": "ceramic",
+                "package": {"id": "CAP-DISC"},
                 "spec": {
+                    "capacitance": "1 nF",
+                    "tolerance": "5 %",
                     "rated_voltage": "50 V",
                     "temperature_range": "-40 C..85 C",
-                    "capacitance": "1 nF",
+                    "dielectric": "C0G",
                 },
             }
         )
     )
     assert content.title == "1 nF"
+    assert content.component_classification == "Ceramic"
+    assert content.badges == ("C0G",)
+    assert content.printable_package_designation == "CAP-DISC"
     assert content.specification_lines == (
-        ("Capacitance", "1 nF"),
-        ("Rated voltage", "50 V"),
-        ("Temperature range", "-40 °C to 85 °C"),
+        "C = 1 nF \u00b15 %",
+        "V_R = 50 V",
+        "T_op = -40 \u00b0C\u201385 \u00b0C",
+    )
+    assert "DISC" not in content.component_classification
+
+
+@pytest.mark.parametrize(
+    ("package_id", "classification"),
+    (("DO-214-AA", "MLCC"), ("CAP-BEAD", "Monolithic Ceramic")),
+)
+def test_multilayer_ceramic_display_uses_package_evidence(package_id, classification):
+    content = present_capacitor(
+        decode(
+            {
+                "kind": "capacitor",
+                "subtype": "monolithic",
+                "package": {"id": package_id},
+                "spec": {"capacitance": "100 nF", "dielectric": "X7R"},
+            }
+        )
+    )
+    assert content.component_classification == classification
+    assert (
+        content.capacitor_identity.technology
+        is capacitor_technology_t.CERAMIC_MULTILAYER
     )
 
 
-def test_integrated_circuit_presentation_is_text_first():
+def test_safety_class_is_overlay_and_ac_voltage_is_preserved():
+    content = present_capacitor(
+        decode(
+            {
+                "kind": "capacitor",
+                "subtype": "film",
+                "spec": {
+                    "capacitance": "100 nF",
+                    "dielectric": "X2",
+                    "rated_voltage": "275 VAC",
+                },
+            }
+        )
+    )
+    assert content.component_classification == "Film"
+    assert content.badges == ("X2",)
+    assert content.capacitor_identity.safety_class is capacitor_safety_class_t.X2
+    assert content.specification_lines[1] == "V_R = 275 VAC"
+
+
+def test_crossover_is_application_not_technology():
+    base = decode(
+        {"kind": "capacitor", "subtype": "film", "spec": {"capacitance": "1 uF"}}
+    )
+    content = present_capacitor(replace(base, subtype="crossover"))
+    assert content.component_classification == "Film"
+    assert content.capacitor_identity.application is capacitor_application_t.CROSSOVER
+
+
+def test_variable_range_keeps_test_frequency_attached():
+    content = present_capacitor(
+        decode(
+            {
+                "kind": "capacitor",
+                "subtype": "trimmer",
+                "spec": {
+                    "minimum_capacitance": "2 pF",
+                    "maximum_capacitance": "20 pF",
+                    "test_frequency": "1 MHz",
+                },
+            }
+        )
+    )
+    assert content.specification_lines == ("C = 2 pF\u201320 pF @ 1 MHz",)
+
+
+def test_integrated_circuit_remains_text_first_without_phase_five_work():
     content = present_integrated_circuit(
         decode(
             {
@@ -120,11 +251,10 @@ def test_integrated_circuit_presentation_is_text_first():
             }
         )
     )
-    assert content.title == "U1"
     assert content.specification_lines == (
-        ("Function", "quad gate"),
-        ("Family", "HC"),
-        ("Channel count", "4"),
+        "Function = quad gate",
+        "Family = HC",
+        "Channels = 4",
     )
     assert content.symbol.symbol_id == "no_symbol"
 
@@ -137,8 +267,174 @@ def test_package_annotations_are_prepared_without_raw_data():
                 "subtype": "fixed",
                 "package": {"id": "TO-220-AB"},
                 "pinout": {"3": "out", "1": "in"},
-                "spec": {"resistance": "1 kΩ"},
+                "spec": {"resistance": "1000 ohm"},
             }
         )
     )
     assert content.package_annotation.terminal_labels == (("1", "in"), ("3", "out"))
+
+
+def test_every_shipped_label_presents_with_at_most_six_nonblank_lines():
+    seen = {}
+    for path in Path("config").glob("*.json"):
+        job = decode_schema_v1(json.loads(path.read_text(encoding="utf-8")))
+        for label in job.labels:
+            if label is None:
+                continue
+            content = present_label(label)
+            seen.setdefault(
+                (label.kind, label.subtype),
+                (
+                    content.title,
+                    content.component_classification,
+                    content.badges,
+                    content.printable_package_designation,
+                    content.specification_lines,
+                ),
+            )
+            assert len(content.specification_lines) <= 6
+            assert all(line.strip() for line in content.specification_lines)
+    assert seen == {
+        ("capacitor", "ceramic"): (
+            "RC5300",
+            "Ceramic",
+            ("C0G",),
+            "CAP-DISC",
+            (
+                "C = 1 pF \u00b10.25 pF",
+                "V_R = 50 V",
+                "T_op = -55 \u00b0C\u2013125 \u00b0C",
+            ),
+        ),
+        ("capacitor", "monolithic"): (
+            "RC5480",
+            "Monolithic Ceramic",
+            ("X7R",),
+            "CAP-BEAD",
+            (
+                "C = 10 nF \u00b110 %",
+                "V_R = 50 V",
+                "T_op = -55 \u00b0C\u2013125 \u00b0C",
+            ),
+        ),
+        ("diode", "fast_recovery"): (
+            "UF4003",
+            "Fast-Recovery Diode",
+            (),
+            "DO-204-AL",
+            ("V_R = 200 V", "I_F = 1 A", "T_rr = 50 ns"),
+        ),
+        ("diode", "led"): (
+            "ZD0152",
+            "LED",
+            (),
+            "5MM ROUND T/H",
+            (
+                "I_F = 20 mA",
+                "V_F = 1.7 V",
+                "I_V = 1200 mcd",
+                "\u03bb = 660 nm",
+                "\u03b8 = 15 \u00b0",
+            ),
+        ),
+        ("diode", "photodiode"): (
+            "BPW34",
+            "Photodiode",
+            (),
+            "TO-206-AA",
+            ("V_R = 60 V",),
+        ),
+        ("diode", "rectifier"): (
+            "1N4004",
+            "Rectifier Diode",
+            (),
+            "DO-204-AL",
+            ("V_R = 400 V", "I_F = 1 A"),
+        ),
+        ("diode", "schottky"): (
+            "1N5711",
+            "Schottky Diode",
+            (),
+            "DO-204-AH",
+            ("V_R = 70 V", "I_F = 15 mA"),
+        ),
+        ("diode", "signal"): (
+            "1N4148",
+            "Signal Diode",
+            (),
+            "DO-213-AB",
+            ("V_R = 100 V", "I_F = 150 mA", "T_rr = 4 ns"),
+        ),
+        ("diode", "standard"): (
+            "BAV99",
+            "Diode",
+            (),
+            "SOT-23",
+            ("V_R = 70 V", "I_F = 200 mA"),
+        ),
+        ("diode", "tvs"): ("SMBJ58CA", "TVS Diode", (), "DO-214-AA", ("V_R = 58 V",)),
+        ("diode", "varactor"): (
+            "BB112",
+            "Varactor Diode",
+            (),
+            "DO-204-AH",
+            ("V_R = 30 V",),
+        ),
+        ("diode", "zener"): (
+            "1N4728",
+            "Zener Diode",
+            (),
+            "DO-204-AL",
+            ("V_Z = 3.3 V", "P_D = 1 W"),
+        ),
+        ("resistor", "fixed"): (
+            "10 \u03a9",
+            "Fixed Resistor",
+            (),
+            None,
+            ("R = 10 \u03a9",),
+        ),
+        ("transistor", "bjt"): (
+            "BC547",
+            "BJT",
+            (),
+            "TO-92",
+            (
+                "V_CEO = 45 V",
+                "I_CM = 100 mA",
+                "P_D = 500 mW",
+                "h_FE = 110\u2013800",
+                "f_T = 300 MHz",
+            ),
+        ),
+        ("transistor", "darlington"): (
+            "BD681",
+            "Darlington Transistor",
+            (),
+            "TO-225-AA",
+            ("V_CEO = 100 V", "I_C = 4 A", "I_CM = 5 A", "P_D = 40 W", "h_FE = 750"),
+        ),
+        ("transistor", "igbt"): ("IRG4PC50U", "IGBT", (), "TO-247", ("V_CES = 600 V",)),
+        ("transistor", "jfet"): ("J113", "JFET", (), "TO-92", ()),
+        ("transistor", "mosfet"): (
+            "IRLZ44N",
+            "MOSFET",
+            (),
+            "TO-220-AB",
+            ("V_DS = 55 V", "I_D = 47 A"),
+        ),
+        ("transistor", "scr"): (
+            "C106D",
+            "SCR",
+            (),
+            "TO-220-AB",
+            ("V_DRM = 400 V", "I_T = 4 A"),
+        ),
+        ("transistor", "triac"): (
+            "BT136-600E",
+            "TRIAC",
+            (),
+            "TO-220-AB",
+            ("V_DRM = 600 V", "I_T = 4 A"),
+        ),
+    }

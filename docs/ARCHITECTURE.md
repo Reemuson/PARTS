@@ -1,559 +1,343 @@
 # PARTS v0.2 Architecture
 
-Status: target architecture, revised 31 July 2026
+Status: active refactor architecture
 
-Baseline: `feat-capacitors` at `a17d9ec7d13328c63fd9f17b32e00deae36c3c1e`
+Revised: 2 August 2026
 
-This architecture stabilises the current application. It does not replace working drawing code without tests.
+Implementation baseline: `feat-capacitors` at `5dcab97`
+
+Architecture evidence: `.docs/package-rendering-architecture-audit.md`
+
+This document defines the implementation boundaries for the v0.2 internal rewrite.
+`SPEC.md` is the behavioural contract and `TODO.md` is the ordered work plan.
 
 ## 1. Architecture goals
 
-- Keep the command-line workflow small.
-- Support a future web or Qt interface through one application core.
-- Validate all input before PDF creation.
-- Keep raw JSON at the configuration boundary.
-- Use immutable typed data after decoding.
-- Separate component meaning from package geometry.
-- Separate content decisions from drawing code.
-- Make package geometry and symbol selection explicit.
-- Make visual changes testable.
+- Validate the complete JSON job before output creation.
+- Keep raw input at the configuration boundary.
+- Preserve component meaning in immutable typed models.
+- Make presenters authoritative for final visible text.
+- Complete measurement, layout, composition, and bounds checks during preflight.
+- Make package and symbol composition pure and independently testable.
+- Give PDF replay a complete immutable device-space plan.
+- Publish completed output atomically.
+- Permit new package definitions and composers without replay or presentation changes.
+
+Legacy rendering is a visual, text, and geometry reference. Its internal interfaces
+are not compatibility contracts.
 
 ## 2. Runtime flow
 
 ```mermaid
 flowchart TD
-    INPUT["JSON job"] --> DECODE["Schema validation and decoding"]
-    DECODE --> MODEL["Typed job model"]
-    MODEL --> RESOLVE["Package, pinout, and symbol resolution"]
-    RESOLVE --> PRESENT["Content presentation"]
-    PRESENT --> PLAN["Layout preflight and fitting"]
-    PLAN --> RENDER["PDF rendering"]
-    RENDER --> PUBLISH["Atomic output publish"]
+    INPUT["JSON job"] --> DECODE["Typed decoding and semantic validation"]
+    DECODE --> RESOLVE["Package, topology, pinout, and symbol resolution"]
+    RESOLVE --> PRESENT["Presentation with final visible text"]
+    PRESENT --> PREFLIGHT["Measurement, layout, and pure composition"]
+    PREFLIGHT --> PLAN["Immutable device-space render plan"]
+    PLAN --> REPLAY["Replay-only PDF renderer"]
+    REPLAY --> PUBLISH["Atomic publish"]
 ```
 
-The decoder rejects invalid structure and values.
+Each arrow carries immutable typed data after decoding. No later layer reconstructs
+legacy strings or generic dictionaries.
 
-The resolver converts references into typed immutable objects.
-
-The presenter chooses visible content.
-
-The planner measures all content before rendering starts.
-
-The renderer consumes only the completed render plan.
+Preflight completes before PARTS creates a temporary PDF. A planning failure never
+falls back to the legacy renderer.
 
 ## 3. Dependency direction
 
-Dependencies shall point towards stable models and pure helpers.
+Dependencies point from orchestration and policy towards narrow immutable records
+and pure functions.
 
-| Layer | May depend on | Shall not depend on |
+| Layer | May depend on | Must not depend on |
 |---|---|---|
-| CLI | application service, errors | drawers, raw registries |
-| Application service | decoder, resolver, presenter, planner, renderer, output | CLI argument parsing |
-| Configuration | JSON Schema, decoders, domain models | ReportLab, drawers |
-| Domain model | Python standard library | configuration, ReportLab |
-| Resolution | domain model, package catalogue, symbol catalogue | CLI, ReportLab canvas |
-| Presentation | typed components, resolved references | raw JSON, CLI |
-| Planning | presented content, layouts, font metrics | raw JSON, CLI |
-| Rendering | render plan, drawing helpers | raw JSON, component validation |
-| Packages | package models, geometry, drawing helpers | component specifications |
-| Symbols | symbol models, geometry, drawing helpers | packages, component specifications |
+| CLI | application service, typed errors | canvas, composers, legacy renderers |
+| Application service | decoding, resolution, presentation, preflight, replay, publish | CLI parsing details |
+| Configuration | schema, decoders, domain models | presentation, planning, ReportLab canvas |
+| Domain models | standard library, narrow shared value types | raw JSON, ReportLab, drawing code |
+| Resolution | domain models, package and symbol catalogues | presentation, planning, canvas |
+| Presentation | immutable component and resolved identity models | raw JSON, measurement, coordinates, canvas |
+| Planning | presented content, layouts, metric interface, composers, immutable drawing types | raw JSON, CLI, canvas |
+| Package composers | typed definition, geometry, topology, appearance, annotation, immutable bounds and primitives | component specifications, catalogues, canvas |
+| Symbol composers | typed symbol parameters, immutable bounds and primitives | packages, component models, canvas |
+| Replay | completed plan, geometry, styles, primitives, ReportLab canvas | configuration, presenters, catalogues, components, semantic selectors |
+| Publishing | filesystem and completed PDF callback/result | component meaning, layout policy |
 
-The model layer shall not format display text.
+The replay layer maps the closed primitive union to ReportLab operations. It does
+not look up a component, package, symbol, composer, font size, or fallback.
 
-The renderer shall not make schema or subtype decisions.
+## 4. Configuration and semantic boundary
 
-## 4. Configuration boundary
+`schema/parts-job-v1.schema.json` defines the machine-readable job shape.
 
-`schema/parts-job-v1.schema.json` defines the machine-readable shape.
+The configuration boundary performs these operations:
 
-`SPEC.md` defines behaviour and semantic rules.
+1. Read UTF-8 JSON.
+2. Validate the root and selected kind schema.
+3. Decode exact immutable component records.
+4. Parse electrical quantities once.
+5. Decode a package reference using its definition-specific typed fields.
+6. Validate semantic selectors and pinout values.
 
-The configuration layer performs these steps:
+Unknown fields fail. Raw mappings do not pass beyond decoding. Package parameters
+are never stored in a generic dictionary.
 
-1. Read UTF-8 text.
-2. Parse one JSON value.
-3. Validate the root schema.
-4. Select the kind-specific schema branch.
-5. Validate package fields against the selected package ID.
-6. Apply semantic checks.
-7. Decode immutable domain objects.
+Resolution materialises package definitions, terminal topology, pin assignments,
+and explicit symbol choices. It does not select a legacy drawer or canvas callback.
 
-Semantic checks include finite values, recognised units, subtype selectors, and pinout rules.
+## 5. Presentation boundary
 
-Errors shall use stable paths such as `labels[4].package.lead_pitch_mm`.
+One presenter owns the display policy for each component kind. A presenter returns
+the exact title, optional secondary text, zero to six ordered specification lines,
+and prepared illustration requests, appearance, and annotations.
 
-The decoder should collect independent errors when practical.
+Presenters do not measure, fit, allocate rectangles, or draw. They do not depend on
+JSON key order or schema field order.
 
-The decoder shall not return a partial job.
+Presentation returns immutable semantic content: title, component classification,
+badges or prepared secondary content, ordered compact specification lines, printable
+package designation, symbol request, and typed package appearance/annotations.
+Stored catalogue data can remain searchable without being visible. Each family owns
+an explicit field policy; presenters do not enumerate generic specification maps.
 
-Raw dictionaries shall not pass beyond this boundary.
+Capacitor identity is resolved before presentation into independent function,
+technology, construction, dielectric, polarisation, safety-class, and application
+axes. Package form remains in the resolved package. Multilayer ceramic display names
+can use typed package evidence but never part-number or legacy-subtype guessing.
 
-## 5. Domain model
+The resistor presenter consumes separate typed four-band and five-band calculation
+results. Band calculation, SMD code calculation, resistor-body composition, and the
+combined resistor label layout remain separate functions.
 
-All domain models shall use frozen dataclasses or equivalent immutable types.
+Axial lead-extension and lead-width ratios are visual exaggeration settings in the
+axial visual profile. Physical axial geometry contains only sourced body dimensions;
+no visual-only ratio is stored as physical package data.
 
-All optional state shall have an explicit type and initial value.
+## 6. Planning and primitive plans
 
-The component model shall use a discriminated union keyed by `kind`.
+Planning uses immutable finite device-space geometry. Rectangles have positive
+dimensions. Colours, strokes, fills, and text styles are immutable.
+
+The closed primitive union contains:
+
+- lines and polylines
+- rectangles and rounded rectangles
+- circles and ellipses
+- paths with lines, curves, arcs, and explicit closure
+- bounded linear gradients with ordered colour stops
+- final measured text runs
+- explicit clip groups where a composition requires them
+
+Text primitives contain final text, font name, font size, baseline origin, and
+preflight-computed bounds. Replay does not parse markup or call font metrics.
+
+Package, symbol, and resistor illustration plans contain only final primitives.
+Label plans contain their physical cell, clipping rectangle, final label primitives,
+and completed illustration plans. Page plans contain final page dimensions and label
+plans. The job plan contains pages, a title, and deterministic unique warnings.
+
+Plan construction validates that:
+
+- every primitive remains inside its planned clip
+- stroke width is included in primitive bounds
+- every clip remains inside its label cell
+- every label cell remains inside its page
+- page, cell, clip, and primitive geometry is finite and positive where required
+
+## 7. Font metric boundary
+
+Preflight depends on a small font metric interface with text-width and glyph-support
+operations. The ReportLab metric adapter can query registered font data, but it does
+not create or draw on a canvas.
+
+Text fitting is deterministic and bounded by explicit initial size, minimum size,
+and decrement. Required text that does not fit is a preflight error.
+
+## 8. Replay renderer
+
+The replay renderer accepts one completed job plan.
+
+For each page it applies the planned page size. For each label it:
+
+1. Saves canvas state.
+2. Applies the planned label clip.
+3. Replays final label and illustration primitives in plan order.
+4. Restores canvas state in a `finally` boundary.
+
+It then ends the page. Replay performs no formatting, measurement, fitting,
+resolution, semantic routing, composer selection, inference, or fallback.
+
+Only `src/drawing/replay.py` in the new architecture imports the ReportLab canvas.
+Legacy files can continue to use canvas objects until cutover, but new planning,
+package, symbol, resistor, and presentation modules cannot depend on them.
+
+## 9. Package subsystem
+
+The package subsystem separates four concerns:
+
+1. Catalogue identity and lookup.
+2. Immutable typed definitions and topology.
+3. Pure family composition.
+4. Final drawing primitives and focused placement helpers.
+
+A drawable definition owns:
+
+- stable package ID
+- printable designation
+- narrow geometry record type, standard/default constraints, and refinement policy
+- explicit terminal topology
+- composer ID
+- physical defaults and provenance
+
+References are distinct immutable typed records. They contain one selected canonical
+or alias ID and only refinements declared by the selected definition. Resolution
+combines a definition, its defaults, and a validated reference into a complete
+immutable instance containing effective geometry, construction material, body colour,
+finish, topology, and
+composer ID. Catalogue definitions are never mutated.
+
+Aliases form a separate lookup index. An alias returns the identical canonical
+definition object before refinements are applied. It owns no geometry, topology,
+appearance, drawing behaviour, or refinement policy.
+
+Topology-changing, geometry-family-changing, and identity-changing variants are
+definitions, not aliases. Standard, parametric, manufacturer-specific, and custom
+definitions each expose only their declared typed refinement fields. Named standards
+can permit constrained dimensions, material, finish, or construction options without
+changing package identity, topology, geometry family, or composer. `CAP-DISC` and
+`CAP-BEAD` are canonical parametric families whose complete instances combine
+declared typed dimensions with definition defaults.
+
+The legacy axial values `glass`, `blue`, and `metallic` are boundary spellings, not
+one material enum. Resolution maps them to explicit construction material, body
+colour, and finish fields. In particular, blue does not assert a material.
+
+The `TO-243-AA` definition follows the Vishay TO-243/SOT-89 package drawing and
+the Nexperia SOT-89 datasheet: its physical topology is terminals `1`, `2`, and
+`3`, with no independent fourth tab terminal. Component electrical assignments
+remain a separate pinout concern and can be absent without weakening that topology.
+
+Text-only catalogue records are separate from drawable definitions. A text-only
+result is explicit and produces a stable warning; a failed drawing is never silently
+omitted.
+
+### 9.1 Composer boundary
+
+A package composer receives one complete resolved package instance, typed appearance,
+typed annotation, and one immutable rectangle. It returns a package primitive plan.
+
+Composers do not receive raw JSON, unresolved defaults or drawing inputs, full
+component models, generic mappings, catalogue lookups, callbacks, or canvas objects.
+They do not measure text or resolve semantics.
+
+Two-terminal SMD resistors, capacitors, and diodes can use one composer when their
+placement algorithm and topology match. Their definitions, geometry, appearance,
+markings, and annotations remain distinct.
+
+Shared code follows three levels: primitives, proven focused placement helpers, and
+honest family composers. Similar appearance alone does not justify a common composer.
+There is no generic scene graph, universal scale, or broad tabbed-package hierarchy.
+
+## 10. Symbol subsystem
+
+Typed semantic resolution selects one explicit symbol ID and narrow typed parameter
+record. The job does not select a symbol or composer.
+
+The immutable symbol catalogue maps supported IDs to composer IDs. Pure symbol
+composers receive typed parameters and one immutable rectangle and return final
+primitives. They do not receive package data, full components, raw strings, generic
+mappings, or canvas objects.
+
+Unknown subtype fallback is prohibited. Transistor polarity, channel, and mode and
+diode directionality survive resolution as typed state. A supported explicit
+no-symbol result is distinct from failed resolution.
+
+## 11. Legacy boundary and migration
+
+`src/render_engine.py`, `src/components`, the existing package registry/drawers, and
+the typed-to-legacy conversion remain the legacy production route until coherent
+component migration gates pass.
+
+The legacy route can be called only by existing production orchestration. New v0.2
+modules must not import it. No new adapter, `SimpleNamespace`, dynamic attribute
+bridge, generic parameter mapping, or string-based bridge is permitted.
+
+The isolated UF4003 proof slice is obsolete because it hard-coded one component,
+package, symbol, and out-of-band engine dispatch. Its useful behaviour remains in
+Git history and the architecture audit; the common plan-and-replay framework replaces
+its parallel types.
+
+At cutover, production uses typed decoding, resolution, presentation, preflight,
+immutable plans, replay, and atomic publish. Only then are superseded component
+renderers, registries, legacy drawers, and the typed-to-legacy conversion removed.
+
+Integrated-circuit rendering is deferred and does not constrain these interfaces.
+
+## 12. Source structure
+
+The v0.2 refactor keeps the current broad source layout:
 
 ```text
-label_t =
-    resistor_label_t
-  | diode_label_t
-  | transistor_label_t
-  | capacitor_label_t
-  | integrated_circuit_label_t
+src/
+  application.py
+  config/
+  core/
+  model/
+  presentation/
+    models.py
+    presenters/
+  planning/
+    geometry.py
+    layout.py
+    models.py
+    preflight.py
+    text_metrics.py
+  drawing/
+    primitives.py
+    replay.py
+    styles.py
+  packages/
+    catalogue.py
+    models.py
+    annotations.py
+    composers/
+    helpers/
+  symbols/
+    catalogue.py
+    models.py
+    composers/
+  resistors/
+    bands.py
+    codes.py
+    illustration.py
 ```
 
-Each label type owns one exact specification type.
+Files are added as their responsibility becomes real. Empty speculative package and
+symbol modules are not placeholders. Package algorithms move under `composers` only
+when migrated. The project does not add `src/parts` or a temporary `v02` namespace.
 
-The model shall not use one large specification object with unrelated optional fields.
+## 13. Output and failure handling
 
-### 5.1 Quantity model
+Preflight finishes before output creation. The output helper creates a temporary
+file beside the destination, asks replay to complete and close it, and atomically
+replaces the final path. It removes the temporary file after failure. A validation,
+planning, replay, or publish failure preserves any existing destination.
 
-A quantity decoder shall parse each supported quantity once.
+Expected errors use the established typed PARTS errors and exit-code contract.
+Successful warnings are deterministic, unique, and ordered by label position.
 
-The internal quantity contains:
+## 14. Verification architecture
 
-- a decimal magnitude
-- a recognised unit
-- an optional display unit
+Unit tests cover immutable geometry and styles, every primitive, primitive bounds,
+font metrics, package catalogue invariants, typed composition, and semantic
+presentation.
 
-The implementation shall not use binary floating point for stored electrical values.
+Replay tests use synthetic completed plans. They cover primitive replay, page and
+cell replay, and save/clip/restore behaviour, including exception restoration.
+Dependency tests keep configuration, presentation, catalogue, component, and legacy
+imports out of replay.
 
-Geometry can use finite floats after explicit unit conversion.
-
-Renderers receive formatted quantity text from presenters.
-
-### 5.2 Pinout model
-
-The decoder shall convert the JSON pinout into immutable terminal assignments.
-
-Each assignment contains a package terminal and a component function.
-
-The resolver shall check assignments against the resolved package terminals.
-
-The component specification shall not contain `pin_config` or `pin_labels`.
-
-## 6. Package subsystem
-
-The package subsystem has four separate parts:
-
-1. Package catalogue.
-2. Package decoder.
-3. Package resolver.
-4. Package drawer registry.
-
-### 6.1 Package catalogue
-
-Each package definition contains:
-
-- canonical package ID
-- explicit aliases
-- package family ID
-- typed defaults
-- permitted input fields
-- declared terminals
-- render support status
-
-Render support uses two states:
-
-- `renderable`
-- `text_only`
-
-An unknown package has no catalogue entry. It is not a third valid state.
-
-Catalogue entries are data and typed callbacks.
-
-Catalogue construction shall reject duplicate IDs and aliases.
-
-Shipped jobs shall use canonical IDs.
-
-### 6.2 Package decoder
-
-The decoder reads `package.id` first.
-
-It then selects the parameter decoder for that package family.
-
-Each family decoder accepts only its declared fields.
-
-Examples include:
-
-- `axial_package_parameters_t`
-- `disc_capacitor_parameters_t`
-- `tabbed_package_parameters_t`
-- `fastener_package_parameters_t`
-
-The decoder shall not retain a generic parameter dictionary.
-
-The decoder shall apply documented defaults once.
-
-The decoder shall not mutate catalogue defaults.
-
-### 6.3 Resolved package
-
-`resolved_package_t` contains:
-
-- canonical package ID
-- printable package ID
-- package family ID
-- typed package parameters
-- declared terminals
-- render support status
-
-It does not contain:
-
-- raw package text
-- `@` qualifiers
-- component subtype
-- electrical specifications
-- pinout assignments
-- ReportLab objects
-
-### 6.4 Package annotations
-
-The presenter builds a separate `package_annotation_t`.
-
-This object can contain:
-
-- terminal labels
-- polarity marks
-- body markings
-- display colours
-
-The annotation contains only prepared drawing data.
-
-The package drawer shall not inspect a component model.
-
-### 6.5 Package drawer interface
-
-Every family drawer uses one interface:
-
-```python
-def draw_package(
-    canvas: Canvas,
-    rect: simple_rect,
-    package: resolved_package_t,
-    annotation: package_annotation_t,
-) -> None:
-    ...
-```
-
-The registry maps one family ID to one drawer.
-
-Registration shall reject duplicate family IDs.
-
-A drawer shall report invalid geometry.
-
-A drawer shall not fail silently.
-
-## 7. Symbol subsystem
-
-The component resolver selects a symbol from typed semantic data.
-
-The user JSON does not contain a symbol ID.
-
-`resolved_symbol_t` contains:
-
-- canonical symbol ID
-- typed symbol parameters
-- render support status
-
-Symbol parameters can contain polarity, channel, mode, or directionality.
-
-One generic MOSFET drawer can consume typed channel and mode parameters.
-
-The registry maps one symbol ID to one drawer.
-
-Every supported semantic combination shall map explicitly.
-
-Unknown data shall not map to a default symbol.
-
-An explicit no-symbol result is valid for text-first kinds.
-
-Every symbol drawer uses one interface:
-
-```python
-def draw_symbol(
-    canvas: Canvas,
-    rect: simple_rect,
-    symbol: resolved_symbol_t,
-) -> None:
-    ...
-```
-
-## 8. Presentation
-
-Each kind has one presenter.
-
-The presenter converts typed component data into `label_content_t`.
-
-`label_content_t` contains:
-
-- title
-- optional secondary text
-- ordered specification lines
-- optional resolved symbol
-- optional resolved package
-- package annotations
-
-Presenters own technical captions and field order.
-
-Presenters do not own physical layout.
-
-Presenters do not draw on a canvas.
-
-Specification models do not provide a `.format()` method.
-
-This rule keeps stored data separate from display policy.
-
-## 9. Layout preflight
-
-Preflight converts presented content into an immutable `render_plan_t`.
-
-The plan contains:
-
-- resolved page layout
-- resolved font
-- one planned entry per label-array position
-- fitted text and font sizes
-- drawing regions
-- resolved drawer references
-- ordered warnings
-
-Preflight performs these checks:
-
-- every package resolves
-- every pinout matches package terminals
-- every semantic combination has an explicit symbol result
-- every drawer exists or has a declared text fallback
-- every required text block fits
-- every required glyph exists
-- every drawing region has positive dimensions
-
-Preflight returns warnings in label order.
-
-Warnings shall be deterministic and unique.
-
-The application shall not create a temporary PDF before preflight succeeds.
-
-## 10. Rendering
-
-`src/render_engine.py` controls pages and label positions.
-
-It shall not contain component-specific validation.
-
-For each planned label, the engine shall:
-
-1. Calculate the physical cell.
-2. Save the canvas state.
-3. Apply the cell clip region.
-4. Draw the planned label.
-5. Restore the canvas state.
-
-Canvas restoration shall also occur after an exception.
-
-### 10.1 Shared label layout
-
-Diode, transistor, capacitor, and integrated-circuit labels share layout primitives.
-
-The shared layout owns:
-
-- content margins
-- title position
-- secondary text position
-- specification line positions
-- divider position
-- symbol region
-- package region
-- text fitting
-
-The resistor label can keep its specialised layout.
-
-Component presenters shall not calculate shared geometry.
-
-### 10.2 Package scale
-
-One constant defines nominal package scale:
-
-```text
-PACKAGE_POINTS_PER_MM = 2.0
-```
-
-The package helper calculates one uniform fit factor.
-
-The fit factor shall not exceed `1.0`.
-
-Individual drawers shall not define another nominal scale.
-
-## 11. Application service
-
-The application service is the public entry point for adapters.
-
-It coordinates decoding, resolution, presentation, planning, rendering, and publishing.
-
-The CLI shall call this service.
-
-A future web or Qt interface shall call the same service or its validation functions.
-
-The application service shall not import CLI argument definitions.
-
-The schema shall remain the interchange format for saved jobs.
-
-A graphical editor can use the schema for forms, completion, and validation.
-
-## 12. Output
-
-The output helper creates the destination parent directory.
-
-It creates a temporary file in the same directory.
-
-The renderer writes and closes the temporary PDF.
-
-The output helper then replaces the final path atomically.
-
-It removes the temporary file after a failure.
-
-An existing final PDF shall remain unchanged after a failure.
-
-## 13. Source structure
-
-The v0.2 work shall keep the current broad source layout.
-
-Large directory moves add risk without fixing behaviour.
-
-```text
-PARTS/
-├── main.py
-├── pyproject.toml
-├── requirements.lock
-├── schema/
-│   └── parts-job-v1.schema.json
-├── assets/
-│   └── fonts/
-├── config/
-├── docs/
-├── src/
-│   ├── application.py
-│   ├── components/
-│   ├── config/
-│   ├── core/
-│   ├── drawing/
-│   ├── layout/
-│   ├── model/
-│   ├── packages/
-│   ├── symbols/
-│   ├── preflight.py
-│   └── render_engine.py
-└── tests/
-    ├── fixtures/
-    ├── golden/
-    ├── integration/
-    └── unit/
-```
-
-The project may adopt a packaged `src/parts` layout after v0.2.
-
-## 14. Prohibited coupling
-
-The refactor shall remove these patterns:
-
-- encoded package parameters in identifiers
-- `SimpleNamespace` bridges
-- `setattr` or generic `getattr` for domain data
-- package and component-specification dictionary merges
-- component models passed into package drawers
-- raw dictionaries passed into presenters or renderers
-- unknown subtype fallbacks
-- silent package-drawer failures
-- global catalogue mutation after application start
-
-Temporary compatibility code can exist during migration.
-
-Compatibility code shall have tests and a removal task.
-
-No compatibility code remains in the v0.2 release.
-
-## 15. Errors and warnings
-
-Expected failures use typed PARTS errors.
-
-| Error type | Exit code | Examples |
-|---|---:|---|
-| Usage | 2 | Missing path or incompatible flags |
-| Configuration | 3 | Invalid JSON, field, subtype, package, or pinout |
-| Input or output | 4 | Read, directory, temporary file, or replace failure |
-| Rendering | 1 | Layout overflow or drawer failure |
-| Internal | 1 | Broken invariant or unexpected exception |
-
-Warnings belong to a successful result.
-
-Warnings shall include the label index and a stable code.
-
-Example:
-
-```text
-W_PACKAGE_TEXT_ONLY labels[8].package: TO-999 has no package drawer
-```
-
-## 16. Test architecture
-
-### 16.1 Unit tests
-
-Unit tests cover pure logic:
-
-- root and kind-specific schema validation
-- quantity parsing
-- package-object decoding
-- alias resolution
-- typed package defaults
-- pinout validation
-- symbol resolution
-- presenter output
-- geometry conversion
-- text measurement and fitting
-- page and cell indexing
-
-### 16.2 Integration tests
-
-Integration tests run the CLI in a temporary directory.
-
-They cover human output, JSON output, exit codes, warnings, and atomic writes.
-
-Migration tests cover each legacy package and subtype form.
-
-### 16.3 Visual tests
-
-Golden tests render small representative jobs.
-
-They rasterise PDFs in one pinned environment.
-
-They compare image dimensions and pixel output.
-
-Each approved visual change shall update only the affected golden files.
-
-### 16.4 Physical calibration
-
-Automated tests cannot prove printer alignment.
-
-Each paper layout requires one printed calibration sheet.
-
-The calibration record shall state printer settings and measured offsets.
-
-## 17. Change strategy
-
-The implementation shall use small changes in this order:
-
-1. Protect current behaviour with tests.
-2. Fix the bundled font and output lifecycle.
-3. Add the schema version 1 envelope and typed models.
-4. Replace package strings with package objects.
-5. Move pin assignments into `pinout`.
-6. Add explicit symbol resolution.
-7. Add presenters and preflight.
-8. Isolate canvas state and fix margins.
-9. Standardise package and symbol drawers.
-10. Complete the disc-capacitor release scope.
-11. Update repository documentation.
-
-Each structural change shall preserve verified output unless the specification requires a visual change.
+Component gates render complete shipped jobs. Raster comparison occurs at coherent
+migration gates. Raster baselines are never regenerated to conceal unexplained
+differences. Printer alignment remains a separate physical calibration task.

@@ -1,0 +1,43 @@
+"""Explicit per-composer visual profiles; no universal package scale."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from decimal import Decimal
+
+
+@dataclass(frozen=True, slots=True)
+class package_visual_profile_t:
+    profile_id: str
+    nominal_points_per_mm: Decimal
+    maximum_fit_scale: Decimal
+    stroke_scale: Decimal = Decimal("1")
+
+    def __post_init__(self) -> None:
+        if not self.profile_id.strip():
+            raise ValueError("visual profile ID must contain text")
+        for name, value in (
+            ("nominal points per millimetre", self.nominal_points_per_mm),
+            ("maximum fit scale", self.maximum_fit_scale),
+            ("stroke scale", self.stroke_scale),
+        ):
+            if not value.is_finite() or value <= 0:
+                raise ValueError(f"{name} must be finite and positive")
+
+
+@dataclass(frozen=True, slots=True)
+class axial_visual_profile_t:
+    physical_fit: package_visual_profile_t
+    lead_extension_body_ratio: Decimal
+    lead_width_body_ratio: Decimal
+
+    def __post_init__(self) -> None:
+        for name, value in (
+            ("axial lead extension ratio", self.lead_extension_body_ratio),
+            ("axial lead width ratio", self.lead_width_body_ratio),
+        ):
+            if not value.is_finite() or value <= 0:
+                raise ValueError(f"{name} must be finite and positive")
+
+
+composer_visual_profile_t = package_visual_profile_t | axial_visual_profile_t

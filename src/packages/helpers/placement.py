@@ -1,0 +1,83 @@
+"""Narrow deterministic placement helpers shared by proven package composers."""
+
+from __future__ import annotations
+
+from math import cos, pi, sin
+
+from src.drawing.primitives import rectangle_t, text_run_t
+from src.drawing.styles import colour_t, fill_t
+from src.packages.annotations import prepared_text_t
+from src.packages.visual_profiles import package_visual_profile_t
+from src.planning.geometry import point_t, rect_t
+
+
+def fit_physical_rect(
+    bounds: rect_t,
+    physical_width_mm: float,
+    physical_height_mm: float,
+    profile: package_visual_profile_t,
+    *,
+    padding: float = 1.0,
+) -> tuple[rect_t, float]:
+    """Uniformly fit one positive physical rectangle and centre it in bounds."""
+    if physical_width_mm <= 0.0 or physical_height_mm <= 0.0:
+        raise ValueError("physical dimensions must be positive")
+    available_width = bounds.width - 2.0 * padding
+    available_height = bounds.height - 2.0 * padding
+    if available_width <= 0.0 or available_height <= 0.0:
+        raise ValueError("bounds are too small for package padding")
+    nominal = float(profile.nominal_points_per_mm)
+    scale = min(
+        nominal * float(profile.maximum_fit_scale),
+        available_width / physical_width_mm,
+        available_height / physical_height_mm,
+    )
+    width = physical_width_mm * scale
+    height = physical_height_mm * scale
+    return (
+        rect_t(
+            bounds.left + (bounds.width - width) / 2.0,
+            bounds.bottom + (bounds.height - height) / 2.0,
+            width,
+            height,
+        ),
+        scale,
+    )
+
+
+def filled_rect(bounds: rect_t, colour: colour_t) -> rectangle_t:
+    """Construct one immutable solid rectangle."""
+    return rectangle_t(bounds, fill=fill_t(colour))
+
+
+def centred_prepared_text(text: prepared_text_t, centre: point_t) -> text_run_t:
+    """Place already-measured text around a supplied centre without measuring it."""
+    bounds = rect_t(
+        centre.x - text.width / 2.0,
+        centre.y - text.height / 2.0,
+        text.width,
+        text.height,
+    )
+    return text_run_t(
+        text.text,
+        point_t(bounds.left, bounds.bottom),
+        bounds,
+        text.style,
+    )
+
+
+def circular_positions(
+    centre: point_t, radius: float, count: int, *, start_degrees: float = -90.0
+) -> tuple[point_t, ...]:
+    """Return deterministic equally spaced terminal centres on one circle."""
+    if radius <= 0.0 or count <= 0:
+        raise ValueError("terminal circle radius and count must be positive")
+    return tuple(
+        point_t(
+            centre.x
+            + radius * cos((start_degrees + 360.0 * index / count) * pi / 180.0),
+            centre.y
+            + radius * sin((start_degrees + 360.0 * index / count) * pi / 180.0),
+        )
+        for index in range(count)
+    )

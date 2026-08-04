@@ -1,13 +1,26 @@
-"""Schema-v1 pinout and symbol resolution."""
-
-from __future__ import annotations
+"""Schema-v1 pinout decoding and typed symbol-resolution boundary."""
 
 from dataclasses import dataclass
-from types import MappingProxyType
-from typing import Any, Mapping
+from typing import Any, Mapping, NoReturn
 
 from src.core.errors import config_error_t
 from src.packages.schema_v1 import resolved_package_v1_t
+from src.symbols.models import (
+    capacitor_function_t,
+    capacitor_polarisation_t,
+    channel_t,
+    directionality_t,
+    fet_mode_t,
+    polarity_t,
+    symbol_result_t,
+)
+from src.symbols.resolution import (
+    resolve_capacitor_symbol,
+    resolve_diode_symbol,
+    resolve_integrated_circuit_symbol,
+    resolve_resistor_symbol,
+    resolve_transistor_symbol,
+)
 
 
 @dataclass(frozen=True)
@@ -16,87 +29,88 @@ class terminal_assignment_t:
     function: str
 
 
-@dataclass(frozen=True)
-class resolved_symbol_t:
-    symbol_id: str
-    parameters: Mapping[str, str]
-    support: str = "renderable"
-
-
-NO_SYMBOL = "no_symbol"
-
-
 def decode_pinout(
-    raw: Mapping[str, Any] | None,
-    package: resolved_package_v1_t | None,
-    *,
-    path: str,
+    raw: Mapping[str, Any] | None, package: resolved_package_v1_t | None, *, path: str
 ) -> tuple[terminal_assignment_t, ...]:
     if raw is None:
         return ()
     if package is None:
         _fail(path, "pinout requires a package")
+    assert package is not None
     assignments: list[terminal_assignment_t] = []
     for terminal, function in sorted(raw.items()):
         if terminal not in package.terminals:
-            _fail(f"{path}.{terminal}", f"unknown terminal for package {package.canonical_id}")
+            _fail(
+                f"{path}.{terminal}",
+                f"unknown terminal for package {package.canonical_id}",
+            )
         if not isinstance(function, str) or not function.strip():
             _fail(f"{path}.{terminal}", "function must be a non-empty string")
         assignments.append(terminal_assignment_t(terminal, function))
     return tuple(assignments)
 
 
-def resolve_symbol(label: Mapping[str, Any], *, path: str) -> resolved_symbol_t:
+def resolve_symbol(label: Mapping[str, Any], *, path: str) -> symbol_result_t:
     if "symbol" in label:
         _fail(f"{path}.symbol", "user-supplied symbol IDs are not accepted")
     kind = label.get("kind")
-    subtype = label.get("subtype")
+    subtype_raw = label.get("subtype")
+    if not isinstance(subtype_raw, str):
+        _fail(f"{path}.subtype", "must be a string")
+    subtype: str = subtype_raw
     spec = label.get("spec", {})
-    if kind == "resistor" and subtype == "fixed":
-        return resolved_symbol_t("resistor.fixed", MappingProxyType({}))
-    if kind == "integrated_circuit":
-        return resolved_symbol_t(NO_SYMBOL, MappingProxyType({}), support="none")
-    if kind == "diode":
-        ids = {
-            "standard": "diode.standard", "rectifier": "diode.rectifier", "signal": "diode.standard",
-            "fast_recovery": "diode.fast_recovery", "zener": "diode.zener", "schottky": "diode.schottky",
-            "led": "diode.led", "photodiode": "diode.photodiode", "tvs": "diode.tvs",
-            "tunnel": "diode.tunnel", "varactor": "diode.varactor",
-        }
-        symbol_id = ids.get(subtype)
-        if symbol_id is None:
-            _fail(f"{path}.subtype", f"unsupported diode symbol combination {subtype!r}")
-        if subtype == "tvs":
-            directionality = spec.get("directionality")
-            if directionality not in {"unidirectional", "bidirectional"}:
-                _fail(f"{path}.spec.directionality", "required and must be explicit")
-            return resolved_symbol_t(symbol_id, MappingProxyType({"directionality": directionality}))
-        return resolved_symbol_t(symbol_id, MappingProxyType({}))
-    if kind == "transistor":
-        if subtype in {"bjt", "darlington"}:
+    try:
+        if kind == "resistor":
+            return resolve_resistor_symbol(subtype)
+        if kind == "integrated_circuit":
+            return resolve_integrated_circuit_symbol()
+        if kind == "diode":
+            direction = spec.get("directionality")
+            return resolve_diode_symbol(
+                subtype, None if direction is None else directionality_t(direction)
+            )
+        if kind == "transistor":
             polarity = spec.get("polarity")
-            if polarity not in {"npn", "pnp"}:
-                _fail(f"{path}.spec.polarity", "required and must be npn or pnp")
-            return resolved_symbol_t(f"transistor.{subtype}", MappingProxyType({"polarity": polarity}))
-        if subtype in {"mosfet", "jfet", "igbt"}:
             channel = spec.get("channel")
-            if channel not in {"n", "p"}:
-                _fail(f"{path}.spec.channel", "required and must be n or p")
-            parameters = {"channel": channel}
-            if subtype == "mosfet":
-                mode = spec.get("mode")
-                if mode not in {"enhancement", "depletion"}:
-                    _fail(f"{path}.spec.mode", "required and must be enhancement or depletion")
-                parameters["mode"] = mode
-            return resolved_symbol_t(f"transistor.{subtype}", MappingProxyType(parameters))
-        if subtype in {"scr", "triac"}:
-            return resolved_symbol_t(f"transistor.{subtype}", MappingProxyType({}))
-        _fail(f"{path}.subtype", f"unsupported transistor symbol combination {subtype!r}")
-    if kind == "capacitor":
-        if subtype in {"standard", "ceramic", "monolithic", "film", "mica", "paper", "electrolytic", "tantalum", "polymer", "supercapacitor", "variable", "trimmer"}:
-            return resolved_symbol_t(f"capacitor.{subtype}", MappingProxyType({}))
+            mode = spec.get("mode")
+            return resolve_transistor_symbol(
+                subtype,
+                polarity=None if polarity is None else polarity_t(polarity),
+                channel=None if channel is None else channel_t(channel),
+                mode=None if mode is None else fet_mode_t(mode),
+                base_count=spec.get("base_count", 1),
+                collector_count=spec.get("collector_count", 1),
+                emitter_count=spec.get("emitter_count", 1),
+                gate_count=spec.get("gate_count", 1),
+            )
+        if kind == "capacitor":
+            fixed = {
+                "standard",
+                "ceramic",
+                "monolithic",
+                "film",
+                "mica",
+                "paper",
+                "electrolytic",
+                "tantalum",
+                "polymer",
+                "supercapacitor",
+            }
+            if subtype not in fixed | {"variable", "trimmer"}:
+                raise ValueError(f"unsupported capacitor symbol semantics: {subtype!r}")
+            function = capacitor_function_t(
+                subtype if subtype in {"variable", "trimmer"} else "fixed"
+            )
+            polarisation = (
+                capacitor_polarisation_t.POLARISED
+                if subtype in {"electrolytic", "tantalum", "polymer", "supercapacitor"}
+                else capacitor_polarisation_t.NON_POLARISED
+            )
+            return resolve_capacitor_symbol(function, polarisation)
+    except (TypeError, ValueError) as error:
+        _fail(path, str(error))
     _fail(f"{path}.kind", f"unsupported symbol combination {kind!r}/{subtype!r}")
 
 
-def _fail(path: str, message: str) -> None:
+def _fail(path: str, message: str) -> NoReturn:
     raise config_error_t("Invalid schema-v1 semantic data", detail=f"{path}: {message}")

@@ -2,6 +2,16 @@ import pytest
 
 from src.config.models import decode_schema_v1
 from src.core.errors import config_error_t
+from src.symbols.models import (
+    approved_no_symbol_t,
+    bjt_symbol_parameters_t,
+    channel_t,
+    directionality_t,
+    fet_mode_t,
+    mosfet_symbol_parameters_t,
+    polarity_t,
+    supported_symbol_request_t,
+)
 
 
 def job(label):
@@ -86,7 +96,7 @@ def test_invalid_pinouts_fail_at_stable_paths(label):
                 "subtype": "ceramic",
                 "spec": {"capacitance": "1 nF"},
             },
-            "capacitor.ceramic",
+            "capacitor.fixed",
         ),
         (
             {"kind": "integrated_circuit", "subtype": "logic", "part_number": "U1"},
@@ -96,8 +106,12 @@ def test_invalid_pinouts_fail_at_stable_paths(label):
 )
 def test_supported_semantic_combinations_have_explicit_results(label, symbol_id):
     symbol = decode_schema_v1(job(label)).labels[0].symbol
-    assert symbol.symbol_id == symbol_id
-    assert symbol.parameters is not None
+    if symbol_id == "no_symbol":
+        assert isinstance(symbol, approved_no_symbol_t)
+        assert symbol.symbol_id == symbol_id
+    else:
+        assert isinstance(symbol, supported_symbol_request_t)
+        assert symbol.symbol_id.value == symbol_id
 
 
 @pytest.mark.parametrize(
@@ -143,6 +157,64 @@ def test_tvs_directionality_is_immutable_symbol_data():
         "spec": {"directionality": "bidirectional"},
     }
     symbol = decode_schema_v1(job(label)).labels[0].symbol
-    assert symbol.parameters["directionality"] == "bidirectional"
-    with pytest.raises(TypeError):
-        symbol.parameters["directionality"] = "unidirectional"
+    assert isinstance(symbol, supported_symbol_request_t)
+    assert symbol.parameters.directionality is directionality_t.BIDIRECTIONAL
+
+
+def test_bjt_terminal_multiplicity_decodes_to_typed_symbol_parameters():
+    label = {
+        "kind": "transistor",
+        "subtype": "bjt",
+        "part_number": "Q1",
+        "spec": {
+            "polarity": "npn",
+            "base_count": 2,
+            "collector_count": 3,
+            "emitter_count": 2,
+        },
+    }
+    symbol = decode_schema_v1(job(label)).labels[0].symbol
+    assert isinstance(symbol, supported_symbol_request_t)
+    assert symbol.parameters == bjt_symbol_parameters_t(
+        polarity_t.NPN,
+        base_count=2,
+        collector_count=3,
+        emitter_count=2,
+    )
+
+
+@pytest.mark.parametrize(
+    "specification",
+    (
+        {"polarity": "npn", "base_count": 0},
+        {"polarity": "npn", "emitter_count": 4},
+        {"channel": "n", "mode": "enhancement", "base_count": 2},
+    ),
+)
+def test_invalid_or_non_bjt_terminal_multiplicity_is_rejected(specification):
+    subtype = "mosfet" if "channel" in specification else "bjt"
+    with pytest.raises(config_error_t):
+        decode_schema_v1(
+            job(
+                {
+                    "kind": "transistor",
+                    "subtype": subtype,
+                    "part_number": "Q1",
+                    "spec": specification,
+                }
+            )
+        )
+
+
+def test_mosfet_gate_multiplicity_decodes_to_typed_symbol_parameters():
+    label = {
+        "kind": "transistor",
+        "subtype": "mosfet",
+        "part_number": "Q1",
+        "spec": {"channel": "p", "mode": "depletion", "gate_count": 3},
+    }
+    symbol = decode_schema_v1(job(label)).labels[0].symbol
+    assert isinstance(symbol, supported_symbol_request_t)
+    assert symbol.parameters == mosfet_symbol_parameters_t(
+        channel_t.P, fet_mode_t.DEPLETION, 3
+    )

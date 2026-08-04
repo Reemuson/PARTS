@@ -543,23 +543,6 @@
         "2": "e",
         "3": "c"
       }
-    },
-    {
-      "kind": "transistor",
-      "part_number": "SS8050",
-      "subtype": "bjt",
-      "package": {
-        "id": "TO-243-AA"
-      },
-      "spec": {
-        "polarity": "npn",
-        "collector_emitter_voltage": "25 V",
-        "continuous_collector_current": "1.5 A",
-        "power_dissipation": "625 mW",
-        "transition_frequency": "100 MHz",
-        "dc_current_gain_min": "120",
-        "dc_current_gain_max": "200"
-      }
     }
   ]
 }

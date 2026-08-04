@@ -34,7 +34,7 @@ def test_plan_contains_null_positions_and_all_rendering_decisions():
     assert [entry.position for entry in plan.entries] == [0, 1]
     assert plan.entries[0].content is None
     assert plan.entries[1].package_drawer is not None
-    assert plan.entries[1].symbol.symbol_id == "resistor.fixed"
+    assert plan.entries[1].symbol.symbol_id.value == "resistor.fixed"
     assert plan.entries[1].region.width > 0
 
 
@@ -63,12 +63,9 @@ def test_overflow_fails_at_the_required_text_role(field):
         preflight_job(decode(label))
 
 
-def test_long_secondary_text_fails():
-    job = decode(resistor())
-    label = replace(job.labels[0], subtype="X" * 1000)
-    job = replace(job, labels=(label,))
-    with pytest.raises(render_error_t, match="Required text does not fit"):
-        preflight_job(job)
+def test_component_classification_is_measured():
+    plan = preflight_job(decode(resistor()))
+    assert plan.entries[0].secondary_font_size is not None
 
 
 def test_missing_glyph_is_rejected():

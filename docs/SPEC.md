@@ -1,938 +1,683 @@
 # PARTS v0.2 Specification
 
-Status: target contract, revised 31 July 2026
+Status: v0.2 refactor contract
 
-Baseline: `feat-capacitors` at `a17d9ec7d13328c63fd9f17b32e00deae36c3c1e`
+Revised: 2 August 2026
 
-This document defines the required behaviour for PARTS v0.2.
+Implementation baseline: `feat-capacitors` at `5dcab97`
 
-The branch supplies the implementation baseline. Existing behaviour is not automatically part of this contract.
+Architecture evidence: `.docs/package-rendering-architecture-audit.md`
+
+This document defines the required behaviour and architecture for PARTS v0.2.
 
 ## 1. Product definition
 
 PARTS creates print-ready labels for electronic parts and workshop hardware.
 
-PARTS v0.2 provides a local command-line interface. A future graphical interface can use the same schema and application core.
-
 PARTS reads one versioned JSON job. It validates the complete job before it creates a PDF.
 
-Each label can show an identifier, selected specifications, a schematic symbol, and a physical package drawing.
+Each label can show an identifier, technical data, a schematic symbol, and one or more physical illustrations.
+
+The command-line interface is the v0.2 user interface. A future graphical interface can use the same application core.
 
 ### 1.1 Goals
 
-- Produce repeatable label sheets from local data.
-- Keep JSON concise, explicit, and suitable for hand editing.
-- Support editor completion through JSON Schema.
-- Reject invalid data before PDF creation.
-- Preserve blank sheet positions.
-- Keep electrical data separate from physical package data.
-- Keep package and symbol extensions typed and testable.
-- Produce consistent output on supported operating systems.
+- Produce repeatable label sheets from concise local data.
+- Reject invalid jobs before PARTS creates or replaces a PDF.
+- Keep electrical meaning separate from package geometry.
+- Keep visible text separate from layout and drawing.
+- Reuse proven geometry without broad or misleading abstractions.
+- Add package and symbol support through typed definitions and composers.
+- Preserve the established useful label design.
 
 ### 1.2 Non-goals
 
-PARTS v0.2 does not provide these functions:
+PARTS v0.2 does not include:
 
-- inventory management
-- BOM or ERP integration
-- datasheet parsing
-- KiCad import
-- network access
+- inventory, BOM, or ERP functions
+- datasheet parsing or network access
 - a graphical interface
-- custom paper layout input
-- folded or two-sided bag labels
-- user branding
-- QR codes
-- schema presets or inheritance
+- custom paper layouts
+- user branding or QR codes
+- a public scene-graph or package-description language
+- integrated-circuit rendering beyond explicit validation of existing data
+- a general CAD representation of electronic packages
 
-## 2. Fixed decisions
+## 2. v0.2 release scope
 
-- The `feat-capacitors` branch is the implementation baseline.
-- Schema version 1 is a deliberate breaking change.
-- Version 1 uses one flat `labels` array.
-- A package is an explicit JSON object.
-- Package IDs do not contain parameters or `@` qualifiers.
-- Package fields describe physical form only.
-- A pinout maps package terminals to component functions.
-- The job does not select a schematic symbol directly.
-- Repository Markdown is the documentation source.
-- The GitHub Wiki is not authoritative.
-- Disc capacitors form the minimum capacitor package scope for v0.2.
+PARTS v0.2 must complete these component kinds:
 
-## 3. Terms
+| Kind | Required v0.2 result |
+|---|---|
+| Resistor | Fixed resistor labels with independent four-band and five-band encodings in one combined label layout |
+| Diode | All shipped diode subtypes and symbols, with new composers for every currently drawable shipped package |
+| Transistor | All shipped transistor selectors and symbols, with new composers for every currently drawable shipped package |
+| Capacitor | All shipped capacitor data and the established disc and bead package drawings |
+
+Integrated circuits are deferred. Existing integrated-circuit data must not constrain the new renderer architecture.
+
+Radial electrolytic, axial capacitor, and two-terminal SMD capacitor drawings are extension targets. They are not v0.2 release blockers.
+
+The v0.2 package system must permit each extension without changes to presenters, label planning, or PDF replay.
+
+## 3. Fixed architecture decisions
+
+- v0.2 can replace internal legacy interfaces.
+- Legacy code is a behaviour and geometry reference. It is not a compatibility API.
+- The new route must not convert typed data back to legacy strings or dictionaries.
+- The legacy production route can remain available until the new route is complete.
+- The new route must never fall back to the legacy route after a planning failure.
+- Presenters produce final visible text.
+- Preflight measures text, allocates regions, and invokes package and symbol composers.
+- Composers return immutable primitives with final coordinates.
+- The PDF renderer only replays the completed render plan.
+- Package reuse uses composition, not a deep inheritance hierarchy.
+- Visual comparison occurs at coherent migration gates, not after each small internal change.
+- A non-identical final raster is acceptable only when the difference is understood and approved.
+
+## 4. Terms
 
 | Term | Meaning |
 |---|---|
 | Job | One JSON input and its output settings |
 | Label entry | One object in the `labels` array |
-| Blank entry | A `null` value that reserves one label cell |
 | Label cell | One physical sticker position |
-| Kind | The schema and presenter for one part category |
-| Subtype | A supported variation within a kind |
-| Package | The physical body, terminals, dimensions, and appearance |
-| Package ID | A canonical package identifier |
-| Package alias | An explicit alternative for one package ID |
-| Pinout | A mapping from package terminals to component functions |
-| Symbol | A schematic symbol selected from validated component data |
-| Presenter | Code that converts a typed label into display content |
-| Render plan | Fully resolved and fitted instructions for one output job |
-| Drawer | Code that draws one package or symbol |
+| Kind | One component category with a schema and presenter |
+| Subtype | One supported semantic variation within a kind |
+| Package ID | The stable canonical identity of one package definition |
+| Printable designation | The package text shown to the user |
+| Package alias | An alternative lookup key for the same package definition |
+| Package definition | Immutable identity, geometry record type and constraints, topology, composer selection, defaults, and refinement policy |
+| Package reference | A selected canonical or alias ID plus only the typed instance refinements declared by its definition |
+| Refinement | A validated instance value permitted by a definition without changing its identity, geometry family, topology, or composer |
+| Resolved package instance | Complete immutable effective geometry, construction material, body colour, finish, topology, and composer selection after defaults and refinements are applied |
+| Parametric package | A canonical family whose references supply required typed dimensions |
+| Geometry record | Typed physical dimensions for one honest composer contract |
+| Terminal topology | Stable terminal identities and conductive body or tab relationships |
+| Appearance | Component-dependent colours and finishes selected before composition |
+| Annotation | Prepared terminal captions, polarity bands, dots, and body markings |
+| Primitive | One immutable device-space drawing instruction |
+| Composer | Pure code that converts typed inputs and one rectangle into final primitives |
+| Presenter | Code that produces the exact visible content for one component |
+| Preflight | Planning that resolves, measures, fits, composes, and validates the complete job |
+| Render plan | The complete immutable input to PDF replay |
+| Replay renderer | Code that draws only the primitives and text already stored in the render plan |
 
-## 4. Job schema
+The new architecture does not use `drawer` as a public term.
 
-PARTS shall read UTF-8 JSON.
+## 5. Job and schema contract
 
-The root value shall be an object.
+PARTS must read UTF-8 JSON.
 
-Unknown fields shall cause a configuration error, except inside `metadata`.
-
-PARTS shall validate the complete job before it creates an output file.
-
-### 4.1 Root fields
+The root value must be an object with these fields:
 
 | Field | Type | Required | Rule |
 |---|---|---:|---|
-| `$schema` | string | no | Points to the supplied schema file |
+| `$schema` | string | no | Points to the supplied schema |
 | `schema_version` | integer | yes | Must equal `1` |
 | `title` | string | yes | Contains non-whitespace text |
 | `layout` | string | yes | Names a supported layout |
-| `options` | object | no | Defaults to an empty object |
+| `options` | object | no | Uses documented rendering options |
 | `metadata` | object | no | Contains arbitrary non-rendered JSON |
 | `labels` | array | yes | Contains at least one non-null entry |
 
-Example:
+Unknown fields must cause a configuration error, except inside `metadata`.
 
-```json
-{
-  "$schema": "../schema/parts-job-v1.schema.json",
-  "schema_version": 1,
-  "title": "Ceramic capacitors",
-  "layout": "AVERY_L7144",
-  "options": {
-    "draw_outlines": false
-  },
-  "metadata": {
-    "owner": "Electronics lab"
-  },
-  "labels": [
-    null,
-    {
-      "kind": "capacitor",
-      "subtype": "ceramic",
-      "part_number": "RC5300",
-      "package": {
-        "id": "CAP-DISC",
-        "lead_pitch_mm": 5.0,
-        "body_diameter_mm": 4.5,
-        "body_colour": "yellow"
-      },
-      "spec": {
-        "capacitance": "1 pF",
-        "rated_voltage": "50 V",
-        "tolerance": "±0.25 pF",
-        "dielectric": "C0G"
-      }
-    }
-  ]
-}
-```
+The `labels` array uses row-major order. A `null` entry reserves one label cell and draws nothing.
 
-### 4.2 Render options
+Every non-null entry must contain a supported `kind`, `subtype`, and exact specification object.
 
-| Field | Type | Required | Default |
-|---|---|---:|---:|
-| `draw_outlines` | boolean | no | `false` |
+Raw dictionaries must not pass beyond configuration decoding.
 
-Strings such as `"false"` are invalid boolean values.
+### 5.1 Package reference
 
-Schema version 1 rejects `draw_both_sides` and `draw_center_line`.
-
-### 4.3 Label order
-
-The `labels` array uses row-major order.
-
-The first entry maps to the top-left label cell.
-
-Each `null` entry consumes one cell and draws nothing.
-
-PARTS shall start a new page after the last cell on a sheet.
-
-## 5. Common label envelope
-
-Every non-null label uses the same outer structure.
-
-Kind-specific schemas define which optional fields become required.
-
-| Field | Type | Required | Purpose |
-|---|---|---:|---|
-| `kind` | string | yes | Selects the component schema and presenter |
-| `subtype` | string | yes | Selects a supported semantic variation |
-| `part_number` | string | conditional | Identifies a specific manufactured part |
-| `package` | object | no | Describes the physical form |
-| `spec` | object | conditional | Contains kind-specific properties |
-| `pinout` | object | no | Maps package terminals to functions |
-| `metadata` | object | no | Stores arbitrary non-rendered data |
-
-Required strings shall contain non-whitespace text.
-
-Optional fields shall be absent when they have no value.
-
-Optional fields shall not use empty strings or `null`.
-
-Only a label-array entry can use `null`.
-
-PARTS shall never convert `null` into display text.
-
-## 6. Package object
-
-The package object contains an ID and optional package-specific fields.
-
-A standard package stays compact:
+A label selects a package by ID:
 
 ```json
 {
   "package": {
-    "id": "TO-220-AB"
+    "id": "DO-204-AL"
   }
 }
 ```
 
-A configurable package adds explicit fields:
+Each definition declares its permitted typed refinements. A named-standard
+definition can permit actual dimensions, material, finish, or construction options
+when they remain within the same package identity, geometry family, physical terminal
+layout, and composer. A parametric family can require instance dimensions:
+
+Legacy axial selector spelling is decoded at the configuration boundary into narrow
+style fields: `glass` selects glass construction, `blue` selects body colour without
+claiming a known material, and `metallic` selects metal construction and metallic
+finish. Composers never receive these legacy selector strings.
 
 ```json
 {
   "package": {
     "id": "CAP-DISC",
     "lead_pitch_mm": 5.0,
-    "body_diameter_mm": 4.5,
-    "body_colour": "yellow"
+    "body_diameter_mm": 4.5
   }
 }
 ```
 
-### 6.1 Package rules
+Package fields sit beside `id`. PARTS does not use an untyped `parameters` dictionary.
+`CAP-DISC` and `CAP-BEAD` are canonical parametric package families.
 
-- `id` is required.
-- Package parameters sit directly beside `id`.
-- A nested `parameters` object is not used.
-- A string package shorthand is invalid.
-- An `@` qualifier is invalid.
-- Unknown package fields cause a configuration error.
-- Each package ID defines its permitted fields and defaults.
-- Geometry uses JSON numbers with units in field names.
-- Geometry values shall be finite and positive.
-- Enumerated fields use documented lowercase values.
-- Shipped jobs and documentation use canonical package IDs.
-- Explicit aliases can resolve to canonical package IDs.
-- The resolver shall not use heuristic matching.
+All geometry values must be finite and positive. Field names must state their units.
 
-User data shall not contain a package family, drawer name, or render status.
+Unknown, misplaced, and undeclared package fields must cause a configuration error.
+Required parametric dimensions must be present. A reference cannot change terminal
+count, topology, composer, geometry family, or canonical identity.
 
-An unknown package ID shall cause a configuration error.
+The job must not select a package composer, symbol, primitive, or appearance profile directly.
 
-A known package without a drawer shall produce a warning.
+### 5.2 Package identity policy
 
-The renderer shall print the canonical package ID when no drawer exists.
+A canonical standard package represents one sourced nominal definition.
 
-### 6.2 Package boundaries
+A manufacturer-specific definition requires a separate ID when its geometry or topology materially changes the result.
 
-The package describes physical geometry and appearance.
+A custom measured package uses an explicit generic or custom ID. It must not claim an unchanged standard identity.
 
-The package does not contain electrical ratings, component subtype, or schematic meaning.
+An alias resolves to the identical canonical definition object before reference
+refinements are applied. It owns no refinements or alternate policy. A reference
+using an alias can supply the refinements permitted by the canonical definition.
 
-The package does not contain a pinout.
+A geometry-changing or topology-changing variant is a package definition, not an alias.
 
-The same package can support unrelated component kinds.
+`TO-243-AA` is the three-lead SOT-89/SC-62 package with physical terminals
+`1`, `2`, and `3`. Its broad heat-transfer feature is construction associated with
+the relevant terminal, not a fourth independent terminal. A missing component
+pinout leaves electrical function captions unknown; it does not change package
+topology or justify a guessed B/C/E assignment.
 
-## 7. Pinout object
+Text-only group headings are catalogue reference records. They are not drawable package definitions.
 
-The pinout maps package terminals to component functions.
+A known text-only record can print its designation without a package illustration when the label contract permits this result.
 
-Example:
+Preflight must emit a stable warning for that explicit text-only result. It must not silently omit a failed drawing.
 
-```json
-{
-  "pinout": {
-    "1": "G",
-    "2": "D",
-    "3": "S",
-    "tab": "D"
-  }
-}
-```
+### 5.3 Pinout
 
-Terminal keys shall match terminals declared by the resolved package.
+A pinout maps package terminals to component functions.
 
-Function values shall contain non-whitespace text.
+Pinout keys must match the resolved package topology.
 
-The package drawer can show prepared terminal labels.
+Package composers can receive prepared terminal captions. They must not inspect component specifications.
 
-The package drawer shall not inspect the component specification.
+## 6. Presentation contract
 
-## 8. Specification objects
+Each kind has one presenter.
 
-Each kind defines an exact specification schema.
+A presenter receives immutable component data and resolved printable package text.
 
-Unknown specification fields shall cause a configuration error.
+A presenter returns:
 
-Field names shall use full technical names where practical.
+- the final title
+- optional secondary text
+- zero to six ordered specification lines
+- prepared appearance and annotations
+- explicit requests for package and symbol illustrations
 
-Examples include `rated_voltage`, `reverse_recovery_time`, and `drain_source_on_resistance`.
+A presenter owns captions, field order, units, combination rules, and omission rules.
 
-Physical geometry uses numeric fields with unit suffixes.
+A presenter must not depend on JSON order or schema field order.
 
-Electrical quantities use readable strings with explicit units.
+A presenter must not measure text, calculate coordinates, or draw.
 
-Examples include `"10 kΩ"`, `"50 V"`, and `"4.7 nF"`.
+Detailed specification lines use compact engineering notation such as `V_R = 40 V`.
 
-The validator shall parse supported quantities once.
+Each specification occupies one line. Missing optional values do not create blank lines.
 
-The typed model shall store a decimal magnitude and a recognised unit.
+More than six required lines must fail during preflight. PARTS must not truncate or silently omit them.
 
-Renderers shall not parse raw quantity strings.
+### 6.1 Detailed label structure
 
-Ranges are valid only for fields that explicitly permit ranges.
+A normal detailed label uses this order:
 
-TVS stand-off and breakdown voltages shall use exact scalar values.
-
-## 9. Supported kinds
-
-PARTS v0.2 supports five kinds:
-
-- `resistor`
-- `diode`
-- `transistor`
-- `capacitor`
-- `integrated_circuit`
-
-### 9.1 Resistor
-
-Schema:
-
-```json
-{
-  "kind": "resistor",
-  "subtype": "fixed",
-  "spec": {
-    "resistance": "10 kΩ",
-    "tolerance": "1 %",
-    "power_rating": "0.25 W"
-  }
-}
-```
-
-The `fixed` subtype is required in v0.2.
-
-`resistance` is required.
-
-`tolerance`, `power_rating`, and `temperature_coefficient` are optional.
-
-`part_number`, `package`, `pinout`, and `metadata` are optional.
-
-The presenter shall derive the title from `resistance` when `part_number` is absent.
-
-### 9.2 Diode
-
-`part_number` is required.
-
-Supported subtypes:
-
-- `standard`
-- `rectifier`
-- `signal`
-- `fast_recovery`
-- `zener`
-- `schottky`
-- `led`
-- `photodiode`
-- `tvs`
-- `tunnel`
-- `varactor`
-
-The `signal` and `fast_recovery` subtypes use the standard diode symbol.
-
-The `tvs` subtype requires `directionality`.
-
-`directionality` accepts `unidirectional` or `bidirectional`.
-
-Permitted specification fields:
-
-| Group | Fields |
-|---|---|
-| Common | `reverse_voltage`, `forward_current`, `forward_voltage` |
-| Fast recovery | `reverse_recovery_time` |
-| Zener | `zener_voltage`, `zener_test_current`, `power_dissipation` |
-| TVS | `stand_off_voltage`, `breakdown_voltage`, `clamp_voltage`, `peak_current`, `peak_power`, `directionality` |
-| LED | `luminous_intensity`, `wavelength`, `viewing_angle`, `lens` |
-| Varactor | `minimum_capacitance`, `maximum_capacitance`, `test_voltage` |
-
-The subtype schema shall reject fields that do not apply.
-
-### 9.3 Transistor
-
-`part_number` is required.
-
-Supported subtypes:
-
-- `bjt`
-- `darlington`
-- `mosfet`
-- `jfet`
-- `igbt`
-- `scr`
-- `triac`
-
-The schema uses explicit selectors instead of compound subtype aliases.
-
-| Subtype | Required selectors |
-|---|---|
-| `bjt` | `polarity`: `npn` or `pnp` |
-| `darlington` | `polarity`: `npn` or `pnp` |
-| `mosfet` | `channel`: `n` or `p`, and `mode`: `enhancement` or `depletion` |
-| `jfet` | `channel`: `n` or `p` |
-| `igbt` | `channel`: `n` or `p` |
-| `scr` | none |
-| `triac` | none |
-
-Selectors belong inside `spec` because they describe electrical behaviour.
-
-Permitted rating fields:
-
-| Group | Fields |
-|---|---|
-| Common | `power_dissipation` |
-| BJT and Darlington | `collector_emitter_voltage`, `continuous_collector_current`, `peak_collector_current`, `dc_current_gain_min`, `dc_current_gain_max`, `transition_frequency`, `base_emitter_on_voltage` |
-| MOSFET | `drain_source_voltage`, `continuous_drain_current`, `peak_drain_current`, `drain_source_on_resistance`, `gate_threshold_voltage`, `gate_charge` |
-| JFET | `zero_gate_drain_current`, `gate_source_cutoff_voltage`, `transconductance` |
-| IGBT | `collector_emitter_voltage`, `continuous_collector_current`, `collector_emitter_saturation_voltage`, `maximum_gate_emitter_voltage`, `switching_energy`, `gate_charge` |
-
-Pin assignments belong in `pinout`.
-
-### 9.4 Capacitor
-
-Supported subtypes:
-
-- `standard`
-- `ceramic`
-- `monolithic`
-- `film`
-- `mica`
-- `paper`
-- `electrolytic`
-- `tantalum`
-- `polymer`
-- `supercapacitor`
-- `variable`
-- `trimmer`
-
-Fixed capacitors require `capacitance`.
-
-Variable and trimmer capacitors require `minimum_capacitance` and `maximum_capacitance`.
-
-Permitted specification fields:
-
-- `capacitance`
-- `rated_voltage`
-- `tolerance`
-- `dielectric`
-- `temperature_range`
-- `esr`
-- `ripple_current`
-- `leakage_current`
-- `minimum_capacitance`
-- `maximum_capacitance`
-- `test_frequency`
-
-`part_number` is optional.
-
-The presenter shall derive the title from capacitance when `part_number` is absent.
-
-The subtype determines the symbol and polarisation.
-
-Schema version 1 does not accept a separate `polarised` field.
-
-### 9.5 Integrated circuit
-
-The `integrated_circuit` kind replaces the legacy `active` kind.
-
-`part_number` is required.
-
-Supported subtypes:
-
-- `logic`
-- `memory`
-- `timer`
-- `amplifier`
-- `regulator`
-- `interface`
-- `processor`
-- `sensor`
-
-Permitted specification fields:
-
-- `function`
-- `family`
-- `supply_voltage`
-- `channel_count`
-
-The v0.2 presenter is text-first.
-
-It can show a package drawing and pinout.
-
-It does not draw a schematic symbol.
-
-This no-symbol result is explicit. It is not an unknown-symbol fallback.
-
-## 10. Legacy migration
-
-Schema version 1 does not support both old and new forms.
-
-Shipped jobs shall migrate once and then use only the new form.
-
-| Legacy form | Schema version 1 form |
-|---|---|
-| `"package": "CAP-DISC@p5@d4.5@yellow"` | `package` object with `id`, `lead_pitch_mm`, `body_diameter_mm`, and `body_colour` |
-| `"package": "TO-220-AB"` | `"package": {"id": "TO-220-AB"}` |
-| `spec.pin_config` | Top-level `pinout` object |
-| `kind: "active"` | `kind: "integrated_circuit"` |
-| `subtype: "nmos_enh"` | `subtype: "mosfet"` with `channel` and `mode` selectors |
-| `subtype: "tvs-bi"` | `subtype: "tvs"` with `directionality: "bidirectional"` |
-| `spec.vr` | `spec.reverse_voltage` |
-| `spec.if` | `spec.forward_current` |
-| `spec.trr` | `spec.reverse_recovery_time` |
-| `spec.view` | `spec.viewing_angle` |
-| `spec.v_ds` | `spec.drain_source_voltage` |
-| `spec.r_ds_on` | `spec.drain_source_on_resistance` |
-| `spec.c` | `spec.capacitance` |
-| `spec.v_rated` | `spec.rated_voltage` |
-| `spec.tol` | `spec.tolerance` |
-| `polarised` | Remove it and use the capacitor subtype |
-
-A migration can change aliases to canonical package IDs.
-
-The v0.2 loader shall reject legacy forms after shipped jobs migrate.
-
-## 11. Future kind extension
-
-The root schema shall not change when PARTS adds a new kind.
-
-Each new kind shall add these items:
-
-1. A discriminated JSON Schema branch.
-2. An immutable typed model.
-3. A presenter.
-4. An explicit symbol rule.
-5. Positive and negative fixtures.
-6. User documentation.
-
-PARTS shall not add a generic catch-all kind.
-
-The following examples show the planned shape. PARTS v0.2 does not accept these kinds.
-
-### 11.1 Inductor
-
-```json
-{
-  "kind": "inductor",
-  "subtype": "fixed",
-  "package": {
-    "id": "IND-TOROID",
-    "outer_diameter_mm": 12.7,
-    "height_mm": 5.0
-  },
-  "spec": {
-    "inductance": "100 µH",
-    "rated_current": "2 A"
-  }
-}
-```
-
-### 11.2 Ferrite
-
-```json
-{
-  "kind": "ferrite",
-  "subtype": "bead",
-  "package": {
-    "id": "FERRITE-BEAD-AXIAL",
-    "body_length_mm": 4.0,
-    "body_diameter_mm": 2.5
-  },
-  "spec": {
-    "impedance": "120 Ω",
-    "test_frequency": "100 MHz"
-  }
-}
-```
-
-### 11.3 Fastener
-
-```json
-{
-  "kind": "fastener",
-  "subtype": "socket_head_cap_screw",
-  "package": {
-    "id": "ISO-4762",
-    "thread_diameter_mm": 3.0,
-    "thread_pitch_mm": 0.5,
-    "length_mm": 12.0
-  },
-  "spec": {
-    "material": "A2 stainless steel",
-    "property_class": "A2-70"
-  }
-}
-```
-
-Fastener subtypes can later include screws, bolts, nuts, washers, and spacers.
-
-## 12. Symbol contract
-
-The user job shall not contain a `symbol` field.
-
-The component resolver shall select one symbol from validated kind, subtype, and selector fields.
-
-Every supported combination shall have an explicit symbol rule.
-
-An unknown combination shall cause a configuration error.
-
-The resolver shall not select a default symbol for unknown data.
-
-Symbol parameters shall be immutable and typed.
-
-A symbol drawer shall receive only a resolved symbol and a drawing rectangle.
-
-## 13. Label composition
-
-The application shall build each label in four stages:
-
-1. Validate and decode the job.
-2. Resolve package, pinout, and symbol data.
-3. Present and fit label content.
-4. Draw the completed render plan.
-
-The presenter shall produce a title, optional secondary text, specification lines, and drawing references.
-
-The layout planner shall own margins, regions, text measurement, and fitting.
-
-Drawers shall not inspect raw JSON or unrelated component fields.
-
-The resistor presenter can use its specialised visual layout.
-
-Diode, transistor, capacitor, and integrated-circuit presenters shall use shared layout primitives.
-
-### 13.1 Detailed label text
-
-A standard detailed label shall show these elements in order; the established
-per-kind tables below override this structure where legacy behaviour is
-specialized or provisional:
-
-1. The part number as the title.
-2. The resolved printable package designation.
-3. A horizontal divider.
+1. Part number or the defined derived title.
+2. Printable package designation.
+3. Horizontal divider.
 4. Zero to six ordered specification lines.
 
-If `part_number` is optional and absent, the kind shall define the derived title.
+The resistor label uses its specialised structure.
 
-Specification lines shall use compact engineering notation:
+### 6.2 Resistor presentation and illustration
 
-`<caption> = <value>`
+The resistor title uses the established compact resistance format.
 
-Examples include `V_R = 40 V`, `I_F = 1 A`, and `R_DS(on) = 35 mΩ`.
+Four-band and five-band encodings are separate typed results.
 
-Captions shall use established symbols and rendered subscripts. They shall not use
-schema field names, expanded descriptions, prose, or unit names.
+The four-band encoder owns two significant digits, a multiplier, and a tolerance.
 
-Each specification shall occupy one line. Lines shall not wrap. Missing optional
-values shall not create blank lines.
+The five-band encoder owns three significant digits, a multiplier, and a tolerance.
 
-Each kind and subtype shall define the exact displayed fields, captions, order,
-combination rules, and omission rules. A presenter shall not depend on JSON or
-dictionary order.
+Both encodings use one shared colour mapping.
 
-No kind shall define more than six specification lines. This limit is a presentation
-rule, not an instruction to truncate an arbitrary list.
+The combined resistor label shows both banded bodies when both representations are valid.
 
-The `AVERY_L7144` layout shall accommodate the title, package designation, divider,
-and six specification lines without overlap. Preflight shall report an error when
-required text cannot fit within the permitted font sizes.
+The combined layout can also show the established three-digit, four-digit, and EIA-96 SMD codes.
 
-### 13.2 Established detailed-label snapshots
+Resistor code calculation, band calculation, body composition, and label layout must remain separate functions.
 
-The following tables describe the known-good pre-refactor implementation. The
-order is the order emitted by the established formatter or renderer. It is not
-derived from schema, JSON, dictionary, or presenter order.
+Future SMD resistor support must use a package definition and the shared two-terminal SMD composer.
 
-#### Resistor (specialized label)
+### 6.3 Diode text
 
-| Element | Established rendering |
-|---|---|
-| Title | `resistor_value_t.format_value()` followed by `Ω`; for example `1k Ω` |
-| Package text | None |
-| Divider | None |
-| Specifications | None; the label instead shows three- and four-digit SMD codes and the EIA-96 code |
+The title is the required part number. The second line is the printable package designation.
 
-The resistor value formatter uses compact engineering notation (`1`, `1k`,
-`4.7k`, and so on). The three- and four-digit codes and EIA-96 code are
-displayed in the established body layout. This specialized layout is not a
-detailed-label line list.
+The established specification order is:
 
-#### Diode
+`V_R`, `I_F`, `V_F`, conditional `T_rr`, `V_Z`, `I_ZT`, `P_D`, `V_BR`, `V_WM`, `V_C`, `I_pk`, `P_pk`, `I_V`, `λ`, `θ`, then a varactor capacitance range.
 
-| Element | Established rendering |
-|---|---|
-| Title | Required part number |
-| Package text | Resolved printable package designation |
-| Divider | Horizontal divider after package text |
-| Specification order | `V_R`, `I_F`, `V_F`, conditional `T_rr`, `V_Z`, `I_ZT`, `P_D`, `V_BR`, `V_WM`, `V_C`, `I_pk`, `P_pk`, `I_V`, `λ`, `θ`, then varactor capacitance range |
+The presenter must preserve the established subtype conditions and omission rules.
 
-Each populated scalar is rendered as `<caption> = <value>`, preserving compact
-engineering units and rendered subscripts. `T_rr` is omitted for Schottky,
-zener, TVS, LED, and varactor subtypes, and retained for other subtypes when
-populated. The varactor range is a combined line: `min–max pF` or
-`min–max pF @ test`.
+The presenter must combine a varactor range into one line.
 
-#### Transistor
+### 6.4 Transistor text
 
-| Subtype group | Exact established specification order |
+The title is the required part number. The second line is the printable package designation.
+
+The established subtype orders are:
+
+| Group | Order |
 |---|---|
 | BJT and Darlington | `V_CEO`, `I_C`, `I_CM`, `P_D`, `h_FE`, `f_T`, `V_BE(on)` |
 | MOSFET | `V_DS`, `I_D`, `I_DM`, `R_DS(on)`, `V_GS(th)`, `Q_G` |
 | JFET | `I_DSS`, `V_GS(off)`, `g_m` |
 | IGBT | `V_CES`, `V_CE(sat)`, `V_GE(max)`, `E_sw`, `Q_G` |
-| SCR and TRIAC | No subtype-specific formatter fields; only populated fields from the same formatter are shown |
+| SCR and TRIAC | Only their explicitly supported populated fields |
 
-The title is the required part number, followed by the resolved printable
-package designation, divider, and populated lines in the applicable row above.
-Selectors and pin configuration are not displayed specification lines.
-The legacy LED formatter accepts `lens` but does not display it.
+Polarity, channel, mode, and pin assignments are semantic selectors. They are not specification lines.
 
-#### Capacitor (provisional)
+### 6.5 Capacitor text
 
-| Element or subtype | Established rendering |
+Capacitor identity uses separate closed axes for function, technology,
+construction, dielectric, polarisation, safety class, and application. Physical
+format belongs only to the resolved package. MLCC and monolithic ceramic share one
+multilayer-ceramic technology; X/Y values are safety classes; crossover is an
+application; polymer does not erase an aluminium or tantalum base technology.
+
+The title is the part number when present, otherwise the capacitance or minimum
+variable capacitance. Classification and optional badges are separate from the zero
+to six specification lines and from printable package designation.
+
+Fixed capacitance uses `C = <value> <tolerance>`. Variable and trimmer capacitance
+uses `C = <minimum>â€“<maximum>`. A test frequency remains attached to the value it
+qualifies. AC/DC voltage qualification and endurance conditions are preserved.
+
+Visible family policies are:
+
+| Family | Classification | Ordered visible fields | Catalogue-only examples |
+|---|---|---|---|
+| Ceramic | Ceramic or package-evidenced MLCC/Monolithic Ceramic; dielectric badge | capacitance, rated voltage, operating temperature, then supported key fields | search aliases, package form |
+| Aluminium electrolytic | Aluminium Electrolytic | capacitance, rated voltage, operating temperature, ESR, ripple current, then endurance or leakage | construction detail not selected for display |
+| Tantalum | Tantalum | capacitance, rated voltage, operating temperature, ESR, leakage current, ripple current | searchable construction metadata |
+| Film | Film; dielectric/construction and safety badges | capacitance, rated voltage, operating temperature, then supported technology fields | crossover application unless approved as secondary content |
+| Mica | Mica | capacitance, rated voltage, operating temperature, then supported key fields | package form |
+| Safety rated | Base technology plus X/Y badge | safety-critical stored ratings before ordinary optional fields | approval data not stored by the current model |
+| Variable/trimmer | Variable or Trimmer | capacitance range first, then rated voltage and supported key fields | package form |
+
+Package evidence may display `MLCC` for multilayer ceramic in an SMD package and
+`Monolithic Ceramic` for a leaded package; otherwise it displays `Multilayer
+Ceramic`. Package form itself never becomes component classification.
+
+Presenters explicitly classify populated fields as required visible, optional
+visible, classification/badge content, or catalogue-only. They never iterate a
+generic mapping to construct a label. Seven required visible lines fail
+deterministically; no presenter truncates.
+
+## 7. Package architecture
+
+The package subsystem has four layers:
+
+| Layer | Responsibility |
 |---|---|
-| Title | Part number; when absent, capacitance or the variable minimum capacitance |
-| Package text | Not drawn by the established capacitor renderer; the package drawing is drawn separately |
-| Secondary text | Capitalized subtype; ceramic, monolithic, and film may add a dielectric knockout tag |
-| Divider | Horizontal divider after the subtype line |
-| Fixed capacitance | `C = <capacitance>` |
-| Variable/trimmer | `C = <minimum>–<maximum>` with optional `@ <test frequency>` |
-| Remaining order | `V_R`, optional dielectric except for ceramic/monolithic, `T_op`, `ESR`, `I_ripple`, `I_leak` |
+| Catalogue | Identity, designation, aliases, definition lookup, and validation |
+| Typed definition | Geometry record type and constraints, topology, composer ID, defaults, and refinement policy |
+| Resolution | Validate a typed reference and produce one complete immutable instance |
+| Composer | Package-specific fitting and construction inside one planned rectangle |
+| Primitives | Final bodies, leads, pads, holes, tabs, bands, markings, and captions |
 
-Tolerance is not a normal specification line. When present, the established
-renderer adds a knockout tolerance tag to the capacitance line. Exact ordering
-for all combinations of dielectric, tolerance, temperature, ESR, ripple, and
-leakage fields remains provisional because the shipped schema-v1 presenter and
-the legacy capacitor formatter describe different field sets.
+### 7.1 Package definition
 
-The schema-v1 presenter is not an authority for this table: it uses expanded
-captions and a different field order from the legacy formatter. Those conflicts
-remain until the renderer migration explicitly replaces the established
-contract.
+The implementation must provide the equivalent of this immutable model:
 
-#### Integrated circuit
+```python
+@dataclass(frozen=True)
+class package_definition_t:
+    package_id: package_id_t
+    printable_designation: str
+    geometry_type: type[package_geometry_t]
+    geometry_defaults: package_geometry_defaults_t
+    topology: terminal_topology_t
+    composer_id: package_composer_id_t
+    physical_defaults: package_physical_defaults_t
+    refinement_policy: package_refinement_policy_t
+```
 
-Integrated-circuit detailed-label text is future v0.2 scope. No established
-contract is selected here.
+Geometry must use a closed union of narrow records.
 
-#### Established conflicts and six-line rule
+`package_reference_t` contains the selected canonical or alias ID and one closed
+typed refinement record permitted by that definition. Resolution combines the
+definition, defaults, and validated refinements without mutating the definition.
+It returns a `resolved_package_instance_t` with complete geometry, material, body colour, finish,
+topology, and composer ID. No unresolved dictionary or default can survive.
 
-The legacy diode and transistor formatters emit every populated field in their
-fixed groups, and the capacitor formatter can also emit more than six lines.
-The legacy renderers draw every returned line. Therefore the normative maximum
-of six is a presentation constraint for the formal v0.2 contract, but is not
-enforced by the pre-refactor implementation. This conflict is recorded rather
-than silently truncating or reordering established output.
+Terminal topology must be explicit. The implementation must not infer it from a family name or terminal count.
 
-## 14. Package drawing
+The catalogue stores a composer ID. It does not store a canvas callback.
 
-Package dimensions shall use millimetres in the package catalogue.
+Catalogue construction must reject duplicate IDs, aliases, and composer registrations.
 
-Drawers shall use one nominal scale:
+### 7.2 Composition levels
+
+The implementation uses three reuse levels:
+
+1. Drawing primitives such as lines, paths, circles, rectangles, and final text runs.
+2. Focused helpers such as lead placement, pad placement, band placement, and terminal-caption placement.
+3. Honest package composers such as axial cylindrical, two-terminal SMD, TO-92, or TO-220.
+
+Code can extract a shared helper after two proven composers use the same algorithm and constraints.
+
+Similar appearance alone does not prove reuse.
+
+The implementation must not create a broad `tabbed_package` composer for dissimilar TO packages.
+
+The implementation must not create one composer per catalogue ID when data is the only difference.
+
+### 7.3 Shared two-terminal SMD construction
+
+Two-terminal SMD resistors, capacitors, and diodes can share one composer when their topology and placement algorithm match.
+
+They do not need to share one package ID.
+
+Each package definition supplies its own geometry and printable designation.
+
+The component kind supplies a typed appearance and annotation:
+
+- resistor: dark body and optional value code
+- ceramic capacitor: tan or brown body
+- diode: moulded body, cathode band, and diode terminal captions
+
+Different lead or termination geometry requires a different definition or composer.
+
+### 7.4 Required composer families
+
+v0.2 must implement composers required by the shipped resistor, diode, transistor, and capacitor jobs.
+
+The minimum proven composer set includes:
+
+- axial cylindrical and its THT termination
+- MELF or two-terminal SMD termination where shipped
+- generic two-terminal SMD body and pads
+- three-terminal SMD packages used by shipped transistors
+- TO-92
+- dedicated TO-204, TO-218, TO-220, TO-225, TO-243, TO-247, and TO-264 composers where shipped
+- one shared round-can underside composer for TO-205 and TO-206
+- round THT LED
+- capacitor disc and capacitor bead
+
+Dedicated composers can share lower-level body or lead helpers.
+
+### 7.5 Composer contract
+
+A package composer is a pure planning function:
+
+```python
+def compose_package(
+    instance: resolved_package_instance_t,
+    appearance: package_appearance_t,
+    annotation: package_annotation_t,
+    bounds: immutable_rect_t,
+) -> package_primitive_plan_t:
+    ...
+```
+
+The composer can apply package-specific visual exaggeration and uniform fitting inside `bounds`.
+
+The composer must return final device-space primitives.
+
+The composer must not receive raw JSON, a full component, ReportLab canvas objects, or generic parameter mappings.
+
+The composer must not measure text or resolve semantics.
+
+## 8. Symbol architecture
+
+The job does not select a symbol directly.
+
+Typed semantic resolution selects one explicit symbol ID and typed parameter record.
+
+The symbol catalogue maps each supported ID to one pure composer.
+
+A symbol composer receives typed parameters and one planned rectangle. It returns final immutable primitives.
+
+The new symbol composers should preserve the proven legacy symbol algorithms.
+
+The symbol route must not use unknown-subtype defaults.
+
+The transistor route must preserve polarity, channel, and mode through planning.
+
+The current typed-to-legacy transistor fallback is a defect. v0.2 must correct it.
+
+Capacitor symbol selection must distinguish standard, polarised, variable, and trimmer forms explicitly.
+
+## 9. Preflight and rendering
+
+The runtime flow is:
 
 ```text
-PACKAGE_POINTS_PER_MM = 2.0
+JSON job
+  -> schema validation and typed decoding
+  -> package, pinout, and symbol resolution
+  -> presentation
+  -> layout preflight and composition
+  -> immutable render plan
+  -> PDF replay
+  -> atomic publish
 ```
 
-A drawer shall reduce the scale uniformly when a package does not fit.
+### 9.1 Preflight responsibilities
 
-A drawer shall not enlarge a package above the nominal scale.
+Preflight must:
 
-The same package data shall produce the same physical drawing scale across labels.
+- resolve every identity and semantic selector
+- validate every package dimension and terminal assignment
+- produce final visible text
+- measure and fit all text
+- allocate label, package, symbol, and illustration rectangles
+- invoke package, symbol, and resistor illustration composers
+- validate primitive bounds
+- return deterministic warnings and errors
 
-The drawer shall use prepared annotations for terminal labels, polarity, markings, and colour.
+Preflight must complete before PARTS creates a temporary PDF.
 
-The drawer shall not receive a complete component or specification object.
+### 9.2 Render plan
 
-## 15. Rendering contract
+The render plan contains:
 
-Each non-null label shall stay inside its physical label cell.
+- page and cell geometry
+- final text, font, size, and baseline data
+- divider geometry
+- clipping rectangles
+- package primitive plans
+- symbol primitive plans
+- specialised resistor illustration primitives
+- deterministic warnings
 
-The renderer shall apply each content margin once.
+The render plan must not contain:
 
-Each label shall use an isolated ReportLab canvas state.
+- raw JSON or source label models
+- unresolved identifiers
+- semantic selectors
+- physical geometry that still needs fitting
+- composer or drawer callbacks
+- unfitted text
+- generic parameter dictionaries
 
-One label shall not change the next label's colour, font, line width, or transform.
+### 9.3 Primitive set
 
-Unknown kinds, subtypes, packages, and symbols shall never use silent visual fallbacks.
+The minimum internal primitive set is:
 
-### 15.1 Text fitting
+- line and polyline
+- rectangle and rounded rectangle
+- circle and ellipse
+- open and closed paths with curves and arcs
+- solid fill and required gradient data
+- final text or markup runs
+- clip groups only when an established visual requires them
 
-PARTS shall measure text before drawing it.
+Primitives use final device-space coordinates and immutable styles.
 
-It shall reduce text size only within the range for that text role.
+### 9.4 Replay renderer
 
-The minimum title size is 6 points.
+The replay renderer saves, clips, and restores canvas state for each label.
 
-The minimum secondary and specification size is 4.5 points.
+It can translate a complete planned cell as a mechanical replay operation.
 
-PARTS shall report an error when required text still does not fit.
+It must not format, measure, fit, resolve, dispatch, infer, or select.
 
-It shall not clip, overlap, or silently omit required text.
+Only the replay layer can use a ReportLab drawing canvas.
 
-### 15.2 Font
+A font metric adapter can use the selected font backend during preflight. It must not draw.
 
-PARTS shall include one Unicode-capable bold font.
+### 9.5 Visual scale
 
-PARTS shall load the font relative to the installed source.
+PARTS does not use one universal `PACKAGE_POINTS_PER_MM` constant.
 
-The font licence shall remain beside the font asset.
+Each composer uses sourced geometry and an explicit visual profile.
 
-The font shall support `Ω`, `µ`, `λ`, `θ`, and `±`.
+The profile can preserve a deliberate miniature-label exaggeration.
 
-### 15.3 Determinism
+Each composer must apply one uniform fit factor to physical geometry unless its tested construction requires a documented exception.
 
-The same job, PARTS version, font, and dependency lock shall produce visually identical output.
+## 10. Target source structure
 
-Default timestamped filenames are not part of visual determinism.
-
-The renderer shall not use network data, locale-specific formatting, or random values.
-
-## 16. Supported layouts
-
-| Layout ID | Paper | Grid | Label size |
-|---|---|---:|---:|
-| `AVERY_5260` | Letter | 3 × 10 | 66.675 × 25.4 mm |
-| `AVERY_L7157` | A4 | 3 × 11 | 64 × 24.3 mm |
-| `AVERY_L7144` | A4 | 5 × 13 | 38.1 × 21.2 mm |
-| `EJ_RANGE_24` | A4 | 3 × 8 | 63.5 × 33.9 mm |
-
-Each layout shall have a geometry test.
-
-Each layout shall also have a 100 percent print-calibration record.
-
-Users shall print without page scaling.
-
-## 17. Command-line contract
-
-Supported invocation:
+The refactor keeps the existing broad `src` layout. It does not add a temporary `v02` namespace.
 
 ```text
-python main.py <job.json> [--output <path>] [--quiet | --json]
-python main.py --config <job.json> [--output <path>] [--quiet | --json]
+src/
+  application.py
+  config/
+  core/
+  model/
+  presentation/
+    models.py
+    presenters/
+  planning/
+    geometry.py
+    layout.py
+    models.py
+    preflight.py
+    text_metrics.py
+  drawing/
+    primitives.py
+    replay.py
+    styles.py
+  packages/
+    catalogue.py
+    models.py
+    annotations.py
+    composers/
+    helpers/
+  symbols/
+    catalogue.py
+    models.py
+    composers/
+  resistors/
+    bands.py
+    codes.py
+    illustration.py
 ```
 
-`--verbose` is not part of the v0.2 interface.
+The implementation can adapt exact filenames when repository evidence supports a smaller structure.
 
-An explicit output path shall end in `.pdf`.
+New modules must follow the dependency direction in this specification.
 
-PARTS shall create missing parent directories.
+The legacy `src/components` and `src/render_slices` directories are not part of the target structure.
 
-Without `--output`, PARTS shall write to `out/<timestamp>_<title>.pdf`.
+Package files should move into `packages/composers` as their algorithms migrate.
 
-PARTS shall write to a temporary file in the destination directory.
+The refactor must not move the whole project into `src/parts` during v0.2.
 
-It shall replace the destination only after a successful render.
+## 11. Cleanup and migration policy
 
-A failed command shall not leave a partial destination file.
+The first implementation stage must remove proven dead or obsolete scaffolding.
 
-### 17.1 Human output
+Deletion requires an import and test check. Git history remains the archive.
 
-Success messages shall use standard output.
+The cleanup candidates include:
 
-Warnings and errors shall use standard error.
+- empty capacitor package modules
+- empty symbol modules
+- the isolated UF4003 typed proof route
+- duplicate or stale architecture notes
+- obsolete drawer registrations after their replacements exist
 
-`--quiet` shall suppress the success message.
+The current production route can remain operational while the new subsystem grows.
 
-`--quiet` shall not suppress warnings or errors.
+No new typed-to-legacy bridge is permitted.
 
-### 17.2 JSON output
+No generic compatibility adapter is permitted.
 
-`--json` shall emit exactly one JSON object.
+The implementation must delete the current typed-to-legacy conversion, old component renderers, old drawer registry, and render slice at cutover.
 
-Successful output:
+## 12. Verification policy
 
-```json
-{
-  "ok": true,
-  "result": {
-    "labels_rendered": 1,
-    "pages_rendered": 1,
-    "output_path": "out/labels.pdf",
-    "warnings": []
-  }
-}
-```
+Use the following verification levels:
 
-Failed output:
+| Level | Required evidence |
+|---|---|
+| Presenter | Exact semantic snapshots for established visible text |
+| Pure helper | Deterministic unit tests for quantities, bands, codes, geometry, and placement |
+| Composer | Representative primitive-plan tests and a small visual gallery |
+| Component kind | Complete shipped-job render and deliberate visual review |
+| Cutover | Full suite, CLI smoke tests, semantic comparison, and full raster comparison |
 
-```json
-{
-  "ok": false,
-  "error": {
-    "exit_code": 3,
-    "message": "Invalid configuration",
-    "detail": "labels[2].package.lead_pitch_mm must be greater than zero"
-  }
-}
-```
+Intermediate changes do not need pixel-identical output.
 
-Argument errors shall also honour `--json`.
+The final output must be pixel-identical or intentionally different with a recorded reason.
 
-### 17.3 Exit codes
+Do not regenerate a baseline to hide an unexplained difference.
 
-| Code | Meaning |
-|---:|---|
-| `0` | Success |
-| `1` | Rendering or internal runtime error |
-| `2` | Command-line usage error |
-| `3` | Configuration error |
-| `4` | Input or output error |
+The raster toolchain must be pinned before final visual approval.
 
-## 18. Documentation contract
+## 13. CLI, output, and layouts
 
-The repository shall contain the authoritative specification and architecture.
+The established schema-version, CLI, atomic output, font, and layout contracts remain in force unless this specification changes them.
 
-The repository shall also contain versioned schema and package references.
+PARTS must support the shipped layouts:
 
-The README shall contain setup, basic use, examples, and documentation links.
+- `AVERY_5260`
+- `AVERY_L7157`
+- `AVERY_L7144`
+- `EJ_RANGE_24`
 
-The Wiki shall direct readers to repository documentation.
+Each label must remain inside its physical cell.
 
-Every shipped example shall pass validation without warnings.
+The `AVERY_L7144` layout must fit a detailed title, package designation, divider, and six specification lines.
 
-Examples shall not claim support for unfinished kinds or package drawers.
+PARTS must preserve an existing destination file after any validation, planning, or rendering failure.
 
-## 19. v0.2 acceptance criteria
+## 14. v0.2 acceptance criteria
 
 PARTS v0.2 is complete when all these statements are true:
 
-- A clean supported environment can render every shipped example.
-- Every shipped example validates without warnings.
-- Invalid jobs do not create or replace a PDF.
-- All five supported kinds have positive validation tests.
-- All rendered kinds have positive rendering tests.
-- Unknown fields, kinds, subtypes, packages, and selectors have negative tests.
-- String packages and `@` qualifiers have migration tests and then fail validation.
-- Multi-page jobs preserve row-major order and blank entries.
-- Package fields resolve into immutable typed data.
-- Pinouts validate against resolved package terminals.
-- Symbol selection uses explicit rules without unknown fallbacks.
-- Package drawers do not receive component specification objects.
-- The bundled font renders every required glyph.
-- Long text fits within policy or produces a clear error.
-- Package drawings use one nominal scale and remain inside their regions.
-- Raster snapshots cover each rendered kind and supported layout.
-- Continuous integration runs unit, integration, and snapshot tests.
-- The README and repository documentation match schema version 1.
-- Each physical sheet layout has a recorded calibration result.
+- Every shipped resistor, diode, transistor, and capacitor job validates and renders through the new route.
+- Resistor four-band and five-band encodings are independent and appear together in the combined label.
+- Diode and transistor symbols use explicit typed selection without fallbacks.
+- Capacitor disc and bead packages use the new package architecture.
+- Every drawable package reference resolves to one complete immutable instance and one registered composer.
+- Aliases resolve to the identical canonical definition before refinements are applied.
+- Refinements never mutate a package definition or change identity, geometry family, topology, or composer.
+- Package topology is explicit and pinouts validate against it.
+- Presenters reproduce the approved compact text contract.
+- Preflight creates complete immutable primitive plans.
+- PDF replay performs no semantic or layout decisions.
+- No generic parameter dictionary or typed-to-legacy conversion remains.
+- No obsolete drawer, component renderer, or render slice remains in production.
+- Unknown and unsupported inputs fail before PARTS creates a PDF.
+- The final visual differences are zero or individually understood and approved.
+- The full test, static-check, CLI, and pinned-raster gates pass.
+- Repository documentation matches the implemented architecture.

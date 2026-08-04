@@ -17,9 +17,9 @@ from src.packages.schema_v1 import resolved_package_v1_t, resolve_schema_package
 from src.config.semantics import (
     decode_pinout,
     resolve_symbol,
-    resolved_symbol_t,
     terminal_assignment_t,
 )
+from src.symbols.models import approved_no_symbol_t, symbol_result_t
 
 
 @dataclass(frozen=True)
@@ -75,7 +75,7 @@ class label_base_t:
     package: resolved_package_v1_t | None = None
     pinout: tuple[terminal_assignment_t, ...] = ()
     metadata: Mapping[str, Any] = MappingProxyType({})
-    symbol: resolved_symbol_t = resolved_symbol_t("unresolved", MappingProxyType({}))
+    symbol: symbol_result_t = approved_no_symbol_t("not resolved")
 
 
 @dataclass(frozen=True)
@@ -103,8 +103,13 @@ class integrated_circuit_label_t(label_base_t):
     spec: integrated_circuit_spec_t = integrated_circuit_spec_t()
 
 
-label_t = (resistor_label_t | diode_label_t | transistor_label_t |
-           capacitor_label_t | integrated_circuit_label_t)
+label_t = (
+    resistor_label_t
+    | diode_label_t
+    | transistor_label_t
+    | capacitor_label_t
+    | integrated_circuit_label_t
+)
 
 
 @dataclass(frozen=True)
@@ -118,21 +123,69 @@ class job_t:
     schema: str | None = None
 
 
-_QUANTITY_RE = re.compile(r"^\s*(?P<sign>[+-]?)(?P<number>(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(?P<unit>[^\s]+)\s*$")
+_QUANTITY_RE = re.compile(
+    r"^\s*(?P<sign>[+-]?)(?P<number>(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(?P<unit>[^\s]+)\s*$"
+)
 _UNITS = {
-    "Ω": ("resistance", "Ω"), "ohm": ("resistance", "Ω"), "kΩ": ("resistance", "kΩ"), "MΩ": ("resistance", "MΩ"),
-    "A": ("current", "A"), "mA": ("current", "mA"), "µA": ("current", "µA"), "uA": ("current", "µA"),
-    "V": ("voltage", "V"), "mV": ("voltage", "mV"), "kV": ("voltage", "kV"),
-    "F": ("capacitance", "F"), "pF": ("capacitance", "pF"), "nF": ("capacitance", "nF"), "µF": ("capacitance", "µF"), "uF": ("capacitance", "µF"), "mF": ("capacitance", "mF"),
-    "W": ("power", "W"), "mW": ("power", "mW"),
-    "s": ("time", "s"), "ms": ("time", "ms"), "µs": ("time", "µs"), "us": ("time", "µs"),
-    "ns": ("time", "ns"), "mcd": ("luminous_intensity", "mcd"),
-    "Hz": ("frequency", "Hz"), "kHz": ("frequency", "kHz"), "MHz": ("frequency", "MHz"), "GHz": ("frequency", "GHz"),
-    "mm": ("length", "mm"), "nm": ("length", "nm"), "°": ("angle", "°"),
-    "%": ("percent", "%"), "°C": ("temperature", "°C"), "C": ("temperature", "°C"),
+    "Ω": ("resistance", "Ω"),
+    "ohm": ("resistance", "Ω"),
+    "kΩ": ("resistance", "kΩ"),
+    "MΩ": ("resistance", "MΩ"),
+    "A": ("current", "A"),
+    "mA": ("current", "mA"),
+    "µA": ("current", "µA"),
+    "uA": ("current", "µA"),
+    "V": ("voltage", "V"),
+    "VAC": ("voltage", "VAC"),
+    "VDC": ("voltage", "VDC"),
+    "mV": ("voltage", "mV"),
+    "kV": ("voltage", "kV"),
+    "F": ("capacitance", "F"),
+    "pF": ("capacitance", "pF"),
+    "nF": ("capacitance", "nF"),
+    "µF": ("capacitance", "µF"),
+    "uF": ("capacitance", "µF"),
+    "mF": ("capacitance", "mF"),
+    "W": ("power", "W"),
+    "mW": ("power", "mW"),
+    "s": ("time", "s"),
+    "ms": ("time", "ms"),
+    "µs": ("time", "µs"),
+    "us": ("time", "µs"),
+    "ns": ("time", "ns"),
+    "mcd": ("luminous_intensity", "mcd"),
+    "Hz": ("frequency", "Hz"),
+    "kHz": ("frequency", "kHz"),
+    "MHz": ("frequency", "MHz"),
+    "GHz": ("frequency", "GHz"),
+    "mm": ("length", "mm"),
+    "nm": ("length", "nm"),
+    "°": ("angle", "°"),
+    "%": ("percent", "%"),
+    "°C": ("temperature", "°C"),
+    "C": ("temperature", "°C"),
 }
-_FIELD_CATEGORY = {"resistance": "resistance", "power_rating": "power", "temperature_coefficient": "temperature", "reverse_recovery_time": "time", "wavelength": "length", "viewing_angle": "angle", "tolerance": "tolerance"}
-_ELECTRICAL = {"resistance", "current", "voltage", "capacitance", "power", "time", "frequency", "length", "angle", "tolerance"}
+_FIELD_CATEGORY = {
+    "resistance": "resistance",
+    "power_rating": "power",
+    "temperature_coefficient": "temperature",
+    "reverse_recovery_time": "time",
+    "wavelength": "length",
+    "viewing_angle": "angle",
+    "tolerance": "tolerance",
+}
+_ELECTRICAL = {
+    "resistance",
+    "current",
+    "voltage",
+    "capacitance",
+    "power",
+    "time",
+    "frequency",
+    "length",
+    "angle",
+    "tolerance",
+}
 
 
 def parse_quantity(
@@ -148,7 +201,9 @@ def parse_quantity(
         value = value.lstrip()[1:].lstrip()
     match = _QUANTITY_RE.fullmatch(value)
     if not match:
-        raise _quantity_error(field, "expected a decimal magnitude followed by a recognised unit")
+        raise _quantity_error(
+            field, "expected a decimal magnitude followed by a recognised unit"
+        )
     try:
         magnitude = Decimal(f"{match['sign']}{match['number']}")
     except InvalidOperation:
@@ -163,19 +218,25 @@ def parse_quantity(
     if magnitude < 0 and category in _ELECTRICAL:
         raise _quantity_error(field, "negative electrical magnitudes are not allowed")
     if magnitude < 0 and category == "temperature" and not allow_negative_temperature:
-        raise _quantity_error(field, "negative values are allowed only in temperature ranges")
+        raise _quantity_error(
+            field, "negative values are allowed only in temperature ranges"
+        )
     field_name = field.rsplit(".", 1)[-1]
     expected = reference_category or _FIELD_CATEGORY.get(field_name)
     if field_name == "tolerance":
         if category not in {"percent", reference_category}:
-            raise _quantity_error(field, "tolerance unit is incompatible with its measured quantity")
+            raise _quantity_error(
+                field, "tolerance unit is incompatible with its measured quantity"
+            )
     elif expected and category != expected:
         raise _quantity_error(field, f"unit category must be {expected}")
     return quantity_t(magnitude, canonical)
 
 
 def _quantity_error(field: str, message: str) -> config_error_t:
-    return config_error_t("Invalid schema-v1 configuration", detail=f"{field}: {message}")
+    return config_error_t(
+        "Invalid schema-v1 configuration", detail=f"{field}: {message}"
+    )
 
 
 def decode_schema_v1(data: Any) -> job_t:
@@ -187,7 +248,15 @@ def decode_schema_v1(data: Any) -> job_t:
             labels.append(None)
         else:
             labels.append(_decode_label(raw, index))
-    return job_t(data["schema_version"], data["title"], data["layout"], tuple(labels), MappingProxyType(dict(data.get("options", {}))), MappingProxyType(dict(data.get("metadata", {}))), data.get("$schema"))
+    return job_t(
+        data["schema_version"],
+        data["title"],
+        data["layout"],
+        tuple(labels),
+        MappingProxyType(dict(data.get("options", {}))),
+        MappingProxyType(dict(data.get("metadata", {}))),
+        data.get("$schema"),
+    )
 
 
 def _validate_semantics(data: Mapping[str, Any]) -> None:
@@ -203,14 +272,33 @@ def _validate_semantics(data: Mapping[str, Any]) -> None:
                 required = {"capacitance"}
             missing = sorted(required - spec.keys())
             if missing:
-                raise config_error_t("Invalid schema-v1 configuration", detail=f"{path}.{missing[0]}: required for subtype {label['subtype']}")
-        if label["kind"] == "diode" and label["subtype"] == "tvs" and "directionality" not in spec:
-            raise config_error_t("Invalid schema-v1 configuration", detail=f"{path}.directionality: required for subtype tvs")
+                raise config_error_t(
+                    "Invalid schema-v1 configuration",
+                    detail=f"{path}.{missing[0]}: required for subtype {label['subtype']}",
+                )
+        if (
+            label["kind"] == "diode"
+            and label["subtype"] == "tvs"
+            and "directionality" not in spec
+        ):
+            raise config_error_t(
+                "Invalid schema-v1 configuration",
+                detail=f"{path}.directionality: required for subtype tvs",
+            )
         if label["kind"] == "transistor":
-            required = {"bjt": {"polarity"}, "darlington": {"polarity"}, "mosfet": {"channel", "mode"}, "jfet": {"channel"}, "igbt": {"channel"}}.get(label["subtype"], set())
+            required = {
+                "bjt": {"polarity"},
+                "darlington": {"polarity"},
+                "mosfet": {"channel", "mode"},
+                "jfet": {"channel"},
+                "igbt": {"channel"},
+            }.get(label["subtype"], set())
             missing = sorted(required - spec.keys())
             if missing:
-                raise config_error_t("Invalid schema-v1 configuration", detail=f"{path}.{missing[0]}: required for subtype {label['subtype']}")
+                raise config_error_t(
+                    "Invalid schema-v1 configuration",
+                    detail=f"{path}.{missing[0]}: required for subtype {label['subtype']}",
+                )
 
 
 def _decode_label(raw: Mapping[str, Any], index: int) -> label_t:
@@ -221,28 +309,72 @@ def _decode_label(raw: Mapping[str, Any], index: int) -> label_t:
         subtype=raw["subtype"],
         part_number=raw.get("part_number"),
         package=package,
-        pinout=decode_pinout(raw.get("pinout"), package, path=f"labels[{index}].pinout"),
+        pinout=decode_pinout(
+            raw.get("pinout"), package, path=f"labels[{index}].pinout"
+        ),
         metadata=MappingProxyType(dict(raw.get("metadata", {}))),
         symbol=resolve_symbol(raw, path=f"labels[{index}]"),
     )
     spec = raw.get("spec", {})
     if kind == "resistor":
-        return resistor_label_t(**common, spec=resistor_spec_t(parse_quantity(spec["resistance"], f"labels[{index}].spec.resistance", reference_category="resistance"), _optional_quantity(spec, "tolerance", index, "resistance"), _optional_quantity(spec, "power_rating", index), _optional_quantity(spec, "temperature_coefficient", index)))
+        return resistor_label_t(
+            **common,
+            spec=resistor_spec_t(
+                parse_quantity(
+                    spec["resistance"],
+                    f"labels[{index}].spec.resistance",
+                    reference_category="resistance",
+                ),
+                _optional_quantity(spec, "tolerance", index, "resistance"),
+                _optional_quantity(spec, "power_rating", index),
+                _optional_quantity(spec, "temperature_coefficient", index),
+            ),
+        )
     values = _decode_spec(spec, index, kind)
-    cls = {"diode": diode_label_t, "transistor": transistor_label_t, "capacitor": capacitor_label_t, "integrated_circuit": integrated_circuit_label_t}[kind]
-    spec_cls = {"diode": diode_spec_t, "transistor": transistor_spec_t, "capacitor": capacitor_spec_t, "integrated_circuit": integrated_circuit_spec_t}[kind]
+    cls = {
+        "diode": diode_label_t,
+        "transistor": transistor_label_t,
+        "capacitor": capacitor_label_t,
+        "integrated_circuit": integrated_circuit_label_t,
+    }[kind]
+    spec_cls = {
+        "diode": diode_spec_t,
+        "transistor": transistor_spec_t,
+        "capacitor": capacitor_spec_t,
+        "integrated_circuit": integrated_circuit_spec_t,
+    }[kind]
     return cls(**common, spec=spec_cls(MappingProxyType(values)))
 
 
-def _optional_quantity(spec: Mapping[str, Any], field: str, index: int, reference: str | None = None) -> quantity_t | None:
-    return parse_quantity(spec[field], f"labels[{index}].spec.{field}", reference_category=reference) if field in spec else None
+def _optional_quantity(
+    spec: Mapping[str, Any], field: str, index: int, reference: str | None = None
+) -> quantity_t | None:
+    return (
+        parse_quantity(
+            spec[field], f"labels[{index}].spec.{field}", reference_category=reference
+        )
+        if field in spec
+        else None
+    )
 
 
 def _decode_spec(spec: Mapping[str, Any], index: int, kind: str) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for field, value in spec.items():
         path = f"labels[{index}].spec.{field}"
-        if isinstance(value, str) and field not in {"polarity", "channel", "mode", "directionality", "lens", "dielectric", "temperature_range", "function", "family", "dc_current_gain_min", "dc_current_gain_max"}:
+        if isinstance(value, str) and field not in {
+            "polarity",
+            "channel",
+            "mode",
+            "directionality",
+            "lens",
+            "dielectric",
+            "temperature_range",
+            "function",
+            "family",
+            "dc_current_gain_min",
+            "dc_current_gain_max",
+        }:
             reference = None
             if field == "tolerance":
                 reference = "capacitance" if kind == "capacitor" else "resistance"
@@ -259,12 +391,24 @@ def _parse_temperature_range(value: str, path: str) -> tuple[quantity_t, quantit
     if len(parts) != 2:
         raise _quantity_error(path, "temperature ranges must use '<min>..<max>'")
     return (
-        parse_quantity(parts[0], path, reference_category="temperature", allow_negative_temperature=True),
-        parse_quantity(parts[1], path, reference_category="temperature", allow_negative_temperature=True),
+        parse_quantity(
+            parts[0],
+            path,
+            reference_category="temperature",
+            allow_negative_temperature=True,
+        ),
+        parse_quantity(
+            parts[1],
+            path,
+            reference_category="temperature",
+            allow_negative_temperature=True,
+        ),
     )
 
 
-def _decode_package(value: Mapping[str, Any] | None, index: int) -> resolved_package_v1_t | None:
+def _decode_package(
+    value: Mapping[str, Any] | None, index: int
+) -> resolved_package_v1_t | None:
     if value is None:
         return None
     return resolve_schema_package(value, path=f"labels[{index}].package").package

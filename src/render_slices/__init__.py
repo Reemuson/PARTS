@@ -1,1 +1,0 @@
-"""Isolated renderer proof slices."""
