@@ -1,0 +1,11 @@
+# Normalise all text to LF in the repository and the working tree.
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.pdf binary
+*.png binary
+*.jpg binary
+*.ttf binary
+*.zip binary

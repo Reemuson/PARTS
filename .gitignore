@@ -8,3 +8,7 @@ AGENTS.md
 
 # Internal working documentation
 .docs/
+
+# Local archives and editor settings
+*.zip
+.vscode/
