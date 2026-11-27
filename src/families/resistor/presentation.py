@@ -11,7 +11,7 @@ from src.presentation.models import (
 
 def present_resistor(label: resistor_label_t) -> label_content_t:
     resistance = _format_resistance(label.spec.resistance)
-    lines = [f"R = {resistance}"]
+    lines = [resistance]
     if label.spec.tolerance is not None:
         lines[0] += f" ±{_format_quantity(label.spec.tolerance)}"
     if label.spec.power_rating is not None:

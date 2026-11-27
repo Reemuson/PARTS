@@ -7,15 +7,6 @@ from enum import Enum
 from src.families.models import quantity_t
 
 
-@dataclass(frozen=True, slots=True)
-class resistor_spec_t:
-    resistance: quantity_t
-    tolerance: quantity_t | None = None
-    power_rating: quantity_t | None = None
-    temperature_coefficient: quantity_t | None = None
-    temperature_range: tuple[quantity_t, quantity_t] | None = None
-
-
 class resistor_colour_t(Enum):
     BLACK = "black"
     BROWN = "brown"
@@ -40,14 +31,14 @@ class unavailable_encoding_t:
 class four_band_encoding_t:
     significant_colours: tuple[resistor_colour_t, resistor_colour_t]
     multiplier_colour: resistor_colour_t
-    tolerance_colour: resistor_colour_t
+    tolerance_colour: resistor_colour_t | None
 
 
 @dataclass(frozen=True, slots=True)
 class five_band_encoding_t:
     significant_colours: tuple[resistor_colour_t, resistor_colour_t, resistor_colour_t]
     multiplier_colour: resistor_colour_t
-    tolerance_colour: resistor_colour_t
+    tolerance_colour: resistor_colour_t | None
 
 
 class smd_code_scheme_t(Enum):
@@ -57,15 +48,51 @@ class smd_code_scheme_t(Enum):
 
 
 @dataclass(frozen=True, slots=True)
+class zero_ohm_encoding_t:
+    """A zero-ohm link: one centred black band and no tolerance band."""
+
+
+@dataclass(frozen=True, slots=True)
 class smd_code_t:
     text: str
-    scheme: smd_code_scheme_t = smd_code_scheme_t.THREE_DIGIT
+    scheme: smd_code_scheme_t
+
+
+@dataclass(frozen=True, slots=True)
+class printed_marking_t:
+    """The code actually printed on one physical part."""
+
+    code: smd_code_t
+
+
+@dataclass(frozen=True, slots=True)
+class unmarked_marking_t:
+    """The physical part carries no value marking."""
+
+
+resistor_marking_t = printed_marking_t | unmarked_marking_t
+band_encoding_t = four_band_encoding_t | five_band_encoding_t | zero_ohm_encoding_t
+
+
+@dataclass(frozen=True, slots=True)
+class resistor_spec_t:
+    """Electrical data plus the optional physical marking.
+
+    ``marking`` is ``None`` when the physical marking is unspecified.
+    """
+
+    resistance: quantity_t
+    tolerance: quantity_t | None = None
+    power_rating: quantity_t | None = None
+    temperature_coefficient: quantity_t | None = None
+    temperature_range: tuple[quantity_t, quantity_t] | None = None
+    marking: resistor_marking_t | None = None
 
 
 @dataclass(frozen=True, slots=True)
 class resistor_encoding_set_t:
     resistance_ohms: Decimal
-    four_band: four_band_encoding_t | unavailable_encoding_t
+    four_band: four_band_encoding_t | zero_ohm_encoding_t | unavailable_encoding_t
     five_band: five_band_encoding_t | unavailable_encoding_t
     smd_three_digit: smd_code_t | unavailable_encoding_t
     smd_four_digit: smd_code_t | unavailable_encoding_t
@@ -74,5 +101,5 @@ class resistor_encoding_set_t:
 
 @dataclass(frozen=True, slots=True)
 class resistor_illustration_content_t:
-    bodies: tuple[four_band_encoding_t | five_band_encoding_t, ...]
+    bodies: tuple[band_encoding_t, ...]
     smd_codes: tuple[smd_code_t, ...]

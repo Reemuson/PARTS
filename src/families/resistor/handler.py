@@ -9,14 +9,15 @@ from src.families.resistor.composer import (
     compose_axial_resistor_illustration,
     compose_melf_resistor_illustration,
     compose_resistor_illustration,
+    compose_smd_code_row,
     compose_smd_resistor_illustration,
     prepared_resistor_illustration_t,
     prepared_smd_code_t,
 )
 from src.families.resistor.encodings import calculate_resistor_encodings
 from src.families.resistor.illustration import build_resistor_illustration_content
+from src.families.resistor.models import printed_marking_t, smd_code_scheme_t
 from src.families.resistor.presentation import present_resistor
-from src.families.resistor.models import smd_code_scheme_t
 from src.packages.annotations import cylindrical_appearance_t
 from src.packages.models import package_material_t, resolved_package_instance_t
 from src.packages.visual_profiles import (
@@ -33,7 +34,6 @@ from src.symbols.models import approved_no_symbol_t, supported_symbol_request_t
 BLACK = colour_t(0.0, 0.0, 0.0)
 SILVER = colour_t(0.75, 0.75, 0.75)
 SMD_MARKING_GREY = colour_t(0.85, 0.85, 0.85)
-UNMARKED_CHIP_PACKAGES = frozenset({"01005", "0201", "0402"})
 BODY_COLOURS = {
     "black": BLACK,
     "blue": colour_t(0.12, 0.25, 0.75),
@@ -41,6 +41,11 @@ BODY_COLOURS = {
     "natural": colour_t(0.95, 0.95, 0.95),
     "tan": colour_t(0.7, 0.5, 0.3),
 }
+CODE_FONT_SIZE = 7.0
+MINIMUM_CODE_FONT_SIZE = 4.5
+CODE_GAP = 2.0
+CODE_ROW_INSET = 4.0
+_OHM_FACTORS = {"Ω": Decimal(1), "kΩ": Decimal(1000), "MΩ": Decimal(1000000)}
 
 
 class resistor_family_handler_t:
@@ -64,17 +69,10 @@ class resistor_family_handler_t:
         _validate_package_compatibility(label.package_instance)
         if label.subtype != "fixed":
             return self._compose_adjustable(label, bounds)
-        prepared, tolerance = _prepare_fixed_illustration(
-            label,
-            font_name,
-            metrics,
+        prepared = _prepare_fixed_illustration(
+            label, font_name, metrics, bounds.width - CODE_ROW_INSET
         )
-        return _compose_fixed_package(
-            prepared,
-            tolerance,
-            label.package_instance,
-            bounds,
-        )
+        return _compose_fixed_package(label, prepared, bounds, font_name, metrics)
 
     @staticmethod
     def _compose_adjustable(
@@ -111,68 +109,112 @@ def _validate_package_compatibility(
         raise ValueError("package is incompatible with resistor-family semantics")
 
 
+def resistance_ohms(label: resistor_label_t) -> Decimal:
+    """Return the label resistance in ohms."""
+    return label.spec.resistance.magnitude * _OHM_FACTORS[label.spec.resistance.unit]
+
+
 def _prepare_fixed_illustration(
     label: resistor_label_t,
     font_name: str,
     metrics: font_metrics_t,
-) -> tuple[prepared_resistor_illustration_t, Decimal]:
-    factors = {"Ω": Decimal(1), "kΩ": Decimal(1000), "MΩ": Decimal(1000000)}
+    available_width: float,
+) -> prepared_resistor_illustration_t:
+    """Calculate reference encodings without assuming a tolerance.
+
+    The reference-code row is fitted to ``available_width`` here, during
+    preflight, so composition receives final text sizes.
+    """
     tolerance = (
-        label.spec.tolerance.magnitude
-        if label.spec.tolerance is not None
-        else Decimal(5)
+        None if label.spec.tolerance is None else label.spec.tolerance.magnitude
     )
-    encodings = calculate_resistor_encodings(
-        label.spec.resistance.magnitude * factors[label.spec.resistance.unit],
-        tolerance,
-    )
+    encodings = calculate_resistor_encodings(resistance_ohms(label), tolerance)
     content = build_resistor_illustration_content(encodings)
-    font_size = 7.0
-    ascent, descent = metrics.ascent_descent(
-        font_name,
-        font_size,
-    )
-
-    style = text_style_t(
-        font_name,
-        font_size,
-        fill_t(BLACK),
-    )
-
+    texts = tuple(code.text for code in content.smd_codes)
+    font_size = _fitted_code_font_size(texts, font_name, metrics, available_width)
     codes = tuple(
-        prepared_smd_code_t(
-            text=code.text,
-            width=metrics.text_width(
-                code.text,
-                font_name,
-                font_size,
-            ),
-            height=ascent - descent,
-            style=style,
-            scheme=code.scheme,
-            baseline_from_bottom=-descent,
-        )
+        _prepared_code(code.text, code.scheme, font_name, font_size, metrics, BLACK)
         for code in content.smd_codes
     )
-    return prepared_resistor_illustration_t(content, codes), tolerance
+    return prepared_resistor_illustration_t(content, codes)
+
+
+def _fitted_code_font_size(
+    texts: tuple[str, ...],
+    font_name: str,
+    metrics: font_metrics_t,
+    available_width: float,
+) -> float:
+    if not texts:
+        return CODE_FONT_SIZE
+    width = sum(metrics.text_width(text, font_name, CODE_FONT_SIZE) for text in texts)
+    gaps = CODE_GAP * (len(texts) - 1)
+    if width + gaps <= available_width:
+        return CODE_FONT_SIZE
+    fitted = CODE_FONT_SIZE * (available_width - gaps) / width
+    if fitted < MINIMUM_CODE_FONT_SIZE:
+        raise ValueError("resistor reference codes do not fit the label")
+    return fitted
+
+
+def _prepared_code(
+    text: str,
+    scheme: smd_code_scheme_t,
+    font_name: str,
+    font_size: float,
+    metrics: font_metrics_t,
+    colour: colour_t,
+) -> prepared_smd_code_t:
+    ascent, descent = metrics.ascent_descent(font_name, font_size)
+    return prepared_smd_code_t(
+        text=text,
+        width=metrics.text_width(text, font_name, font_size),
+        height=ascent - descent,
+        style=text_style_t(font_name, font_size, fill_t(colour)),
+        scheme=scheme,
+        baseline_from_bottom=-descent,
+    )
 
 
 def _compose_fixed_package(
+    label: resistor_label_t,
     prepared: prepared_resistor_illustration_t,
-    tolerance: Decimal,
-    instance: resolved_package_instance_t | None,
     bounds: rect_t,
+    font_name: str,
+    metrics: font_metrics_t,
 ) -> tuple[illustration_plan_t, ...]:
+    instance = label.package_instance
     if instance is None:
         return (compose_resistor_illustration(prepared, bounds),)
+    package_bounds, code_plan = _split_code_row(prepared, bounds)
     composer_id = instance.composer_id.value
     if composer_id == "axial-cylindrical":
-        return (_compose_axial(prepared, instance, bounds),)
-    if composer_id == "melf":
-        return (_compose_melf(prepared, instance, bounds),)
-    if composer_id == "two-terminal-smd":
-        return (_compose_chip(prepared, tolerance, instance, bounds),)
-    raise ValueError("package is incompatible with resistor-family semantics")
+        package = _compose_axial(prepared, instance, package_bounds)
+    elif composer_id == "melf":
+        package = _compose_melf(prepared, instance, package_bounds)
+    elif composer_id == "two-terminal-smd":
+        package = _compose_chip(label, instance, package_bounds, font_name, metrics)
+    else:
+        raise ValueError("package is incompatible with resistor-family semantics")
+    return (package,) if code_plan is None else (package, code_plan)
+
+
+def _split_code_row(
+    prepared: prepared_resistor_illustration_t,
+    bounds: rect_t,
+) -> tuple[rect_t, illustration_plan_t | None]:
+    """Reserve one bottom row for reference codes below a physical package."""
+    if not prepared.codes:
+        return bounds, None
+    row_height = max(item.height for item in prepared.codes) + 2 * CODE_GAP
+    row = rect_t(bounds.left, bounds.bottom, bounds.width, row_height)
+    package = rect_t(
+        bounds.left,
+        bounds.bottom + row_height,
+        bounds.width,
+        bounds.height - row_height,
+    )
+    return package, compose_smd_code_row(prepared.codes, row)
 
 
 def _compose_axial(
@@ -224,14 +266,28 @@ def _compose_melf(
 
 
 def _compose_chip(
-    prepared: prepared_resistor_illustration_t,
-    tolerance: Decimal,
+    label: resistor_label_t,
     instance: resolved_package_instance_t,
     bounds: rect_t,
+    font_name: str,
+    metrics: font_metrics_t,
 ) -> illustration_plan_t:
+    """Draw a chip carrying only its actual printed marking.
+
+    Unmarked and unspecified markings both leave the body blank; calculated
+    codes appear separately as references, never as an invented marking.
+    """
     code = None
-    if instance.definition.package_id.value not in UNMARKED_CHIP_PACKAGES:
-        code = _preferred_smd_code(prepared.codes, tolerance)
+    marking = label.spec.marking
+    if isinstance(marking, printed_marking_t):
+        code = _prepared_code(
+            marking.code.text,
+            marking.code.scheme,
+            font_name,
+            CODE_FONT_SIZE,
+            metrics,
+            SMD_MARKING_GREY,
+        )
     return compose_smd_resistor_illustration(
         code,
         instance,
@@ -244,31 +300,6 @@ def _compose_chip(
         body_colour=BLACK,
         termination_colour=SILVER,
         marking_colour=SMD_MARKING_GREY,
-    )
-
-
-def _preferred_smd_code(
-    codes: tuple[prepared_smd_code_t, ...],
-    tolerance_percent: Decimal,
-) -> prepared_smd_code_t | None:
-    """Choose a deterministic conventional marking for one physical chip."""
-    preferred = (
-        (
-            smd_code_scheme_t.FOUR_DIGIT,
-            smd_code_scheme_t.EIA96,
-            smd_code_scheme_t.THREE_DIGIT,
-        )
-        if tolerance_percent <= Decimal("1")
-        else (
-            smd_code_scheme_t.THREE_DIGIT,
-            smd_code_scheme_t.FOUR_DIGIT,
-            smd_code_scheme_t.EIA96,
-        )
-    )
-    by_scheme = {code.scheme: code for code in codes}
-    return next(
-        (by_scheme[scheme] for scheme in preferred if scheme in by_scheme),
-        None,
     )
 
 

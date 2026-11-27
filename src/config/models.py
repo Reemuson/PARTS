@@ -14,7 +14,14 @@ from typing import Any, Mapping
 from src.families.models import quantity_t
 from src.families.capacitor.models import capacitor_spec_t
 from src.families.diode.models import diode_spec_t
-from src.families.resistor.models import resistor_spec_t
+from src.families.resistor.encodings import decode_smd_code
+from src.families.resistor.models import (
+    printed_marking_t,
+    resistor_marking_t,
+    resistor_spec_t,
+    smd_code_t,
+    unmarked_marking_t,
+)
 from src.families.transistor.models import transistor_spec_t
 
 from src.config.schema_validation import validate_schema_v1
@@ -309,14 +316,15 @@ def _decode_label(raw: Mapping[str, Any], index: int) -> label_t:
     )
     spec = raw.get("spec", {})
     if kind == "resistor":
+        resistance = parse_quantity(
+            spec["resistance"],
+            f"labels[{index}].spec.resistance",
+            reference_category="resistance",
+        )
         return resistor_label_t(
             **common,
             spec=resistor_spec_t(
-                parse_quantity(
-                    spec["resistance"],
-                    f"labels[{index}].spec.resistance",
-                    reference_category="resistance",
-                ),
+                resistance,
                 _optional_quantity(spec, "tolerance", index, "resistance"),
                 _optional_quantity(spec, "power_rating", index),
                 _optional_quantity(spec, "temperature_coefficient", index),
@@ -327,6 +335,12 @@ def _decode_label(raw: Mapping[str, Any], index: int) -> label_t:
                     )
                     if "temperature_range" in spec
                     else None
+                ),
+                _decode_resistor_marking(
+                    spec.get("marking"),
+                    resistance,
+                    common["package_instance"],
+                    f"labels[{index}].spec.marking",
                 ),
             ),
         )
@@ -354,6 +368,40 @@ def _uses_default_axial_diode_pinout(
         and isinstance(package.parameters, axial_package_parameters_t)
         and len(package.terminals) == 2
     )
+
+
+_OHM_FACTORS = {"Ω": Decimal(1), "kΩ": Decimal(1000), "MΩ": Decimal(1000000)}
+
+
+def _decode_resistor_marking(
+    raw: Mapping[str, Any] | None,
+    resistance: quantity_t,
+    package_instance: resolved_package_instance_t | None,
+    path: str,
+) -> resistor_marking_t | None:
+    """Decode an explicit physical marking; ``None`` means unspecified.
+
+    A printed code must be a valid chip-resistor code that decodes to the
+    stated resistance, so a label can never show a contradictory marking.
+    """
+    if raw is None:
+        return None
+    if package_instance is None or package_instance.composer_id.value != (
+        "two-terminal-smd"
+    ):
+        raise _quantity_error(path, "a marking requires an SMD chip package")
+    if raw["kind"] == "unmarked":
+        return unmarked_marking_t()
+    decoded = decode_smd_code(raw["text"])
+    if decoded is None:
+        raise _quantity_error(path, f"{raw['text']!r} is not a resistor code")
+    value, scheme = decoded
+    ohms = resistance.magnitude * _OHM_FACTORS[resistance.unit]
+    if value != ohms:
+        raise _quantity_error(
+            path, f"{raw['text']!r} decodes to {value} Ω, not {ohms} Ω"
+        )
+    return printed_marking_t(smd_code_t(raw["text"].strip().upper(), scheme))
 
 
 def _optional_quantity(

@@ -104,7 +104,7 @@ def test_resistor_prepared_content_is_immutable_and_uses_shared_colours():
 
 def test_complete_shipped_resistor_and_diode_jobs_preflight():
     for filename, label_count in (
-        ("resistors_e12_config.json", 163),
+        ("resistors_e12_config.json", 164),
         ("diodes_config.json", 69),
         ("leds_config.json", 27),
     ):
@@ -198,3 +198,14 @@ def test_preflight_positions_subscript_before_replay():
     assert (base.text, subscript.text, suffix.text) == ("V", "R", " = 200 V")
     assert subscript.style.font_size < base.style.font_size
     assert subscript.origin.y < base.origin.y
+
+
+def test_specification_lines_share_one_font_size():
+    plan = preflight_v02_job(_typed_job("resistors_e12_config.json"))
+    label = plan.pages[0].labels[0]
+    sizes = {
+        run.style.font_size
+        for run in label.primitives
+        if isinstance(run, text_run_t) and run.text in {"10 Ω ±1 %", "P = 0.5 W"}
+    }
+    assert len(sizes) == 1

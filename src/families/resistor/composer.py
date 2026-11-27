@@ -9,11 +9,12 @@ from src.drawing.primitives import (
 )
 from src.drawing.styles import colour_t, fill_t, stroke_t, text_style_t
 from src.families.resistor.models import (
-    five_band_encoding_t,
+    band_encoding_t,
     four_band_encoding_t,
     resistor_colour_t,
     resistor_illustration_content_t,
     smd_code_scheme_t,
+    zero_ohm_encoding_t,
 )
 from src.packages.annotations import (
     axial_appearance_t,
@@ -120,7 +121,7 @@ class prepared_resistor_illustration_t:
 
 @dataclass(frozen=True, slots=True)
 class _resistor_illustration_layout_t:
-    body_rows: tuple[tuple[four_band_encoding_t | five_band_encoding_t, rect_t], ...]
+    body_rows: tuple[tuple[band_encoding_t, rect_t], ...]
     code_primitives: tuple[primitive_t, ...]
 
 
@@ -253,7 +254,7 @@ def _layout_resistor_illustration(
         bounds.height - 2 * margin - (code_height + margin if prepared.codes else 0)
     )
     row_height = body_area_height / max(body_count, 1)
-    body_rows: list[tuple[four_band_encoding_t | five_band_encoding_t, rect_t]] = []
+    body_rows: list[tuple[band_encoding_t, rect_t]] = []
     for index, body in enumerate(prepared.content.bodies):
         cy = bounds.top - margin - row_height * (index + 0.5)
         body_bounds = rect_t(
@@ -263,29 +264,52 @@ def _layout_resistor_illustration(
             row_height * 0.6,
         )
         body_rows.append((body, body_bounds))
-    code_primitives: list[primitive_t] = []
-    if prepared.codes:
-        total = sum(item.width for item in prepared.codes) + margin * (
-            len(prepared.codes) - 1
-        )
-        x = bounds.left + (bounds.width - total) / 2
-        y = bounds.bottom + margin
-        for item in prepared.codes:
-            code_bounds = rect_t(x, y, item.width, item.height)
-            code_primitives.append(
-                text_run_t(item.text, point_t(x, y), code_bounds, item.style)
-            )
-            x += item.width + margin
-    return _resistor_illustration_layout_t(
-        tuple(body_rows),
-        tuple(code_primitives),
+    code_primitives = _code_row_primitives(
+        prepared.codes, bounds.left, bounds.width, bounds.bottom + margin
     )
+    return _resistor_illustration_layout_t(tuple(body_rows), code_primitives)
+
+
+def compose_smd_code_row(
+    codes: tuple[prepared_smd_code_t, ...],
+    bounds: rect_t,
+) -> package_primitive_plan_t:
+    """Centre prepared reference codes on one row inside ``bounds``."""
+    result = package_primitive_plan_t(
+        _code_row_primitives(codes, bounds.left, bounds.width, bounds.bottom + 2.0)
+    )
+    validate_primitive_bounds(result.primitives, bounds)
+    return result
+
+
+def _code_row_primitives(
+    codes: tuple[prepared_smd_code_t, ...],
+    left: float,
+    width: float,
+    bottom: float,
+) -> tuple[primitive_t, ...]:
+    """Place prepared codes left to right, centred, with fixed gaps."""
+    gap = 2.0
+    total = sum(item.width for item in codes) + gap * (len(codes) - 1)
+    x = left + (width - total) / 2
+    primitives: list[primitive_t] = []
+    for item in codes:
+        primitives.append(
+            text_run_t(
+                item.text,
+                point_t(x, bottom + item.baseline_from_bottom),
+                rect_t(x, bottom, item.width, item.height),
+                item.style,
+            )
+        )
+        x += item.width + gap
+    return tuple(primitives)
 
 
 def _body_rows(
-    bodies: tuple[four_band_encoding_t | five_band_encoding_t, ...],
+    bodies: tuple[band_encoding_t, ...],
     bounds: rect_t,
-) -> tuple[tuple[four_band_encoding_t | five_band_encoding_t, rect_t], ...]:
+) -> tuple[tuple[band_encoding_t, rect_t], ...]:
     """Allocate equal physical-package rows without reserving legacy code space."""
     margin = 2.0
     if not bodies:
@@ -308,41 +332,56 @@ def _body_rows(
 
 
 def _body_colour(
-    encoding: four_band_encoding_t | five_band_encoding_t,
+    encoding: band_encoding_t,
 ) -> colour_t:
     """Return the established tan four-band or blue five-band base colour."""
-    if isinstance(encoding, four_band_encoding_t):
+    if isinstance(encoding, (four_band_encoding_t, zero_ohm_encoding_t)):
         return colour_t(0.95, 0.89, 0.58)
     return colour_t(0.47, 0.76, 0.83)
 
 
 def resistor_body_bands(
-    encoding: four_band_encoding_t | five_band_encoding_t,
+    encoding: band_encoding_t,
 ) -> tuple[body_band_t, ...]:
-    """Prepare ordered physical bands without exposing encoding policy to packages."""
-    significant = encoding.significant_colours
-    colours = (*significant, encoding.multiplier_colour, encoding.tolerance_colour)
+    """Prepare ordered physical bands without exposing encoding policy to packages.
+
+    Band positions follow the conventional four- and five-band layouts. An
+    unspecified tolerance leaves its position empty instead of inventing a
+    band, so the significant-digit grouping still reads in the right direction.
+    """
+    if isinstance(encoding, zero_ohm_encoding_t):
+        return (_body_band(0.5, resistor_colour_t.BLACK),)
+    colours = (
+        *encoding.significant_colours,
+        encoding.multiplier_colour,
+        encoding.tolerance_colour,
+    )
     positions = (
         (0.15, 0.30, 0.45, 0.62, 0.84)
         if len(colours) == 5
         else (0.18, 0.36, 0.58, 0.82)
     )
     return tuple(
-        body_band_t(
-            position,
-            BAND_WIDTH_BODY_FRACTION,
-            COLOURS[colour],
-            METALLIC_ROWS.get(colour, ()),
-        )
+        _body_band(position, colour)
         for position, colour in zip(positions, colours, strict=True)
+        if colour is not None
+    )
+
+
+def _body_band(position: float, colour: resistor_colour_t) -> body_band_t:
+    return body_band_t(
+        position,
+        BAND_WIDTH_BODY_FRACTION,
+        COLOURS[colour],
+        METALLIC_ROWS.get(colour, ()),
     )
 
 
 def _banded_appearance(
-    encoding: four_band_encoding_t | five_band_encoding_t,
+    encoding: band_encoding_t,
 ) -> banded_axial_appearance_t:
     bands = resistor_body_bands(encoding)
-    if isinstance(encoding, four_band_encoding_t):
+    if isinstance(encoding, (four_band_encoding_t, zero_ohm_encoding_t)):
         top_colour = FOUR_BAND_BODY_TOP
         bottom_colour = FOUR_BAND_BODY_BOTTOM
     else:

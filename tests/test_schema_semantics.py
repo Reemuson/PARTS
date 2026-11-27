@@ -236,3 +236,53 @@ def test_mosfet_gate_multiplicity_decodes_to_typed_symbol_parameters():
     assert symbol.parameters == mosfet_symbol_parameters_t(
         channel_t.P, fet_mode_t.DEPLETION, 3
     )
+
+
+def _chip_resistor(marking, resistance="10 Ω", package="0603"):
+    spec = {"resistance": resistance, "marking": marking}
+    label = {"kind": "resistor", "subtype": "fixed", "spec": spec}
+    if package is not None:
+        label["package"] = {"id": package}
+    return job(label)
+
+
+def test_resistor_marking_distinguishes_printed_unmarked_and_unspecified():
+    from src.families.resistor.models import (
+        printed_marking_t,
+        smd_code_scheme_t,
+        smd_code_t,
+        unmarked_marking_t,
+    )
+
+    printed = decode_schema_v1(_chip_resistor({"kind": "code", "text": "01x"}))
+    assert printed.labels[0].spec.marking == printed_marking_t(
+        smd_code_t("01X", smd_code_scheme_t.EIA96)
+    )
+    unmarked = decode_schema_v1(_chip_resistor({"kind": "unmarked"}))
+    assert unmarked.labels[0].spec.marking == unmarked_marking_t()
+    unspecified = decode_schema_v1(
+        job(
+            {
+                "kind": "resistor",
+                "subtype": "fixed",
+                "package": {"id": "0603"},
+                "spec": {"resistance": "10 Ω"},
+            }
+        )
+    )
+    assert unspecified.labels[0].spec.marking is None
+
+
+@pytest.mark.parametrize(
+    ("marking", "package", "message"),
+    (
+        ({"kind": "code", "text": "01R"}, "0603", "decodes to"),
+        ({"kind": "code", "text": "ZZZ"}, "0603", "is not a resistor code"),
+        ({"kind": "code", "text": "100"}, None, "requires an SMD chip package"),
+    ),
+)
+def test_contradictory_or_misplaced_resistor_marking_fails(marking, package, message):
+    with pytest.raises(config_error_t) as error:
+        decode_schema_v1(_chip_resistor(marking, package=package))
+    assert error.value.detail.startswith("labels[0].spec.marking: ")
+    assert message in error.value.detail

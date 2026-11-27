@@ -268,7 +268,53 @@ resistor family supplies resolved band colours and arranges the combined four-ba
 and five-band label; package code must not interpret resistance digits,
 multipliers, or tolerances.
 
-Future SMD resistor support must use a package definition and the shared two-terminal SMD composer.
+SMD resistors use a package definition and the shared two-terminal SMD composer.
+
+#### 6.2.1 Encoding rules (WP-01a)
+
+References: IEC 60062:2016 (colour bands, R-notation letter code, E96 code
+Table 6), Vishay "Resistor Marking Codes", Yageo RC-series marking notes.
+
+| Encoding | Rule | Examples |
+|---|---|---|
+| Four-band | two digits, multiplier (silver ×0.01 to white ×10⁹), tolerance | 1 kΩ 5 % brown black red gold |
+| Five-band | three digits, multiplier, tolerance | 1 kΩ 1 % brown black black brown brown |
+| Three-character | ≥10 Ω: two digits + power of ten; <10 Ω: `R` as decimal point | `472`, `100`, `4R7`, `R47` |
+| Four-character | ≥100 Ω: three digits + power of ten; <100 Ω: `R` as decimal point | `4701`, `10R0`, `R470` |
+| EIA-96 | E96 index `01`–`96` + letter Z ×0.001, Y ×0.01, X ×0.1, A ×1, B ×10, C ×100, D ×10³, E ×10⁴, F ×10⁵ | `01X` = 10 Ω, `01B` = 1 kΩ |
+| Zero ohm | one centred black band; codes `000` and `0000`; no EIA-96 code | — |
+
+PARTS emits the primary EIA-96 letters only. The alternatives `R`=Y, `S`=X and
+`H`=B are accepted when a printed marking is decoded.
+
+A code that cannot be represented exactly is unavailable; PARTS never rounds a
+value into a code.
+
+#### 6.2.2 Tolerance
+
+PARTS never assumes a tolerance. Without a stated tolerance, band
+illustrations omit the tolerance band and leave its position empty, so the digit
+grouping still reads in the correct direction. EIA-96 is shown as a reference
+unless a tolerance looser than 1 % is stated.
+
+#### 6.2.3 Reference encodings versus physical marking
+
+Calculated codes are references and appear in a separate row below the
+illustration. They are never drawn on a chip body as though printed there.
+
+`spec.marking` records the actual physical marking:
+
+| Value | Meaning | Chip body |
+|---|---|---|
+| absent | unspecified | blank |
+| `{"kind": "unmarked"}` | the part has no marking | blank |
+| `{"kind": "code", "text": "01X"}` | the printed code | that code |
+
+A marking requires a two-terminal SMD package. A printed code must decode to the
+stated resistance; otherwise decoding fails.
+
+All specification lines on one label use the same font size, the smallest size
+at which every line fits.
 
 ### 6.3 Diode text
 

@@ -108,6 +108,23 @@ def _text_primitives(content, bounds: rect_t, font: str, metrics: font_metrics_t
     if available_height <= 0.0:
         raise ValueError("text bounds are too short for identity hierarchy")
     row_height = available_height / max(len(rows), 1)
+    sizes = [
+        _fitted_row_size(
+            text, uses_markup, role, bounds.width, row_height, font, metrics
+        )
+        for text, uses_markup, role, _ in rows
+    ]
+    # Specification lines share one size so a long line is not visibly
+    # smaller than its neighbours.
+    specification_sizes = [
+        size for size, row in zip(sizes, rows) if row[2] == "specification"
+    ]
+    if specification_sizes:
+        uniform = min(specification_sizes)
+        sizes = [
+            uniform if row[2] == "specification" else size
+            for size, row in zip(sizes, rows)
+        ]
     result: list[primitive_t] = []
     top = bounds.top
     for index, (text, uses_markup, role, colour) in enumerate(rows):
@@ -122,24 +139,7 @@ def _text_primitives(content, bounds: rect_t, font: str, metrics: font_metrics_t
             )
             top -= divider_gap
         segments = parse_text_markup(text) if uses_markup else ()
-        size = (
-            _fit_markup_size(metrics, segments, font, bounds.width, role)
-            if segments
-            else fit_font_size(
-                metrics,
-                text,
-                font,
-                bounds.width,
-                FONT_ROLE_INITIAL_SIZES[role],
-                FONT_ROLE_MINIMUM_SIZES[role],
-            )
-        )
-        # Keep the established diode-style hierarchy while allowing the
-        # contractually valid six-line transistor labels to use their row.
-        # The minimum-size check below still rejects genuinely crowded text.
-        size = min(size, row_height * 0.90)
-        if size < FONT_ROLE_MINIMUM_SIZES[role]:
-            raise ValueError("required text does not fit vertically")
+        size = sizes[index]
         if not segments:
             segments = (text_segment_t(text),)
         for character in "".join(segment.text for segment in segments):
@@ -168,6 +168,36 @@ def _text_primitives(content, bounds: rect_t, font: str, metrics: font_metrics_t
             x += width
         top = bottom
     return result
+
+
+def _fitted_row_size(
+    text: str,
+    uses_markup: bool,
+    role: str,
+    width: float,
+    row_height: float,
+    font: str,
+    metrics: font_metrics_t,
+) -> float:
+    segments = parse_text_markup(text) if uses_markup else ()
+    size = (
+        _fit_markup_size(metrics, segments, font, width, role)
+        if segments
+        else fit_font_size(
+            metrics,
+            text,
+            font,
+            width,
+            FONT_ROLE_INITIAL_SIZES[role],
+            FONT_ROLE_MINIMUM_SIZES[role],
+        )
+    )
+    # Keep the established diode-style hierarchy while allowing the
+    # contractually valid six-line transistor labels to use their row.
+    size = min(size, row_height * 0.90)
+    if size < FONT_ROLE_MINIMUM_SIZES[role]:
+        raise ValueError("required text does not fit vertically")
+    return size
 
 
 def _fit_markup_size(metrics, segments, font: str, width: float, role: str) -> float:
