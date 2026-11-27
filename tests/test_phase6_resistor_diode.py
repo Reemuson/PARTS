@@ -141,14 +141,14 @@ def test_resistor_plan_has_two_independent_bodies_and_all_codes():
 def test_unfinished_kind_rejects_without_a_partial_plan():
     mixed = _typed_job("example_config.json")
     with pytest.raises(
-        ValueError, match=r"labels\[26\]: component kind is not migrated"
+        ValueError, match=r"labels\[33\]: component kind is not migrated"
     ):
         preflight_v02_job(mixed)
     diode_only = job_t(
         mixed.schema_version,
         mixed.title,
         mixed.layout,
-        mixed.labels[:26],
+        mixed.labels[:33],
         mixed.options,
         mixed.metadata,
         mixed.schema,

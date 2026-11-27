@@ -6,7 +6,11 @@ from src.packages.annotations import (
     package_annotation_t,
     package_appearance_t,
 )
-from src.packages.helpers.annotations import append_terminal_captions, package_plan
+from src.packages.helpers.annotations import (
+    append_terminal_captions,
+    caption_row_height,
+    package_plan,
+)
 from src.packages.helpers.placement import filled_rect, fit_physical_rect
 from src.packages.models import (
     resolved_package_instance_t,
@@ -36,8 +40,13 @@ def compose_three_terminal_smd(
             "three-terminal SMD composer received incompatible physical inputs"
         )
     g = instance.geometry
+    # Captions sit beyond the pads: one row below and one above the body.
+    caption = caption_row_height(annotation)
+    package_bounds = rect_t(
+        bounds.left, bounds.bottom + caption, bounds.width, bounds.height - 2 * caption
+    )
     fitted, scale = fit_physical_rect(
-        bounds,
+        package_bounds,
         float(g.body_width_mm),
         float(g.body_height_mm + g.bottom_pad_height_mm + g.top_pad_height_mm),
         visual_profile,
@@ -68,13 +77,15 @@ def compose_three_terminal_smd(
         *(filled_rect(item, appearance.lead_colour) for item in pads),
         filled_rect(body, appearance.body_colour),
     ]
+    offset = caption / 2.0
     append_terminal_captions(
         primitives,
         instance,
         annotation,
-        tuple(
-            point_t(item.left + item.width / 2, item.bottom + item.height / 2)
-            for item in pads
+        (
+            point_t(pads[0].left + pads[0].width / 2, pads[0].bottom - offset),
+            point_t(pads[1].left + pads[1].width / 2, pads[1].bottom - offset),
+            point_t(pads[2].left + pads[2].width / 2, pads[2].top + offset),
         ),
     )
     return package_plan(primitives, bounds)

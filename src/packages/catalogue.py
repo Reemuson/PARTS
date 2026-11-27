@@ -50,10 +50,14 @@ MELF_REFINEMENTS = package_refinement_policy_t(
 PARAMETRIC_REFINEMENTS = package_refinement_policy_t(allow_geometry=True)
 
 
-def _topology(count: int) -> terminal_topology_t:
+def _topology(count: int, *, case_terminal: bool = False) -> terminal_topology_t:
+    """Number terminals from 1; with ``case_terminal`` terminal 1 is the case."""
     return terminal_topology_t(
         tuple(
-            terminal_t(terminal_id_t(str(index)), f"terminal-{index}")
+            terminal_t(
+                terminal_id_t(str(index)),
+                "case" if case_terminal and index == 1 else f"terminal-{index}",
+            )
             for index in range(1, count + 1)
         )
     )
@@ -83,13 +87,14 @@ def _definition(
     body_colour: package_body_colour_t = package_body_colour_t.BLACK,
     finish: package_finish_t = package_finish_t.MATTE,
     provenance: str = "legacy catalogue and package construction",
+    case_terminal: bool = False,
 ) -> package_definition_t:
     return package_definition_t(
         package_id_t(package_id),
         printable_designation_t(package_id),
         geometry_kind,
         geometry,
-        _topology(terminal_count),
+        _topology(terminal_count, case_terminal=case_terminal),
         package_composer_id_t(composer_id),
         _defaults(provenance, material, body_colour, finish),
         policy,
@@ -314,6 +319,7 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
             ),
             3,
             "to204",
+            case_terminal=True,
             material=package_material_t.METAL,
             body_colour=package_body_colour_t.METALLIC,
             finish=package_finish_t.METALLIC,

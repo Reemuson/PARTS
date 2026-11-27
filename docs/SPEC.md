@@ -370,6 +370,25 @@ The established subtype orders are:
 
 Polarity, channel, mode, and pin assignments are semantic selectors. They are not specification lines.
 
+#### 6.4.1 Transistor packages and symbols (WP-01c)
+
+- Transistors are migrated to the typed route. SCR and TRIAC remain
+  unmigrated (WP-02) and fail explicitly.
+- Every transistor package shows its pinout as upper-case pin functions
+  (`E`, `B`, `C`, `G`, `D`, `S`) in terminal order. Captions never overlap.
+- TO-92, TO-126/TO-225, TO-218, TO-247 and TO-264 use one front-view
+  construction: body, any exposed tab and mounting hole, vertical leads, and
+  the lead-caption row. As a visual-profile choice, leads are drawn no longer
+  than the body is tall.
+- TO-204 (TO-3) is drawn as an underside view: metal can, two mounting holes,
+  and two pins 10.92 mm apart (JEDEC). Topology terminal `1` is the case
+  (conductive group `case`, normally the collector). Terminals `2` and `3` are
+  the pins. This preserves the established job pinout convention.
+- SOT-23/SOT-323 captions sit beyond the pads: the top pad above, the bottom
+  pads below.
+- Emitter arrows are 0.32–0.50 of the symbol radius and FET arrows 0.30, so
+  NPN/PNP and N/P-channel symbols remain distinguishable at print size.
+
 ### 6.5 Capacitor text
 
 Capacitor identity uses separate closed axes for function, technology,

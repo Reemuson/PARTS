@@ -1,0 +1,96 @@
+"""WP-01c regression tests: transistor pin captions, TO-204 topology, arrows."""
+
+from math import hypot
+from pathlib import Path
+
+import pytest
+
+from src.config.config_loader import load_job_config
+from src.drawing.primitives import path_t, text_run_t
+from src.families.transistor.handler import TRANSISTOR_FAMILY
+from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
+from src.planning.geometry import rect_t
+from src.planning.text_metrics import reportlab_font_metrics_t
+
+ROOT = Path(__file__).resolve().parents[1]
+METRICS = reportlab_font_metrics_t()
+BOUNDS = rect_t(0.0, 0.0, 40.0, 60.0)
+LABELS = tuple(
+    label
+    for label in load_job_config(
+        str(ROOT / "config" / "transistors_config.json")
+    ).typed_job.labels
+    if label is not None
+)
+
+
+def _plans(label):
+    return TRANSISTOR_FAMILY.compose_illustrations(
+        label, BOUNDS, "Helvetica", METRICS
+    )
+
+
+@pytest.mark.parametrize("label", LABELS, ids=lambda label: label.part_number)
+def test_every_shipped_transistor_shows_its_pinout_without_overlap(label):
+    package = _plans(label)[-1]
+    captions = [item for item in package.primitives if isinstance(item, text_run_t)]
+    assert sorted(item.text for item in captions) == sorted(
+        item.function.upper() for item in label.pinout
+    )
+    for index, first in enumerate(captions):
+        for second in captions[index + 1 :]:
+            assert (
+                first.bounds.right <= second.bounds.left
+                or second.bounds.right <= first.bounds.left
+                or first.bounds.top <= second.bounds.bottom
+                or second.bounds.top <= first.bounds.bottom
+            )
+
+
+def test_to220_captions_follow_lead_order():
+    label = next(item for item in LABELS if item.part_number == "TIP31C")
+    captions = sorted(
+        (item for item in _plans(label)[-1].primitives if isinstance(item, text_run_t)),
+        key=lambda item: item.bounds.left,
+    )
+    assert [item.text for item in captions] == ["B", "C", "E"]
+
+
+def test_to204_terminal_one_is_the_case():
+    definition = SHIPPED_PACKAGE_CATALOGUE.definition("TO-204-AA")
+    groups = [item.conductive_group for item in definition.topology.terminals]
+    assert groups == ["case", "terminal-2", "terminal-3"]
+    label = next(item for item in LABELS if item.part_number == "2N3055A")
+    assert [(item.terminal, item.function) for item in label.pinout] == [
+        ("1", "c"),
+        ("2", "b"),
+        ("3", "e"),
+    ]
+
+
+def _arrow_tip_distance_from_centre(label) -> float:
+    symbol = _plans(label)[0]
+    arrow = next(item for item in symbol.primitives if isinstance(item, path_t))
+    tip = arrow.commands[0].point
+    centre_x = BOUNDS.left + BOUNDS.width / 2.0
+    centre_y = BOUNDS.top - (BOUNDS.height - 3.0) / 4.0
+    return hypot(tip.x - centre_x, tip.y - centre_y)
+
+
+def test_pnp_arrow_points_inward_and_npn_outward():
+    pnp = next(item for item in LABELS if item.part_number == "BC327")
+    npn = next(item for item in LABELS if item.part_number == "BC337")
+    assert _arrow_tip_distance_from_centre(pnp) < _arrow_tip_distance_from_centre(
+        npn
+    )
+
+
+def test_emitter_arrow_is_legible_relative_to_symbol():
+    label = next(item for item in LABELS if item.part_number == "BC547")
+    symbol = _plans(label)[0]
+    arrow = next(item for item in symbol.primitives if isinstance(item, path_t))
+    points = [command.point for command in arrow.commands if hasattr(command, "point")]
+    width = max(p.x for p in points) - min(p.x for p in points)
+    height = max(p.y for p in points) - min(p.y for p in points)
+    radius = min(BOUNDS.width, (BOUNDS.height - 3.0) / 2.0) / 2.0
+    assert max(width, height) >= 0.35 * radius
