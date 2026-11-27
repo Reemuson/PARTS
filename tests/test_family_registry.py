@@ -16,10 +16,11 @@ from src.families.transistor.handler import TRANSISTOR_FAMILY
 from src.presentation.presenters import present_label
 
 ROOT = Path(__file__).resolve().parents[1]
+JOBS = ROOT / "tests" / "fixtures" / "jobs"
 
 
 def _first_label(filename: str):
-    job = load_job_config(str(ROOT / "config" / filename)).typed_job
+    job = load_job_config(str(JOBS / filename)).typed_job
     return next(label for label in job.labels if label is not None)
 
 
@@ -37,7 +38,7 @@ def test_family_presenters_preserve_authoritative_visible_content():
 
 
 def test_transistors_are_migrated_and_thyristors_remain_explicitly_unmigrated():
-    job = load_job_config(str(ROOT / "config" / "transistors_config.json")).typed_job
+    job = load_job_config(str(JOBS / "transistors_config.json")).typed_job
     transistor = next(label for label in job.labels if label is not None)
     assert FAMILY_HANDLERS.resolve(transistor) is TRANSISTOR_FAMILY
     for subtype in ("scr", "triac"):

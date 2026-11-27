@@ -254,7 +254,7 @@ def test_every_shipped_reference_resolves_to_complete_immutable_instance():
         except KeyError:
             unregistered.add(item.composer_id.value)
     assert unregistered == pending
-    for path in Path("config").glob("*.json"):
+    for path in Path("tests/fixtures/jobs").glob("*.json"):
         job = json.loads(path.read_text(encoding="utf-8"))
         for label in job["labels"]:
             if not isinstance(label, dict) or "package" not in label:

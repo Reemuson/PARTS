@@ -1,5 +1,5 @@
 {
-  "$schema": "../schema/parts-job-v1.schema.json",
+  "$schema": "../../../schema/parts-job-v1.schema.json",
   "schema_version": 1,
   "title": "Transistor Component Labels",
   "layout": "AVERY_L7144",
@@ -546,9 +546,9 @@
         "dc_current_gain_min": "350"
       },
       "pinout": {
-        "1": "c",
-        "2": "b",
-        "3": "e"
+        "case": "c",
+        "1": "b",
+        "2": "e"
       }
     },
     {
@@ -591,9 +591,9 @@
         "dc_current_gain_max": "150"
       },
       "pinout": {
-        "1": "c",
-        "2": "b",
-        "3": "e"
+        "case": "c",
+        "1": "b",
+        "2": "e"
       }
     },
     {
@@ -613,9 +613,9 @@
         "dc_current_gain_max": "70"
       },
       "pinout": {
-        "1": "c",
-        "2": "b",
-        "3": "e"
+        "case": "c",
+        "1": "b",
+        "2": "e"
       }
     },
     {
@@ -965,9 +965,9 @@
         "dc_current_gain_max": "70"
       },
       "pinout": {
-        "1": "c",
-        "2": "b",
-        "3": "e"
+        "case": "c",
+        "1": "b",
+        "2": "e"
       }
     },
     {
@@ -1008,9 +1008,9 @@
         "dc_current_gain_max": "60"
       },
       "pinout": {
-        "1": "c",
-        "2": "b",
-        "3": "e"
+        "case": "c",
+        "1": "b",
+        "2": "e"
       }
     },
     {

@@ -7,6 +7,8 @@ from src.symbols.capacitor import CAPACITOR_DRAWERS
 from src.symbols.diode import DIODE_DRAWERS
 from src.symbols.transistor import TRANSISTOR_DRAWERS
 
+JOBS = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "jobs"
+
 
 def test_package_alias_targets_exist():
     assert all(target in OUTLINES for target in PACKAGE_ALIASES.values())
@@ -60,7 +62,7 @@ def test_catalogue_ids_that_are_also_aliases():
 
 
 def test_irregular_qualifiers_are_located():
-    config_path = Path(__file__).parents[1] / "config" / "capacitors_config.json"
+    config_path = JOBS / "capacitors_config.json"
     labels = json.loads(config_path.read_text(encoding="utf-8"))["labels"]
     assert all(
         not isinstance(label, dict)

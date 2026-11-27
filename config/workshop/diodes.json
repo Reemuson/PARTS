@@ -1,5 +1,5 @@
 {
-	"$schema": "../schema/parts-job-v1.schema.json",
+	"$schema": "../../schema/parts-job-v1.schema.json",
 	"schema_version": 1,
 	"title": "Diode Component Labels",
 	"layout": "AVERY_L7144",

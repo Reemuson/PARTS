@@ -96,3 +96,16 @@ def printable_package_designation(label: object) -> str | None:
         return instance.definition.printable_designation.value
     package = getattr(label, "package", None)
     return None if package is None else package.printable_id
+
+
+# Units written without a separating space (SI Brochure 5.4.3: plane angle in
+# degrees, minutes and seconds). Every other unit, including %, keeps a space.
+_UNSPACED_UNITS = frozenset({"°", "′", "″"})
+
+
+def format_quantity(value: object) -> str:
+    """Return the visible text for one decoded quantity."""
+    magnitude = format(getattr(value, "magnitude"), "f")
+    unit = getattr(value, "unit")
+    separator = "" if unit in _UNSPACED_UNITS else " "
+    return f"{magnitude}{separator}{unit}"

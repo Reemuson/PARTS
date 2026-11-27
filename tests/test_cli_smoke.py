@@ -7,8 +7,9 @@ import uuid
 
 
 REPOSITORY_ROOT = Path(__file__).parents[1]
+JOBS = REPOSITORY_ROOT / "tests" / "fixtures" / "jobs"
 MAIN_SCRIPT = REPOSITORY_ROOT / "main.py"
-VALID_CONFIG = REPOSITORY_ROOT / "config" / "leds_config.json"
+VALID_CONFIG = JOBS / "leds_config.json"
 
 
 def test_cli_renders_from_outside_repository_with_bundled_font():

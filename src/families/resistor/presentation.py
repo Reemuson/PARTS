@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from src.config.models import quantity_t, resistor_label_t
 from src.presentation.models import (
+    format_quantity,
     printable_package_designation,
     label_content_t,
     presented_package_annotation_t,
@@ -14,15 +15,15 @@ def present_resistor(label: resistor_label_t) -> label_content_t:
     resistance = _format_resistance(label.spec.resistance)
     lines = [resistance]
     if label.spec.tolerance is not None:
-        lines[0] += f" ±{_format_quantity(label.spec.tolerance)}"
+        lines[0] += f" ±{format_quantity(label.spec.tolerance)}"
     if label.spec.power_rating is not None:
-        lines.append(f"P = {_format_quantity(label.spec.power_rating)}")
+        lines.append(f"P = {format_quantity(label.spec.power_rating)}")
     if label.spec.temperature_coefficient is not None:
-        lines.append(f"TCR = {_format_quantity(label.spec.temperature_coefficient)}")
+        lines.append(f"TCR = {format_quantity(label.spec.temperature_coefficient)}")
     if label.spec.temperature_range is not None:
         minimum, maximum = label.spec.temperature_range
         lines.append(
-            f"T_op = {_format_quantity(minimum)}–{_format_quantity(maximum)}"
+            f"T_op = {format_quantity(minimum)}–{format_quantity(maximum)}"
         )
     annotation = None
     if label.package is not None:
@@ -56,8 +57,6 @@ def _classification(subtype: str) -> str:
     }[subtype]
 
 
-def _format_quantity(value: quantity_t) -> str:
-    return f"{format(value.magnitude, 'f')} {value.unit}"
 
 
 def _format_resistance(value: quantity_t) -> str:

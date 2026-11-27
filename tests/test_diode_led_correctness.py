@@ -15,6 +15,7 @@ from src.planning.text_metrics import reportlab_font_metrics_t
 from src.presentation.presenters import present_label
 
 ROOT = Path(__file__).resolve().parents[1]
+JOBS = ROOT / "tests" / "fixtures" / "jobs"
 FONT = "Helvetica"
 BOUNDS = rect_t(0.0, 0.0, 60.0, 50.0)
 METRICS = reportlab_font_metrics_t()
@@ -32,7 +33,7 @@ def _job(*labels):
 
 
 def _shipped(part_number: str):
-    job = load_job_config(str(ROOT / "config" / "diodes_config.json")).typed_job
+    job = load_job_config(str(JOBS / "diodes_config.json")).typed_job
     return next(
         label
         for label in job.labels

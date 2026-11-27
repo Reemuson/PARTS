@@ -13,12 +13,13 @@ from src.planning.geometry import rect_t
 from src.planning.text_metrics import reportlab_font_metrics_t
 
 ROOT = Path(__file__).resolve().parents[1]
+JOBS = ROOT / "tests" / "fixtures" / "jobs"
 METRICS = reportlab_font_metrics_t()
 BOUNDS = rect_t(0.0, 0.0, 40.0, 60.0)
 LABELS = tuple(
     label
     for label in load_job_config(
-        str(ROOT / "config" / "transistors_config.json")
+        str(JOBS / "transistors_config.json")
     ).typed_job.labels
     if label is not None
 )
@@ -56,16 +57,22 @@ def test_to220_captions_follow_lead_order():
     assert [item.text for item in captions] == ["B", "C", "E"]
 
 
-def test_to204_terminal_one_is_the_case():
+def test_to204_uses_manufacturer_pins_plus_case():
     definition = SHIPPED_PACKAGE_CATALOGUE.definition("TO-204-AA")
-    groups = [item.conductive_group for item in definition.topology.terminals]
-    assert groups == ["case", "terminal-2", "terminal-3"]
-    label = next(item for item in LABELS if item.part_number == "2N3055A")
-    assert [(item.terminal, item.function) for item in label.pinout] == [
-        ("1", "c"),
-        ("2", "b"),
-        ("3", "e"),
+    terminals = [
+        (item.terminal_id.value, item.conductive_group)
+        for item in definition.topology.terminals
     ]
+    assert terminals == [("1", "terminal-1"), ("2", "terminal-2"), ("case", "case")]
+    # onsemi CASE 1-07 Style 1 (2N3055, MJ2955, MJ15003, MJ10012, 2N3773):
+    # pin 1 base, pin 2 emitter, case collector.
+    for part_number in ("MJ10012", "MJ15003", "MJ2955", "2N3055A", "2N3773"):
+        label = next(item for item in LABELS if item.part_number == part_number)
+        assert {item.terminal: item.function for item in label.pinout} == {
+            "1": "b",
+            "2": "e",
+            "case": "c",
+        }
 
 
 def _arrow_tip_distance_from_centre(label) -> float:

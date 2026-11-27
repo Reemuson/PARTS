@@ -1,5 +1,5 @@
 {
-  "$schema": "../schema/parts-job-v1.schema.json",
+  "$schema": "../../schema/parts-job-v1.schema.json",
   "schema_version": 1,
   "title": "PARTS Example Config (Mixed Components)",
   "layout": "AVERY_L7144",
@@ -368,9 +368,9 @@
         "dc_current_gain_max": "70"
       },
       "pinout": {
-        "1": "c",
-        "2": "b",
-        "3": "e"
+        "case": "c",
+        "1": "b",
+        "2": "e"
       }
     },
     {

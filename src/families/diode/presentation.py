@@ -4,6 +4,7 @@ from src.config.models import diode_label_t, quantity_t
 from src.presentation.models import (
     label_content_t,
     presented_package_annotation_t,
+    format_quantity,
     printable_package_designation,
 )
 
@@ -67,7 +68,7 @@ def _add(lines: list[str], caption: str, value: object | None) -> None:
 
 def _format_value(value: object) -> str:
     if isinstance(value, quantity_t):
-        return f"{format(value.magnitude, 'f')} {value.unit}"
+        return format_quantity(value)
     if isinstance(value, tuple) and len(value) == 2:
         return f"{_format_value(value[0])}–{_format_value(value[1])}"
     return str(value)

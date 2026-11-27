@@ -249,7 +249,11 @@ def _decode_parameters(
 
 
 def _terminals(parameters: package_parameters_t, family: str | None) -> tuple[str, ...]:
-    if family in {"to204_diamond", "to205_package", "to206_package"}:
+    if family == "to204_diamond":
+        # Two numbered pins plus the can; what the case connects to is part
+        # data (onsemi CASE 1-07 has several styles), not a package rule.
+        return ("1", "2", "case")
+    if family in {"to205_package", "to206_package"}:
         return ("1", "2", "3")
     count = getattr(parameters, "pin_count", None)
     if count is None:

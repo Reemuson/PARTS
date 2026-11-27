@@ -306,7 +306,7 @@ def test_approved_no_symbol_is_explicit_not_a_fallback():
 
 def test_all_shipped_diode_and_transistor_labels_have_typed_requests():
     seen = set()
-    for path in Path("config").glob("*.json"):
+    for path in Path("tests/fixtures/jobs").glob("*.json"):
         job = decode_schema_v1(json.loads(path.read_text(encoding="utf-8")))
         for label in job.labels:
             if label is not None and label.kind in {"diode", "transistor"}:

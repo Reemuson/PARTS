@@ -1,0 +1,1063 @@
+{
+  "$schema": "../../schema/parts-job-v1.schema.json",
+  "schema_version": 1,
+  "title": "Transistor Component Labels",
+  "layout": "AVERY_L7144",
+  "options": {
+    "draw_outlines": true
+  },
+  "labels": [
+    {
+      "kind": "transistor",
+      "part_number": "BC327",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-92"
+      },
+      "spec": {
+        "polarity": "pnp",
+        "collector_emitter_voltage": "45 V",
+        "continuous_collector_current": "800 mA",
+        "power_dissipation": "625 mW",
+        "transition_frequency": "260 MHz",
+        "dc_current_gain_min": "100",
+        "dc_current_gain_max": "630"
+      },
+      "pinout": {
+        "1": "c",
+        "2": "b",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BC328",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-92"
+      },
+      "spec": {
+        "polarity": "pnp",
+        "collector_emitter_voltage": "25 V",
+        "continuous_collector_current": "800 mA",
+        "power_dissipation": "625 mW",
+        "transition_frequency": "260 MHz",
+        "dc_current_gain_min": "100",
+        "dc_current_gain_max": "630"
+      },
+      "pinout": {
+        "1": "c",
+        "2": "b",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BC337",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-92"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "45 V",
+        "continuous_collector_current": "800 mA",
+        "power_dissipation": "625 mW",
+        "transition_frequency": "210 MHz",
+        "dc_current_gain_min": "100",
+        "dc_current_gain_max": "630"
+      },
+      "pinout": {
+        "1": "c",
+        "2": "b",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BC338",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-92"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "25 V",
+        "continuous_collector_current": "800 mA",
+        "power_dissipation": "625 mW",
+        "transition_frequency": "210 MHz",
+        "dc_current_gain_min": "100",
+        "dc_current_gain_max": "630"
+      },
+      "pinout": {
+        "1": "c",
+        "2": "b",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BC639",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-92"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "80 V",
+        "peak_collector_current": "1 A",
+        "power_dissipation": "830 mW",
+        "transition_frequency": "100 MHz",
+        "dc_current_gain_min": "63",
+        "dc_current_gain_max": "250"
+      },
+      "pinout": {
+        "1": "e",
+        "2": "c",
+        "3": "b"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BC546",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-92"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "65 V",
+        "peak_collector_current": "100 mA",
+        "power_dissipation": "500 mW",
+        "transition_frequency": "300 MHz",
+        "dc_current_gain_min": "110",
+        "dc_current_gain_max": "220"
+      },
+      "pinout": {
+        "1": "c",
+        "2": "b",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BC547",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-92"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "45 V",
+        "peak_collector_current": "100 mA",
+        "power_dissipation": "500 mW",
+        "transition_frequency": "300 MHz",
+        "dc_current_gain_min": "110",
+        "dc_current_gain_max": "800"
+      },
+      "pinout": {
+        "1": "c",
+        "2": "b",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BC550",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-92"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "45 V",
+        "peak_collector_current": "100 mA",
+        "power_dissipation": "500 mW",
+        "transition_frequency": "300 MHz",
+        "dc_current_gain_min": "110",
+        "dc_current_gain_max": "800"
+      },
+      "pinout": {
+        "1": "c",
+        "2": "b",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BC548",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-92"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "30 V",
+        "peak_collector_current": "100 mA",
+        "power_dissipation": "500 mW",
+        "transition_frequency": "300 MHz",
+        "dc_current_gain_min": "110",
+        "dc_current_gain_max": "800"
+      },
+      "pinout": {
+        "1": "c",
+        "2": "b",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BC549",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-92"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "30 V",
+        "peak_collector_current": "100 mA",
+        "power_dissipation": "500 mW",
+        "transition_frequency": "300 MHz",
+        "dc_current_gain_min": "110",
+        "dc_current_gain_max": "800"
+      },
+      "pinout": {
+        "1": "c",
+        "2": "b",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BC556",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-92"
+      },
+      "spec": {
+        "polarity": "pnp",
+        "collector_emitter_voltage": "65 V",
+        "continuous_collector_current": "100 mA",
+        "peak_collector_current": "200 mA",
+        "power_dissipation": "500 mW",
+        "transition_frequency": "100 MHz",
+        "dc_current_gain_min": "125",
+        "dc_current_gain_max": "475"
+      },
+      "pinout": {
+        "1": "c",
+        "2": "b",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BC557",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-92"
+      },
+      "spec": {
+        "polarity": "pnp",
+        "collector_emitter_voltage": "45 V",
+        "continuous_collector_current": "100 mA",
+        "peak_collector_current": "200 mA",
+        "power_dissipation": "500 mW",
+        "transition_frequency": "100 MHz",
+        "dc_current_gain_min": "125",
+        "dc_current_gain_max": "800"
+      },
+      "pinout": {
+        "1": "c",
+        "2": "b",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BC558",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-92"
+      },
+      "spec": {
+        "polarity": "pnp",
+        "collector_emitter_voltage": "30 V",
+        "continuous_collector_current": "100 mA",
+        "peak_collector_current": "200 mA",
+        "power_dissipation": "500 mW",
+        "transition_frequency": "100 MHz",
+        "dc_current_gain_min": "110",
+        "dc_current_gain_max": "800"
+      },
+      "pinout": {
+        "1": "c",
+        "2": "b",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BC559",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-92"
+      },
+      "spec": {
+        "polarity": "pnp",
+        "collector_emitter_voltage": "30 V",
+        "continuous_collector_current": "100 mA",
+        "peak_collector_current": "200 mA",
+        "power_dissipation": "500 mW",
+        "transition_frequency": "100 MHz",
+        "dc_current_gain_min": "110",
+        "dc_current_gain_max": "800"
+      },
+      "pinout": {
+        "1": "c",
+        "2": "b",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BC640",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-92"
+      },
+      "spec": {
+        "polarity": "pnp",
+        "collector_emitter_voltage": "80 V",
+        "continuous_collector_current": "500 mA",
+        "power_dissipation": "625 mW",
+        "transition_frequency": "150 MHz",
+        "dc_current_gain_min": "63",
+        "dc_current_gain_max": "250"
+      },
+      "pinout": {
+        "1": "e",
+        "2": "c",
+        "3": "b"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BD135",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-225-AA"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "45 V",
+        "peak_collector_current": "1.5 A",
+        "power_dissipation": "10 W",
+        "dc_current_gain_min": "63",
+        "dc_current_gain_max": "250"
+      },
+      "pinout": {
+        "1": "e",
+        "2": "c",
+        "3": "b"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BD136",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-225-AA"
+      },
+      "spec": {
+        "polarity": "pnp",
+        "collector_emitter_voltage": "45 V",
+        "peak_collector_current": "1.5 A",
+        "power_dissipation": "10 W",
+        "dc_current_gain_min": "63",
+        "dc_current_gain_max": "250"
+      },
+      "pinout": {
+        "1": "e",
+        "2": "c",
+        "3": "b"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BD139",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-225-AA"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "80 V",
+        "peak_collector_current": "1.5 A",
+        "power_dissipation": "10 W",
+        "dc_current_gain_min": "63",
+        "dc_current_gain_max": "250"
+      },
+      "pinout": {
+        "1": "e",
+        "2": "c",
+        "3": "b"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BD140",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-225-AA"
+      },
+      "spec": {
+        "polarity": "pnp",
+        "collector_emitter_voltage": "80 V",
+        "peak_collector_current": "1.5 A",
+        "power_dissipation": "10 W",
+        "dc_current_gain_min": "63",
+        "dc_current_gain_max": "250"
+      },
+      "pinout": {
+        "1": "e",
+        "2": "c",
+        "3": "b"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BD649",
+      "subtype": "darlington",
+      "package": {
+        "id": "TO-220-AB"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "100 V",
+        "continuous_collector_current": "8 A",
+        "peak_collector_current": "12 A",
+        "power_dissipation": "62.5 W",
+        "dc_current_gain_min": "750"
+      },
+      "pinout": {
+        "1": "b",
+        "2": "c",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BD681",
+      "subtype": "darlington",
+      "package": {
+        "id": "TO-225-AA"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "100 V",
+        "continuous_collector_current": "4 A",
+        "peak_collector_current": "5 A",
+        "power_dissipation": "40 W",
+        "dc_current_gain_min": "750"
+      },
+      "pinout": {
+        "1": "e",
+        "2": "c",
+        "3": "b"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BD682",
+      "subtype": "darlington",
+      "package": {
+        "id": "TO-225-AA"
+      },
+      "spec": {
+        "polarity": "pnp",
+        "collector_emitter_voltage": "100 V",
+        "continuous_collector_current": "4 A",
+        "peak_collector_current": "5 A",
+        "power_dissipation": "40 W",
+        "dc_current_gain_min": "750"
+      },
+      "pinout": {
+        "1": "e",
+        "2": "c",
+        "3": "b"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BF469",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-225-AA"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "250 V",
+        "peak_collector_current": "100 mA",
+        "power_dissipation": "1.8 W",
+        "dc_current_gain_min": "50",
+        "transition_frequency": "60 MHz"
+      },
+      "pinout": {
+        "1": "e",
+        "2": "c",
+        "3": "b"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BF470",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-225-AA"
+      },
+      "spec": {
+        "polarity": "pnp",
+        "collector_emitter_voltage": "250 V",
+        "peak_collector_current": "100 mA",
+        "power_dissipation": "1.8 W",
+        "dc_current_gain_min": "50",
+        "transition_frequency": "60 MHz"
+      },
+      "pinout": {
+        "1": "e",
+        "2": "c",
+        "3": "b"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "MJ10012",
+      "subtype": "darlington",
+      "package": {
+        "id": "TO-204-AA"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "400 V",
+        "continuous_collector_current": "10 A",
+        "peak_collector_current": "15 A",
+        "power_dissipation": "175 W",
+        "dc_current_gain_min": "350"
+      },
+      "pinout": {
+        "case": "c",
+        "1": "b",
+        "2": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "MJL21194",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-264"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "250 V",
+        "continuous_collector_current": "16 A",
+        "peak_collector_current": "30 A",
+        "power_dissipation": "200 W",
+        "transition_frequency": "4 MHz",
+        "dc_current_gain_min": "25",
+        "dc_current_gain_max": "75"
+      },
+      "pinout": {
+        "1": "b",
+        "2": "c",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "MJ15003",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-204-AA"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "140 V",
+        "continuous_collector_current": "20 A",
+        "power_dissipation": "250 W",
+        "transition_frequency": "2 MHz",
+        "dc_current_gain_min": "25",
+        "dc_current_gain_max": "150"
+      },
+      "pinout": {
+        "case": "c",
+        "1": "b",
+        "2": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "MJ2955",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-204-AA"
+      },
+      "spec": {
+        "polarity": "pnp",
+        "collector_emitter_voltage": "60 V",
+        "continuous_collector_current": "15 A",
+        "power_dissipation": "115 W",
+        "transition_frequency": "2.5 MHz",
+        "dc_current_gain_min": "20",
+        "dc_current_gain_max": "70"
+      },
+      "pinout": {
+        "case": "c",
+        "1": "b",
+        "2": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "MJE350",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-225-AA"
+      },
+      "spec": {
+        "polarity": "pnp",
+        "collector_emitter_voltage": "300 V",
+        "peak_collector_current": "500 mA",
+        "power_dissipation": "20.8 W",
+        "dc_current_gain_min": "30",
+        "dc_current_gain_max": "240"
+      },
+      "pinout": {
+        "1": "e",
+        "2": "c",
+        "3": "b"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "MJE2955T",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-220-AB"
+      },
+      "spec": {
+        "polarity": "pnp",
+        "collector_emitter_voltage": "60 V",
+        "peak_collector_current": "10 A",
+        "power_dissipation": "75 W",
+        "transition_frequency": "2 MHz",
+        "dc_current_gain_min": "20",
+        "dc_current_gain_max": "100"
+      },
+      "pinout": {
+        "1": "b",
+        "2": "c",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "MJE3055T",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-220-AB"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "60 V",
+        "peak_collector_current": "10 A",
+        "power_dissipation": "75 W",
+        "transition_frequency": "2 MHz",
+        "dc_current_gain_min": "20",
+        "dc_current_gain_max": "100"
+      },
+      "pinout": {
+        "1": "b",
+        "2": "c",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "MPSA13",
+      "subtype": "darlington",
+      "package": {
+        "id": "TO-92"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "30 V",
+        "continuous_collector_current": "500 mA",
+        "power_dissipation": "625 mW",
+        "dc_current_gain_min": "5000",
+        "transition_frequency": "125 MHz"
+      },
+      "pinout": {
+        "1": "e",
+        "2": "b",
+        "3": "c"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "TIP2955",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-247"
+      },
+      "spec": {
+        "polarity": "pnp",
+        "collector_emitter_voltage": "60 V",
+        "peak_collector_current": "15 A",
+        "power_dissipation": "90 W",
+        "dc_current_gain_min": "20",
+        "dc_current_gain_max": "70"
+      },
+      "pinout": {
+        "1": "b",
+        "2": "c",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "TIP3055",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-247"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "60 V",
+        "peak_collector_current": "15 A",
+        "power_dissipation": "90 W",
+        "dc_current_gain_min": "20",
+        "dc_current_gain_max": "70"
+      },
+      "pinout": {
+        "1": "b",
+        "2": "c",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "TIP31C",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-220-AB"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "100 V",
+        "continuous_collector_current": "3 A",
+        "peak_collector_current": "5 A",
+        "power_dissipation": "40 W",
+        "transition_frequency": "3 MHz",
+        "dc_current_gain_min": "25",
+        "dc_current_gain_max": "50"
+      },
+      "pinout": {
+        "1": "b",
+        "2": "c",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "TIP32C",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-220-AB"
+      },
+      "spec": {
+        "polarity": "pnp",
+        "collector_emitter_voltage": "100 V",
+        "continuous_collector_current": "3 A",
+        "peak_collector_current": "5 A",
+        "power_dissipation": "40 W",
+        "transition_frequency": "3 MHz",
+        "dc_current_gain_min": "25",
+        "dc_current_gain_max": "50"
+      },
+      "pinout": {
+        "1": "b",
+        "2": "c",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "TIP35C",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-218-AA"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "100 V",
+        "continuous_collector_current": "25 A",
+        "peak_collector_current": "40 A",
+        "power_dissipation": "125 W",
+        "transition_frequency": "3 MHz",
+        "dc_current_gain_min": "15",
+        "dc_current_gain_max": "75"
+      },
+      "pinout": {
+        "1": "b",
+        "2": "c",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "TIP41C",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-220-AB"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "100 V",
+        "continuous_collector_current": "6 A",
+        "peak_collector_current": "10 A",
+        "power_dissipation": "65 W",
+        "transition_frequency": "3 MHz",
+        "dc_current_gain_min": "15",
+        "dc_current_gain_max": "75"
+      },
+      "pinout": {
+        "1": "b",
+        "2": "c",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "TIP42C",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-220-AB"
+      },
+      "spec": {
+        "polarity": "pnp",
+        "collector_emitter_voltage": "100 V",
+        "continuous_collector_current": "6 A",
+        "peak_collector_current": "10 A",
+        "power_dissipation": "65 W",
+        "transition_frequency": "3 MHz",
+        "dc_current_gain_min": "15",
+        "dc_current_gain_max": "75"
+      },
+      "pinout": {
+        "1": "b",
+        "2": "c",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "TIP122",
+      "subtype": "darlington",
+      "package": {
+        "id": "TO-220-AB"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "100 V",
+        "continuous_collector_current": "5 A",
+        "peak_collector_current": "8 A",
+        "power_dissipation": "65 W",
+        "dc_current_gain_min": "1000"
+      },
+      "pinout": {
+        "1": "b",
+        "2": "c",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "P2N2222A",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-92"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "40 V",
+        "continuous_collector_current": "600 mA",
+        "power_dissipation": "625 mW",
+        "transition_frequency": "300 MHz",
+        "dc_current_gain_min": "100",
+        "dc_current_gain_max": "300"
+      },
+      "pinout": {
+        "1": "c",
+        "2": "b",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "P2N2907A",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-92"
+      },
+      "spec": {
+        "polarity": "pnp",
+        "collector_emitter_voltage": "60 V",
+        "continuous_collector_current": "600 mA",
+        "power_dissipation": "625 mW",
+        "transition_frequency": "200 MHz",
+        "dc_current_gain_min": "100",
+        "dc_current_gain_max": "300"
+      },
+      "pinout": {
+        "1": "c",
+        "2": "b",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "2N3053",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-205-AD"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "40 V",
+        "continuous_collector_current": "700 mA",
+        "power_dissipation": "5 W",
+        "transition_frequency": "100 MHz",
+        "dc_current_gain_min": "50",
+        "dc_current_gain_max": "250"
+      },
+      "pinout": {
+        "1": "e",
+        "2": "b",
+        "3": "c"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "2N3055A",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-204-AA"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "60 V",
+        "continuous_collector_current": "15 A",
+        "power_dissipation": "115 W",
+        "transition_frequency": "0.8 MHz",
+        "dc_current_gain_min": "20",
+        "dc_current_gain_max": "70"
+      },
+      "pinout": {
+        "case": "c",
+        "1": "b",
+        "2": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "2N3638A",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-92"
+      },
+      "spec": {
+        "polarity": "pnp",
+        "collector_emitter_voltage": "25 V",
+        "continuous_collector_current": "800 mA",
+        "power_dissipation": "625 mW",
+        "dc_current_gain_min": "20",
+        "dc_current_gain_max": "100"
+      },
+      "pinout": {
+        "1": "e",
+        "2": "b",
+        "3": "c"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "2N3773",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-204-AA"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "140 V",
+        "continuous_collector_current": "16 A",
+        "peak_collector_current": "30 A",
+        "power_dissipation": "150 W",
+        "dc_current_gain_min": "15",
+        "dc_current_gain_max": "60"
+      },
+      "pinout": {
+        "case": "c",
+        "1": "b",
+        "2": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "2N3904",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-92"
+      },
+      "spec": {
+        "polarity": "npn",
+        "collector_emitter_voltage": "40 V",
+        "continuous_collector_current": "200 mA",
+        "peak_collector_current": "300 mA",
+        "power_dissipation": "500 mW",
+        "transition_frequency": "300 MHz",
+        "dc_current_gain_min": "30",
+        "dc_current_gain_max": "300"
+      },
+      "pinout": {
+        "1": "e",
+        "2": "b",
+        "3": "c"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "2N3906",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-92"
+      },
+      "spec": {
+        "polarity": "pnp",
+        "collector_emitter_voltage": "40 V",
+        "continuous_collector_current": "200 mA",
+        "peak_collector_current": "300 mA",
+        "power_dissipation": "500 mW",
+        "transition_frequency": "250 MHz",
+        "dc_current_gain_min": "30",
+        "dc_current_gain_max": "300"
+      },
+      "pinout": {
+        "1": "e",
+        "2": "b",
+        "3": "c"
+      }
+    }
+  ]
+}

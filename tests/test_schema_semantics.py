@@ -278,7 +278,7 @@ def test_resistor_marking_distinguishes_printed_unmarked_and_unspecified():
     ("marking", "package", "message"),
     (
         ({"kind": "code", "text": "01R"}, "0603", "decodes to"),
-        ({"kind": "code", "text": "ZZZ"}, "0603", "is not a resistor code"),
+        ({"kind": "code", "text": "4R7"}, "0603", "decodes to"),
         ({"kind": "code", "text": "100"}, None, "requires an SMD chip package"),
     ),
 )
@@ -288,3 +288,17 @@ def test_contradictory_or_misplaced_resistor_marking_fails(marking, package, mes
     assert error.value.detail is not None
     assert error.value.detail.startswith("labels[0].spec.marking: ")
     assert message in error.value.detail
+
+
+@pytest.mark.parametrize("text", ("ZZZ", "A7", "N12"))
+def test_unrecognised_resistor_marking_is_kept_without_decoding(text):
+    from src.families.resistor.models import (
+        printed_marking_t,
+        smd_code_scheme_t,
+        smd_code_t,
+    )
+
+    decoded = decode_schema_v1(_chip_resistor({"kind": "code", "text": text}))
+    assert decoded.labels[0].spec.marking == printed_marking_t(
+        smd_code_t(text, smd_code_scheme_t.UNRECOGNISED)
+    )

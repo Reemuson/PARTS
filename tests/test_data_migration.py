@@ -8,14 +8,23 @@ from src.config.models import decode_schema_v1
 from src.core.errors import config_error_t
 
 
-CONFIG_DIR = Path(__file__).parents[1] / "config"
+ROOT = Path(__file__).parents[1]
+SHIPPED_JOBS = sorted((ROOT / "config").rglob("*.json"))
+CONFIG_DIR = ROOT / "tests" / "fixtures" / "jobs"
 
 
-@pytest.mark.parametrize("path", sorted(CONFIG_DIR.glob("*.json")))
+def test_shipped_jobs_are_split_into_workshop_and_examples():
+    groups = {path.parent.name for path in SHIPPED_JOBS}
+    assert groups == {"workshop", "examples"}
+
+
+@pytest.mark.parametrize(
+    "path", SHIPPED_JOBS, ids=lambda path: f"{path.parent.name}/{path.name}"
+)
 def test_every_shipped_job_is_schema_v1_and_decodes(path):
     data = json.loads(path.read_text(encoding="utf-8"))
     assert data["schema_version"] == 1
-    assert data["$schema"] == "../schema/parts-job-v1.schema.json"
+    assert data["$schema"] == "../../schema/parts-job-v1.schema.json"
     decode_schema_v1(data)
 
 

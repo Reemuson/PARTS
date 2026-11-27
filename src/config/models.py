@@ -19,6 +19,7 @@ from src.families.resistor.models import (
     printed_marking_t,
     resistor_marking_t,
     resistor_spec_t,
+    smd_code_scheme_t,
     smd_code_t,
     unmarked_marking_t,
 )
@@ -394,8 +395,9 @@ def _decode_resistor_marking(
 ) -> resistor_marking_t | None:
     """Decode an explicit physical marking; ``None`` means unspecified.
 
-    A printed code must be a valid chip-resistor code that decodes to the
-    stated resistance, so a label can never show a contradictory marking.
+    A printed code that a standard scheme recognises must decode to the stated
+    resistance; a recognised but contradictory code fails. A code no standard
+    scheme recognises is kept as an unrecognised manufacturer marking.
     """
     if raw is None:
         return None
@@ -407,7 +409,11 @@ def _decode_resistor_marking(
         return unmarked_marking_t()
     decoded = decode_smd_code(raw["text"])
     if decoded is None:
-        raise _quantity_error(path, f"{raw['text']!r} is not a resistor code")
+        # Unknown or manufacturer-specific: keep it exactly as printed and
+        # make no claim about the value it represents.
+        return printed_marking_t(
+            smd_code_t(raw["text"].strip(), smd_code_scheme_t.UNRECOGNISED)
+        )
     value, scheme = decoded
     ohms = resistance.magnitude * _OHM_FACTORS[resistance.unit]
     if value != ohms:

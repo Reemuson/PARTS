@@ -293,7 +293,7 @@ def test_package_annotations_are_prepared_without_raw_data():
 
 def test_every_shipped_label_presents_with_at_most_six_nonblank_lines():
     seen: dict[tuple[str, str], tuple[object, ...]] = {}
-    for path in Path("config").glob("*.json"):
+    for path in Path("tests/fixtures/jobs").glob("*.json"):
         job = decode_schema_v1(json.loads(path.read_text(encoding="utf-8")))
         for label in job.labels:
             if label is None:
@@ -351,7 +351,7 @@ def test_every_shipped_label_presents_with_at_most_six_nonblank_lines():
                 "V_F = 1.7 V",
                 "I_V = 1200 mcd",
                 "\u03bb = 660 nm",
-                "\u03b8 = 15 \u00b0",
+                "\u03b8 = 15\u00b0",
             ),
         ),
         ("diode", "photodiode"): (

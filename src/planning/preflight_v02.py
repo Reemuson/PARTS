@@ -20,6 +20,7 @@ from src.render_policy import FONT_ROLE_INITIAL_SIZES, FONT_ROLE_MINIMUM_SIZES
 
 BLACK = colour_t(0.0, 0.0, 0.0)
 SECONDARY_TEXT = colour_t(0.38, 0.38, 0.38)
+MINIMUM_ROW_SLOTS = 4
 DIVIDER = stroke_t(colour_t(0.68, 0.68, 0.68), 0.45)
 IDENTITY_DIVIDER_GAP = 0.5
 
@@ -107,7 +108,10 @@ def _text_primitives(content, bounds: rect_t, font: str, metrics: font_metrics_t
     available_height = bounds.height - divider_gap
     if available_height <= 0.0:
         raise ValueError("text bounds are too short for identity hierarchy")
-    row_height = available_height / max(len(rows), 1)
+    # Rows stack from the top. Short labels use at least this many row slots
+    # so a title and package designation stay together instead of being
+    # spread over the full height.
+    row_height = available_height / max(len(rows), MINIMUM_ROW_SLOTS)
     sizes = [
         _fitted_row_size(
             text, uses_markup, role, bounds.width, row_height, font, metrics

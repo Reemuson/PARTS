@@ -45,6 +45,9 @@ class smd_code_scheme_t(Enum):
     THREE_DIGIT = "three_digit"
     FOUR_DIGIT = "four_digit"
     EIA96 = "eia96"
+    # A printed marking that no standard scheme recognises, such as a
+    # manufacturer-specific code. It is shown as printed and never decoded.
+    UNRECOGNISED = "unrecognised"
 
 
 @dataclass(frozen=True, slots=True)

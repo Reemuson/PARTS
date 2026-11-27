@@ -230,6 +230,14 @@ Detailed specification lines use compact engineering notation such as `V_R = 40 
 
 Each specification occupies one line. Missing optional values do not create blank lines.
 
+Quantities are written with a space between value and unit (`40 V`, `±1 %`,
+`-40 °C`). Plane angles in degrees, minutes and seconds take no space (`15°`),
+per the SI Brochure.
+
+Text rows stack from the top of the text column. A label with fewer than four
+rows still uses four row slots, so the title and package designation stay
+together.
+
 More than six required lines must fail during preflight. PARTS must not truncate or silently omit them.
 
 ### 6.1 Detailed label structure
@@ -310,8 +318,13 @@ illustration. They are never drawn on a chip body as though printed there.
 | `{"kind": "unmarked"}` | the part has no marking | blank |
 | `{"kind": "code", "text": "01X"}` | the printed code | that code |
 
-A marking requires a two-terminal SMD package. A printed code must decode to the
-stated resistance; otherwise decoding fails.
+A marking requires a two-terminal SMD package. A printed code that a standard
+scheme recognises (three- or four-character, EIA-96, zero-ohm) must decode to the
+stated resistance; a recognised but contradictory code fails decoding. A code no
+standard scheme recognises (for example a manufacturer-specific marking) is kept
+exactly as printed, shown on the body and never decoded.
+
+A marking wider than the chip body is scaled down to fit it.
 
 All specification lines on one label use the same font size, the smallest size
 at which every line fits.
@@ -381,9 +394,11 @@ Polarity, channel, mode, and pin assignments are semantic selectors. They are no
   the lead-caption row. As a visual-profile choice, leads are drawn no longer
   than the body is tall.
 - TO-204 (TO-3) is drawn as an underside view: metal can, two mounting holes,
-  and two pins 10.92 mm apart (JEDEC). Topology terminal `1` is the case
-  (conductive group `case`, normally the collector). Terminals `2` and `3` are
-  the pins. This preserves the established job pinout convention.
+  and two pins 10.92 mm apart (JEDEC). Topology terminals are the
+  manufacturer-numbered pins `1` and `2` plus `case`. The function of each
+  terminal is part data, not a package rule: onsemi CASE 1-07 defines several
+  styles. The shipped parts (2N3055A, MJ2955, MJ15003, MJ10012, 2N3773) are
+  Style 1: pin 1 base, pin 2 emitter, case collector.
 - SOT-23/SOT-323 captions sit beyond the pads: the top pad above, the bottom
   pads below.
 - Emitter arrows are 0.32–0.50 of the symbol radius and FET arrows 0.30, so

@@ -4,6 +4,7 @@ from src.config.models import transistor_label_t, quantity_t
 from src.presentation.models import (
     label_content_t,
     presented_package_annotation_t,
+    format_quantity,
     printable_package_designation,
 )
 
@@ -100,7 +101,7 @@ def present_transistor(label: transistor_label_t) -> label_content_t:
 
 def _format(value: object) -> str:
     if isinstance(value, quantity_t):
-        return f"{format(value.magnitude, 'f')} {value.unit}"
+        return format_quantity(value)
     if isinstance(value, tuple):
         return f"{_format(value[0])}–{_format(value[1])}"
     return str(value)

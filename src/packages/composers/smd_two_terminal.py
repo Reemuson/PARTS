@@ -11,6 +11,7 @@ from src.packages.annotations import (
 from src.packages.helpers.placement import (
     centred_prepared_text,
     filled_rect,
+    scaled_to_fit,
     fit_physical_rect,
 )
 from src.packages.models import resolved_package_instance_t, two_terminal_smd_geometry_t
@@ -23,6 +24,8 @@ from src.planning.models import package_primitive_plan_t
 
 
 _CAPTION_GAP = 1.0
+_MARKING_WIDTH_FRACTION = 0.85
+_MARKING_HEIGHT_FRACTION = 0.8
 
 
 def compose_two_terminal_smd(
@@ -87,9 +90,14 @@ def compose_two_terminal_smd(
             )
         )
     if annotation.body_marking is not None:
+        marking = scaled_to_fit(
+            annotation.body_marking,
+            body.width * _MARKING_WIDTH_FRACTION,
+            body.height * _MARKING_HEIGHT_FRACTION,
+        )
         primitives.append(
             centred_prepared_text(
-                annotation.body_marking, point_t(body.left + body.width / 2.0, centre_y)
+                marking, point_t(body.left + body.width / 2.0, centre_y)
             )
         )
     for caption in annotation.terminal_captions:

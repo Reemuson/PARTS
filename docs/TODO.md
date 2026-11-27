@@ -55,6 +55,10 @@ Depends on: WP-01.
 - [ ] `THY-001` Register a thyristor handler for SCR and TRIAC with pin captions
   (A/K/G, MT1/MT2/G).
 - [ ] `PKG-243` Implement and register the `to243` (SOT-89) composer.
+- [ ] `DATA-001` Pre-release data validation: verify shipped part numbers,
+  packages and electrical ratings against manufacturer datasheets (P4KE and
+  1.5KE grades and names, SM4934 package, MELF `1N4148`), and record any
+  value that cannot be verified.
 - [ ] Gate: `capacitors_config.json` and `example_config.json` render through
   the v0.2 tool. No definition names an unregistered composer. Reviewed v0.2
   baselines are captured for capacitor and thyristor labels.
@@ -89,8 +93,6 @@ Depends on: WP-03.
   dimensions from measurement.
 - [ ] `PRN-004` Calibration job per layout; record printer, driver scaling and
   measured offsets.
-- [ ] `PRN-005` Review shipped job data for print: electrical values flagged in
-  the WP-01 report (P4KE/1.5KE grades, SM4934 package, `1N4148` MELF naming).
 - [ ] Gate: printed sheets measured within ±0.5 mm per cell; minimum text
   legible at print scale; signed print record per layout.
 

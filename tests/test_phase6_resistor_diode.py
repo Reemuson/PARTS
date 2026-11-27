@@ -32,6 +32,7 @@ from src.families.resistor.models import (
 from src.symbols.catalogue import SYMBOL_CATALOGUE
 
 ROOT = Path(__file__).resolve().parents[1]
+JOBS = ROOT / "tests" / "fixtures" / "jobs"
 DIODE_PACKAGES = {
     "5MM ROUND T/H": "led-round",
     "DO-201-AA": "axial-cylindrical",
@@ -51,7 +52,7 @@ DIODE_PACKAGES = {
 
 
 def _typed_job(name: str):
-    return load_job_config(str(ROOT / "config" / name)).typed_job
+    return load_job_config(str(JOBS / name)).typed_job
 
 
 def test_current_symbol_catalogue_is_exact_and_unique():
@@ -213,3 +214,25 @@ def test_specification_lines_share_one_font_size():
         if isinstance(run, text_run_t) and run.text in {"10 Ω ±1 %", "P = 0.5 W"}
     }
     assert len(sizes) == 1
+
+
+def test_short_labels_stack_rows_from_the_top():
+    plan = preflight_v02_job(_typed_job("resistors_e12_config.json"))
+    label = next(
+        item
+        for page in plan.pages
+        for item in page.labels
+        if any(
+            isinstance(run, text_run_t) and run.text == "0 Ω"
+            for run in item.primitives
+        )
+    )
+    runs = [
+        run
+        for run in label.primitives
+        if isinstance(run, text_run_t) and run.text == "0 Ω"
+    ]
+    title, value = sorted(runs, key=lambda run: -run.origin.y)
+    # Two rows occupy the top half of the cell, not its full height.
+    assert title.origin.y - value.origin.y < label.cell.height / 2.0
+    assert value.origin.y > label.cell.bottom + label.cell.height / 3.0

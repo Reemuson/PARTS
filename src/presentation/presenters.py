@@ -17,6 +17,7 @@ from src.config.models import (
     transistor_label_t,
 )
 from src.presentation.models import (
+    format_quantity,
     printable_package_designation,
     capacitor_application_t,
     capacitor_construction_t,
@@ -283,18 +284,16 @@ def _six(lines: list[str]) -> tuple[str, ...]:
 
 def _format_value(value: object) -> str:
     if isinstance(value, quantity_t):
-        return _format_quantity(value)
+        return format_quantity(value)
     if (
         isinstance(value, tuple)
         and len(value) == 2
         and all(isinstance(item, quantity_t) for item in value)
     ):
-        return f"{_format_quantity(value[0])}\u2013{_format_quantity(value[1])}"
+        return f"{format_quantity(value[0])}\u2013{format_quantity(value[1])}"
     return str(value)
 
 
-def _format_quantity(value: quantity_t) -> str:
-    return f"{format(value.magnitude, 'f')} {value.unit}"
 
 
 def _transistor_classification(subtype: str) -> str:

@@ -12,9 +12,10 @@ from src.core.errors import render_error_t
 
 
 ROOT = Path(__file__).parents[1]
+JOBS = ROOT / "tests" / "fixtures" / "jobs"
 PYTHON = sys.executable
-CONFIG = ROOT / "config" / "leds_config.json"
-EXAMPLE_CONFIG = ROOT / "config" / "example_config.json"
+CONFIG = JOBS / "leds_config.json"
+EXAMPLE_CONFIG = JOBS / "example_config.json"
 
 
 def _temporary_path(suffix: str) -> Path:

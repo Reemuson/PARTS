@@ -161,16 +161,18 @@ def compose_to204(
 ) -> package_primitive_plan_t:
     """TO-204 (TO-3) underside: metal can, two mounting holes, two pins.
 
-    Topology terminal 1 is the case; terminals 2 and 3 are the pins at
-    +65 and -65 degrees, matching the established legacy drawing. The case
-    caption sits on the body between the left hole and the pins.
+    Pins ``1`` and ``2`` are drawn at +65 and -65 degrees (the established
+    legacy geometry); the terminal whose conductive group is ``case`` is the
+    can. What each terminal connects to comes from the part's pinout data.
     """
     g, body_appearance, body_profile = _inputs(
         instance, appearance, visual_profile, to204_geometry_t, "TO-204"
     )
     terminals = instance.topology.terminals
-    if len(terminals) != 3:
-        raise ValueError("TO-204 composer requires case plus two pins")
+    case = tuple(item for item in terminals if item.conductive_group == "case")
+    numbered = tuple(item for item in terminals if item.conductive_group != "case")
+    if len(case) != 1 or len(numbered) != 2:
+        raise ValueError("TO-204 composer requires two pins plus the case")
     fitted, scale = fit_physical_rect(
         bounds,
         float(g.body_tip_to_tip_mm),
@@ -208,12 +210,12 @@ def compose_to204(
     }
     if set(captions).difference(item.terminal_id for item in terminals):
         raise ValueError("terminal caption is not in package topology")
-    case_text = captions.get(terminals[0].terminal_id)
+    case_text = captions.get(case[0].terminal_id)
     if case_text is not None:
         primitives.append(
             centred_prepared_text(case_text, point_t(centre.x - ring, centre.y))
         )
-    for terminal, pin in zip(terminals[1:], pins, strict=True):
+    for terminal, pin in zip(numbered, pins, strict=True):
         text = captions.get(terminal.terminal_id)
         if text is not None:
             primitives.append(

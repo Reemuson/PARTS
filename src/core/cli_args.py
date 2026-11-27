@@ -23,8 +23,8 @@ def build_argument_parser() -> argparse.ArgumentParser:
     """
     epilog_lines = [
         "Examples:",
-        "  python main.py ./src/config/leds_config.json",
-        "  python main.py --config ./src/config/leds_config.json",
+        "  python main.py ./config/workshop/leds.json",
+        "  python main.py --config ./config/workshop/leds.json",
         "  python main.py ./cfg.json --output ./out/labels.pdf",
         "  python main.py ./cfg.json --json",
     ]

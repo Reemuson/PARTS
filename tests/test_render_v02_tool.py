@@ -7,25 +7,21 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-MIGRATED_JOBS = (
-    "resistors_e12_config.json",
-    "diodes_config.json",
-    "leds_config.json",
-    "transistors_config.json",
+SHIPPED_JOBS = sorted((ROOT / "config").rglob("*.json"))
+# Jobs that still contain a kind the v0.2 route does not yet render. WP-02
+# empties this set; a job listed here must keep failing explicitly.
+PENDING_JOBS: frozenset[str] = frozenset(
+    {"workshop/capacitors.json", "examples/mixed_components.json"}
 )
-UNMIGRATED_JOBS = ("capacitors_config.json", "example_config.json")
 
 
-def _render(job: str, output: Path) -> subprocess.CompletedProcess[str]:
+def _name(path: Path) -> str:
+    return f"{path.parent.name}/{path.name}"
+
+
+def _render(job: Path, output: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "tools.render_v02",
-            str(ROOT / "config" / job),
-            "--output",
-            str(output),
-        ],
+        [sys.executable, "-m", "tools.render_v02", str(job), "--output", str(output)],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -33,20 +29,20 @@ def _render(job: str, output: Path) -> subprocess.CompletedProcess[str]:
     )
 
 
-@pytest.mark.parametrize("job", MIGRATED_JOBS)
-def test_migrated_shipped_job_renders_a_pdf(job, tmp_path):
+@pytest.mark.parametrize("job", SHIPPED_JOBS, ids=_name)
+def test_every_shipped_job_renders_or_fails_explicitly(job, tmp_path):
     output = tmp_path / "labels.pdf"
+    output.write_bytes(b"previous")
     result = _render(job, output)
+    if _name(job) in PENDING_JOBS:
+        assert result.returncode != 0
+        assert "component kind is not migrated" in result.stderr
+        assert output.read_bytes() == b"previous"
+        return
     assert result.returncode == 0, result.stderr
     assert output.read_bytes().startswith(b"%PDF-")
     assert not list(tmp_path.glob(".labels.*"))
 
 
-@pytest.mark.parametrize("job", UNMIGRATED_JOBS)
-def test_unmigrated_job_fails_and_preserves_existing_output(job, tmp_path):
-    output = tmp_path / "labels.pdf"
-    output.write_bytes(b"previous")
-    result = _render(job, output)
-    assert result.returncode != 0
-    assert "component kind is not migrated" in result.stderr
-    assert output.read_bytes() == b"previous"
+def test_pending_jobs_exist():
+    assert PENDING_JOBS <= {_name(path) for path in SHIPPED_JOBS}

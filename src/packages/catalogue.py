@@ -51,16 +51,19 @@ PARAMETRIC_REFINEMENTS = package_refinement_policy_t(allow_geometry=True)
 
 
 def _topology(count: int, *, case_terminal: bool = False) -> terminal_topology_t:
-    """Number terminals from 1; with ``case_terminal`` terminal 1 is the case."""
-    return terminal_topology_t(
-        tuple(
-            terminal_t(
-                terminal_id_t(str(index)),
-                "case" if case_terminal and index == 1 else f"terminal-{index}",
-            )
-            for index in range(1, count + 1)
-        )
-    )
+    """Number terminals from 1.
+
+    With ``case_terminal`` the last terminal is the conductive case, named
+    ``case``; the numbered pins follow the manufacturer pin numbering.
+    """
+    pins = count - 1 if case_terminal else count
+    terminals = [
+        terminal_t(terminal_id_t(str(index)), f"terminal-{index}")
+        for index in range(1, pins + 1)
+    ]
+    if case_terminal:
+        terminals.append(terminal_t(terminal_id_t("case"), "case"))
+    return terminal_topology_t(tuple(terminals))
 
 
 def _defaults(

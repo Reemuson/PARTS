@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from math import cos, pi, sin
 
 from src.drawing.primitives import rectangle_t, text_run_t
@@ -48,6 +49,26 @@ def fit_physical_rect(
 def filled_rect(bounds: rect_t, colour: colour_t) -> rectangle_t:
     """Construct one immutable solid rectangle."""
     return rectangle_t(bounds, fill=fill_t(colour))
+
+
+def scaled_to_fit(
+    text: prepared_text_t, max_width: float, max_height: float
+) -> prepared_text_t:
+    """Shrink prepared text uniformly so it fits; never enlarge it.
+
+    Width, height and baseline scale linearly with font size, so this needs
+    no font measurement.
+    """
+    factor = min(1.0, max_width / text.width, max_height / text.height)
+    if factor >= 1.0:
+        return text
+    return replace(
+        text,
+        width=text.width * factor,
+        height=text.height * factor,
+        baseline_from_bottom=text.baseline_from_bottom * factor,
+        style=replace(text.style, font_size=text.style.font_size * factor),
+    )
 
 
 def centred_prepared_text(

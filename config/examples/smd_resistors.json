@@ -1,0 +1,135 @@
+{
+	"$schema": "../../schema/parts-job-v1.schema.json",
+	"schema_version": 1,
+	"title": "SMD Resistor Examples",
+	"layout": "AVERY_L7144",
+	"options": {
+		"draw_outlines": true
+	},
+	"metadata": {
+		"purpose": "User-facing example of SMD resistor markings: printed, unmarked and unspecified."
+	},
+	"labels": [
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"package": {
+				"id": "0603"
+			},
+			"spec": {
+				"resistance": "10 Ω",
+				"tolerance": "1 %",
+				"power_rating": "0.5 W"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"package": {
+				"id": "0805"
+			},
+			"spec": {
+				"resistance": "4.7 kΩ",
+				"tolerance": "5 %",
+				"power_rating": "0.125 W",
+				"marking": {
+					"kind": "code",
+					"text": "472"
+				}
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"package": {
+				"id": "1206"
+			},
+			"spec": {
+				"resistance": "1 kΩ",
+				"tolerance": "1 %",
+				"power_rating": "0.25 W",
+				"marking": {
+					"kind": "code",
+					"text": "01B"
+				}
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"package": {
+				"id": "0603"
+			},
+			"spec": {
+				"resistance": "10 kΩ",
+				"tolerance": "1 %",
+				"power_rating": "0.1 W",
+				"marking": {
+					"kind": "code",
+					"text": "1002"
+				}
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"package": {
+				"id": "0402"
+			},
+			"spec": {
+				"resistance": "100 Ω",
+				"tolerance": "1 %",
+				"power_rating": "0.063 W",
+				"marking": {
+					"kind": "unmarked"
+				}
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"package": {
+				"id": "0603"
+			},
+			"spec": {
+				"resistance": "0 Ω",
+				"marking": {
+					"kind": "code",
+					"text": "000"
+				}
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"package": {
+				"id": "2512"
+			},
+			"spec": {
+				"resistance": "0.1 Ω",
+				"tolerance": "1 %",
+				"power_rating": "1 W",
+				"marking": {
+					"kind": "code",
+					"text": "R100"
+				}
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"package": {
+				"id": "1206"
+			},
+			"spec": {
+				"resistance": "4.7 Ω",
+				"tolerance": "5 %",
+				"power_rating": "0.25 W",
+				"marking": {
+					"kind": "code",
+					"text": "4R7"
+				}
+			}
+		}
+	]
+}
