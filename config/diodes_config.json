@@ -1,767 +1,767 @@
 {
-  "$schema": "../schema/parts-job-v1.schema.json",
-  "schema_version": 1,
-  "title": "Diode Component Labels",
-  "layout": "AVERY_L7144",
-  "options": {
-    "draw_outlines": true
-  },
-  "labels": [
-    {
-      "kind": "diode",
-      "part_number": "UF4003",
-      "subtype": "fast_recovery",
-      "package": {
-        "id": "DO-204-AL"
-      },
-      "spec": {
-        "reverse_voltage": "200 V",
-        "forward_current": "1 A",
-        "reverse_recovery_time": "50 ns"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4004",
-      "subtype": "rectifier",
-      "package": {
-        "id": "DO-204-AL"
-      },
-      "spec": {
-        "reverse_voltage": "400 V",
-        "forward_current": "1 A"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "UF4004",
-      "subtype": "fast_recovery",
-      "package": {
-        "id": "DO-204-AL"
-      },
-      "spec": {
-        "reverse_voltage": "400 V",
-        "forward_current": "1 A",
-        "reverse_recovery_time": "50 ns"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "SM4004",
-      "subtype": "fast_recovery",
-      "package": {
-        "id": "DO-214-AC"
-      },
-      "spec": {
-        "reverse_voltage": "400 V",
-        "forward_current": "1 A",
-        "reverse_recovery_time": "1.5µs"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4007",
-      "subtype": "rectifier",
-      "package": {
-        "id": "DO-204-AL"
-      },
-      "spec": {
-        "reverse_voltage": "1000 V",
-        "forward_current": "1 A"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "UF4007",
-      "subtype": "fast_recovery",
-      "package": {
-        "id": "DO-204-AL"
-      },
-      "spec": {
-        "reverse_voltage": "1000 V",
-        "forward_current": "1 A",
-        "reverse_recovery_time": "50 ns"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4934",
-      "subtype": "rectifier",
-      "package": {
-        "id": "DO-204-AL"
-      },
-      "spec": {
-        "reverse_voltage": "100 V",
-        "forward_current": "1 A",
-        "reverse_recovery_time": "200 ns"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "SM4934",
-      "subtype": "fast_recovery",
-      "package": {
-        "id": "DO-214-AC"
-      },
-      "spec": {
-        "reverse_voltage": "100 V",
-        "forward_current": "1 A",
-        "reverse_recovery_time": "200 ns"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N5404",
-      "subtype": "rectifier",
-      "package": {
-        "id": "DO-201-AA"
-      },
-      "spec": {
-        "reverse_voltage": "400 V",
-        "forward_current": "3 A",
-        "reverse_recovery_time": "1.5µs"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N5408",
-      "subtype": "rectifier",
-      "package": {
-        "id": "DO-201-AA"
-      },
-      "spec": {
-        "reverse_voltage": "1000 V",
-        "forward_current": "3 A",
-        "reverse_recovery_time": "1.5µs"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N5711",
-      "subtype": "schottky",
-      "package": {
-        "id": "DO-204-AH",
-        "material": "blue"
-      },
-      "spec": {
-        "reverse_voltage": "70 V",
-        "forward_current": "15 mA"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N5819",
-      "subtype": "schottky",
-      "package": {
-        "id": "DO-204-AL"
-      },
-      "spec": {
-        "reverse_voltage": "40 V",
-        "forward_current": "1 A"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "SM5819",
-      "subtype": "schottky",
-      "package": {
-        "id": "DO-214-AC"
-      },
-      "spec": {
-        "reverse_voltage": "40 V",
-        "forward_current": "1 A"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N5822",
-      "subtype": "schottky",
-      "package": {
-        "id": "DO-201-AA"
-      },
-      "spec": {
-        "reverse_voltage": "40 V",
-        "forward_current": "3 A"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "SM5822",
-      "subtype": "schottky",
-      "package": {
-        "id": "DO-214-AB"
-      },
-      "spec": {
-        "reverse_voltage": "40 V",
-        "forward_current": "3 A"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "SS14",
-      "subtype": "schottky",
-      "package": {
-        "id": "DO-214-AC"
-      },
-      "spec": {
-        "reverse_voltage": "40 V",
-        "forward_current": "1 A"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4148",
-      "subtype": "signal",
-      "package": {
-        "id": "DO-213-AB"
-      },
-      "spec": {
-        "reverse_voltage": "100 V",
-        "forward_current": "150 mA",
-        "reverse_recovery_time": "4 ns"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4148",
-      "subtype": "signal",
-      "package": {
-        "id": "DO-204-AH",
-        "material": "glass"
-      },
-      "spec": {
-        "reverse_voltage": "100 V",
-        "forward_current": "150 mA",
-        "reverse_recovery_time": "4 ns"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "6A4",
-      "subtype": "rectifier",
-      "package": {
-        "id": "R-6"
-      },
-      "spec": {
-        "reverse_voltage": "400 V",
-        "forward_current": "6 A"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "6A10",
-      "subtype": "rectifier",
-      "package": {
-        "id": "R-6"
-      },
-      "spec": {
-        "reverse_voltage": "1000 V",
-        "forward_current": "6 A"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "BAT46/BAT48",
-      "subtype": "schottky",
-      "package": {
-        "id": "DO-204-AH",
-        "material": "blue"
-      },
-      "spec": {
-        "reverse_voltage": "100 V",
-        "forward_current": "150 mA"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "BY229",
-      "subtype": "fast_recovery",
-      "package": {
-        "id": "TO-220-AB"
-      },
-      "spec": {
-        "reverse_voltage": "600 V",
-        "forward_current": "8 A",
-        "reverse_recovery_time": "145 ns"
-      },
-      "pinout": {
-        "1": "K",
-        "2": "A"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "FR302",
-      "subtype": "fast_recovery",
-      "package": {
-        "id": "DO-201-AA"
-      },
-      "spec": {
-        "reverse_voltage": "100 V",
-        "forward_current": "3 A",
-        "reverse_recovery_time": "150 ns"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "FR307",
-      "subtype": "fast_recovery",
-      "package": {
-        "id": "DO-201-AD"
-      },
-      "spec": {
-        "reverse_voltage": "1000 V",
-        "forward_current": "3 A",
-        "reverse_recovery_time": "500 ns"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "FR607",
-      "subtype": "fast_recovery",
-      "package": {
-        "id": "R-6"
-      },
-      "spec": {
-        "reverse_voltage": "1000 V",
-        "forward_current": "6 A",
-        "reverse_recovery_time": "500 ns"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "MBR20100CT",
-      "subtype": "schottky",
-      "package": {
-        "id": "TO-220-AB"
-      },
-      "spec": {
-        "reverse_voltage": "100 V",
-        "forward_current": "20 A"
-      },
-      "pinout": {
-        "1": "A1",
-        "2": "K",
-        "3": "A2"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "MBR735",
-      "subtype": "schottky",
-      "package": {
-        "id": "TO-220-AB"
-      },
-      "spec": {
-        "reverse_voltage": "35 V",
-        "forward_current": "7 A"
-      },
-      "pinout": {
-        "1": "K",
-        "2": "A"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4728",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL",
-        "material": "glass"
-      },
-      "spec": {
-        "zener_voltage": "3.3 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4729",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL",
-        "material": "glass"
-      },
-      "spec": {
-        "zener_voltage": "3.6 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4730",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL",
-        "material": "glass"
-      },
-      "spec": {
-        "zener_voltage": "3.9 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4731",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL",
-        "material": "glass"
-      },
-      "spec": {
-        "zener_voltage": "4.3 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4732",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL",
-        "material": "glass"
-      },
-      "spec": {
-        "zener_voltage": "4.7 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4733",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL",
-        "material": "glass"
-      },
-      "spec": {
-        "zener_voltage": "5.1 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4734",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL",
-        "material": "glass"
-      },
-      "spec": {
-        "zener_voltage": "5.6 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4735",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL",
-        "material": "glass"
-      },
-      "spec": {
-        "zener_voltage": "6.2 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4736",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL",
-        "material": "glass"
-      },
-      "spec": {
-        "zener_voltage": "6.8 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4737",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL"
-      },
-      "spec": {
-        "zener_voltage": "7.5 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4738",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL",
-        "material": "glass"
-      },
-      "spec": {
-        "zener_voltage": "8.2 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4739",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL",
-        "material": "glass"
-      },
-      "spec": {
-        "zener_voltage": "9.1 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4740",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL",
-        "material": "glass"
-      },
-      "spec": {
-        "zener_voltage": "10 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4741",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL"
-      },
-      "spec": {
-        "zener_voltage": "11 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4742",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL",
-        "material": "glass"
-      },
-      "spec": {
-        "zener_voltage": "12 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4743",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL",
-        "material": "glass"
-      },
-      "spec": {
-        "zener_voltage": "13 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4744",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL",
-        "material": "glass"
-      },
-      "spec": {
-        "zener_voltage": "15 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4745",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL",
-        "material": "glass"
-      },
-      "spec": {
-        "zener_voltage": "16 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4746",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL",
-        "material": "glass"
-      },
-      "spec": {
-        "zener_voltage": "18 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4747",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL",
-        "material": "glass"
-      },
-      "spec": {
-        "zener_voltage": "20 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4748",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL"
-      },
-      "spec": {
-        "zener_voltage": "22 V"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4749",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL",
-        "material": "glass"
-      },
-      "spec": {
-        "zener_voltage": "24 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4750",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL"
-      },
-      "spec": {
-        "zener_voltage": "27 V"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4751",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL"
-      },
-      "spec": {
-        "zener_voltage": "30 V"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4752",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL",
-        "material": "glass"
-      },
-      "spec": {
-        "zener_voltage": "33 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4753",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL",
-        "material": "metallic"
-      },
-      "spec": {
-        "zener_voltage": "36 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4754",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL"
-      },
-      "spec": {
-        "zener_voltage": "39 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N4761",
-      "subtype": "zener",
-      "package": {
-        "id": "DO-204-AL",
-        "material": "glass"
-      },
-      "spec": {
-        "zener_voltage": "75 V",
-        "power_dissipation": "1 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N5349",
-      "subtype": "zener",
-      "package": {
-        "id": "T-18"
-      },
-      "spec": {
-        "zener_voltage": "12 V",
-        "power_dissipation": "5 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N5352",
-      "subtype": "zener",
-      "package": {
-        "id": "T-18"
-      },
-      "spec": {
-        "zener_voltage": "15 V",
-        "power_dissipation": "5 W"
-      }
-    },
-    {
-      "kind": "diode",
-      "part_number": "1N5374",
-      "subtype": "zener",
-      "package": {
-        "id": "T-18"
-      },
-      "spec": {
-        "zener_voltage": "75 V",
-        "power_dissipation": "5 W"
-      }
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-  ]
+	"$schema": "../schema/parts-job-v1.schema.json",
+	"schema_version": 1,
+	"title": "Diode Component Labels",
+	"layout": "AVERY_L7144",
+	"options": {
+		"draw_outlines": true
+	},
+	"labels": [
+		{
+			"kind": "diode",
+			"part_number": "UF4003",
+			"subtype": "fast_recovery",
+			"package": {
+				"id": "DO-204-AL"
+			},
+			"spec": {
+				"reverse_voltage": "200 V",
+				"forward_current": "1 A",
+				"reverse_recovery_time": "50 ns"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4004",
+			"subtype": "rectifier",
+			"package": {
+				"id": "DO-204-AL"
+			},
+			"spec": {
+				"reverse_voltage": "400 V",
+				"forward_current": "1 A"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "UF4004",
+			"subtype": "fast_recovery",
+			"package": {
+				"id": "DO-204-AL"
+			},
+			"spec": {
+				"reverse_voltage": "400 V",
+				"forward_current": "1 A",
+				"reverse_recovery_time": "50 ns"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "SM4004",
+			"subtype": "fast_recovery",
+			"package": {
+				"id": "DO-214-AC"
+			},
+			"spec": {
+				"reverse_voltage": "400 V",
+				"forward_current": "1 A",
+				"reverse_recovery_time": "1.5µs"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4007",
+			"subtype": "rectifier",
+			"package": {
+				"id": "DO-204-AL"
+			},
+			"spec": {
+				"reverse_voltage": "1000 V",
+				"forward_current": "1 A"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "UF4007",
+			"subtype": "fast_recovery",
+			"package": {
+				"id": "DO-204-AL"
+			},
+			"spec": {
+				"reverse_voltage": "1000 V",
+				"forward_current": "1 A",
+				"reverse_recovery_time": "50 ns"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4934",
+			"subtype": "rectifier",
+			"package": {
+				"id": "DO-204-AL"
+			},
+			"spec": {
+				"reverse_voltage": "100 V",
+				"forward_current": "1 A",
+				"reverse_recovery_time": "200 ns"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "SM4934",
+			"subtype": "fast_recovery",
+			"package": {
+				"id": "DO-214-AC"
+			},
+			"spec": {
+				"reverse_voltage": "100 V",
+				"forward_current": "1 A",
+				"reverse_recovery_time": "200 ns"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N5404",
+			"subtype": "rectifier",
+			"package": {
+				"id": "DO-201-AA"
+			},
+			"spec": {
+				"reverse_voltage": "400 V",
+				"forward_current": "3 A",
+				"reverse_recovery_time": "1.5µs"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N5408",
+			"subtype": "rectifier",
+			"package": {
+				"id": "DO-201-AA"
+			},
+			"spec": {
+				"reverse_voltage": "1000 V",
+				"forward_current": "3 A",
+				"reverse_recovery_time": "1.5µs"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N5711",
+			"subtype": "schottky",
+			"package": {
+				"id": "DO-204-AH",
+				"material": "blue"
+			},
+			"spec": {
+				"reverse_voltage": "70 V",
+				"forward_current": "15 mA"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N5819",
+			"subtype": "schottky",
+			"package": {
+				"id": "DO-204-AL"
+			},
+			"spec": {
+				"reverse_voltage": "40 V",
+				"forward_current": "1 A"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "SM5819",
+			"subtype": "schottky",
+			"package": {
+				"id": "DO-214-AC"
+			},
+			"spec": {
+				"reverse_voltage": "40 V",
+				"forward_current": "1 A"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N5822",
+			"subtype": "schottky",
+			"package": {
+				"id": "DO-201-AA"
+			},
+			"spec": {
+				"reverse_voltage": "40 V",
+				"forward_current": "3 A"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "SM5822",
+			"subtype": "schottky",
+			"package": {
+				"id": "DO-214-AB"
+			},
+			"spec": {
+				"reverse_voltage": "40 V",
+				"forward_current": "3 A"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "SS14",
+			"subtype": "schottky",
+			"package": {
+				"id": "DO-214-AC"
+			},
+			"spec": {
+				"reverse_voltage": "40 V",
+				"forward_current": "1 A"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4148",
+			"subtype": "signal",
+			"package": {
+				"id": "DO-213-AB"
+			},
+			"spec": {
+				"reverse_voltage": "100 V",
+				"forward_current": "150 mA",
+				"reverse_recovery_time": "4 ns"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4148",
+			"subtype": "signal",
+			"package": {
+				"id": "DO-204-AH",
+				"material": "glass"
+			},
+			"spec": {
+				"reverse_voltage": "100 V",
+				"forward_current": "150 mA",
+				"reverse_recovery_time": "4 ns"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "6A4",
+			"subtype": "rectifier",
+			"package": {
+				"id": "R-6"
+			},
+			"spec": {
+				"reverse_voltage": "400 V",
+				"forward_current": "6 A"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "6A10",
+			"subtype": "rectifier",
+			"package": {
+				"id": "R-6"
+			},
+			"spec": {
+				"reverse_voltage": "1000 V",
+				"forward_current": "6 A"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "BAT46/BAT48",
+			"subtype": "schottky",
+			"package": {
+				"id": "DO-204-AH",
+				"material": "blue"
+			},
+			"spec": {
+				"reverse_voltage": "100 V",
+				"forward_current": "150 mA"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "BY229",
+			"subtype": "fast_recovery",
+			"package": {
+				"id": "TO-220-AB"
+			},
+			"spec": {
+				"reverse_voltage": "600 V",
+				"forward_current": "8 A",
+				"reverse_recovery_time": "145 ns"
+			},
+			"pinout": {
+				"1": "K",
+				"2": "A"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "FR302",
+			"subtype": "fast_recovery",
+			"package": {
+				"id": "DO-201-AA"
+			},
+			"spec": {
+				"reverse_voltage": "100 V",
+				"forward_current": "3 A",
+				"reverse_recovery_time": "150 ns"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "FR307",
+			"subtype": "fast_recovery",
+			"package": {
+				"id": "DO-201-AD"
+			},
+			"spec": {
+				"reverse_voltage": "1000 V",
+				"forward_current": "3 A",
+				"reverse_recovery_time": "500 ns"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "FR607",
+			"subtype": "fast_recovery",
+			"package": {
+				"id": "R-6"
+			},
+			"spec": {
+				"reverse_voltage": "1000 V",
+				"forward_current": "6 A",
+				"reverse_recovery_time": "500 ns"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "MBR20100CT",
+			"subtype": "schottky",
+			"package": {
+				"id": "TO-220-AB"
+			},
+			"spec": {
+				"reverse_voltage": "100 V",
+				"forward_current": "20 A"
+			},
+			"pinout": {
+				"1": "A1",
+				"2": "K",
+				"3": "A2"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "MBR735",
+			"subtype": "schottky",
+			"package": {
+				"id": "TO-220-AB"
+			},
+			"spec": {
+				"reverse_voltage": "35 V",
+				"forward_current": "7 A"
+			},
+			"pinout": {
+				"1": "K",
+				"2": "A"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4728",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL",
+				"material": "glass"
+			},
+			"spec": {
+				"zener_voltage": "3.3 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4729",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL",
+				"material": "glass"
+			},
+			"spec": {
+				"zener_voltage": "3.6 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4730",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL",
+				"material": "glass"
+			},
+			"spec": {
+				"zener_voltage": "3.9 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4731",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL",
+				"material": "glass"
+			},
+			"spec": {
+				"zener_voltage": "4.3 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4732",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL",
+				"material": "glass"
+			},
+			"spec": {
+				"zener_voltage": "4.7 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4733",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL",
+				"material": "glass"
+			},
+			"spec": {
+				"zener_voltage": "5.1 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4734",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL",
+				"material": "glass"
+			},
+			"spec": {
+				"zener_voltage": "5.6 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4735",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL",
+				"material": "glass"
+			},
+			"spec": {
+				"zener_voltage": "6.2 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4736",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL",
+				"material": "glass"
+			},
+			"spec": {
+				"zener_voltage": "6.8 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4737",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL"
+			},
+			"spec": {
+				"zener_voltage": "7.5 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4738",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL",
+				"material": "glass"
+			},
+			"spec": {
+				"zener_voltage": "8.2 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4739",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL",
+				"material": "glass"
+			},
+			"spec": {
+				"zener_voltage": "9.1 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4740",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL",
+				"material": "glass"
+			},
+			"spec": {
+				"zener_voltage": "10 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4741",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL"
+			},
+			"spec": {
+				"zener_voltage": "11 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4742",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL",
+				"material": "glass"
+			},
+			"spec": {
+				"zener_voltage": "12 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4743",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL",
+				"material": "glass"
+			},
+			"spec": {
+				"zener_voltage": "13 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4744",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL",
+				"material": "glass"
+			},
+			"spec": {
+				"zener_voltage": "15 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4745",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL",
+				"material": "glass"
+			},
+			"spec": {
+				"zener_voltage": "16 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4746",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL",
+				"material": "glass"
+			},
+			"spec": {
+				"zener_voltage": "18 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4747",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL",
+				"material": "glass"
+			},
+			"spec": {
+				"zener_voltage": "20 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4748",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL"
+			},
+			"spec": {
+				"zener_voltage": "22 V"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4749",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL",
+				"material": "glass"
+			},
+			"spec": {
+				"zener_voltage": "24 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4750",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL"
+			},
+			"spec": {
+				"zener_voltage": "27 V"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4751",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL"
+			},
+			"spec": {
+				"zener_voltage": "30 V"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4752",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL",
+				"material": "glass"
+			},
+			"spec": {
+				"zener_voltage": "33 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4753",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL",
+				"material": "metallic"
+			},
+			"spec": {
+				"zener_voltage": "36 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4754",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL"
+			},
+			"spec": {
+				"zener_voltage": "39 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N4761",
+			"subtype": "zener",
+			"package": {
+				"id": "DO-204-AL",
+				"material": "glass"
+			},
+			"spec": {
+				"zener_voltage": "75 V",
+				"power_dissipation": "1 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N5349",
+			"subtype": "zener",
+			"package": {
+				"id": "T-18"
+			},
+			"spec": {
+				"zener_voltage": "12 V",
+				"power_dissipation": "5 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N5352",
+			"subtype": "zener",
+			"package": {
+				"id": "T-18"
+			},
+			"spec": {
+				"zener_voltage": "15 V",
+				"power_dissipation": "5 W"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1N5374",
+			"subtype": "zener",
+			"package": {
+				"id": "T-18"
+			},
+			"spec": {
+				"zener_voltage": "75 V",
+				"power_dissipation": "5 W"
+			}
+		},
+		null,
+		null,
+		null,
+		null,
+		null,
+		null,
+		null,
+		null,
+		null,
+		null,
+		null
+	]
 }

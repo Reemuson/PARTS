@@ -1,1152 +1,1152 @@
 {
-  "$schema": "../schema/parts-job-v1.schema.json",
-  "schema_version": 1,
-  "title": "E12 Resistor Component Labels",
-  "layout": "AVERY_L7144",
-  "options": {
-    "draw_outlines": true
-  },
-  "labels": [
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "0 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "1 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "1.2 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "1.3 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "1.5 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "1.6 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "1.8 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "2 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "2.2 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "2.4 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "2.7 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "3 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "3.3 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "3.6 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "3.9 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "4.3 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "4.7 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "5.1 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "5.6 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "6.2 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "6.8 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "7.5 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "8.2 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "9.1 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "10 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "12 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "13 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "15 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "16 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "18 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "20 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "22 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "24 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "27 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "30 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "33 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "36 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "39 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "43 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "47 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "51 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "56 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "62 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "68 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "75 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "82 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "91 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "100 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "120 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "130 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "150 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "160 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "180 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "200 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "220 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "240 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "270 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "300 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "330 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "360 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "390 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "430 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "470 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "510 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "560 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "620 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "680 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "750 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "820 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "910 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "1000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "1200 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "1300 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "1500 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "1600 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "1800 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "2000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "2200 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "2400 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "2700 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "3000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "3300 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "3600 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "3900 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "4300 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "4700 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "5100 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "5600 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "6200 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "6800 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "7500 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "8200 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "9100 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "10000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "12000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "13000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "15000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "16000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "18000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "20000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "22000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "24000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "27000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "30000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "33000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "36000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "39000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "43000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "47000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "51000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "56000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "62000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "68000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "75000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "82000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "91000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "100000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "120000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "130000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "150000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "160000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "180000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "200000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "220000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "240000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "270000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "300000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "330000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "360000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "390000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "430000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "470000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "510000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "560000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "620000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "680000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "750000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "820000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "910000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "1000000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "1200000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "1300000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "1500000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "1600000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "1800000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "2000000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "2200000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "2400000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "2700000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "3000000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "3300000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "3600000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "3900000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "4300000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "4700000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "5100000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "5600000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "6200000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "6800000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "7500000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "8200000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "9100000 Ω"
-      }
-    },
-    {
-      "kind": "resistor",
-      "subtype": "fixed",
-      "spec": {
-        "resistance": "10000000 Ω"
-      }
-    }
-  ]
+	"$schema": "../schema/parts-job-v1.schema.json",
+	"schema_version": 1,
+	"title": "E12 Resistor Component Labels",
+	"layout": "AVERY_L7144",
+	"options": {
+		"draw_outlines": true
+	},
+	"labels": [
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "0 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "1 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "1.2 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "1.3 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "1.5 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "1.6 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "1.8 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "2 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "2.2 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "2.4 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "2.7 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "3 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "3.3 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "3.6 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "3.9 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "4.3 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "4.7 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "5.1 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "5.6 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "6.2 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "6.8 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "7.5 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "8.2 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "9.1 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "10 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "12 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "13 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "15 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "16 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "18 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "20 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "22 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "24 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "27 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "30 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "33 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "36 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "39 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "43 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "47 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "51 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "56 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "62 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "68 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "75 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "82 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "91 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "100 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "120 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "130 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "150 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "160 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "180 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "200 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "220 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "240 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "270 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "300 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "330 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "360 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "390 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "430 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "470 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "510 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "560 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "620 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "680 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "750 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "820 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "910 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "1000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "1200 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "1300 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "1500 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "1600 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "1800 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "2000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "2200 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "2400 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "2700 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "3000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "3300 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "3600 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "3900 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "4300 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "4700 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "5100 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "5600 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "6200 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "6800 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "7500 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "8200 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "9100 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "10000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "12000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "13000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "15000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "16000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "18000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "20000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "22000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "24000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "27000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "30000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "33000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "36000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "39000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "43000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "47000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "51000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "56000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "62000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "68000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "75000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "82000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "91000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "100000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "120000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "130000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "150000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "160000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "180000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "200000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "220000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "240000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "270000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "300000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "330000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "360000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "390000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "430000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "470000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "510000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "560000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "620000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "680000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "750000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "820000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "910000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "1000000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "1200000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "1300000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "1500000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "1600000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "1800000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "2000000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "2200000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "2400000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "2700000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "3000000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "3300000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "3600000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "3900000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "4300000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "4700000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "5100000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "5600000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "6200000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "6800000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "7500000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "8200000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "9100000 Ω"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
+			"spec": {
+				"resistance": "10000000 Ω"
+			}
+		}
+	]
 }
