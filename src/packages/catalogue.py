@@ -341,7 +341,10 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
             "axial-cylindrical",
             policy=PARAMETRIC_REFINEMENTS,
             kind=package_definition_kind_t.PARAMETRIC,
-            material=package_material_t.METAL,
+            # The visible surface is a coloured plastic sleeve over the can;
+            # unspecified material keeps the sleeve hue instead of a diode
+            # epoxy or metal palette.
+            material=package_material_t.UNSPECIFIED,
             body_colour=package_body_colour_t.BLUE,
             provenance="parametric axial can; default 5 x 11 mm",
         ),

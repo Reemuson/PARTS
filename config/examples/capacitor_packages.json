@@ -1,0 +1,188 @@
+{
+	"$schema": "../../schema/parts-job-v1.schema.json",
+	"schema_version": 1,
+	"title": "Capacitor Package Examples",
+	"layout": "AVERY_L7144",
+	"options": {
+		"draw_outlines": true
+	},
+	"metadata": {
+		"purpose": "User-facing example of supported capacitor technologies and packages."
+	},
+	"labels": [
+		{
+			"kind": "capacitor",
+			"subtype": "monolithic",
+			"package": {
+				"id": "0805"
+			},
+			"spec": {
+				"capacitance": "100 nF",
+				"rated_voltage": "50 V",
+				"tolerance": "10 %",
+				"dielectric": "X7R",
+				"temperature_range": "-55 °C..+125 °C"
+			}
+		},
+		{
+			"kind": "capacitor",
+			"subtype": "monolithic",
+			"package": {
+				"id": "0603"
+			},
+			"spec": {
+				"capacitance": "1 µF",
+				"rated_voltage": "16 V",
+				"tolerance": "10 %",
+				"dielectric": "X5R",
+				"temperature_range": "-55 °C..+85 °C"
+			}
+		},
+		{
+			"kind": "capacitor",
+			"subtype": "monolithic",
+			"package": {
+				"id": "0402"
+			},
+			"spec": {
+				"capacitance": "10 pF",
+				"rated_voltage": "50 V",
+				"tolerance": "5 %",
+				"dielectric": "C0G",
+				"marking": {
+					"kind": "unmarked"
+				}
+			}
+		},
+		{
+			"kind": "capacitor",
+			"subtype": "electrolytic",
+			"package": {
+				"id": "CAP-RADIAL",
+				"body_diameter_mm": 6.3,
+				"body_height_mm": 11,
+				"lead_pitch_mm": 2.5
+			},
+			"spec": {
+				"capacitance": "100 µF",
+				"rated_voltage": "25 V",
+				"tolerance": "20 %",
+				"temperature_range": "-40 °C..+105 °C"
+			}
+		},
+		{
+			"kind": "capacitor",
+			"subtype": "electrolytic",
+			"package": {
+				"id": "CAP-RADIAL",
+				"body_diameter_mm": 10,
+				"body_height_mm": 20,
+				"lead_pitch_mm": 5
+			},
+			"spec": {
+				"capacitance": "1000 µF",
+				"rated_voltage": "16 V",
+				"tolerance": "20 %",
+				"temperature_range": "-40 °C..+105 °C",
+				"marking": {
+					"kind": "code",
+					"text": "1000µF 16V"
+				}
+			}
+		},
+		{
+			"kind": "capacitor",
+			"subtype": "polymer",
+			"package": {
+				"id": "CAP-RADIAL",
+				"body_diameter_mm": 8,
+				"body_height_mm": 9,
+				"lead_pitch_mm": 3.5
+			},
+			"spec": {
+				"capacitance": "470 µF",
+				"rated_voltage": "6.3 V",
+				"tolerance": "20 %",
+				"temperature_range": "-55 °C..+105 °C"
+			}
+		},
+		{
+			"kind": "capacitor",
+			"subtype": "supercapacitor",
+			"package": {
+				"id": "CAP-RADIAL",
+				"body_diameter_mm": 8,
+				"body_height_mm": 13,
+				"lead_pitch_mm": 3.5
+			},
+			"spec": {
+				"capacitance": "1 F",
+				"rated_voltage": "5.5 V",
+				"temperature_range": "-25 °C..+70 °C"
+			}
+		},
+		{
+			"kind": "capacitor",
+			"subtype": "film",
+			"package": {
+				"id": "CAP-BOX"
+			},
+			"spec": {
+				"capacitance": "100 nF",
+				"rated_voltage": "63 V",
+				"tolerance": "5 %",
+				"dielectric": "PET"
+			}
+		},
+		{
+			"kind": "capacitor",
+			"subtype": "electrolytic",
+			"package": {
+				"id": "CAP-AXIAL",
+				"body_length_mm": 11,
+				"body_diameter_mm": 5
+			},
+			"spec": {
+				"capacitance": "10 µF",
+				"rated_voltage": "63 V",
+				"tolerance": "20 %"
+			}
+		},
+		{
+			"kind": "capacitor",
+			"subtype": "tantalum",
+			"package": {
+				"id": "EIA-3528-21"
+			},
+			"spec": {
+				"capacitance": "10 µF",
+				"rated_voltage": "16 V",
+				"tolerance": "10 %"
+			}
+		},
+		{
+			"kind": "capacitor",
+			"subtype": "tantalum",
+			"package": {
+				"id": "TANT-D"
+			},
+			"spec": {
+				"capacitance": "47 µF",
+				"rated_voltage": "10 V",
+				"tolerance": "10 %"
+			}
+		},
+		{
+			"kind": "capacitor",
+			"subtype": "tantalum",
+			"package": {
+				"id": "CAP-BEAD"
+			},
+			"spec": {
+				"capacitance": "1 µF",
+				"rated_voltage": "35 V",
+				"tolerance": "10 %"
+			}
+		}
+	]
+}

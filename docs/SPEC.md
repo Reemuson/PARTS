@@ -461,6 +461,34 @@ deterministically; no presenter truncates.
 - Polarised two-terminal capacitors default to terminal 1 = `+` and
   terminal 2 = `-`.
 
+#### 6.5.2 Capacitor packages and polarity (WP-02b)
+
+| Package | Definition | Composer | Notes |
+|---|---|---|---|
+| Ceramic disc | `CAP-DISC` (parametric diameter, pitch) | `capacitor-disc` | front view, round body |
+| Dipped bead | `CAP-BEAD` (parametric) | `capacitor-bead` | monolithic ceramic or dipped tantalum |
+| MLCC | chip sizes `0201`–`2512` | `two-terminal-smd` | same definitions as chip resistors; ceramic body, no polarity, no invented marking |
+| Radial electrolytic | `CAP-RADIAL` (diameter, height, pitch) | `radial-can` | aluminium, polymer, supercapacitor |
+| Box film | `CAP-BOX` (length, height, thickness, pitch) | `box` | non-polarised |
+| Axial electrolytic | `CAP-AXIAL` (length, diameter) | `axial-cylindrical` | coloured sleeve |
+| Moulded tantalum | `EIA-3216-18`, `EIA-3528-21`, `EIA-6032-28`, `EIA-7343-31` (aliases `TANT-A`…`TANT-D`) | `two-terminal-smd` | EIA-535-BAAC case sizes |
+
+Polarity marking follows the technology convention:
+
+- Aluminium electrolytic, aluminium polymer and supercapacitors mark the
+  **negative** terminal with a stripe (radial can, axial sleeve).
+- Tantalum marks the **positive** terminal with a band (moulded chip).
+- A dipped tantalum bead has no drawable band; its `+`/`−` captions identify
+  the terminals.
+- Every polarised part shows `+` and `−` captions. The polarised symbol is the
+  IEC 60617 form: hollow positive plate on the left with `+`, solid negative
+  plate.
+
+Polymer construction is classified as `Aluminium Polymer`, keeping the base
+technology visible. The radial and box views draw leads shorter than physical
+(a visual-profile choice). Parametric dimensions come from the job; the
+definition defaults are typical sizes, not claims about a specific part.
+
 ## 7. Package architecture
 
 The package subsystem has four layers:

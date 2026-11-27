@@ -234,6 +234,9 @@ def _capacitor_classification(
         if family is not None:
             return "Monolithic Ceramic"
         return "Multilayer Ceramic"
+    if identity.construction is capacitor_construction_t.POLYMER:
+        # Keeps the aluminium base technology visible (SPEC 6.5).
+        return "Aluminium Polymer"
     return {
         capacitor_technology_t.CERAMIC: "Ceramic",
         capacitor_technology_t.ALUMINIUM_ELECTROLYTIC: "Aluminium Electrolytic",

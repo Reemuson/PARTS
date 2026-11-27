@@ -184,7 +184,12 @@ def _compose_package(
         polarity_band=_polarity_band(label, instance, technology),
         body_marking=_body_marking(label, instance, technology, font, metrics),
     )
-    physical = package_visual_profile_t("package-miniature", Decimal("3"), Decimal("1"))
+    physical = (
+        # Chips use the same larger chip profile as SMD resistors.
+        package_visual_profile_t("capacitor-chip", Decimal("8"), Decimal("2"))
+        if composer_id == "two-terminal-smd"
+        else package_visual_profile_t("package-miniature", Decimal("3"), Decimal("1"))
+    )
     profile: package_visual_profile_t | axial_visual_profile_t = physical
     if composer_id == "axial-cylindrical":
         profile = axial_visual_profile_t(physical, Decimal("0.65"), Decimal("0.12"))

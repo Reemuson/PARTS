@@ -110,6 +110,8 @@ def _legacy_render_data(data: Dict[str, Any], typed_job: Any) -> Dict[str, Any]:
         pinout = item.get("pinout")
         if pinout:
             spec["pin_config"] = " ".join(pinout.values())
+        if item["kind"] in {"resistor", "diode", "transistor"}:
+            spec.pop("marking", None)
         if item["kind"] == "resistor":
             quantity = typed.spec.resistance
             multiplier = {"Ω": 1.0, "kΩ": 1000.0, "MΩ": 1_000_000.0}.get(
@@ -130,6 +132,13 @@ def _legacy_render_data(data: Dict[str, Any], typed_job: Any) -> Dict[str, Any]:
                 )
             item["spec"] = _legacy_diode_spec(spec)
         elif item["kind"] == "capacitor":
+            # The legacy renderer requires a title; use the capacitance, as
+            # the typed presenter does (SPEC 6.5). Markings are typed-only.
+            if not item.get("part_number"):
+                item["part_number"] = str(
+                    spec.get("capacitance") or spec.get("minimum_capacitance") or ""
+                )
+            spec.pop("marking", None)
             item["spec"] = _legacy_capacitor_spec(spec)
         elif item["kind"] == "transistor":
             item["spec"] = _legacy_transistor_spec(spec)
