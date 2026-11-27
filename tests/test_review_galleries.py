@@ -1,0 +1,16 @@
+"""Regression coverage for owner-review gallery generation."""
+
+from pathlib import Path
+
+from tools.generate_review_galleries import generate
+
+
+def test_component_package_and_symbol_galleries_render(tmp_path: Path):
+    paths = generate(tmp_path)
+
+    assert {path.name for path in paths} == {
+        "components.pdf",
+        "packages.pdf",
+        "symbols.pdf",
+    }
+    assert all(path.read_bytes().startswith(b"%PDF-") for path in paths)

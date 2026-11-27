@@ -29,7 +29,7 @@ from src.packages.visual_profiles import (
 from src.planning.geometry import rect_t
 from src.planning.models import illustration_plan_t
 from src.planning.text_metrics import font_metrics_t
-from src.presentation.models import label_content_t
+from src.presentation.models import drawable_package_instance, label_content_t
 from src.symbols.composers.registry import SYMBOL_COMPOSERS
 from src.symbols.models import approved_no_symbol_t, supported_symbol_request_t
 
@@ -90,10 +90,11 @@ class diode_family_handler_t:
             )
         elif not isinstance(label.symbol, approved_no_symbol_t):
             raise TypeError("unresolved diode symbol result")
-        if label.package_instance is not None:
+        instance = drawable_package_instance(label)
+        if instance is not None:
             plans.append(
                 _compose_package(
-                    label, label.package_instance, package_bounds, font_name, metrics
+                    label, instance, package_bounds, font_name, metrics
                 )
             )
         return tuple(plans)

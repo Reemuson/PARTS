@@ -75,7 +75,7 @@ def test_axial_bodies_use_rounded_gradient_clips_and_final_outlines() -> None:
         assert outline.radius == pytest.approx(group.clip.radius - inset)
 
 
-def test_four_and_five_band_bodies_retain_the_legacy_palettes() -> None:
+def test_four_and_five_band_bodies_retain_the_approved_palettes() -> None:
     plan = compose_resistor_illustration(_prepared(), rect_t(0.0, 0.0, 120.0, 80.0))
 
     four_gradient = plan.primitives[1].primitives[0]

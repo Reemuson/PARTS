@@ -1,4 +1,4 @@
-"""Immutable package catalogue, alias index, and shipped v0.2 definitions."""
+"""Immutable package catalogue, alias index, and shipped definitions."""
 
 from __future__ import annotations
 
@@ -108,7 +108,7 @@ def _definition(
 
 
 def shipped_package_definitions() -> tuple[package_definition_t, ...]:
-    """Return the complete definitions referenced by shipped v0.2 jobs."""
+    """Return the definitions referenced by shipped job configurations."""
     axial = package_geometry_kind_t.AXIAL_CYLINDRICAL
     return (
         _definition(
@@ -586,5 +586,9 @@ def _reject_duplicates(values: tuple[str, ...], name: str) -> None:
 
 
 SHIPPED_PACKAGE_CATALOGUE = package_catalogue_t(
-    shipped_package_definitions(), aliases=SHIPPED_ALIASES
+    shipped_package_definitions(),
+    text_only_records=(
+        text_only_package_t(package_id_t("DO-200"), printable_designation_t("DO-200")),
+    ),
+    aliases=SHIPPED_ALIASES,
 )

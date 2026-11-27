@@ -18,7 +18,6 @@ from src.symbols.composers.api import (
 )
 from src.symbols.composers.registry import SYMBOL_COMPOSERS
 from src.symbols.models import (
-    approved_no_symbol_t,
     bjt_symbol_parameters_t,
     capacitor_function_t,
     capacitor_polarisation_t,
@@ -37,7 +36,6 @@ from src.symbols.models import (
 from src.symbols.resolution import (
     resolve_capacitor_symbol,
     resolve_diode_symbol,
-    resolve_integrated_circuit_symbol,
     resolve_resistor_symbol,
     resolve_transistor_symbol,
 )
@@ -297,9 +295,7 @@ def test_invalid_polarised_adjustable_capacitors_fail():
             resolve_capacitor_symbol(function, capacitor_polarisation_t.POLARISED)
 
 
-def test_approved_no_symbol_is_explicit_not_a_fallback():
-    result = resolve_integrated_circuit_symbol()
-    assert isinstance(result, approved_no_symbol_t)
+def test_unknown_symbol_selector_fails_without_fallback():
     with pytest.raises(ValueError):
         resolve_transistor_symbol("unknown")
 

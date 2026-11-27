@@ -32,7 +32,7 @@ class family_registry_t:
         for registration in self.registrations:
             if registration.family_id == family_id:
                 return registration.handler
-        raise ValueError("component kind is not migrated")
+        raise ValueError(f"unsupported component family: {label.kind}/{label.subtype}")
 
 
 def _family_id(kind: str, subtype: str) -> str:

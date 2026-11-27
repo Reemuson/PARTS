@@ -13,7 +13,6 @@ from src.presentation.models import (
 from src.presentation.presenters import (
     present_capacitor,
     present_diode,
-    present_integrated_circuit,
     present_label,
     present_resistor,
     present_transistor,
@@ -255,25 +254,6 @@ def test_variable_range_keeps_test_frequency_attached():
         )
     )
     assert content.specification_lines == ("C = 2 pF\u201320 pF @ 1 MHz",)
-
-
-def test_integrated_circuit_remains_text_first_without_phase_five_work():
-    content = present_integrated_circuit(
-        decode(
-            {
-                "kind": "integrated_circuit",
-                "subtype": "logic",
-                "part_number": "U1",
-                "spec": {"channel_count": 4, "family": "HC", "function": "quad gate"},
-            }
-        )
-    )
-    assert content.specification_lines == (
-        "Function = quad gate",
-        "Family = HC",
-        "Channels = 4",
-    )
-    assert content.symbol.symbol_id == "no_symbol"
 
 
 def test_package_annotations_are_prepared_without_raw_data():

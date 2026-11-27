@@ -10,7 +10,6 @@ from src.families.resistor.presentation import present_resistor as _present_resi
 from src.config.models import (
     capacitor_label_t,
     diode_label_t,
-    integrated_circuit_label_t,
     label_t,
     quantity_t,
     resistor_label_t,
@@ -28,6 +27,7 @@ from src.presentation.models import (
     capacitor_technology_t,
     label_content_t,
     presented_package_annotation_t,
+    drawable_package_instance,
 )
 
 
@@ -40,8 +40,6 @@ def present_label(label: label_t) -> label_content_t:
         return present_transistor(label)
     if isinstance(label, capacitor_label_t):
         return present_capacitor(label)
-    if isinstance(label, integrated_circuit_label_t):
-        return present_integrated_circuit(label)
     raise TypeError(f"unsupported label type: {type(label).__name__}")
 
 
@@ -162,21 +160,6 @@ def present_capacitor(label: capacitor_label_t) -> label_content_t:
     return replace(content, capacitor_identity=identity)
 
 
-def present_integrated_circuit(label: integrated_circuit_label_t) -> label_content_t:
-    values = label.spec.values
-    lines: list[str] = []
-    if "function" in values:
-        lines.append(f"Function = {values['function']}")
-    if "family" in values:
-        lines.append(f"Family = {values['family']}")
-    _add(lines, "V_CC", values.get("supply_voltage"))
-    if "channel_count" in values:
-        lines.append(f"Channels = {values['channel_count']}")
-    return _content(
-        label.part_number or label.subtype, "Integrated Circuit", (), label, _six(lines)
-    )
-
-
 def _capacitor_identity(label: capacitor_label_t) -> capacitor_identity_t:
     subtype = label.subtype
     function = (
@@ -231,10 +214,11 @@ def _capacitor_classification(
     if identity.function is capacitor_function_t.VARIABLE:
         return "Variable"
     if identity.technology is capacitor_technology_t.CERAMIC_MULTILAYER:
-        family = None if label.package is None else label.package.family_id
-        if family is not None and family.startswith("smd"):
+        instance = drawable_package_instance(label)
+        composer_id = None if instance is None else instance.composer_id.value
+        if composer_id == "two-terminal-smd":
             return "MLCC"
-        if family is not None:
+        if composer_id is not None:
             return "Monolithic Ceramic"
         return "Multilayer Ceramic"
     if identity.construction is capacitor_construction_t.POLYMER:
@@ -258,8 +242,9 @@ def _content(
     label: label_t,
     lines: tuple[str, ...],
 ) -> label_content_t:
+    instance = drawable_package_instance(label)
     annotation = None
-    if label.package is not None:
+    if instance is not None:
         annotation = presented_package_annotation_t(
             tuple((item.terminal, item.function) for item in label.pinout),
             None,
@@ -272,7 +257,7 @@ def _content(
         designation,
         lines,
         label.symbol,
-        label.package,
+        instance,
         annotation,
     )
 

@@ -195,9 +195,9 @@ def compose_to204(
 ) -> package_primitive_plan_t:
     """TO-204 (TO-3) underside: metal can, two mounting holes, two pins.
 
-    Pins ``1`` and ``2`` are drawn at +65 and -65 degrees (the established
-    legacy geometry); the terminal whose conductive group is ``case`` is the
-    can. What each terminal connects to comes from the part's pinout data.
+    Pins ``1`` and ``2`` are drawn at +65 and -65 degrees (the approved
+    underside geometry); the terminal whose conductive group is ``case`` is
+    the can. What each terminal connects to comes from the part's pinout data.
     """
     g, body_appearance, body_profile = _inputs(
         instance, appearance, visual_profile, to204_geometry_t, "TO-204"

@@ -8,7 +8,7 @@ from src.config.config_loader import load_job_config
 from src.config.models import decode_schema_v1
 from src.drawing.primitives import primitive_bounds
 from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
-from src.planning.preflight_v02 import preflight_v02_job
+from src.planning.preflight import preflight_job
 from tools.generate_review_galleries import generate, package_gallery_job
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,7 +19,7 @@ COVERAGE = ROOT / "config" / "examples" / "electrical_coverage.json"
 def _coverage_labels():
     return [
         label
-        for label in load_job_config(str(COVERAGE)).typed_job.labels
+        for label in load_job_config(COVERAGE).labels
         if label is not None
     ]
 
@@ -62,7 +62,7 @@ def test_package_gallery_covers_every_definition():
     "job", SHIPPED_JOBS, ids=lambda path: f"{path.parent.name}/{path.name}"
 )
 def test_every_shipped_job_plans_within_label_bounds(job):
-    plan = preflight_v02_job(load_job_config(str(job)).typed_job)
+    plan = preflight_job(load_job_config(job))
     for page in plan.pages:
         for label in page.labels:
             for primitive in label.primitives:

@@ -11,20 +11,23 @@ from datetime import datetime
 import os
 from pathlib import Path
 import tempfile
-from typing import List, Optional, Sequence
-
-from reportlab.pdfgen.canvas import Canvas
+from typing import List, Optional
 
 from src.config.config_loader import load_job_config
 from src.core.cli_args import parse_args, print_help_to_stderr, resolve_config_path
 from src.core.cli_exit_codes import exit_codes_t
 from src.core.cli_output import print_error, print_success
 from src.core.cli_result import error_report_t, render_result_t
-from src.core.errors import cli_usage_error_t, config_error_t, io_error_t, parts_error_t
-from src.core.fonts import load_font_family
-from src.packages.schema_v1 import resolve_schema_package
-from src.render_engine import render_labels
-from src.preflight import preflight_job
+from src.core.errors import (
+    cli_usage_error_t,
+    config_error_t,
+    io_error_t,
+    parts_error_t,
+    render_error_t,
+)
+from src.drawing.replay import render_pdf
+from src.planning.preflight import preflight_job
+from src.planning.models import job_plan_t
 
 
 def _slugify_filename(text: str) -> str:
@@ -62,38 +65,20 @@ def _resolve_output_path(
             )
         return str(output_path)
 
-    out_dir = Path("out")
-    out_dir.mkdir(parents=True, exist_ok=True)
-
     timestamp = datetime.now().strftime("%y%m%d_%H%M")
     title_stem = _slugify_filename(job_title)
 
-    return str(out_dir / f"{timestamp}_{title_stem}.pdf")
+    return str(Path("out") / f"{timestamp}_{title_stem}.pdf")
 
 
-def _collect_warnings(labels: Sequence[object]) -> list[str]:
-    warnings: list[str] = []
-    for index, label in enumerate(labels):
-        package = getattr(label, "package", None)
-        if not package:
-            continue
-        package_id = package if isinstance(package, str) else package.get("id")
-        resolved = resolve_schema_package(
-            {"id": package_id}, path=f"labels[{index}].package"
-        )
-        for warning in resolved.warnings:
-            warnings.append(
-                f"W_PACKAGE_TEXT_ONLY {warning.path}: {resolved.package.printable_id}"
-            )
-    return warnings
-
-
-def _render_atomically(job_config, output_path: str, font_family: str, plan=None):
+def _render_atomically(plan: job_plan_t, output_path: str) -> None:
     destination = Path(output_path)
     try:
         destination.parent.mkdir(parents=True, exist_ok=True)
-    except OSError as exc:
-        raise io_error_t("Failed to create output directory", detail=str(exc))
+    except OSError as error:
+        raise io_error_t(
+            "Failed to create output directory", detail=str(error)
+        ) from error
 
     temporary_path: str | None = None
     try:
@@ -105,22 +90,16 @@ def _render_atomically(job_config, output_path: str, font_family: str, plan=None
             delete=False,
         ) as temporary:
             temporary_path = temporary.name
-
-        canvas = Canvas(temporary_path, pagesize=job_config.layout.pagesize)
-        counts = render_labels(
-            canvas,
-            job_config.layout,
-            job_config.labels,
-            job_config.options,
-            font_family,
-            plan,
-        )
-        canvas.save()
+        try:
+            render_pdf(temporary_path, plan)
+        except OSError as error:
+            raise io_error_t("Failed to render PDF", detail=str(error)) from error
+        except Exception as error:
+            raise render_error_t("Failed to render PDF", detail=str(error)) from error
         os.replace(temporary_path, destination)
         temporary_path = None
-        return counts
-    except OSError as exc:
-        raise io_error_t("Failed to publish PDF", detail=str(exc))
+    except OSError as error:
+        raise io_error_t("Failed to publish PDF", detail=str(error)) from error
     finally:
         if temporary_path is not None:
             try:
@@ -155,23 +134,19 @@ def main(argv: List[str]) -> int:
             )
             return codes.usage_error
 
-        font_family = load_font_family()
+        job = load_job_config(config_path)
+        plan = preflight_job(job)
+        output_path = _resolve_output_path(job.title, args.output_path)
 
-        job_config = load_job_config(config_path)
-        plan = preflight_job(
-            job_config.typed_job, font_family=font_family, layout=job_config.layout
-        )
-        output_path = _resolve_output_path(job_config.title, args.output_path)
-
-        counts = _render_atomically(job_config, output_path, font_family, plan)
-        warnings = _collect_warnings(job_config.labels)
+        _render_atomically(plan, output_path)
+        labels_rendered = sum(label is not None for label in job.labels)
 
         print_success(
             render_result_t(
-                labels_rendered=int(counts.labels_rendered),
-                pages_rendered=int(counts.pages_rendered),
+                labels_rendered=labels_rendered,
+                pages_rendered=len(plan.pages),
                 output_path=str(output_path),
-                warnings=warnings,
+                warnings=list(plan.warnings),
             ),
             is_quiet=bool(args.quiet),
             as_json=bool(args.json),

@@ -1,4 +1,4 @@
-"""Immutable registry of pure v0.2 symbol composers."""
+"""Immutable registry of pure symbol composers."""
 
 from src.symbols.composers.api import (
     symbol_composer_registration_t,

@@ -27,7 +27,7 @@ from src.packages.visual_profiles import (
 from src.planning.geometry import rect_t
 from src.planning.models import illustration_plan_t
 from src.planning.text_metrics import font_metrics_t
-from src.presentation.models import label_content_t
+from src.presentation.models import drawable_package_instance, label_content_t
 from src.symbols.composers.registry import SYMBOL_COMPOSERS
 from src.symbols.models import approved_no_symbol_t, supported_symbol_request_t
 
@@ -66,7 +66,7 @@ class resistor_family_handler_t:
     ) -> tuple[illustration_plan_t, ...]:
         if not isinstance(label, resistor_label_t):
             raise TypeError("resistor handler requires a resistor label")
-        _validate_package_compatibility(label.package_instance)
+        _validate_package_compatibility(drawable_package_instance(label))
         if label.subtype != "fixed":
             return self._compose_adjustable(label, bounds)
         prepared = _prepare_fixed_illustration(
@@ -183,7 +183,7 @@ def _compose_fixed_package(
     font_name: str,
     metrics: font_metrics_t,
 ) -> tuple[illustration_plan_t, ...]:
-    instance = label.package_instance
+    instance = drawable_package_instance(label)
     if instance is None:
         return (compose_resistor_illustration(prepared, bounds),)
     package_bounds, code_plan = _split_code_row(prepared, bounds)

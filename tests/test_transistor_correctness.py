@@ -20,7 +20,7 @@ LABELS = tuple(
     label
     for label in load_job_config(
         str(JOBS / "transistors_config.json")
-    ).typed_job.labels
+    ).labels
     if label is not None
 )
 

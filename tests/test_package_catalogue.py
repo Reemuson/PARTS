@@ -1,7 +1,9 @@
+import copy
 import json
 from dataclasses import FrozenInstanceError, replace
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -47,6 +49,8 @@ from src.packages.resolution import (
     decode_package_reference,
     resolve_package_reference,
 )
+from src.config.models import decode_schema_v1
+from src.core.errors import config_error_t
 from src.packages.visual_profiles import package_visual_profile_t
 from src.planning.models import package_primitive_plan_t
 
@@ -66,7 +70,7 @@ def definition(package_id: str = "DO-204-AL") -> package_definition_t:
         package_composer_id_t("axial-cylindrical"),
         package_physical_defaults_t(
             "axial-miniature",
-            "legacy drawing data",
+            "test package definition",
             package_material_t.EPOXY,
             package_body_colour_t.BLACK,
             package_finish_t.MATTE,
@@ -136,6 +140,53 @@ def test_text_only_records_are_distinct_from_drawable_definitions():
     assert catalogue.resolve("REFERENCE-ONLY") is record
     with pytest.raises(TypeError, match="text-only"):
         catalogue.definition(record.package_id.value)
+
+
+def test_job_package_decodes_to_canonical_typed_instance():
+    job = decode_schema_v1(
+        {
+            "schema_version": 1,
+            "title": "SOT-89",
+            "layout": "AVERY_L7144",
+            "labels": [
+                {
+                    "kind": "resistor",
+                    "subtype": "fixed",
+                    "package": {"id": "TO-243-AA"},
+                    "spec": {"resistance": "10 Ω"},
+                }
+            ],
+        }
+    )
+    label = job.labels[0]
+    assert label is not None
+    assert label.package_instance is not None
+    assert label.package_instance.definition.package_id.value == "TO-243-AA"
+
+
+def test_job_package_rejects_unknown_ids_and_undeclared_refinements():
+    base: dict[str, Any] = {
+        "schema_version": 1,
+        "title": "invalid package",
+        "layout": "AVERY_L7144",
+        "labels": [
+            {
+                "kind": "resistor",
+                "subtype": "fixed",
+                "package": {"id": "DO-204-AL"},
+                "spec": {"resistance": "10 Ω"},
+            }
+        ],
+    }
+    unknown = copy.deepcopy(base)
+    unknown["labels"][0]["package"]["id"] = "UNKNOWN-PACKAGE"
+    with pytest.raises(config_error_t, match="Invalid schema-v1 semantic data"):
+        decode_schema_v1(unknown)
+
+    invalid_refinement = copy.deepcopy(base)
+    invalid_refinement["labels"][0]["package"]["body_width_mm"] = 3
+    with pytest.raises(config_error_t, match="Invalid schema-v1 semantic data"):
+        decode_schema_v1(invalid_refinement)
 
 
 def test_standard_definition_accepts_only_declared_typed_refinements():

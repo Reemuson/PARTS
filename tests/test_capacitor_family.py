@@ -13,7 +13,8 @@ from src.families.capacitor.handler import CAPACITOR_FAMILY
 from src.families.models import quantity_t
 from src.families.registry import FAMILY_HANDLERS
 from src.planning.geometry import rect_t
-from src.planning.preflight_v02 import preflight_v02_job
+from src.planning.paper_layouts import get_paper_layouts
+from src.planning.preflight import preflight_job
 from src.planning.text_metrics import reportlab_font_metrics_t
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -75,7 +76,7 @@ def _disc(**spec_extra):
     }
 
 
-def test_capacitors_are_migrated():
+def test_capacitors_use_the_registered_family_handler():
     label = _job(_disc()).labels[0]
     assert FAMILY_HANDLERS.resolve(label) is CAPACITOR_FAMILY
 
@@ -108,9 +109,15 @@ def test_printed_marking_is_drawn_exactly_as_given():
 
 
 def test_workshop_capacitor_job_renders_within_bounds():
-    plan = preflight_v02_job(load_job_config(str(WORKSHOP)).typed_job)
+    job = load_job_config(WORKSHOP)
+    plan = preflight_job(job)
     labels = [label for page in plan.pages for label in page.labels]
-    assert len(labels) == 56
+    capacity = (
+        get_paper_layouts()[job.layout].num_stickers_horizontal
+        * get_paper_layouts()[job.layout].num_stickers_vertical
+    )
+    assert sum(label is not None for label in job.labels) == 56
+    assert len(labels) == len(plan.pages) * capacity
     for label in labels:
         for illustration in label.illustrations:
             for primitive in illustration.primitives:
@@ -118,7 +125,7 @@ def test_workshop_capacitor_job_renders_within_bounds():
 
 
 def test_workshop_dielectric_codes_are_valid_eia_codes():
-    job = load_job_config(str(WORKSHOP)).typed_job
+    job = load_job_config(WORKSHOP)
     codes = {
         label.spec.values.get("dielectric") for label in job.labels if label is not None
     }

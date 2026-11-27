@@ -28,7 +28,7 @@ def test_every_shipped_job_is_schema_v1_and_decodes(path):
     decode_schema_v1(data)
 
 
-def test_migration_preserves_null_positions_and_is_deterministic():
+def test_decoding_preserves_null_positions_and_is_deterministic():
     data = json.loads((CONFIG_DIR / "leds_config.json").read_text(encoding="utf-8"))
     assert [index for index, label in enumerate(data["labels"]) if label is None] == [
         22,
@@ -40,18 +40,18 @@ def test_migration_preserves_null_positions_and_is_deterministic():
     assert first == second
 
 
-def test_legacy_root_is_rejected_by_production_loader():
-    path = CONFIG_DIR / ".legacy-test.json"
+def test_configuration_without_schema_version_is_rejected():
+    path = CONFIG_DIR / ".invalid-schema-test.json"
     path.write_text(
-        json.dumps({"title": "legacy", "layout": "AVERY_L7144", "labels": []}),
+        json.dumps({"title": "missing version", "layout": "AVERY_L7144", "labels": []}),
         encoding="utf-8",
     )
-    with pytest.raises(config_error_t, match="Legacy configuration"):
+    with pytest.raises(config_error_t, match="Invalid schema-v1 configuration"):
         load_job_config(str(path))
     path.unlink()
 
 
-def test_migrated_transistor_and_tvs_forms_are_explicit():
+def test_transistor_and_tvs_forms_are_explicit():
     transistors = json.loads(
         (CONFIG_DIR / "transistors_config.json").read_text(encoding="utf-8")
     )

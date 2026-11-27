@@ -31,7 +31,7 @@ FONT = load_font_family()
 BOUNDS = rect_t(0.0, 0.0, 40.0, 60.0)
 LABELS = {
     label.part_number: label
-    for label in load_job_config(str(MIXED)).typed_job.labels
+    for label in load_job_config(MIXED).labels
     if label is not None
 }
 

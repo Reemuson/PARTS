@@ -5,20 +5,21 @@ from pathlib import Path
 import pytest
 
 from src.config.models import decode_schema_v1
+from src.core.errors import config_error_t
 
 from src.config.config_loader import load_job_config
-from src.config.models import job_t
 from src.drawing.primitives import primitive_bounds, text_run_t
 from src.drawing.styles import colour_t, fill_t, text_style_t
 from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
 from src.packages.composers.registry import PACKAGE_COMPOSERS
-from src.planning.preflight_v02 import preflight_v02_job
+from src.planning.preflight import preflight_job
 from src.planning.text_markup import (
     parse_text_markup,
     text_position_t,
     text_segment_t,
 )
 from src.planning.geometry import rect_t
+from src.planning.paper_layouts import get_paper_layouts
 from src.families.resistor.composer import (
     COLOURS,
     compose_resistor_illustration,
@@ -54,7 +55,7 @@ DIODE_PACKAGES = {
 
 
 def _typed_job(name: str):
-    return load_job_config(str(JOBS / name)).typed_job
+    return load_job_config(JOBS / name)
 
 
 def test_current_symbol_catalogue_is_exact_and_unique():
@@ -110,11 +111,16 @@ def test_complete_shipped_resistor_and_diode_jobs_preflight():
     for filename, label_count in (
         ("resistors_e12_config.json", 164),
         ("diodes_config.json", 69),
-        ("leds_config.json", 27),
+        ("leds_config.json", 24),
     ):
-        plan = preflight_v02_job(_typed_job(filename))
+        job = _typed_job(filename)
+        plan = preflight_job(job)
         labels = tuple(label for page in plan.pages for label in page.labels)
-        assert len(labels) == label_count
+        assert sum(label is not None for label in job.labels) == label_count
+        layout = get_paper_layouts()[job.layout]
+        capacity = layout.num_stickers_horizontal * layout.num_stickers_vertical
+        assert len(labels) == len(plan.pages) * capacity
+        assert len(plan.pages) == (label_count + capacity - 1) // capacity
         for label in labels:
             for primitive in label.primitives:
                 assert label.clip.contains(primitive_bounds(primitive))
@@ -142,38 +148,24 @@ def test_resistor_plan_has_two_independent_bodies_and_all_codes():
     assert len(codes) == 3
 
 
-def test_unfinished_kind_rejects_without_a_partial_plan():
-    """Integrated circuits remain unmigrated (WP-07) and fail explicitly."""
-    mixed = _typed_job("example_config.json")
-    assert preflight_v02_job(mixed).pages
-    integrated_circuit = decode_schema_v1(
-        {
-            "schema_version": 1,
-            "title": "ic",
-            "layout": "AVERY_L7144",
-            "labels": [
-                {
-                    "kind": "integrated_circuit",
-                    "subtype": "logic",
-                    "part_number": "74HC00",
-                    "spec": {},
-                }
-            ],
-        }
-    ).labels[0]
-    job = job_t(
-        mixed.schema_version,
-        mixed.title,
-        mixed.layout,
-        (*mixed.labels, integrated_circuit),
-        mixed.options,
-        mixed.metadata,
-        mixed.schema,
-    )
-    with pytest.raises(
-        ValueError, match=r"labels\[37\]: component kind is not migrated"
-    ):
-        preflight_v02_job(job)
+def test_unsupported_integrated_circuit_family_rejects_without_a_partial_plan():
+    """Integrated-circuit jobs fail before planning starts."""
+    with pytest.raises(config_error_t, match="Unsupported component family"):
+        decode_schema_v1(
+            {
+                "schema_version": 1,
+                "title": "ic",
+                "layout": "AVERY_L7144",
+                "labels": [
+                    {
+                        "kind": "integrated_circuit",
+                        "subtype": "logic",
+                        "part_number": "74HC00",
+                        "spec": {},
+                    }
+                ],
+            }
+        )
 
 
 @pytest.mark.parametrize(
@@ -211,7 +203,7 @@ def test_specification_markup_parser(text, segments):
 
 
 def test_preflight_positions_subscript_before_replay():
-    plan = preflight_v02_job(_typed_job("diodes_config.json"))
+    plan = preflight_job(_typed_job("diodes_config.json"))
     runs = [
         item
         for item in plan.pages[0].labels[0].primitives
@@ -225,7 +217,7 @@ def test_preflight_positions_subscript_before_replay():
 
 
 def test_specification_lines_share_one_font_size():
-    plan = preflight_v02_job(_typed_job("resistors_e12_config.json"))
+    plan = preflight_job(_typed_job("resistors_e12_config.json"))
     label = plan.pages[0].labels[0]
     sizes = {
         run.style.font_size
@@ -236,7 +228,7 @@ def test_specification_lines_share_one_font_size():
 
 
 def test_zero_ohm_identity_is_printed_once_and_stays_at_the_top():
-    plan = preflight_v02_job(_typed_job("resistors_e12_config.json"))
+    plan = preflight_job(_typed_job("resistors_e12_config.json"))
     label = next(
         item
         for page in plan.pages

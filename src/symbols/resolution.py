@@ -2,7 +2,6 @@
 
 from src.symbols.catalogue import SYMBOL_CATALOGUE, symbol_catalogue_t
 from src.symbols.models import (
-    approved_no_symbol_t,
     bjt_symbol_parameters_t,
     capacitor_function_t,
     capacitor_polarisation_t,
@@ -155,7 +154,3 @@ def resolve_capacitor_symbol(
     return resolve_symbol_request(
         f"capacitor.{name}", capacitor_symbol_parameters_t(function, polarisation)
     )
-
-
-def resolve_integrated_circuit_symbol() -> symbol_result_t:
-    return approved_no_symbol_t("integrated-circuit symbols are outside v0.2 scope")

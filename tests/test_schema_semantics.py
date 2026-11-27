@@ -100,20 +100,12 @@ def test_invalid_pinouts_fail_at_stable_paths(label):
             },
             "capacitor.fixed",
         ),
-        (
-            {"kind": "integrated_circuit", "subtype": "logic", "part_number": "U1"},
-            "no_symbol",
-        ),
     ],
 )
 def test_supported_semantic_combinations_have_explicit_results(label, symbol_id):
     symbol = decode_schema_v1(job(label)).labels[0].symbol
-    if symbol_id == "no_symbol":
-        assert isinstance(symbol, approved_no_symbol_t)
-        assert symbol.symbol_id == symbol_id
-    else:
-        assert isinstance(symbol, supported_symbol_request_t)
-        assert symbol.symbol_id.value == symbol_id
+    assert isinstance(symbol, supported_symbol_request_t)
+    assert symbol.symbol_id.value == symbol_id
 
 
 @pytest.mark.parametrize(

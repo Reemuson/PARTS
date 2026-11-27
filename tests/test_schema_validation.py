@@ -36,7 +36,7 @@ def _job(*labels):
         },
     ],
 )
-def test_each_schema_v1_kind_is_accepted(label):
+def test_each_declared_schema_v1_kind_has_a_valid_shape(label):
     validate_schema_v1(_job(None, label))
 
 

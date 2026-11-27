@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Any, Mapping, NoReturn
 
 from src.core.errors import config_error_t
-from src.packages.schema_v1 import resolved_package_v1_t
+from src.packages.models import resolved_package_instance_t
 from src.symbols.models import (
     approved_no_symbol_t,
     channel_t,
@@ -20,7 +20,6 @@ from src.families.thyristor.semantics import resolve_symbol as resolve_thyristor
 from src.families.transistor.semantics import (
     resolve_symbol as resolve_transistor_symbol,
 )
-from src.symbols.resolution import resolve_integrated_circuit_symbol
 
 
 @dataclass(frozen=True)
@@ -30,19 +29,25 @@ class terminal_assignment_t:
 
 
 def decode_pinout(
-    raw: Mapping[str, Any] | None, package: resolved_package_v1_t | None, *, path: str
+    raw: Mapping[str, Any] | None,
+    package: resolved_package_instance_t | None,
+    *,
+    path: str,
 ) -> tuple[terminal_assignment_t, ...]:
     if raw is None:
         return ()
     if package is None:
         _fail(path, "pinout requires a package")
     assert package is not None
+    terminal_ids = {
+        item.terminal_id.value for item in package.topology.terminals
+    }
     assignments: list[terminal_assignment_t] = []
     for terminal, function in sorted(raw.items()):
-        if terminal not in package.terminals:
+        if terminal not in terminal_ids:
             _fail(
                 f"{path}.{terminal}",
-                f"unknown terminal for package {package.canonical_id}",
+                f"unknown terminal for package {package.definition.package_id.value}",
             )
         if not isinstance(function, str) or not function.strip():
             _fail(f"{path}.{terminal}", "function must be a non-empty string")
@@ -62,8 +67,6 @@ def resolve_symbol(label: Mapping[str, Any], *, path: str) -> symbol_result_t:
     try:
         if kind == "resistor":
             return resolve_resistor_symbol(subtype)
-        if kind == "integrated_circuit":
-            return resolve_integrated_circuit_symbol()
         if kind == "diode":
             direction = spec.get("directionality")
             if (

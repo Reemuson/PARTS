@@ -310,7 +310,7 @@ def _body_rows(
     bodies: tuple[band_encoding_t, ...],
     bounds: rect_t,
 ) -> tuple[tuple[band_encoding_t, rect_t], ...]:
-    """Allocate equal physical-package rows without reserving legacy code space."""
+    """Allocate equal package rows without reserving reference-code space."""
     margin = 2.0
     if not bodies:
         raise ValueError("resistor package has no available band encoding")

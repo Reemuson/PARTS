@@ -6,6 +6,7 @@ from src.presentation.models import (
     presented_package_annotation_t,
     format_quantity,
     printable_package_designation,
+    drawable_package_instance,
 )
 
 
@@ -42,9 +43,10 @@ def present_diode(label: diode_label_t) -> label_content_t:
         lines.append(text)
     if len(lines) > 6:
         raise ValueError("visible specification policy exceeds six lines")
+    instance = drawable_package_instance(label)
     annotation = (
         None
-        if label.package is None
+        if instance is None
         else presented_package_annotation_t(
             tuple((item.terminal, item.function) for item in label.pinout), None
         )
@@ -56,7 +58,7 @@ def present_diode(label: diode_label_t) -> label_content_t:
         printable_package_designation(label),
         tuple(lines),
         label.symbol,
-        label.package,
+        instance,
         annotation,
     )
 

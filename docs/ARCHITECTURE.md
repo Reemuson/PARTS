@@ -1,14 +1,12 @@
-# PARTS v0.2 Architecture
+# PARTS Production Architecture
 
-Status: active refactor architecture
+Status: production architecture
 
-Revised: 2 August 2026
-
-Implementation baseline: `feat-capacitors` at `5dcab97`
+Revised: 28 November 2026
 
 Architecture evidence: `.docs/package-rendering-architecture-audit.md`
 
-This document defines the implementation boundaries for the v0.2 internal rewrite.
+This document defines the implementation boundaries for the production renderer.
 `SPEC.md` is the behavioural contract and `TODO.md` is the ordered work plan.
 
 ## 1. Architecture goals
@@ -23,8 +21,8 @@ This document defines the implementation boundaries for the v0.2 internal rewrit
 - Publish completed output atomically.
 - Permit new package definitions and composers without replay or presentation changes.
 
-Legacy rendering is a visual, text, and geometry reference. Its internal interfaces
-are not compatibility contracts.
+The production renderer uses the typed route described here. Prior renderer code
+is retained only in Git history; its interfaces are not compatibility contracts.
 
 ## 2. Runtime flow
 
@@ -42,8 +40,8 @@ flowchart TD
 Each arrow carries immutable typed data after decoding. No later layer reconstructs
 legacy strings or generic dictionaries.
 
-Preflight completes before PARTS creates a temporary PDF. A planning failure never
-falls back to the legacy renderer.
+Preflight completes before PARTS creates a temporary PDF. A planning failure is
+reported and never falls back to another renderer.
 
 ## 3. Dependency direction
 
@@ -52,8 +50,7 @@ and pure functions.
 
 | Layer | May depend on | Must not depend on |
 |---|---|---|
-| CLI | application service, typed errors | canvas, composers, legacy renderers |
-| Application service | decoding, resolution, presentation, preflight, replay, publish | CLI parsing details |
+| CLI | job loading, preflight, replay, atomic publish, typed errors | canvas, composers |
 | Configuration | schema, decoders, domain models | presentation, planning, ReportLab canvas |
 | Domain models | standard library, narrow shared value types | raw JSON, ReportLab, drawing code |
 | Resolution | domain models, package and symbol catalogues | presentation, planning, canvas |
@@ -62,7 +59,7 @@ and pure functions.
 | Package composers | typed definition, geometry, topology, appearance, annotation, immutable bounds and primitives | component specifications, catalogues, canvas |
 | Symbol composers | typed symbol parameters, immutable bounds and primitives | packages, component models, canvas |
 | Replay | completed plan, geometry, styles, primitives, ReportLab canvas | configuration, presenters, catalogues, components, semantic selectors |
-| Publishing | filesystem and completed PDF callback/result | component meaning, layout policy |
+| Publishing (CLI step) | filesystem and completed plan | component meaning, layout policy |
 
 The replay layer maps the closed primitive union to ReportLab operations. It does
 not look up a component, package, symbol, composer, font size, or fallback.
@@ -96,9 +93,9 @@ planning resolves a handler through `FAMILY_HANDLERS`; it does not dispatch on
 resistor, diode, transistor, capacitor, SCR, or TRIAC types.
 
 Resistor, diode, transistor, capacitor and thyristor handlers are all registered
-on the primitive-plan route (WP-01, WP-02). Only integrated circuits remain
-unmigrated (WP-07) and fail explicitly. SCR and TRIAC are schema kind
-`transistor` but resolve to the `thyristor` family. Its handler reuses the
+in production. Integrated circuits are unsupported and fail explicitly during
+preflight. SCR and TRIAC are schema kind `transistor` but resolve to the
+`thyristor` family. Its handler reuses the
 transistor planning (symbol plus captioned leaded package) and restricts
 subtypes and visible ratings. Families select typed symbol requests, but all
 symbol geometry remains under `symbols/composers`.
@@ -213,9 +210,8 @@ For each page it applies the planned page size. For each label it:
 It then ends the page. Replay performs no formatting, measurement, fitting,
 resolution, semantic routing, composer selection, inference, or fallback.
 
-Only `src/drawing/replay.py` in the new architecture imports the ReportLab canvas.
-Legacy files can continue to use canvas objects until cutover, but new planning,
-package, symbol, resistor, and presentation modules cannot depend on them.
+Only `src/drawing/replay.py` imports the ReportLab canvas. Planning, package,
+symbol, family, and presentation modules cannot depend on canvas objects.
 
 ## 10. Package subsystem
 
@@ -307,50 +303,26 @@ Unknown subtype fallback is prohibited. Transistor polarity, channel, and mode a
 diode directionality survive resolution as typed state. A supported explicit
 no-symbol result is distinct from failed resolution.
 
-## 12. Legacy boundary and migration
+## 12. Production boundary
 
-`src/render_engine.py`, `src/components`, the existing package registry/drawers, and
-the typed-to-legacy conversion remain the legacy production route until coherent
-component migration gates pass.
+`main.py` loads schema-v1 jobs, completes typed preflight, resolves a destination,
+and calls replay through an atomic same-directory temporary file. It does not create
+an output before validation and planning succeed.
 
-The legacy route can be called only by existing production orchestration. New v0.2
-modules must not import it. No new adapter, `SimpleNamespace`, dynamic attribute
-bridge, generic parameter mapping, or string-based bridge is permitted.
+There is one production renderer. Unsupported families, unknown package IDs, invalid
+pinouts, and invalid drawing plans return explicit errors before publishing a PDF.
+No dynamic bridge, compatibility adapter, or renderer fallback is permitted.
 
-The isolated UF4003 proof slice is obsolete because it hard-coded one component,
-package, symbol, and out-of-band engine dispatch. Its useful behaviour remains in
-Git history and the architecture audit; the common plan-and-replay framework replaces
-its parallel types.
-
-At cutover, production uses typed decoding, resolution, presentation, preflight,
-immutable plans, replay, and atomic publish. Only then are superseded component
-renderers, registries, legacy drawers, and the typed-to-legacy conversion removed.
-
-Integrated-circuit rendering is deferred and does not constrain these interfaces.
+Integrated-circuit rendering is deferred and rejected until an IC family handler and
+its required package and symbol composers are explicitly supported.
 
 ## 13. Source structure
 
-The v0.2 refactor keeps the current broad source layout:
-
 ```text
 src/
-  application.py
   config/
   core/
-  model/
   presentation/
-    models.py
-    presenters/
-  planning/
-    geometry.py
-    layout.py
-    models.py
-    preflight.py
-    text_metrics.py
-  drawing/
-    primitives.py
-    replay.py
-    styles.py
   families/
     api.py
     registry.py
@@ -359,6 +331,16 @@ src/
     transistor/
     capacitor/
     thyristor/
+  planning/
+    geometry.py
+    models.py
+    preflight.py
+    paper_layouts.py
+    text_metrics.py
+  drawing/
+    primitives.py
+    replay.py
+    styles.py
   packages/
     catalogue.py
     models.py
@@ -372,9 +354,9 @@ src/
     composers/
 ```
 
-Files are added as their responsibility becomes real. Empty speculative package and
-symbol modules are not placeholders. Package algorithms move under `composers` only
-when migrated. The project does not add `src/parts` or a temporary `v02` namespace.
+Files live under their current production responsibility. Package algorithms live
+under `packages/composers`; family-specific semantics and presentation live under
+`families`; paper geometry and preflight live under `planning`.
 
 ## 14. Output and failure handling
 
@@ -394,21 +376,17 @@ presentation.
 
 Replay tests use synthetic completed plans. They cover primitive replay, page and
 cell replay, and save/clip/restore behaviour, including exception restoration.
-Dependency tests keep configuration, presentation, catalogue, component, and legacy
-imports out of replay.
+Dependency tests keep configuration, presentation, catalogue, and family imports
+out of replay.
 
-Component gates render complete shipped jobs. Visual acceptance compares against
-an explicitly reviewed v0.2 baseline, not pixel identity with legacy output
-(decision of WP-01). Raster baselines are never regenerated to conceal
-unexplained differences. Printer alignment remains a separate physical
-calibration task (WP-04).
+Component gates render complete shipped jobs. Owner-review galleries are generated
+through the production route and reviewed enlarged and at print scale. Printer
+alignment remains a separate physical calibration task (WP-04).
 
-Static checks: `ruff check .` and `mypy` cover all production modules, tools and
-tests. The only exclusions are the legacy rendering modules listed in
-`pyproject.toml`, which are removed at CLI cutover (WP-03). Tests relax only the
-`union-attr` narrowing check. `tests/test_render_v02_tool.py` renders every
-shipped job through the v0.2 tool. `tests/test_core_electrical_acceptance.py`
-checks coverage and bounds for every shipped job.
+Static checks: Ruff and mypy cover all remaining source modules, tools, tests, and
+the CLI. No production-module exclusions remain. `tests/test_production_cli.py`
+renders every shipped job through `main.py`. `tests/test_core_electrical_acceptance.py`
+checks family coverage and bounds for the shipped jobs.
 
 Job data is split three ways:
 

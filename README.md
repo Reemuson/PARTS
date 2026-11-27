@@ -1,126 +1,69 @@
-# PARTS — Package And Reference Tagging System
+# PARTS
 
-**PARTS** is a Python-based labelling engine for electronic components.
-It generates clean, consistent PDF labels with accurate electrical symbols,
-simplified-style package drawings and key specifications, suitable for electronics
-labs, workshops and makerspaces.
+PARTS creates PDF label sheets for electronic components in a workshop. A label
+can include a part identifier, selected electrical ratings, a schematic symbol,
+and a package illustration.
 
-PARTS is designed for engineers who care about correctness, repeatability and
-long-term component organisation.
+## Run
 
-Originally based on **Finomnis/ResistorLabels**, PARTS has evolved into a
-general-purpose component labelling system covering discrete passives, diodes,
-transistors and power devices.
+Install the Python dependencies and render a shipped job:
 
----
-
-## Why PARTS?
-
-Most label tools only print text.
-
-PARTS prints meaning:
-
-- Electrical symbols that match the device type
-- Physical package drawings that match the real component
-- Key electrical limits at a glance
-- Consistent formatting across your entire lab
-
-If you have ever pulled a part from a drawer and wondered “what exactly is this?”,
-PARTS is for you.
-
----
-
-## Features
-
-- PDF label generation using ReportLab
-- Automatic electrical symbol rendering
-- Accurate package drawings
-- JSON-driven configuration
-- Mixed component sheets
-- Support for common label templates:
-  - Avery 5260
-  - Avery L7157
-  - Avery L7144
-- Modular architecture:
-  - components
-  - symbols
-  - packages
-  - layouts
-  - render engine
-
----
-
-## Documentation
-
-Full documentation is available in the **[GitHub Wiki](https://github.com/Reemuson/PARTS/wiki)**:
-
-- Getting Started
-- Installation
-- Command-Line Interface
-- Configuration Reference
-- Supported Components
-- Supported Packages
-- Roadmap
-
----
-
-## Example Output
-
-<p align="center">
-  <img src="docs/images/led_labels.jpg" width="30%">
-  <img src="docs/images/transistor_labels.jpg" width="30%">
-  <img src="docs/images/example_output.jpg" width="30%">
-</p>
-
----
-
-## Example Configuration
-
-A minimal example:
-
-```json
-{
-  "layout": "AVERY_5260",
-  "labels": [
-    { "kind": "resistor", "value_ohms": 4700 }
-  ]
-}
+```powershell
+python -m pip install -r requirements.txt
+python main.py config/workshop/diodes.json
 ```
 
----
+Choose the output PDF or machine-readable status when needed:
 
-## Supported Components
+```powershell
+python main.py config/examples/mixed_components.json --output out/mixed.pdf
+python main.py --config config/workshop/resistors_e12.json --json
+```
 
-PARTS supports a wide range of discrete components including resistors,
-diodes, transistors and power devices.
+The CLI also accepts `--quiet`. It validates and plans the whole job before
+publishing the PDF. If rendering fails, an existing output file is preserved.
 
-See the **[wiki](https://github.com/Reemuson/PARTS/wiki/Supported-Components)** for the authoritative list of supported components, subtypes and JSON schema.
+## Supported labels
 
----
+| Family | Shipped subtype coverage |
+|---|---|
+| Resistor | Fixed resistors, including printed SMD markings and resistor code references |
+| Diode | Rectifier, fast-recovery, Schottky, signal, zener, TVS, varactor, dual-series, LED, and photodiode |
+| Transistor | BJT, Darlington, MOSFET, JFET, IGBT, SCR, and TRIAC |
+| Capacitor | Ceramic, monolithic, electrolytic, tantalum, film, polymer, and supercapacitor |
 
-## Contributing and Extending
+The shipped package catalogue includes axial, MELF, SMD, leaded transistor,
+LED, photodiode, and capacitor constructions. Unsupported component families
+and unknown package identifiers are rejected explicitly. Integrated-circuit
+labels, fasteners, a GUI, and database integration are not supported yet.
 
-PARTS is designed to be modular and contributor-friendly.
+## Job files and paper
 
-Guidelines for adding new components, symbols and packages are documented
-in the **[wiki](https://github.com/Reemuson/PARTS/wiki/Contributing)**.
+Jobs use [schema/parts-job-v1.schema.json](schema/parts-job-v1.schema.json).
+`config/workshop/` records owner-reported stock; it is not a verified bill of
+materials. `config/examples/` contains illustrative samples and does not claim
+to represent held inventory. Source notes and unresolved identity questions
+are in [docs/data-validation.md](docs/data-validation.md).
 
----
+Supported sheets are Avery 5260, Avery L7157, Avery L7144, and EJ Range 24.
+Set `options.draw_outlines` to `true` to print a rounded outline around every
+sticker on each rendered sheet. Physical printer alignment and paper-stock commissioning
+are documented in [docs/TODO.md](docs/TODO.md).
 
-## Credits
+## Renderer architecture
 
-PARTS began as a fork of:
+The production CLI decodes typed jobs, resolves family and package handlers,
+builds an immutable plan, and replays that plan to PDF. Review galleries use the
+same planner and replay path:
 
-ResistorLabels by Finomnis  
-https://github.com/Finomnis/ResistorLabels
+```powershell
+python -m tools.generate_review_galleries
+```
 
-Copyright (c) 2020 Martin Stumpf  
-Licensed under the MIT License.
-
-This project substantially extends the original work.
-
----
+See [docs/SPEC.md](docs/SPEC.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
+and [docs/TODO.md](docs/TODO.md) for behaviour, implementation boundaries, and
+the remaining roadmap.
 
 ## License
 
-MIT License. See `LICENSE`.
+MIT. See [LICENSE](LICENSE).

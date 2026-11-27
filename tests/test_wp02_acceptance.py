@@ -37,12 +37,12 @@ METRICS = reportlab_font_metrics_t()
 
 
 def _labels(path: Path):
-    job = load_job_config(str(path)).typed_job
+    job = load_job_config(path)
     return {label.part_number: label for label in job.labels if label is not None}
 
 
 def _all_labels(path: Path):
-    job = load_job_config(str(path)).typed_job
+    job = load_job_config(path)
     return [label for label in job.labels if label is not None]
 
 

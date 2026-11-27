@@ -7,40 +7,9 @@ requires-python = ">=3.10"
 testpaths = ["tests"]
 pythonpath = ["."]
 
-# Legacy rendering route, deleted at CLI cutover (WP-03, CUT-006/CUT-007).
-# Only these modules are excluded from static checks; every other production
-# module, tool and test is checked. Remove entries as the modules are deleted.
 [tool.ruff]
 target-version = "py310"
 line-length = 88
-extend-exclude = [
-    "src/components",
-    "src/layout",
-    "src/render_engine.py",
-    "src/render_policy.py",
-    "src/preflight.py",
-    "src/core/markup.py",
-    "src/core/drawing_utils.py",
-    "src/drawing/sticker_rect.py",
-    "src/symbols/capacitor.py",
-    "src/symbols/diode.py",
-    "src/symbols/routing.py",
-    "src/symbols/transistor.py",
-    "src/packages/api.py",
-    "src/packages/capacitor_bead.py",
-    "src/packages/capacitor_disc.py",
-    "src/packages/diode_axial.py",
-    "src/packages/led_tht.py",
-    "src/packages/model.py",
-    "src/packages/registry.py",
-    "src/packages/resistor_axial.py",
-    "src/packages/resolve.py",
-    "src/packages/smd2.py",
-    "src/packages/smd3.py",
-    "src/packages/smd4.py",
-    "src/packages/tht_helpers.py",
-    "src/packages/to*.py",
-]
 
 [tool.ruff.lint]
 select = ["E", "F", "W"]
@@ -54,19 +23,6 @@ follow_imports = "silent"
 ignore_missing_imports = true
 check_untyped_defs = true
 warn_unused_ignores = true
-exclude = [
-    '^src/components/',
-    '^src/layout/',
-    '^src/render_engine\.py$',
-    '^src/render_policy\.py$',
-    '^src/preflight\.py$',
-    '^src/core/markup\.py$',
-    '^src/core/drawing_utils\.py$',
-    '^src/drawing/sticker_rect\.py$',
-    '^src/symbols/(capacitor|diode|routing|transistor)\.py$',
-    '^src/packages/(api|capacitor_bead|capacitor_disc|diode_axial|led_tht|model|registry|resistor_axial|resolve|smd2|smd3|smd4|tht_helpers)\.py$',
-    '^src/packages/to[0-9]+\.py$',
-]
 
 # Tests construct one known variant of a typed union and then read its fields;
 # a wrong variant fails the test at runtime. Only this narrowing check is

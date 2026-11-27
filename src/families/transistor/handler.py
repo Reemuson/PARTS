@@ -18,7 +18,7 @@ from src.packages.visual_profiles import package_visual_profile_t
 from src.planning.geometry import rect_t
 from src.planning.models import illustration_plan_t
 from src.planning.text_metrics import font_metrics_t
-from src.presentation.models import label_content_t
+from src.presentation.models import drawable_package_instance, label_content_t
 from src.symbols.composers.registry import SYMBOL_COMPOSERS
 from src.symbols.models import approved_no_symbol_t, supported_symbol_request_t
 
@@ -66,7 +66,7 @@ class transistor_family_handler_t:
             )
         elif not isinstance(label.symbol, approved_no_symbol_t):
             raise TypeError("unresolved transistor symbol result")
-        instance = label.package_instance
+        instance = drawable_package_instance(label)
         if instance is not None:
             plans.append(
                 PACKAGE_COMPOSERS.resolve(instance.composer_id)(
@@ -84,7 +84,7 @@ class transistor_family_handler_t:
 
 def _captions(label: transistor_label_t, font_name: str, metrics: font_metrics_t):
     """Prepare upper-case pin-function captions (E, B, C, G, D, S, MT1...)."""
-    instance = label.package_instance
+    instance = drawable_package_instance(label)
     assert instance is not None
     ascent, descent = metrics.ascent_descent(font_name, CAPTION_SIZE)
     style = text_style_t(font_name, CAPTION_SIZE, fill_t(BLACK))

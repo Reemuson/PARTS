@@ -1,66 +1,123 @@
-"""Isolated v0.2 preflight for complete resistor and diode jobs."""
+"""Validate jobs and build complete immutable drawing plans."""
 
 from __future__ import annotations
 
+from src.core.errors import config_error_t
 from src.config.models import job_t
 from src.core.fonts import load_font_family
-from src.drawing.primitives import line_t, primitive_t, text_run_t
+from src.drawing.primitives import (
+    line_t,
+    primitive_t,
+    rounded_rectangle_t,
+    text_run_t,
+)
 from src.drawing.styles import colour_t, fill_t, stroke_t, text_style_t
-from src.layout.paper_layouts import get_paper_layouts, paper_config_t
 from src.families.registry import FAMILY_HANDLERS
+from src.packages.models import text_only_package_t
 from src.planning.geometry import point_t, rect_t
 from src.planning.models import job_plan_t, label_plan_t, page_plan_t
+from src.planning.paper_layouts import get_paper_layouts, paper_config_t
 from src.planning.text_metrics import (
     font_metrics_t,
     fit_font_size,
     reportlab_font_metrics_t,
 )
 from src.planning.text_markup import parse_text_markup, text_position_t, text_segment_t
-from src.render_policy import FONT_ROLE_INITIAL_SIZES, FONT_ROLE_MINIMUM_SIZES
+from src.planning.text_policy import FONT_ROLE_INITIAL_SIZES, FONT_ROLE_MINIMUM_SIZES
 
 BLACK = colour_t(0.0, 0.0, 0.0)
 SECONDARY_TEXT = colour_t(0.38, 0.38, 0.38)
 MINIMUM_ROW_SLOTS = 4
 DIVIDER = stroke_t(colour_t(0.68, 0.68, 0.68), 0.45)
 IDENTITY_DIVIDER_GAP = 0.5
+OUTLINE_STROKE = stroke_t(colour_t(0.48, 0.48, 0.48), 0.45)
+OUTLINE_INSET = 0.5
 
 
-def preflight_v02_job(
+def preflight_job(
     job: job_t,
     *,
     metrics: font_metrics_t | None = None,
     font_name: str | None = None,
 ) -> job_plan_t:
-    """Build one complete immutable plan or fail before returning any plan."""
+    """Build one complete immutable plan or reject the job before rendering."""
+    if not isinstance(job, job_t):
+        raise config_error_t(
+            "Invalid job", detail="job must be a decoded schema-v1 job"
+        )
+    layout = get_paper_layouts().get(job.layout)
+    if layout is None:
+        raise config_error_t("Unsupported paper layout", detail=job.layout)
+    if not job.labels:
+        raise config_error_t(
+            "Invalid job", detail="labels must contain at least one cell"
+        )
+    resolved_font = font_name or load_font_family()
+    resolved_metrics = metrics or reportlab_font_metrics_t()
+    capacity = layout.num_stickers_horizontal * layout.num_stickers_vertical
+    pages: list[page_plan_t] = []
+    warnings: list[str] = []
+    draw_outlines = job.options.get("draw_outlines", False)
     for index, label in enumerate(job.labels):
         if label is None:
             continue
         try:
             FAMILY_HANDLERS.resolve(label)
         except ValueError as error:
-            raise ValueError(f"labels[{index}]: {error}") from error
-    layout = get_paper_layouts().get(job.layout)
-    if layout is None:
-        raise ValueError(f"unsupported layout: {job.layout}")
-    resolved_font = font_name or load_font_family()
-    resolved_metrics = metrics or reportlab_font_metrics_t()
-    capacity = layout.num_stickers_horizontal * layout.num_stickers_vertical
-    pages: list[page_plan_t] = []
+            raise config_error_t(
+                "Unsupported component family", detail=f"labels[{index}]: {error}"
+            ) from error
+        if isinstance(label.package_instance, text_only_package_t):
+            designation = label.package_instance.printable_designation.value
+            warnings.append(
+                f"W_PACKAGE_TEXT_ONLY labels[{index}].package: {designation}"
+            )
     for page_start in range(0, len(job.labels), capacity):
         plans: list[label_plan_t] = []
-        for offset, label in enumerate(job.labels[page_start : page_start + capacity]):
+        page_labels = job.labels[page_start : page_start + capacity]
+        page_length = capacity if draw_outlines else len(page_labels)
+        for offset in range(page_length):
+            label = page_labels[offset] if offset < len(page_labels) else None
             cell = _cell(layout, offset)
-            plans.append(
-                label_plan_t(cell, cell)
-                if label is None
-                else _plan_label(label, cell, resolved_font, resolved_metrics)
-            )
+            try:
+                plan = (
+                    label_plan_t(cell, cell)
+                    if label is None
+                    else _plan_label(label, cell, resolved_font, resolved_metrics)
+                )
+            except config_error_t:
+                raise
+            except (TypeError, ValueError) as error:
+                label_index = page_start + offset
+                raise config_error_t(
+                    "Invalid job content", detail=f"labels[{label_index}]: {error}"
+                ) from error
+            plans.append(_with_outline(plan, layout) if draw_outlines else plan)
         pages.append(
             page_plan_t(
                 float(layout.pagesize[0]), float(layout.pagesize[1]), tuple(plans)
             )
         )
-    return job_plan_t(job.title, tuple(pages))
+    return job_plan_t(job.title, tuple(pages), tuple(warnings))
+
+
+def _with_outline(plan: label_plan_t, layout: paper_config_t) -> label_plan_t:
+    """Add a stock-shaped outline inside every occupied and reserved cell."""
+    bounds = rect_t(
+        plan.cell.left + OUTLINE_INSET,
+        plan.cell.bottom + OUTLINE_INSET,
+        plan.cell.width - 2.0 * OUTLINE_INSET,
+        plan.cell.height - 2.0 * OUTLINE_INSET,
+    )
+    radius = min(
+        max(0.0, layout.sticker_corner_radius - OUTLINE_INSET),
+        bounds.width / 2.0,
+        bounds.height / 2.0,
+    )
+    outline = rounded_rectangle_t(bounds, radius, stroke=OUTLINE_STROKE)
+    return label_plan_t(
+        plan.cell, plan.clip, (outline, *plan.primitives), plan.illustrations
+    )
 
 
 def _plan_label(

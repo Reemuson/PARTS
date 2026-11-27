@@ -14,7 +14,6 @@ from typing import Any, Mapping
 from src.families.models import (
     printed_text_marking_t,
     quantity_t,
-    spec_value_t,
     unmarked_marking_t,
 )
 from src.families.capacitor.models import capacitor_marking_t, capacitor_spec_t
@@ -32,12 +31,8 @@ from src.families.transistor.models import transistor_spec_t
 
 from src.config.schema_validation import validate_schema_v1
 from src.core.errors import config_error_t
-from src.packages.schema_v1 import (
-    resolved_package_v1_t,
-    resolve_schema_package,
-)
 from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
-from src.packages.models import resolved_package_instance_t
+from src.packages.models import resolved_package_instance_t, text_only_package_t
 from src.packages.resolution import decode_package_reference, resolve_package_reference
 from src.config.semantics import (
     decode_pinout,
@@ -59,17 +54,11 @@ class package_data_t:
 
 
 @dataclass(frozen=True)
-class integrated_circuit_spec_t:
-    values: Mapping[str, spec_value_t] = MappingProxyType({})
-
-
-@dataclass(frozen=True)
 class label_base_t:
     kind: str
     subtype: str
     part_number: str | None = None
-    package: resolved_package_v1_t | None = None
-    package_instance: resolved_package_instance_t | None = None
+    package_instance: resolved_package_instance_t | text_only_package_t | None = None
     pinout: tuple[terminal_assignment_t, ...] = ()
     metadata: Mapping[str, Any] = MappingProxyType({})
     symbol: symbol_result_t = approved_no_symbol_t("not resolved")
@@ -95,18 +84,7 @@ class capacitor_label_t(label_base_t):
     spec: capacitor_spec_t = capacitor_spec_t()
 
 
-@dataclass(frozen=True)
-class integrated_circuit_label_t(label_base_t):
-    spec: integrated_circuit_spec_t = integrated_circuit_spec_t()
-
-
-label_t = (
-    resistor_label_t
-    | diode_label_t
-    | transistor_label_t
-    | capacitor_label_t
-    | integrated_circuit_label_t
-)
+label_t = resistor_label_t | diode_label_t | transistor_label_t | capacitor_label_t
 
 
 @dataclass(frozen=True)
@@ -304,33 +282,53 @@ def _validate_semantics(data: Mapping[str, Any]) -> None:
 
 def _decode_label(raw: Mapping[str, Any], index: int) -> label_t:
     kind = raw["kind"]
-    package = _decode_package(raw.get("package"), index)
-    pinout = decode_pinout(raw.get("pinout"), package, path=f"labels[{index}].pinout")
-    if not pinout and package is not None and _uses_default_axial_diode_pinout(
-        raw, package
+    if kind not in {"resistor", "diode", "transistor", "capacitor"}:
+        raise config_error_t(
+            "Unsupported component family", detail=f"labels[{index}].kind: {kind}"
+        )
+    package_instance = _decode_package_instance(raw.get("package"), index, kind)
+    renderable_package = (
+        package_instance
+        if isinstance(package_instance, resolved_package_instance_t)
+        else None
+    )
+    pinout = decode_pinout(
+        raw.get("pinout"), renderable_package, path=f"labels[{index}].pinout"
+    )
+    if (
+        not pinout
+        and renderable_package is not None
+        and _uses_default_axial_diode_pinout(raw, renderable_package)
     ):
         pinout = (
-            terminal_assignment_t(package.terminals[0], "A"),
-            terminal_assignment_t(package.terminals[1], "K"),
+            terminal_assignment_t(
+                renderable_package.topology.terminals[0].terminal_id.value, "A"
+            ),
+            terminal_assignment_t(
+                renderable_package.topology.terminals[1].terminal_id.value, "K"
+            ),
         )
     if (
         not pinout
-        and package is not None
+        and renderable_package is not None
         and kind == "capacitor"
         and raw.get("subtype") in POLARISED_SUBTYPES
-        and len(package.terminals) == 2
+        and len(renderable_package.topology.terminals) == 2
     ):
         # Polarised two-terminal capacitors: terminal 1 is positive.
         pinout = (
-            terminal_assignment_t(package.terminals[0], "+"),
-            terminal_assignment_t(package.terminals[1], "-"),
+            terminal_assignment_t(
+                renderable_package.topology.terminals[0].terminal_id.value, "+"
+            ),
+            terminal_assignment_t(
+                renderable_package.topology.terminals[1].terminal_id.value, "-"
+            ),
         )
     common = dict(
         kind=kind,
         subtype=raw["subtype"],
         part_number=raw.get("part_number"),
-        package=package,
-        package_instance=_decode_v02_package(raw.get("package"), kind),
+        package_instance=package_instance,
         pinout=pinout,
         metadata=MappingProxyType(dict(raw.get("metadata", {}))),
         symbol=resolve_symbol(raw, path=f"labels[{index}]"),
@@ -380,15 +378,11 @@ def _decode_label(raw: Mapping[str, Any], index: int) -> label_t:
                 resolved_values, _decode_capacitor_marking(spec.get("marking"))
             ),
         )
-    if kind == "integrated_circuit":
-        return integrated_circuit_label_t(
-            **common, spec=integrated_circuit_spec_t(resolved_values)
-        )
     raise TypeError(f"unsupported decoded component kind: {kind}")
 
 
 def _uses_default_axial_diode_pinout(
-    raw: Mapping[str, Any], package: resolved_package_v1_t | None
+    raw: Mapping[str, Any], package: resolved_package_instance_t
 ) -> bool:
     """Return whether a two-terminal diode takes the conventional A/K pinout.
 
@@ -405,10 +399,9 @@ def _uses_default_axial_diode_pinout(
             raw.get("subtype") != "tvs"
             or spec.get("directionality") == "unidirectional"
         )
-        and package is not None
-        and len(package.terminals) == 2
-        and package.family_id
-        in {"axial_round_body", "melf", "smd2", "smd_2pad"}
+        and len(package.topology.terminals) == 2
+        and package.composer_id.value
+        in {"axial-cylindrical", "melf", "two-terminal-smd"}
     )
 
 
@@ -541,23 +534,28 @@ def _parse_quantity_range(
     )
 
 
-def _decode_package(
-    value: Mapping[str, Any] | None, index: int
-) -> resolved_package_v1_t | None:
+def _decode_package_instance(
+    value: Mapping[str, Any] | None, index: int, kind: str
+) -> resolved_package_instance_t | text_only_package_t | None:
     if value is None:
         return None
-    return resolve_schema_package(value, path=f"labels[{index}].package").package
-
-
-def _decode_v02_package(
-    value: Mapping[str, Any] | None, kind: str
-) -> resolved_package_instance_t | None:
-    """Materialise packages only for component kinds on the isolated v0.2 route."""
     if value is None or kind not in {"resistor", "diode", "transistor", "capacitor"}:
         return None
+    path = f"labels[{index}].package"
+    selected_id = value.get("id")
+    if not isinstance(selected_id, str) or not selected_id.strip():
+        raise config_error_t(
+            "Invalid schema-v1 semantic data", detail=f"{path}.id: must contain text"
+        )
     try:
+        record = SHIPPED_PACKAGE_CATALOGUE.resolve(selected_id)
+        if isinstance(record, text_only_package_t):
+            if set(value) != {"id"}:
+                raise ValueError("text-only package records accept only an id")
+            return record
         reference = decode_package_reference(value, SHIPPED_PACKAGE_CATALOGUE)
-    except KeyError:
-        # Schema-v1 has already classified known catalogue headings as text-only.
-        return None
-    return resolve_package_reference(reference, SHIPPED_PACKAGE_CATALOGUE)
+        return resolve_package_reference(reference, SHIPPED_PACKAGE_CATALOGUE)
+    except (KeyError, TypeError, ValueError) as error:
+        raise config_error_t(
+            "Invalid schema-v1 semantic data", detail=f"{path}: {error}"
+        ) from error

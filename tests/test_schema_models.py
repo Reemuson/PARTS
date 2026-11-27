@@ -6,7 +6,6 @@ from src.config.models import (
     capacitor_label_t,
     decode_schema_v1,
     diode_label_t,
-    integrated_circuit_label_t,
     parse_quantity,
     resistor_label_t,
     transistor_label_t,
@@ -59,14 +58,17 @@ def test_decode_is_immutable_and_preserves_null_positions():
             },
             capacitor_label_t,
         ),
-        (
-            {"kind": "integrated_circuit", "subtype": "logic", "part_number": "U1"},
-            integrated_circuit_label_t,
-        ),
     ],
 )
 def test_all_kinds_decode(label, expected):
     assert isinstance(decode_schema_v1(job(label)).labels[0], expected)
+
+
+def test_unsupported_integrated_circuit_family_is_rejected_during_decode():
+    with pytest.raises(config_error_t, match="Unsupported component family"):
+        decode_schema_v1(
+            job({"kind": "integrated_circuit", "subtype": "logic", "part_number": "U1"})
+        )
 
 
 @pytest.mark.parametrize(

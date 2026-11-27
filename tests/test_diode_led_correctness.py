@@ -33,7 +33,7 @@ def _job(*labels):
 
 
 def _shipped(part_number: str):
-    job = load_job_config(str(JOBS / "diodes_config.json")).typed_job
+    job = load_job_config(JOBS / "diodes_config.json")
     return next(
         label
         for label in job.labels

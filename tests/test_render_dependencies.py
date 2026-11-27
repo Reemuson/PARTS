@@ -2,7 +2,7 @@ import ast
 from pathlib import Path
 
 
-def test_replay_renderer_has_no_semantic_or_legacy_dependencies():
+def test_replay_renderer_has_no_semantic_dependencies():
     path = Path("src/drawing/replay.py")
     tree = ast.parse(path.read_text(encoding="utf-8"))
     imports = {

@@ -37,6 +37,7 @@ from src.packages.composers.registry import PACKAGE_COMPOSERS
 from src.packages.models import (
     package_definition_kind_t,
     resolved_package_instance_t,
+    text_only_package_t,
 )
 from src.packages.visual_profiles import (
     axial_visual_profile_t,
@@ -48,6 +49,7 @@ from src.planning.text_metrics import font_metrics_t
 from src.presentation.models import (
     capacitor_polarisation_t,
     capacitor_technology_t,
+    drawable_package_instance,
     label_content_t,
 )
 from src.presentation.presenters import present_capacitor
@@ -64,7 +66,7 @@ MARKING_SIZE = 6.0
 GAP = 2.0
 # Body colours per package default colour, chosen per technology below.
 _BODY_COLOURS = {
-    "tan": colour_t(0.886, 0.678, 0.345),  # legacy ceramic disc yellow
+    "tan": colour_t(0.886, 0.678, 0.345),  # established ceramic disc colour
     "black": colour_t(0.16, 0.16, 0.19),  # electrolytic sleeve
     "blue": colour_t(0.18, 0.33, 0.68),  # film box / axial sleeve
     "natural": colour_t(0.93, 0.93, 0.90),
@@ -138,10 +140,11 @@ class capacitor_family_handler_t:
                 bounds.width,
                 package_height - row_height,
             )
-        if label.package_instance is not None:
+        instance = drawable_package_instance(label)
+        if instance is not None:
             plans.append(
                 _compose_package(
-                    label, label.package_instance, package_bounds, font_name, metrics
+                    label, instance, package_bounds, font_name, metrics
                 )
             )
         return tuple(plans)
@@ -154,7 +157,10 @@ def _secondary_text(content: label_content_t, label: capacitor_label_t) -> str:
     dimensions, so their generic designation adds nothing.
     """
     parts = [content.component_classification or "", *content.badges]
-    instance = label.package_instance
+    record = label.package_instance
+    if isinstance(record, text_only_package_t):
+        parts.append(record.printable_designation.value)
+    instance = drawable_package_instance(label)
     if (
         instance is not None
         and instance.definition.kind is not package_definition_kind_t.PARAMETRIC
@@ -234,7 +240,7 @@ def _appearance(
 
 
 def _terminal_with(label: capacitor_label_t, function: str):
-    instance = label.package_instance
+    instance = drawable_package_instance(label)
     assert instance is not None
     for assignment in label.pinout:
         if assignment.function == function:

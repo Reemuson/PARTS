@@ -1,14 +1,12 @@
-# PARTS v0.2 Specification
+# PARTS Production Specification
 
-Status: v0.2 refactor contract
+Status: production behaviour and architecture contract
 
-Revised: 2 August 2026
-
-Implementation baseline: `feat-capacitors` at `5dcab97`
+Revised: 28 November 2026
 
 Architecture evidence: `.docs/package-rendering-architecture-audit.md`
 
-This document defines the required behaviour and architecture for PARTS v0.2.
+This document defines the supported behaviour and architecture of PARTS.
 
 ## 1. Product definition
 
@@ -18,7 +16,8 @@ PARTS reads one versioned JSON job. It validates the complete job before it crea
 
 Each label can show an identifier, technical data, a schematic symbol, and one or more physical illustrations.
 
-The command-line interface is the v0.2 user interface. A future graphical interface can use the same application core.
+The command-line interface is the production user interface. A future graphical
+interface can use the same typed planning and replay core.
 
 ### 1.1 Goals
 
@@ -32,7 +31,7 @@ The command-line interface is the v0.2 user interface. A future graphical interf
 
 ### 1.2 Non-goals
 
-PARTS v0.2 does not include:
+PARTS does not include:
 
 - inventory, BOM, or ERP functions
 - datasheet parsing or network access
@@ -40,40 +39,39 @@ PARTS v0.2 does not include:
 - custom paper layouts
 - user branding or QR codes
 - a public scene-graph or package-description language
-- integrated-circuit rendering beyond explicit validation of existing data
+- integrated-circuit label generation until a supported family is implemented
 - a general CAD representation of electronic packages
 
-## 2. v0.2 release scope
+## 2. Supported component families
 
-PARTS v0.2 must complete these component kinds:
+The shipped configurations exercise these families and subtypes:
 
-| Kind | Required v0.2 result |
+| Kind | Supported subtypes |
 |---|---|
-| Resistor | Fixed resistor labels with independent four-band and five-band encodings in one combined label layout |
-| Diode | All shipped diode subtypes and symbols, with new composers for every currently drawable shipped package |
-| Transistor | All shipped transistor selectors and symbols, with new composers for every currently drawable shipped package |
-| Capacitor | All shipped capacitor data and the established disc and bead package drawings |
+| Resistor | fixed |
+| Diode | rectifier, fast-recovery, Schottky, signal, zener, TVS, varactor, dual-series, LED, photodiode |
+| Transistor | BJT, Darlington, MOSFET, JFET, IGBT, SCR, TRIAC |
+| Capacitor | ceramic, monolithic, electrolytic, tantalum, film, polymer, supercapacitor |
 
-Integrated circuits are deferred. Existing integrated-circuit data must not constrain the new renderer architecture.
+The production CLI rejects integrated-circuit labels and all other unsupported
+families explicitly. Their future support must use the existing family-handler,
+package-composer, symbol-composer, and immutable plan/replay boundaries.
 
-Radial electrolytic, axial capacitor, and two-terminal SMD capacitor drawings are extension targets. They are not v0.2 release blockers.
-
-The v0.2 package system must permit each extension without changes to presenters, label planning, or PDF replay.
+Every package definition used by the shipped jobs has a registered composer.
+The catalogue also distinguishes explicit text-only package records from drawable
+definitions.
 
 ## 3. Fixed architecture decisions
 
-- v0.2 can replace internal legacy interfaces.
-- Legacy code is a behaviour and geometry reference. It is not a compatibility API.
-- The new route must not convert typed data back to legacy strings or dictionaries.
-- The legacy production route can remain available until the new route is complete.
-- The new route must never fall back to the legacy route after a planning failure.
+- The production renderer uses typed data without converting it back to dictionaries.
+- No compatibility renderer or fallback is part of the production architecture.
 - Presenters produce final visible text.
 - Preflight measures text, allocates regions, and invokes package and symbol composers.
 - Composers return immutable primitives with final coordinates.
 - The PDF renderer only replays the completed render plan.
 - Package reuse uses composition, not a deep inheritance hierarchy.
-- Visual comparison occurs at coherent migration gates, not after each small internal change.
-- Visual acceptance uses an explicitly reviewed v0.2 baseline; pixel identity with legacy output is not required.
+- Visual acceptance preserves approved component styles and is reviewed at enlarged
+  and actual-print scales.
 
 ## 4. Terms
 
@@ -354,8 +352,8 @@ The presenter must combine a varactor range into one line.
   invalid or unknown directionality values still fail validation. This status
   does not establish a manufacturer or validate any retained rating.
 - The visible package designation comes from the typed package instance.
-  Distinct definitions such as `TO-220-AC` are never shown as their legacy
-  parent variant.
+  Distinct definitions such as `TO-220-AC` are never shown under their parent
+  variant designation.
 - `TO-220-AC` is a two-terminal definition with leads in the outer grid
   positions. Lead 1 is K, lead 2 is A, and the tab is K (onsemi MBR735,
   Case 221B Style 1).
@@ -408,10 +406,10 @@ The established subtype orders are:
 
 Polarity, channel, mode, and pin assignments are semantic selectors. They are not specification lines.
 
-#### 6.4.1 Transistor packages and symbols (WP-01c)
+#### 6.4.1 Transistor packages and symbols
 
-- Transistors are migrated to the typed route. SCR and TRIAC remain
-  unmigrated (WP-02) and fail explicitly.
+- BJT, Darlington, MOSFET, JFET, IGBT, SCR, and TRIAC labels use typed family and
+  symbol resolution.
 - Every transistor package shows its pinout as upper-case pin functions
   (`E`, `B`, `C`, `G`, `D`, `S`) in terminal order. Captions never overlap.
 - TO-92, TO-126/TO-225, TO-218, TO-247 and TO-264 use one front-view
@@ -610,21 +608,11 @@ Different lead or termination geometry requires a different definition or compos
 
 ### 7.4 Required composer families
 
-v0.2 must implement composers required by the shipped resistor, diode, transistor, and capacitor jobs.
-
-The minimum proven composer set includes:
-
-- axial cylindrical and its THT termination
-- MELF or two-terminal SMD termination where shipped
-- generic two-terminal SMD body and pads
-- three-terminal SMD packages used by shipped transistors
-- TO-92
-- dedicated TO-204, TO-218, TO-220, TO-225, TO-243, TO-247, and TO-264 composers where shipped
-- one shared round-can underside composer for TO-205 and TO-206
-- round THT LED
-- capacitor disc and capacitor bead
-
-Dedicated composers can share lower-level body or lead helpers.
+Every drawable package definition in the shipped catalogue has one registered
+composer. The component, package, and symbol review galleries enumerate the
+shipped coverage and use the production plan/replay path. A new package requires
+a typed definition, explicit topology and physical evidence, and a registered
+composer.
 
 ### 7.5 Composer contract
 
@@ -658,13 +646,13 @@ The symbol catalogue maps each supported ID to one pure composer.
 
 A symbol composer receives typed parameters and one planned rectangle. It returns final immutable primitives.
 
-The new symbol composers should preserve the proven legacy symbol algorithms.
+Symbol composers preserve approved symbol conventions and geometry.
 
 The symbol route must not use unknown-subtype defaults.
 
 The transistor route must preserve polarity, channel, and mode through planning.
 
-The current typed-to-legacy transistor fallback is a defect. v0.2 must correct it.
+No family may route through a legacy drawing fallback.
 
 Capacitor symbol selection must distinguish standard, polarised, variable, and trimmer forms explicitly.
 
@@ -757,29 +745,13 @@ The profile can preserve a deliberate miniature-label exaggeration.
 
 Each composer must apply one uniform fit factor to physical geometry unless its tested construction requires a documented exception.
 
-## 10. Target source structure
-
-The refactor keeps the existing broad `src` layout. It does not add a temporary `v02` namespace.
+## 10. Production source structure
 
 ```text
 src/
-  application.py
   config/
   core/
-  model/
   presentation/
-    models.py
-    presenters/
-  planning/
-    geometry.py
-    layout.py
-    models.py
-    preflight.py
-    text_metrics.py
-  drawing/
-    primitives.py
-    replay.py
-    styles.py
   families/
     api.py
     registry.py
@@ -788,6 +760,16 @@ src/
     transistor/
     capacitor/
     thyristor/
+  planning/
+    geometry.py
+    models.py
+    preflight.py
+    paper_layouts.py
+    text_metrics.py
+  drawing/
+    primitives.py
+    replay.py
+    styles.py
   packages/
     catalogue.py
     models.py
@@ -800,15 +782,8 @@ src/
     composers/
 ```
 
-The implementation can adapt exact filenames when repository evidence supports a smaller structure.
-
-New modules must follow the dependency direction in this specification.
-
-The legacy `src/components` and `src/render_slices` directories are not part of the target structure.
-
-Package files should move into `packages/composers` as their algorithms migrate.
-
-Component-specific semantics, presentation, symbol selection, package compatibility,
+The production source follows this structure. Component-specific semantics,
+presentation, symbol selection, package compatibility,
 appearance and annotations, terminal roles, and specialised illustrations belong
 under `families`. Package composers remain reusable physical algorithms, and symbol
 composers remain reusable schematic geometry. Generic preflight obtains implemented
@@ -816,29 +791,12 @@ family behaviour through one typed family registry rather than component-type
 dispatch. The authoritative resistor implementation lives in
 `families/resistor`; there is no parallel resistor namespace.
 
-The refactor must not move the whole project into `src/parts` during v0.2.
+## 11. Compatibility policy
 
-## 11. Cleanup and migration policy
-
-The first implementation stage must remove proven dead or obsolete scaffolding.
-
-Deletion requires an import and test check. Git history remains the archive.
-
-The cleanup candidates include:
-
-- empty capacitor package modules
-- empty symbol modules
-- the isolated UF4003 typed proof route
-- duplicate or stale architecture notes
-- obsolete drawer registrations after their replacements exist
-
-The current production route can remain operational while the new subsystem grows.
-
-No new typed-to-legacy bridge is permitted.
-
-No generic compatibility adapter is permitted.
-
-The implementation must delete the current typed-to-legacy conversion, old component renderers, old drawer registry, and render slice at cutover.
+The production route is typed decoding, family presentation and composition, immutable
+planning, replay, and atomic publishing. Superseded canvas renderers, duplicate
+registries, conversion code, and compatibility-only tests are removed. Git history
+is the archive for the prior renderer. No fallback or replacement wrapper is allowed.
 
 ## 12. Verification policy
 
@@ -850,18 +808,12 @@ Use the following verification levels:
 | Pure helper | Deterministic unit tests for quantities, bands, codes, geometry, and placement |
 | Composer | Representative primitive-plan tests and a small visual gallery |
 | Component kind | Complete shipped-job render and deliberate visual review |
-| Cutover | Full suite, CLI smoke tests, semantic comparison, and comparison against the reviewed v0.2 baselines |
+| Production CLI | Full suite, CLI smoke tests for every shipped job, gallery generation, and visual review |
 
-Intermediate changes do not need pixel-identical output.
-
-Legacy output is not a pixel-identity target. Each component kind is accepted
-against an explicitly reviewed v0.2 visual baseline. The review records any
-loss of information against legacy output. Functional correctness (values,
-markings, polarity, pinouts) and useful information must be preserved.
-
-Do not regenerate a baseline to hide an unexplained difference.
-
-The raster toolchain must be pinned before the reviewed baselines are captured.
+Visual acceptance retains the approved component styles. Galleries are inspected
+enlarged and at actual-print scale. Functional correctness (values, markings,
+polarity, and pinouts) must be preserved. Gallery generation is regression-tested
+through the production planner and replay renderer.
 
 ## 13. CLI, output, and layouts
 
@@ -878,16 +830,20 @@ Each label must remain inside its physical cell.
 
 The `AVERY_L7144` layout must fit a detailed title, package designation, divider, and six specification lines.
 
+When `options.draw_outlines` is true, replay draws a rounded outline for every
+sticker cell on each rendered page, including unoccupied cells. Outlines stay
+inside the physical cell. When false or omitted, no outline primitive is planned.
+
 PARTS must preserve an existing destination file after any validation, planning, or rendering failure.
 
-## 14. v0.2 acceptance criteria
+## 14. Production acceptance criteria
 
-PARTS v0.2 is complete when all these statements are true:
+The production renderer is accepted when all these statements are true:
 
-- Every shipped resistor, diode, transistor, and capacitor job validates and renders through the new route.
+- Every shipped resistor, diode, transistor, and capacitor job validates and renders through the production CLI.
 - Resistor four-band and five-band encodings are independent and appear together in the combined label.
 - Diode and transistor symbols use explicit typed selection without fallbacks.
-- Capacitor disc and bead packages use the new package architecture.
+- Shipped disc, bead, radial, axial, box-film, chip, tantalum, and photodiode packages use the package composer architecture.
 - Every drawable package reference resolves to one complete immutable instance and one registered composer.
 - Aliases resolve to the identical canonical definition before refinements are applied.
 - Refinements never mutate a package definition or change identity, geometry family, topology, or composer.
@@ -895,9 +851,9 @@ PARTS v0.2 is complete when all these statements are true:
 - Presenters reproduce the approved compact text contract.
 - Preflight creates complete immutable primitive plans.
 - PDF replay performs no semantic or layout decisions.
-- No generic parameter dictionary or typed-to-legacy conversion remains.
-- No obsolete drawer, component renderer, or render slice remains in production.
+- No generic parameter dictionary or compatibility renderer exists.
+- No superseded drawer registry, component renderer, or conversion adapter remains in production.
 - Unknown and unsupported inputs fail before PARTS creates a PDF.
-- Every component kind matches its explicitly reviewed v0.2 visual baseline.
-- The full test, static-check, CLI, and pinned-raster gates pass.
+- Every supported family has an inspected review gallery and regression coverage.
+- The full test, Ruff, mypy, and production CLI gates pass across all shipped jobs.
 - Repository documentation matches the implemented architecture.

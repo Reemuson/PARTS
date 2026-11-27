@@ -21,11 +21,11 @@ JOBS = ROOT / "tests" / "fixtures" / "jobs"
 
 
 def _first_label(filename: str):
-    job = load_job_config(str(JOBS / filename)).typed_job
+    job = load_job_config(JOBS / filename)
     return next(label for label in job.labels if label is not None)
 
 
-def test_registry_resolves_migrated_families_without_planner_dispatch():
+def test_registry_resolves_supported_families_without_planner_dispatch():
     resistor = _first_label("resistors_e12_config.json")
     diode = _first_label("diodes_config.json")
     assert FAMILY_HANDLERS.resolve(resistor) is RESISTOR_FAMILY
@@ -39,7 +39,7 @@ def test_family_presenters_preserve_authoritative_visible_content():
 
 
 def test_transistors_and_thyristors_resolve_to_separate_families():
-    job = load_job_config(str(JOBS / "transistors_config.json")).typed_job
+    job = load_job_config(JOBS / "transistors_config.json")
     transistor = next(label for label in job.labels if label is not None)
     assert FAMILY_HANDLERS.resolve(transistor) is TRANSISTOR_FAMILY
     for subtype in ("scr", "triac"):
@@ -61,7 +61,7 @@ def test_family_layout_rejects_non_fractional_widths():
 
 
 def test_generic_preflight_has_no_component_type_dispatch():
-    source = (ROOT / "src" / "planning" / "preflight_v02.py").read_text(
+    source = (ROOT / "src" / "planning" / "preflight.py").read_text(
         encoding="utf-8"
     )
     assert "resistor_label_t" not in source

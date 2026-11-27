@@ -8,6 +8,7 @@ from src.presentation.models import (
     printable_package_designation,
     label_content_t,
     presented_package_annotation_t,
+    drawable_package_instance,
 )
 
 
@@ -25,8 +26,9 @@ def present_resistor(label: resistor_label_t) -> label_content_t:
         lines.append(
             f"T_op = {format_quantity(minimum)}–{format_quantity(maximum)}"
         )
+    instance = drawable_package_instance(label)
     annotation = None
-    if label.package is not None:
+    if instance is not None:
         annotation = presented_package_annotation_t(
             tuple((item.terminal, item.function) for item in label.pinout), None
         )
@@ -37,7 +39,7 @@ def present_resistor(label: resistor_label_t) -> label_content_t:
         printable_package_designation(label),
         tuple(lines),
         label.symbol,
-        label.package,
+        instance,
         annotation,
     )
 

@@ -1,4 +1,4 @@
-"""Immutable final semantic content returned by v0.2 presenters."""
+"""Immutable final semantic content returned by family presenters."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from src.symbols.models import symbol_result_t
-from src.packages.schema_v1 import resolved_package_v1_t
+from src.packages.models import resolved_package_instance_t, text_only_package_t
 
 
 class capacitor_function_t(Enum):
@@ -71,7 +71,7 @@ class label_content_t:
     printable_package_designation: str | None
     specification_lines: tuple[str, ...]
     symbol: symbol_result_t | None
-    package: resolved_package_v1_t | None
+    package_instance: resolved_package_instance_t | None
     package_annotation: presented_package_annotation_t | None
     capacitor_identity: capacitor_identity_t | None = None
     # Optional identity-row text replacing the package designation, for a
@@ -88,17 +88,21 @@ class label_content_t:
 
 
 def printable_package_designation(label: object) -> str | None:
-    """Return the visible package designation for one decoded label.
-
-    The typed package instance is authoritative where it exists, so a
-    distinct definition such as TO-220-AC is never shown under its legacy
-    parent variant. Kinds not yet on the typed route keep the legacy text.
-    """
+    """Return the designation from a drawable or explicit text-only record."""
     instance = getattr(label, "package_instance", None)
-    if instance is not None:
+    if isinstance(instance, resolved_package_instance_t):
         return instance.definition.printable_designation.value
-    package = getattr(label, "package", None)
-    return None if package is None else package.printable_id
+    if isinstance(instance, text_only_package_t):
+        return instance.printable_designation.value
+    return None
+
+
+def drawable_package_instance(label: object) -> resolved_package_instance_t | None:
+    """Return a package definition that has a physical composer."""
+    instance = getattr(label, "package_instance", None)
+    return (
+        instance if isinstance(instance, resolved_package_instance_t) else None
+    )
 
 
 # Units written without a separating space (SI Brochure 5.4.3: plane angle in

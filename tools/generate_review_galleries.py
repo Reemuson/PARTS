@@ -23,7 +23,7 @@ from src.config.models import decode_schema_v1
 from src.drawing.replay import render_pdf
 from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
 from src.packages.models import package_definition_t
-from src.planning.preflight_v02 import preflight_v02_job
+from src.planning.preflight import preflight_job
 from tools.generate_symbol_gallery import build_gallery as build_symbol_gallery
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -137,9 +137,9 @@ def generate(destination: Path) -> tuple[Path, ...]:
     symbols = destination / "symbols.pdf"
     render_pdf(
         components,
-        preflight_v02_job(load_job_config(str(COVERAGE_JOB)).typed_job),
+        preflight_job(load_job_config(COVERAGE_JOB)),
     )
-    render_pdf(packages, preflight_v02_job(decode_schema_v1(package_gallery_job())))
+    render_pdf(packages, preflight_job(decode_schema_v1(package_gallery_job())))
     render_pdf(symbols, build_symbol_gallery())
     return components, packages, symbols
 
