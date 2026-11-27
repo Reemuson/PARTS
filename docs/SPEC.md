@@ -348,6 +348,11 @@ The presenter must combine a varactor range into one line.
   The cathode band is drawn at terminal 2.
 - Bidirectional TVS diodes have no cathode. They get no default pinout, no
   polarity band and no A/K captions.
+- A physical TVS record whose exact identity is unverified may set
+  `metadata.data_status` to `unverified_stock_identity` and omit
+  `spec.directionality`. Such a record gets no TVS symbol or default pinout;
+  invalid or unknown directionality values still fail validation. This status
+  does not establish a manufacturer or validate any retained rating.
 - The visible package designation comes from the typed package instance.
   Distinct definitions such as `TO-220-AC` are never shown as their legacy
   parent variant.

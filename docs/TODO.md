@@ -36,7 +36,7 @@ Rules for every work package:
 - [x] `WP-01d` Regression suite and tools (green suite, ruff and mypy over
   production code, render-tool smoke tests, dead-code removal).
 
-## WP-02 Visual acceptance and data validation — in progress
+## WP-02 Visual acceptance and data validation — complete
 
 - [x] Close-out of WP-01 review: unrecognised resistor markings kept as
   printed, TO-3 manufacturer pin numbering, unspaced angles, short-label row
@@ -59,14 +59,16 @@ Rules for every work package:
   dual-series symbol and pin functions, BPW34 package drawing, capacitor
   box/stripe, zero-ohm identity, multi-emitter arrows, SCR/TRIAC gate
   connectivity. Reviewed enlarged and at print scale in all three galleries.
-- [ ] `DATA-001` Apply only manufacturer-supported corrections; quarantine
+- [x] `DATA-001` Apply only manufacturer-supported corrections; quarantine
   unverified ratings and package identity while preserving reported stock IDs.
+  Sourced sample configurations are distinct from owner-reported workshop
+  inventory; remaining owner evidence is listed in `docs/data-validation.md`.
 
 Remaining owner data questions are listed in `docs/data-validation.md`.
 
 ## WP-03 Production CLI cutover and legacy removal
 
-Depends on: WP-02.
+Depends on: WP-02 and DATA-001.
 
 - [ ] `CUT-001` Point `main.py` at decode → preflight_v02 → replay → atomic
   publish, keeping the established exit codes, `--json` and `--quiet`.

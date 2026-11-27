@@ -1,28 +1,42 @@
 # Shipped data validation record (DATA-001)
 
-Revised: 27 November 2026 (WP-02d)
+Revised: 27 November 2026 (WP-02e)
 
-This file records each shipped part checked against a manufacturer
-datasheet: what was corrected, what was confirmed, and what could not be
-verified. It covers `config/workshop/` and `config/examples/`. The frozen
-copies under `tests/fixtures/jobs/` are test inputs and are not corrected
-here.
+`config/workshop/` represents owner-reported workshop stock. A record there is
+not proof of its manufacturer or exact ordering code. `config/examples/` is
+illustrative sample data; it does not describe held inventory. The frozen jobs
+under `tests/fixtures/jobs/` remain regression inputs and are not stock records.
 
-## Corrected
+This record documents manufacturer-supported corrections and unresolved
+identity questions. Metadata in example jobs names the manufacturer and source
+for that sample. Metadata in workshop jobs marks an identity that still needs
+owner evidence; it does not assert a manufacturer.
 
-| Part | Job | Correction | Source |
+## Corrected and sourced
+
+| Part | Job | Correction or sample basis | Manufacturer source |
 |---|---|---|---|
-| SM4004 | workshop/diodes, examples | DO-214-AC → MELF DO-213-AB; subtype standard rectifier | Diotec SM4001–SM4007 (MELF, standard recovery) |
-| SM5819 | workshop/diodes | DO-214-AC → MELF DO-213-AB | Diotec SM5817–SM5819 |
-| BY229, MBR735 | workshop/diodes, examples | TO-220-AB → TO-220-AC (two leads; 1 K, 2 A, tab K) | onsemi MBR735 (Case 221B Style 1) |
+| SM4004 | workshop/diodes, examples | DO-214-AC changed to MELF DO-213-AB; standard rectifier subtype | Diotec SM4001–SM4007 |
+| SM5819 | workshop/diodes | DO-214-AC changed to MELF DO-213-AB | Diotec SM5817–SM5819 |
+| BY229, MBR735 | workshop/diodes, examples | TO-220-AB changed to TO-220-AC (two leads; 1 K, 2 A, tab K) | onsemi MBR735, Case 221B Style 1 |
 | 2N3055A, MJ2955, MJ15003, MJ10012, 2N3773 | workshop/transistors, examples | TO-3 pinout re-keyed to pins `1` B, `2` E, `case` C | onsemi CASE 1-07 Style 1 |
-| C106D | examples | TO-220-AB → TO-225-AA; pinout 1 K, 2 A, 3 G | Littelfuse/onsemi C106 (TO-225AA Style 2) |
+| C106D | examples | TO-220-AB changed to TO-225-AA; pinout 1 K, 2 A, 3 G | Littelfuse/onsemi C106 |
 | BT136-600E, C106D | examples | MOSFET fields replaced by V_DRM, I_T(RMS), I_GT | NXP/WeEn BT136; Littelfuse C106 |
-| SMBJ58CA | examples | unidirectional → bidirectional (`CA` suffix); 58 V is stand-off V_WM | Littelfuse SMBJ naming |
+| SMBJ58CA | examples | Unidirectional changed to bidirectional; 58 V is stand-off V_WM | Littelfuse SMBJ naming |
 | SMBJ24A | examples | 24 V is stand-off V_WM, not V_R | Littelfuse SMBJ |
-| BPW34 | examples | TO-18 package removed; the real package (plastic 2-pin DIL) has no definition | Vishay BPW34 |
-| P4KE6.8 | workshop/diodes | V_BR 6.1–7.4 V → 6.12–7.48 V (same in Vishay and Littelfuse tables) | Vishay, Littelfuse P4KE |
-| Y5V parts | workshop/capacitors | dielectric `Y5 V` → `Y5V` (EIA class 2 code; −30…+85 °C) | EIA-198 |
+| P4KE6.8 | workshop/diodes | V_BR retained at 6.12–7.48 V for the reported no-`A` 10% grade; the maker and the other ratings remain unverified. | [Littelfuse P4KE datasheet](https://www.littelfuse.com/~/media/electronics/datasheets/tvs_diodes/littelfuse_tvs_diode_p4ke_datasheet.pdf.pdf) |
+| BPW34 | examples | Removed the incorrect TO-18 assumption. The Vishay outline is a clear, top-view leaded package, 5.4 × 4.3 × 3.2 mm; a package illustration is now present. | [Vishay BPW34 datasheet 81521](https://www.vishay.com/docs/81521/bpw34.pdf) |
+| BAV99 | examples | Dual-series SOT-23; pins `1` A1, `2` K2, `3` K1/A2. Corrected sample ratings to 100 V reverse voltage and 215 mA forward current per diode (single diode loaded). | [Nexperia BAV99 series datasheet](https://assets.nexperia.com/documents/data-sheet/BAV99_SER.pdf) |
+| P4KE6.8A | electrical_coverage example | Replaced the unsuffixed sample and mixed-grade values with a sourced Vishay unidirectional `A`-grade sample: V_WM 5.8 V, V_BR 6.45–7.14 V, V_C 10.5 V, I_PP 38.1 A. | [Vishay P4KE datasheet 88365](https://www.vishay.com/docs/88365/p4ke.pdf) |
+| P4KE15CA | electrical_coverage example | Replaced `P4KE15AC` with the documented bidirectional spelling and matching `CA`-grade sample values. | [Littelfuse P4KE datasheet](https://www.littelfuse.com/~/media/electronics/datasheets/tvs_diodes/littelfuse_tvs_diode_p4ke_datasheet.pdf.pdf) |
+| 1.5KE15A, 1.5KE16CA | electrical_coverage example | Samples now use explicit documented suffixes and their matching 5% ratings; `A` is unidirectional, `CA` bidirectional. | [Littelfuse 1.5KE datasheet](https://www.littelfuse.com/~/media/electronics/datasheets/tvs_diodes/littelfuse_tvs_diode_1_5ke_datasheet.pdf.pdf) |
+| 1N4148UR-1 | electrical_coverage example | Replaced the generic MELF `1N4148` example with a sourced Microsemi part: DO-213AA, 75 V working peak reverse, 200 mA average rectified current at T_A = 75 °C, and 5 ns reverse recovery. The package is not drawn until DO-213AA has a typed package definition. | [Microsemi 1N4148UR-1 datasheet](https://www.microchip.com/content/dam/mchp/documents/HRDS/ProductDocuments/DataSheets/1n4148UR-1.pdf) |
+| SM4934 | electrical_coverage example | Explicit Micro Commercial Components sample: DO-214AC, 100 V, 1 A, 200 ns. This is sample provenance, not the presumed identity of workshop stock. | [MCC SM4933–SM4937 datasheet](https://media.digikey.com/pdf/Data%20Sheets/Micro%20Commercial%20PDFs/SM4933-SM4937_RevB_01-01-13.pdf) |
+| BB112 | examples | Corrected reverse voltage from 30 V to 12 V for the cited Philips version. The SOD69 package is not assigned to a different typed package or drawn without a matching definition. | [Philips BB112 product specification (1996, archived copy)](https://www.spelektroniikka.fi/kuvat/bb112.pdf) |
+| Y5V parts | workshop/capacitors | Dielectric `Y5 V` changed to `Y5V` (EIA class 2 code; −30…+85 °C). | EIA-198 |
+
+The examples are sourced representative products, not assertions that those
+manufacturers supplied the physical parts in `config/workshop/`.
 
 ## Confirmed
 
@@ -31,19 +45,25 @@ here.
 - MBR20100CT TO-220AB A1-K-A2 with tab K; SM5822 SMC (DO-214-AB).
 - BCX56 SOT-89 1 E, 2 C, 3 B (Nexperia); 2N7002 SOT-23 1 G, 2 S, 3 D;
   BAT54 SOT-23 1 A, 2 n.c., 3 K (coverage example).
+- BAV99 terminal functions and BPW34 package drawing are now covered by the
+  acceptance suite and the regenerated symbol/package galleries.
 
-## Not verifiable without owner input
+## Workshop records requiring owner evidence
 
-These depend on the manufacturer or exact grade of the physical stock and
-are left as shipped:
+These identifiers are preserved as reported. A missing package or rating is
+intentional when the exact stock item cannot be established from the record.
 
-| Part | Issue |
-|---|---|
-| P4KE6.8, P4KE15, P4KE16 | Ratings differ by maker (e.g. P4KE6.8 V_WM 5.5 V Vishay vs 5.8 V Littelfuse; I_PP 37–39 A). Data follows Vishay-style values. |
-| P4KE15AC, P4KE16AC, P4KE400AC | `…AC` is not a standard suffix (Littelfuse/Vishay use `C` for 10 % and `CA` for 5 % bidirectional). The values match the 10 % `C` grade. P4KE400AC lists V_WM 12.9 V, which cannot be right for a 400 V part. |
-| 1.5KE15, 1.5KE16, 1.5KE16CA | Values match the 5 % `A` grade (for example 1.5KE16: V_BR 15.2–16.8 V), but the part numbers are the 10 % grade. Either the label or the values are wrong. |
-| SM4934 | Package not confirmed from a datasheet; left DO-214-AC. |
-| 1N4148 (DO-213-AB) | A MELF 1N4148 is usually sold as LL4148 in MiniMELF (DO-213AC); the part number or package needs confirming. |
-| BB112 | Package (DO-204-AH glass) not confirmed. |
-| BAV99 | A dual series diode in SOT-23; the label shows a single-diode symbol. A dual-diode symbol is not implemented. |
-| Capacitor parametric dimensions | Default radial-can, box and axial sizes are typical values, not measured stock. |
+| Part | Current handling | Evidence needed from owner |
+|---|---|---|
+| SM4934 | Workshop label keeps the identifier and fast-recovery subtype; package and numeric ratings are omitted. [MCC](https://media.digikey.com/pdf/Data%20Sheets/Micro%20Commercial%20PDFs/SM4933-SM4937_RevB_01-01-13.pdf) documents an SM4934 in DO-214AC, while [DC Components](https://imrad.com.ua/userdata/modules/productFiles/6m4HV7Wp_SM4934_dc.pdf) documents SM4934 in SM-1/DO-213AB; neither establishes this stock's source. | Manufacturer or supplier order code, complete body marking, and a photo showing body and polarity band. |
+| 1N4148 (MELF record) | Workshop label keeps the identifier and signal subtype; package and numeric ratings are omitted. Sources distinguish Microsemi `1N4148UR-1`/DO-213AA from onsemi [`LL4148`](https://www.onsemi.com/download/data-sheet/pdf/ll4148-d.pdf)/SOD-80 (DO-213AC); neither identifies this stock. | Full manufacturer/order code, body marking and dimensions (body length and diameter), plus a clear polarity-band photo. |
+| P4KE15AC, P4KE16AC, P4KE400AC | The `AC` spellings do not match the `A`/`CA` codes in the checked Littelfuse and Vishay documents. The labels keep only the reported identifiers; the package, electrical fields, symbol and polarity are omitted. The former P4KE400AC stand-off value of 12.9 V was invalid for its nominal voltage. | Datasheet or maker/order code, exact body marking (including suffix), package dimensions, and polarity marking. |
+| P4KE6.8, P4KE15, P4KE16 | Workshop ratings are retained as previously reported and flagged as unverified stock identity. Manufacturer tables differ, and no maker is established for these pieces. In Littelfuse's P4KE family, a code without `A` uses ±10% V_BR and V_C 5% above the corresponding `A` part. | Maker/order code and complete suffix from the body or supplier record, plus polarity-band photo. Confirm ratings against that exact maker's datasheet. |
+| 1.5KE15, 1.5KE16 | Workshop labels keep the ID and reported DO-201-AA package, but omit the numeric ratings because the former values matched a 5% `A`-grade table while these identifiers lack that suffix. Littelfuse specifies ±10% V_BR and V_C 5% higher for parts without `A`. | Exact suffix/marking and manufacturer or supplier order code; confirm numeric ratings against that maker's datasheet. |
+| 1.5KE16CA, 1.5KE36CA, 1.5KE400CA | The identifiers and ratings are retained; those values match the published Littelfuse `CA` entries. The maker of the physical stock remains unverified. | Confirm manufacturer/order code and the full marking on the physical parts. |
+| BB112 physical stock | Only the example is documented against the Philips part. No BB112 is established in current workshop inventory. The cited version is SOD69 (TO-92 variant), not a glass DO-204-AH body. | If BB112 stock is added, provide exact maker/marking and package photo before selecting package geometry. |
+| Capacitor parametric dimensions | Default radial-can, box and axial sizes are typical values, not measured stock. | Measure body and lead dimensions for production-critical labels. |
+
+Littelfuse's published family sheets identify `A` as unidirectional and `CA` as
+bidirectional for the cited TVS families, and explicitly describe the tolerance
+change for codes without `A` ([P4KE](https://www.littelfuse.com/~/media/electronics/datasheets/tvs_diodes/littelfuse_tvs_diode_p4ke_datasheet.pdf.pdf), [1.5KE](https://www.littelfuse.com/~/media/electronics/datasheets/tvs_diodes/littelfuse_tvs_diode_1_5ke_datasheet.pdf.pdf)). Those rules support the sample configurations; they do not identify the source of physical workshop stock.

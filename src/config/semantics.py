@@ -6,6 +6,7 @@ from typing import Any, Mapping, NoReturn
 from src.core.errors import config_error_t
 from src.packages.schema_v1 import resolved_package_v1_t
 from src.symbols.models import (
+    approved_no_symbol_t,
     channel_t,
     directionality_t,
     fet_mode_t,
@@ -65,6 +66,15 @@ def resolve_symbol(label: Mapping[str, Any], *, path: str) -> symbol_result_t:
             return resolve_integrated_circuit_symbol()
         if kind == "diode":
             direction = spec.get("directionality")
+            if (
+                subtype == "tvs"
+                and direction is None
+                and label.get("metadata", {}).get("data_status")
+                == "unverified_stock_identity"
+            ):
+                return approved_no_symbol_t(
+                    "TVS directionality is unverified for this stock identity"
+                )
             return resolve_diode_symbol(
                 subtype, None if direction is None else directionality_t(direction)
             )

@@ -279,6 +279,8 @@ def _validate_semantics(data: Mapping[str, Any]) -> None:
             label["kind"] == "diode"
             and label["subtype"] == "tvs"
             and "directionality" not in spec
+            and label.get("metadata", {}).get("data_status")
+            != "unverified_stock_identity"
         ):
             raise config_error_t(
                 "Invalid schema-v1 configuration",
@@ -399,9 +401,9 @@ def _uses_default_axial_diode_pinout(
     return (
         raw.get("kind") == "diode"
         and raw.get("subtype") != "led"
-        and not (
-            raw.get("subtype") == "tvs"
-            and spec.get("directionality") == "bidirectional"
+        and (
+            raw.get("subtype") != "tvs"
+            or spec.get("directionality") == "unidirectional"
         )
         and package is not None
         and len(package.terminals) == 2

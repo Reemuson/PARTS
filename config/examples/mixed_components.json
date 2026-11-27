@@ -201,8 +201,12 @@
         "id": "SOT-23"
       },
       "spec": {
-        "reverse_voltage": "70 V",
-        "forward_current": "200 mA"
+        "reverse_voltage": "100 V",
+        "forward_current": "215 mA"
+      },
+      "metadata": {
+        "manufacturer": "Nexperia",
+        "source": "BAV99 series datasheet"
       },
       "pinout": {
         "1": "A1",
@@ -265,12 +269,12 @@
       "kind": "diode",
       "part_number": "BB112",
       "subtype": "varactor",
-      "package": {
-        "id": "DO-204-AH",
-        "material": "glass"
-      },
       "spec": {
-        "reverse_voltage": "30 V"
+        "reverse_voltage": "12 V"
+      },
+      "metadata": {
+        "manufacturer": "Philips Semiconductors",
+        "source": "BB112 product specification, 1996"
       }
     },
     {

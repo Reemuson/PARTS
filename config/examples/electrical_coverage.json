@@ -141,6 +141,10 @@
 				"reverse_voltage": "100 V",
 				"forward_current": "1 A",
 				"reverse_recovery_time": "200 ns"
+			},
+			"metadata": {
+				"manufacturer": "Micro Commercial Components",
+				"source": "SM4933-SM4937 Rev. B datasheet"
 			}
 		},
 		{
@@ -231,16 +235,16 @@
 		},
 		{
 			"kind": "diode",
-			"part_number": "1N4148",
+			"part_number": "1N4148UR-1",
 			"subtype": "signal",
-			"package": {
-				"id": "DO-213-AB",
-				"material": "glass"
+			"metadata": {
+				"manufacturer": "Microsemi",
+				"source": "1N4148UR-1 datasheet (T4-LDS-0281-1)"
 			},
 			"spec": {
-				"reverse_voltage": "100 V",
-				"forward_current": "150 mA",
-				"reverse_recovery_time": "4 ns"
+				"reverse_voltage": "75 V",
+				"forward_current": "200 mA",
+				"reverse_recovery_time": "5 ns"
 			}
 		},
 		{
@@ -385,50 +389,62 @@
 		},
 		{
 			"kind": "diode",
-			"part_number": "P4KE6.8",
+			"part_number": "P4KE6.8A",
 			"subtype": "tvs",
 			"package": {
 				"id": "DO-204-AL"
 			},
 			"spec": {
 				"directionality": "unidirectional",
-				"stand_off_voltage": "5.5 V",
-				"clamp_voltage": "10.8 V",
-				"breakdown_voltage": "6.1 V..7.4 V",
+				"stand_off_voltage": "5.8 V",
+				"clamp_voltage": "10.5 V",
+				"breakdown_voltage": "6.45 V..7.14 V",
 				"peak_power": "400 W",
-				"peak_current": "38 A"
+				"peak_current": "38.1 A"
+			},
+			"metadata": {
+				"manufacturer": "Vishay",
+				"source": "P4KE datasheet 88365"
 			}
 		},
 		{
 			"kind": "diode",
-			"part_number": "P4KE15AC",
+			"part_number": "P4KE15CA",
 			"subtype": "tvs",
 			"package": {
 				"id": "DO-204-AL"
 			},
 			"spec": {
 				"directionality": "bidirectional",
-				"stand_off_voltage": "12.1 V",
-				"clamp_voltage": "22 V",
-				"breakdown_voltage": "13.5 V..16.5 V",
+				"stand_off_voltage": "12.8 V",
+				"clamp_voltage": "21.2 V",
+				"breakdown_voltage": "14.3 V..15.8 V",
 				"peak_power": "400 W",
-				"peak_current": "19 A"
+				"peak_current": "19.3 A"
+			},
+			"metadata": {
+				"manufacturer": "Littelfuse",
+				"source": "P4KE series datasheet"
 			}
 		},
 		{
 			"kind": "diode",
-			"part_number": "1.5KE15",
+			"part_number": "1.5KE15A",
 			"subtype": "tvs",
 			"package": {
 				"id": "DO-201-AA"
 			},
 			"spec": {
 				"directionality": "unidirectional",
-				"stand_off_voltage": "12.9 V",
+				"stand_off_voltage": "12.8 V",
 				"clamp_voltage": "21.2 V",
 				"breakdown_voltage": "14.3 V..15.8 V",
 				"peak_power": "1500 W",
 				"peak_current": "71.7 A"
+			},
+			"metadata": {
+				"manufacturer": "Littelfuse",
+				"source": "1.5KE series datasheet"
 			}
 		},
 		{
@@ -445,6 +461,10 @@
 				"breakdown_voltage": "15.2 V..16.8 V",
 				"peak_power": "1500 W",
 				"peak_current": "67.6 A"
+			},
+			"metadata": {
+				"manufacturer": "Littelfuse",
+				"source": "1.5KE series datasheet"
 			}
 		},
 		{
@@ -860,8 +880,12 @@
 				"id": "SOT-23"
 			},
 			"spec": {
-				"reverse_voltage": "70 V",
-				"forward_current": "200 mA"
+				"reverse_voltage": "100 V",
+				"forward_current": "215 mA"
+			},
+			"metadata": {
+				"manufacturer": "Nexperia",
+				"source": "BAV99 series datasheet"
 			},
 			"pinout": {
 				"1": "A1",
@@ -898,12 +922,12 @@
 			"kind": "diode",
 			"part_number": "BB112",
 			"subtype": "varactor",
-			"package": {
-				"id": "DO-204-AH",
-				"material": "glass"
-			},
 			"spec": {
-				"reverse_voltage": "30 V"
+				"reverse_voltage": "12 V"
+			},
+			"metadata": {
+				"manufacturer": "Philips Semiconductors",
+				"source": "BB112 product specification, 1996"
 			}
 		},
 		{

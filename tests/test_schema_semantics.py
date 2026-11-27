@@ -132,6 +132,11 @@ def test_supported_semantic_combinations_have_explicit_results(label, symbol_id)
             "spec": {"directionality": "unknown"},
         },
         {
+            "kind": "diode",
+            "subtype": "tvs",
+            "part_number": "D1",
+        },
+        {
             "kind": "transistor",
             "subtype": "mosfet",
             "part_number": "Q1",
@@ -161,6 +166,20 @@ def test_tvs_directionality_is_immutable_symbol_data():
     symbol = decode_schema_v1(job(label)).labels[0].symbol
     assert isinstance(symbol, supported_symbol_request_t)
     assert symbol.parameters.directionality is directionality_t.BIDIRECTIONAL
+
+
+def test_unverified_tvs_identity_has_no_guessed_symbol_or_pinout():
+    label = {
+        "kind": "diode",
+        "subtype": "tvs",
+        "part_number": "P4KE15AC",
+        "package": {"id": "DO-204-AL"},
+        "metadata": {"data_status": "unverified_stock_identity"},
+    }
+    decoded = decode_schema_v1(job(label)).labels[0]
+    assert isinstance(decoded.symbol, approved_no_symbol_t)
+    assert decoded.symbol.reason.startswith("TVS directionality is unverified")
+    assert decoded.pinout == ()
 
 
 def test_tvs_breakdown_range_decodes_as_typed_voltage_bounds():
