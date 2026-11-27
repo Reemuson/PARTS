@@ -192,7 +192,11 @@ def test_specification_markup_parser(text, segments):
 
 def test_preflight_positions_subscript_before_replay():
     plan = preflight_v02_job(_typed_job("diodes_config.json"))
-    runs = plan.pages[0].labels[0].primitives
+    runs = [
+        item
+        for item in plan.pages[0].labels[0].primitives
+        if isinstance(item, text_run_t)
+    ]
     index = next(index for index, run in enumerate(runs) if run.text == "R")
     base, subscript, suffix = runs[index - 1 : index + 2]
     assert (base.text, subscript.text, suffix.text) == ("V", "R", " = 200 V")

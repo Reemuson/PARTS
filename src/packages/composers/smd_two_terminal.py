@@ -22,6 +22,9 @@ from src.planning.geometry import point_t, rect_t
 from src.planning.models import package_primitive_plan_t
 
 
+_CAPTION_GAP = 1.0
+
+
 def compose_two_terminal_smd(
     instance: resolved_package_instance_t,
     appearance: package_appearance_t,
@@ -38,9 +41,20 @@ def compose_two_terminal_smd(
     if len(instance.topology.terminals) != 2:
         raise ValueError("chip composer requires explicit two-terminal topology")
     geometry = instance.geometry
+    # Captions sit outside the pads so they never cover the body or band.
+    side = max(
+        (item.prepared_text.width for item in annotation.terminal_captions),
+        default=0.0,
+    )
+    side = side + _CAPTION_GAP if side else 0.0
+    if bounds.width <= 2.0 * side:
+        raise ValueError("chip captions leave no room for the package")
+    package_bounds = rect_t(
+        bounds.left + side, bounds.bottom, bounds.width - 2.0 * side, bounds.height
+    )
     total_length = geometry.body_length_mm + 2 * geometry.pad_width_mm
     fitted, scale = fit_physical_rect(
-        bounds,
+        package_bounds,
         float(total_length),
         float(max(geometry.body_width_mm, geometry.pad_height_mm)),
         visual_profile,
@@ -82,12 +96,14 @@ def compose_two_terminal_smd(
         ids = tuple(item.terminal_id for item in instance.topology.terminals)
         if caption.terminal_id not in ids:
             raise ValueError("terminal caption is not in package topology")
-        target = left_pad if ids.index(caption.terminal_id) == 0 else right_pad
+        half = caption.prepared_text.width / 2.0
+        x = (
+            left_pad.left - _CAPTION_GAP - half
+            if ids.index(caption.terminal_id) == 0
+            else right_pad.right + _CAPTION_GAP + half
+        )
         primitives.append(
-            centred_prepared_text(
-                caption.prepared_text,
-                point_t(target.left + target.width / 2.0, centre_y),
-            )
+            centred_prepared_text(caption.prepared_text, point_t(x, centre_y))
         )
     result = package_primitive_plan_t(tuple(primitives))
     validate_primitive_bounds(result.primitives, bounds)

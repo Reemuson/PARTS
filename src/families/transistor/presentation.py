@@ -1,7 +1,11 @@
 """Visible transistor-label policy."""
 
 from src.config.models import transistor_label_t, quantity_t
-from src.presentation.models import label_content_t, presented_package_annotation_t
+from src.presentation.models import (
+    label_content_t,
+    presented_package_annotation_t,
+    printable_package_designation,
+)
 
 
 def present_transistor(label: transistor_label_t) -> label_content_t:
@@ -33,7 +37,7 @@ def present_transistor(label: transistor_label_t) -> label_content_t:
         "bjt": "BJT", "darlington": "Darlington Transistor", "mosfet": "MOSFET",
         "jfet": "JFET", "igbt": "IGBT",
     }.get(label.subtype, label.subtype)
-    return label_content_t(label.part_number or label.subtype, classification, (), None if label.package is None else label.package.printable_id, tuple(lines), label.symbol, label.package, annotation)
+    return label_content_t(label.part_number or label.subtype, classification, (), printable_package_designation(label), tuple(lines), label.symbol, label.package, annotation)
 
 
 def _format(value: object) -> str:

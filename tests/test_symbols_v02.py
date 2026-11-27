@@ -339,6 +339,7 @@ def test_all_shipped_diode_and_transistor_labels_have_typed_requests():
             "varactor",
         )
     } | {
+        ("diode", "tvs", "bidirectional"),
         ("transistor", "bjt", "npn"),
         ("transistor", "bjt", "pnp"),
         ("transistor", "darlington", "npn"),

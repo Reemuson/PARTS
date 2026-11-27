@@ -389,7 +389,19 @@ def test_every_shipped_label_presents_with_at_most_six_nonblank_lines():
             "SOT-23",
             ("V_R = 70 V", "I_F = 200 mA"),
         ),
-        ("diode", "tvs"): ("SMBJ58CA", "TVS Diode", (), "DO-214-AA", ("V_R = 58 V",)),
+        ("diode", "tvs"): (
+            "P4KE6.8",
+            "TVS Diode",
+            (),
+            "DO-204-AL",
+            (
+                "V_BR = 6.1 V–7.4 V",
+                "V_WM = 5.5 V",
+                "V_C = 10.8 V",
+                "I_pk = 38 A",
+                "P_pk = 400 W",
+            ),
+        ),
         ("diode", "varactor"): (
             "BB112",
             "Varactor Diode",

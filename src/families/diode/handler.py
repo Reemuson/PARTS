@@ -133,11 +133,55 @@ def _compose_package(
         else physical
     )
     return PHASE_3_COMPOSERS.resolve(instance.composer_id)(
-        instance, _appearance(instance), annotation, bounds, profile
+        instance, _appearance(label, instance), annotation, bounds, profile
     )
 
 
-def _appearance(instance: resolved_package_instance_t):
+# Emission bands for indicator LEDs by peak or dominant wavelength (nm).
+# Boundaries follow the conventional CIE hue names used in LED datasheets.
+_LED_EMISSION_COLOURS = (
+    (Decimal("400"), colour_t(0.55, 0.30, 0.85)),  # ultraviolet: violet
+    (Decimal("450"), colour_t(0.40, 0.25, 0.90)),  # violet / royal blue
+    (Decimal("500"), colour_t(0.15, 0.40, 0.95)),  # blue
+    (Decimal("570"), colour_t(0.10, 0.75, 0.25)),  # green
+    (Decimal("590"), colour_t(0.98, 0.85, 0.10)),  # yellow
+    (Decimal("610"), colour_t(1.00, 0.55, 0.05)),  # orange / amber
+    (Decimal("760"), colour_t(0.90, 0.10, 0.10)),  # red
+)
+_INFRARED_LENS = colour_t(0.30, 0.30, 0.35)
+_UNKNOWN_LENS = colour_t(0.93, 0.93, 0.93)
+_WATER_CLEAR_TINT = 0.35
+_NM_FACTORS = {"nm": Decimal(1), "µm": Decimal(1000), "um": Decimal(1000)}
+
+
+def led_lens_colour(label: diode_label_t) -> colour_t:
+    """Return a lens colour from the stated wavelength and lens type.
+
+    A diffused lens takes the emission colour; a water-clear lens is drawn
+    as a light tint of it. Without a wavelength the lens stays neutral rather
+    than implying a colour.
+    """
+    wavelength = label.spec.values.get("wavelength")
+    if not hasattr(wavelength, "magnitude"):
+        return _UNKNOWN_LENS
+    nanometres = wavelength.magnitude * _NM_FACTORS.get(wavelength.unit, Decimal(0))
+    if nanometres <= 0:
+        return _UNKNOWN_LENS
+    colour = next(
+        (item for limit, item in _LED_EMISSION_COLOURS if nanometres < limit),
+        _INFRARED_LENS,
+    )
+    if label.spec.values.get("lens") == "waterclear":
+        return colour_t(
+            *(
+                1.0 - _WATER_CLEAR_TINT * (1.0 - channel)
+                for channel in (colour.red, colour.green, colour.blue)
+            )
+        )
+    return colour
+
+
+def _appearance(label: diode_label_t, instance: resolved_package_instance_t):
     body = {
         "black": BLACK,
         "blue": BLUE,
@@ -162,7 +206,7 @@ def _appearance(instance: resolved_package_instance_t):
     if instance.composer_id.value == "round-can":
         return round_can_appearance_t(body, SILVER, BLACK)
     if instance.composer_id.value == "led-round":
-        return round_lens_appearance_t(BLUE, SILVER)
+        return round_lens_appearance_t(led_lens_colour(label), SILVER)
     return body_lead_appearance_t(body, SILVER)
 
 

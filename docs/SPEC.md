@@ -328,6 +328,32 @@ The presenter must preserve the established subtype conditions and omission rule
 
 The presenter must combine a varactor range into one line.
 
+#### 6.3.1 Diode polarity, identity and LEDs (WP-01b)
+
+- Two-terminal diode packages (axial, MELF and two-terminal SMD) take the
+  conventional pinout terminal 1 = A, terminal 2 = K when the job gives none.
+  The cathode band is drawn at terminal 2.
+- Bidirectional TVS diodes have no cathode. They get no default pinout, no
+  polarity band and no A/K captions.
+- The visible package designation comes from the typed package instance.
+  Distinct definitions such as `TO-220-AC` are never shown as their legacy
+  parent variant.
+- `TO-220-AC` is a two-terminal definition with leads in the outer grid
+  positions. Lead 1 is K, lead 2 is A, and the tab is K (onsemi MBR735,
+  Case 221B Style 1).
+- Leaded-package pin captions sit on one row below the leads. Where captions
+  would collide, they are spread apart in terminal order with a thin leader to
+  each lead. Captions that cannot fit fail preflight rather than overlap.
+  Two-terminal SMD captions sit outside the pads.
+- LED lens colour follows the stated wavelength: violet <450 nm, blue <500,
+  green <570, yellow <590, orange <610, red <760, infrared above that. A
+  diffused lens takes the emission colour, a water-clear lens a light tint of
+  it, and a lens with no wavelength stays neutral. Every lens has a thin rim.
+
+Shipped diode identities corrected against datasheets: SM4004 and SM5819 are
+MELF DO-213-AB (Diotec); SM4004 is a standard-recovery rectifier. BY229 and
+MBR735 are TO-220-AC. SM5822 remains DO-214-AB (SMC).
+
 ### 6.4 Transistor text
 
 The title is the required part number. The second line is the printable package designation.

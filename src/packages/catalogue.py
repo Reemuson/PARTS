@@ -362,6 +362,18 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
             "to220",
         ),
         _definition(
+            "TO-220-AC",
+            package_geometry_kind_t.TO220,
+            to220_geometry_t(D("6.5"), D("9.5"), D("11"), D("10"), D("2.54")),
+            2,
+            "to220",
+            provenance=(
+                "onsemi MBR735 datasheet (Case 221B-04 TO-220AC): leads in the "
+                "outer grid positions; https://www.onsemi.com/pdf/datasheet/"
+                "mbr735-d.pdf"
+            ),
+        ),
+        _definition(
             "TO-225-AA",
             package_geometry_kind_t.INLINE,
             inline_geometry_t(D("8"), D("11"), D("16"), D("2.54"), D("3.2")),

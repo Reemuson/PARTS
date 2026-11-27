@@ -1,7 +1,7 @@
 """Generic round-lens through-hole package composition."""
 
 from src.drawing.primitives import circle_t, primitive_t
-from src.drawing.styles import fill_t
+from src.drawing.styles import colour_t, fill_t, stroke_t
 from src.packages.annotations import (
     package_annotation_t,
     package_appearance_t,
@@ -16,6 +16,10 @@ from src.packages.visual_profiles import (
 )
 from src.planning.geometry import point_t, rect_t
 from src.planning.models import package_primitive_plan_t
+
+
+# A thin rim keeps pale and water-clear lenses visible on white stock.
+_LENS_OUTLINE = stroke_t(colour_t(0.35, 0.35, 0.35), 0.3)
 
 
 def compose_led_round(
@@ -62,7 +66,12 @@ def compose_led_round(
             ),
             appearance.lead_colour,
         ),
-        circle_t(point_t(cx, body_cy), radius, fill=fill_t(appearance.lens_colour)),
+        circle_t(
+            point_t(cx, body_cy),
+            radius,
+            stroke=_LENS_OUTLINE,
+            fill=fill_t(appearance.lens_colour),
+        ),
     ]
     append_terminal_captions(
         primitives,

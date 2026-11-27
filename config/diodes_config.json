@@ -48,9 +48,9 @@
 		{
 			"kind": "diode",
 			"part_number": "SM4004",
-			"subtype": "fast_recovery",
+			"subtype": "rectifier",
 			"package": {
-				"id": "DO-214-AC"
+				"id": "DO-213-AB"
 			},
 			"spec": {
 				"reverse_voltage": "400 V",
@@ -165,7 +165,7 @@
 			"part_number": "SM5819",
 			"subtype": "schottky",
 			"package": {
-				"id": "DO-214-AC"
+				"id": "DO-213-AB"
 			},
 			"spec": {
 				"reverse_voltage": "40 V",
@@ -278,7 +278,7 @@
 			"part_number": "BY229",
 			"subtype": "fast_recovery",
 			"package": {
-				"id": "TO-220-AB"
+				"id": "TO-220-AC"
 			},
 			"spec": {
 				"reverse_voltage": "600 V",
@@ -351,7 +351,7 @@
 			"part_number": "MBR735",
 			"subtype": "schottky",
 			"package": {
-				"id": "TO-220-AB"
+				"id": "TO-220-AC"
 			},
 			"spec": {
 				"reverse_voltage": "35 V",

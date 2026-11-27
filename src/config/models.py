@@ -27,7 +27,6 @@ from src.families.transistor.models import transistor_spec_t
 from src.config.schema_validation import validate_schema_v1
 from src.core.errors import config_error_t
 from src.packages.schema_v1 import (
-    axial_package_parameters_t,
     resolved_package_v1_t,
     resolve_schema_package,
 )
@@ -362,10 +361,22 @@ def _decode_label(raw: Mapping[str, Any], index: int) -> label_t:
 def _uses_default_axial_diode_pinout(
     raw: Mapping[str, Any], package: resolved_package_v1_t | None
 ) -> bool:
+    """Return whether a two-terminal diode takes the conventional A/K pinout.
+
+    Axial, MELF and two-terminal SMD diodes mark the cathode end, which is
+    terminal 2 in every shipped two-terminal topology. Bidirectional TVS
+    diodes have no cathode, and LEDs keep their lens-specific marking, so
+    neither receives a default pinout.
+    """
+    spec = raw.get("spec", {})
     return (
         raw.get("kind") == "diode"
+        and raw.get("subtype") != "led"
+        and not (
+            raw.get("subtype") == "tvs"
+            and spec.get("directionality") == "bidirectional"
+        )
         and package is not None
-        and isinstance(package.parameters, axial_package_parameters_t)
         and len(package.terminals) == 2
     )
 

@@ -17,6 +17,7 @@ from src.config.models import (
     transistor_label_t,
 )
 from src.presentation.models import (
+    printable_package_designation,
     capacitor_application_t,
     capacitor_construction_t,
     capacitor_function_t,
@@ -256,7 +257,7 @@ def _content(
             tuple((item.terminal, item.function) for item in label.pinout),
             None,
         )
-    designation = None if label.package is None else label.package.printable_id
+    designation = printable_package_designation(label)
     return label_content_t(
         title,
         classification,

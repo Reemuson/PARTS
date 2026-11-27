@@ -1,7 +1,11 @@
 """Visible diode-label policy."""
 
 from src.config.models import diode_label_t, quantity_t
-from src.presentation.models import label_content_t, presented_package_annotation_t
+from src.presentation.models import (
+    label_content_t,
+    presented_package_annotation_t,
+    printable_package_designation,
+)
 
 
 def present_diode(label: diode_label_t) -> label_content_t:
@@ -48,7 +52,7 @@ def present_diode(label: diode_label_t) -> label_content_t:
         label.part_number or label.subtype,
         _classification(label.subtype),
         (),
-        None if label.package is None else label.package.printable_id,
+        printable_package_designation(label),
         tuple(lines),
         label.symbol,
         label.package,

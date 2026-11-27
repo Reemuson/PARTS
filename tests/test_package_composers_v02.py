@@ -4,6 +4,7 @@ from decimal import Decimal
 import pytest
 
 from src.drawing.primitives import (
+    line_t,
     circle_t,
     rectangle_t,
     text_run_t,
@@ -83,9 +84,16 @@ def test_axial_styles_are_deterministic_bounded_and_keep_inputs_immutable(
     assert first == second
     assert instance == before
     validate_primitive_bounds(first.primitives, BOUNDS)
+    # Approved WP-01 axial style: one continuous lead line behind a shaded
+    # body, and a single cathode band flush with the terminal-2 end.
+    leads = [item for item in first.primitives if isinstance(item, line_t)]
+    assert len(leads) == 1
+    assert leads[0].start.y == leads[0].end.y
     rectangles = [item for item in first.primitives if isinstance(item, rectangle_t)]
-    assert len(rectangles) == 3
-    assert rectangles[-1].bounds.left > BOUNDS.left + BOUNDS.width / 2.0
+    assert len(rectangles) == 1
+    band = rectangles[0].bounds
+    assert band.left > BOUNDS.left + BOUNDS.width / 2.0
+    assert band.right < leads[0].end.x
 
 
 def test_blue_selector_is_colour_not_material():

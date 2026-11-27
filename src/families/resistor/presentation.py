@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from src.config.models import quantity_t, resistor_label_t
 from src.presentation.models import (
+    printable_package_designation,
     label_content_t,
     presented_package_annotation_t,
 )
@@ -32,7 +33,7 @@ def present_resistor(label: resistor_label_t) -> label_content_t:
         label.part_number or resistance,
         _classification(label.subtype),
         (),
-        None if label.package is None else label.package.printable_id,
+        printable_package_designation(label),
         tuple(lines),
         label.symbol,
         label.package,

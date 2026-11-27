@@ -82,3 +82,17 @@ class label_content_t:
             raise ValueError("specification lines cannot be blank")
         if len(self.specification_lines) > 6:
             raise ValueError("visible specification policy exceeds six lines")
+
+
+def printable_package_designation(label: object) -> str | None:
+    """Return the visible package designation for one decoded label.
+
+    The typed package instance is authoritative where it exists, so a
+    distinct definition such as TO-220-AC is never shown under its legacy
+    parent variant. Kinds not yet on the typed route keep the legacy text.
+    """
+    instance = getattr(label, "package_instance", None)
+    if instance is not None:
+        return instance.definition.printable_designation.value
+    package = getattr(label, "package", None)
+    return None if package is None else package.printable_id
