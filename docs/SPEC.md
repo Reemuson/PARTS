@@ -404,6 +404,21 @@ Polarity, channel, mode, and pin assignments are semantic selectors. They are no
 - Emitter arrows are 0.32–0.50 of the symbol radius and FET arrows 0.30, so
   NPN/PNP and N/P-channel symbols remain distinguishable at print size.
 
+#### 6.4.2 Thyristors (WP-02c)
+
+- SCR and TRIAC are schema kind `transistor` and resolve to the `thyristor`
+  family. It reuses the transistor planning (typed symbol plus captioned
+  leaded package) and accepts only those two subtypes.
+- Visible ratings, in order: `V_DRM` (`repetitive_peak_off_state_voltage`),
+  `I_T(RMS)` (`rms_on_state_current`), `I_GT` (`gate_trigger_current`), `V_GT`
+  (`gate_trigger_voltage`), `I_H` (`holding_current`). These replace the
+  earlier reuse of MOSFET field names.
+- Shipped data, corrected against datasheets: BT136-600E is TO-220AB with
+  pin 1 MT1, pin 2 MT2, pin 3 G and tab MT2 (NXP/WeEn). C106D is TO-225AA
+  with pin 1 K, pin 2 A, pin 3 G and tab A (Littelfuse/onsemi Style 2).
+- TO-243 (SOT-89) is drawn as a top view: body, three leads and a
+  heat-transfer tab on the opposite side. The tab belongs to terminal 2.
+
 ### 6.5 Capacitor text
 
 Capacitor identity uses separate closed axes for function, technology,

@@ -456,14 +456,14 @@ def test_every_shipped_label_presents_with_at_most_six_nonblank_lines():
             "C106D",
             "SCR",
             (),
-            "TO-220-AB",
-            ("V_DRM = 400 V", "I_T = 4 A"),
+            "TO-225-AA",
+            ("V_DRM = 400 V", "I_T(RMS) = 4 A", "I_GT = 200 µA"),
         ),
         ("transistor", "triac"): (
             "BT136-600E",
             "TRIAC",
             (),
             "TO-220-AB",
-            ("V_DRM = 600 V", "I_T = 4 A"),
+            ("V_DRM = 600 V", "I_T(RMS) = 4 A", "I_GT = 10 mA"),
         ),
     }

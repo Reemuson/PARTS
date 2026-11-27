@@ -159,7 +159,12 @@
         "transconductance": {"$ref": "#/$defs/quantity"},
         "collector_emitter_saturation_voltage": {"$ref": "#/$defs/quantity"},
         "maximum_gate_emitter_voltage": {"$ref": "#/$defs/quantity"},
-        "switching_energy": {"$ref": "#/$defs/quantity"}
+        "switching_energy": {"$ref": "#/$defs/quantity"},
+        "repetitive_peak_off_state_voltage": {"$ref": "#/$defs/quantity"},
+        "rms_on_state_current": {"$ref": "#/$defs/quantity"},
+        "gate_trigger_current": {"$ref": "#/$defs/quantity"},
+        "gate_trigger_voltage": {"$ref": "#/$defs/quantity"},
+        "holding_current": {"$ref": "#/$defs/quantity"}
       }
     },
     "capacitor_spec": {

@@ -79,6 +79,8 @@ class front_view_t:
     lead_pitch_mm: float
     hole_diameter_mm: float | None
     shape: body_shape_t = body_shape_t.RECTANGLE
+    # Exposed tab width; ``None`` draws the tab at 90 % of the body width.
+    tab_width_mm: float | None = None
 
 
 def compose_leaded_front_view(
@@ -136,10 +138,13 @@ def compose_leaded_front_view(
     ]
     hole_centre_y = body.top - (view.hole_diameter_mm or 0.0) * scale * 1.1
     if view.top_height_mm > 0.0:
+        tab_width = (
+            body.width * 0.9 if view.tab_width_mm is None else view.tab_width_mm * scale
+        )
         tab = rect_t(
-            body.left + body.width * 0.05,
+            cx - tab_width / 2.0,
             body.top,
-            body.width * 0.9,
+            tab_width,
             view.top_height_mm * scale,
         )
         primitives.append(filled_rect(tab, TAB_COLOUR))

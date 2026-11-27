@@ -10,9 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SHIPPED_JOBS = sorted((ROOT / "config").rglob("*.json"))
 # Jobs that still contain a kind the v0.2 route does not yet render. WP-02
 # empties this set; a job listed here must keep failing explicitly.
-PENDING_JOBS: frozenset[str] = frozenset(
-    {"examples/mixed_components.json"}
-)
+PENDING_JOBS: frozenset[str] = frozenset(set())
 
 
 def _name(path: Path) -> str:

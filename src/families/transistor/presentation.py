@@ -9,6 +9,15 @@ from src.presentation.models import (
 )
 
 
+_THYRISTOR_FIELDS = (
+    ("V_DRM", "repetitive_peak_off_state_voltage"),
+    ("I_T(RMS)", "rms_on_state_current"),
+    ("I_GT", "gate_trigger_current"),
+    ("V_GT", "gate_trigger_voltage"),
+    ("I_H", "holding_current"),
+)
+
+
 def present_transistor(label: transistor_label_t) -> label_content_t:
     values = label.spec.values
     groups = {
@@ -43,6 +52,10 @@ def present_transistor(label: transistor_label_t) -> label_content_t:
             ("V_GS(off)", "gate_source_cutoff_voltage"),
             ("g_m", "transconductance"),
         ),
+        # SCR and TRIAC (thyristor family): off-state, on-state and gate
+        # trigger ratings.
+        "scr": _THYRISTOR_FIELDS,
+        "triac": _THYRISTOR_FIELDS,
         "igbt": (
             ("V_CES", "collector_emitter_voltage"),
             ("V_CE(sat)", "collector_emitter_saturation_voltage"),
@@ -86,6 +99,8 @@ def present_transistor(label: transistor_label_t) -> label_content_t:
         "mosfet": "MOSFET",
         "jfet": "JFET",
         "igbt": "IGBT",
+        "scr": "SCR",
+        "triac": "TRIAC",
     }.get(label.subtype, label.subtype)
     return label_content_t(
         label.part_number or label.subtype,

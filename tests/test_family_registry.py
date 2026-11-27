@@ -12,6 +12,7 @@ from src.families.registry import (
     family_registry_t,
 )
 from src.families.resistor.handler import RESISTOR_FAMILY
+from src.families.thyristor.handler import THYRISTOR_FAMILY
 from src.families.transistor.handler import TRANSISTOR_FAMILY
 from src.presentation.presenters import present_label
 
@@ -37,13 +38,15 @@ def test_family_presenters_preserve_authoritative_visible_content():
         assert FAMILY_HANDLERS.resolve(label).present(label) == present_label(label)
 
 
-def test_transistors_are_migrated_and_thyristors_remain_explicitly_unmigrated():
+def test_transistors_and_thyristors_resolve_to_separate_families():
     job = load_job_config(str(JOBS / "transistors_config.json")).typed_job
     transistor = next(label for label in job.labels if label is not None)
     assert FAMILY_HANDLERS.resolve(transistor) is TRANSISTOR_FAMILY
     for subtype in ("scr", "triac"):
-        with pytest.raises(ValueError, match="component kind is not migrated"):
-            FAMILY_HANDLERS.resolve(replace(transistor, subtype=subtype))
+        thyristor = replace(transistor, subtype=subtype)
+        assert FAMILY_HANDLERS.resolve(thyristor) is THYRISTOR_FAMILY
+    with pytest.raises(TypeError, match="SCR or TRIAC"):
+        THYRISTOR_FAMILY.present(transistor)
 
 
 def test_family_registry_rejects_duplicate_ids():

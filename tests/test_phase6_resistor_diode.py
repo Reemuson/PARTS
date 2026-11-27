@@ -4,6 +4,8 @@ from pathlib import Path
 
 import pytest
 
+from src.config.models import decode_schema_v1
+
 from src.config.config_loader import load_job_config
 from src.config.models import job_t
 from src.drawing.primitives import primitive_bounds, text_run_t
@@ -140,21 +142,37 @@ def test_resistor_plan_has_two_independent_bodies_and_all_codes():
 
 
 def test_unfinished_kind_rejects_without_a_partial_plan():
+    """Integrated circuits remain unmigrated (WP-07) and fail explicitly."""
     mixed = _typed_job("example_config.json")
-    with pytest.raises(
-        ValueError, match=r"labels\[33\]: component kind is not migrated"
-    ):
-        preflight_v02_job(mixed)
-    diode_only = job_t(
+    assert preflight_v02_job(mixed).pages
+    integrated_circuit = decode_schema_v1(
+        {
+            "schema_version": 1,
+            "title": "ic",
+            "layout": "AVERY_L7144",
+            "labels": [
+                {
+                    "kind": "integrated_circuit",
+                    "subtype": "logic",
+                    "part_number": "74HC00",
+                    "spec": {},
+                }
+            ],
+        }
+    ).labels[0]
+    job = job_t(
         mixed.schema_version,
         mixed.title,
         mixed.layout,
-        mixed.labels[:33],
+        (*mixed.labels, integrated_circuit),
         mixed.options,
         mixed.metadata,
         mixed.schema,
     )
-    assert preflight_v02_job(diode_only).pages
+    with pytest.raises(
+        ValueError, match=r"labels\[37\]: component kind is not migrated"
+    ):
+        preflight_v02_job(job)
 
 
 @pytest.mark.parametrize(

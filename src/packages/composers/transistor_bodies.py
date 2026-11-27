@@ -24,6 +24,7 @@ from src.packages.models import (
     resolved_package_instance_t,
     tabbed_inline_geometry_t,
     to204_geometry_t,
+    to243_geometry_t,
 )
 from src.packages.visual_profiles import (
     composer_visual_profile_t,
@@ -148,6 +149,39 @@ def compose_large_tabbed(
             _visual_lead(float(g.lead_length_mm), height),
             float(g.lead_pitch_mm),
             float(g.hole_diameter_mm),
+        ),
+    )
+
+
+def compose_to243(
+    instance: resolved_package_instance_t,
+    appearance: package_appearance_t,
+    annotation: package_annotation_t,
+    bounds: rect_t,
+    visual_profile: composer_visual_profile_t,
+) -> package_primitive_plan_t:
+    """TO-243 (SOT-89) top view: body, three leads, heat-transfer tab.
+
+    The tab is drawn on the side opposite the leads; it is electrically the
+    middle terminal (topology terminal 2), so it carries no separate caption.
+    """
+    g, body_appearance, body_profile = _inputs(
+        instance, appearance, visual_profile, to243_geometry_t, "TO-243"
+    )
+    return compose_leaded_front_view(
+        instance,
+        body_appearance,
+        annotation,
+        bounds,
+        body_profile,
+        front_view_t(
+            float(g.body_width_mm),
+            float(g.body_height_mm),
+            float(g.heat_transfer_length_mm),
+            float(g.lead_length_mm),
+            float(g.lead_pitch_mm),
+            None,
+            tab_width_mm=float(g.heat_transfer_width_mm),
         ),
     )
 

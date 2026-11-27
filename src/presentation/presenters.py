@@ -87,8 +87,11 @@ def present_transistor(label: transistor_label_t) -> label_content_t:
         _add(lines, "E_sw", values.get("switching_energy"))
         _add(lines, "Q_G", values.get("gate_charge"))
     elif subtype in {"scr", "triac"}:
-        _add(lines, "V_DRM", values.get("drain_source_voltage"))
-        _add(lines, "I_T", values.get("continuous_drain_current"))
+        _add(lines, "V_DRM", values.get("repetitive_peak_off_state_voltage"))
+        _add(lines, "I_T(RMS)", values.get("rms_on_state_current"))
+        _add(lines, "I_GT", values.get("gate_trigger_current"))
+        _add(lines, "V_GT", values.get("gate_trigger_voltage"))
+        _add(lines, "I_H", values.get("holding_current"))
     else:
         raise ValueError(f"unsupported transistor presentation subtype: {subtype}")
     return _content(

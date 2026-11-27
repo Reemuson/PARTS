@@ -245,8 +245,8 @@ def test_every_shipped_reference_resolves_to_complete_immutable_instance():
     seen = 0
     definitions_before = SHIPPED_PACKAGE_CATALOGUE.definitions
     # Every definition must name a registered composer, except the explicitly
-    # pending SOT-89 composer (WP-02c).
-    pending = {"to243"}
+    # pending composers (none since WP-02c).
+    pending: set[str] = set()
     unregistered = set()
     for item in definitions_before:
         try:

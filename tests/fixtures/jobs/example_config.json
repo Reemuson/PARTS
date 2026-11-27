@@ -475,8 +475,9 @@
         "id": "TO-220-AB"
       },
       "spec": {
-        "drain_source_voltage": "600 V",
-        "continuous_drain_current": "4 A"
+        "repetitive_peak_off_state_voltage": "600 V",
+        "rms_on_state_current": "4 A",
+        "gate_trigger_current": "10 mA"
       },
       "pinout": {
         "1": "mt1",
@@ -489,15 +490,16 @@
       "part_number": "C106D",
       "subtype": "scr",
       "package": {
-        "id": "TO-220-AB"
+        "id": "TO-225-AA"
       },
       "spec": {
-        "drain_source_voltage": "400 V",
-        "continuous_drain_current": "4 A"
+        "repetitive_peak_off_state_voltage": "400 V",
+        "rms_on_state_current": "4 A",
+        "gate_trigger_current": "200 µA"
       },
       "pinout": {
-        "1": "a",
-        "2": "k",
+        "1": "k",
+        "2": "a",
         "3": "g"
       }
     },
