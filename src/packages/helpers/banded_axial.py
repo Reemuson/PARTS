@@ -131,7 +131,7 @@ def _compose_band(
 ) -> list[primitive_t]:
     if appearance.highlight_rows:
         row_height = bounds.height / len(appearance.highlight_rows)
-        result = [
+        result: list[primitive_t] = [
             rectangle_t(
                 rect_t(
                     bounds.left,

@@ -95,9 +95,9 @@ terminal-role mapping, symbol requests, and specialised illustrations. Generic
 planning resolves a handler through `FAMILY_HANDLERS`; it does not dispatch on
 resistor, diode, transistor, capacitor, SCR, or TRIAC types.
 
-Resistor and diode handlers are connected to the primitive-plan route. Transistor
-and capacitor directories currently own typed symbol semantics only and remain
-unregistered until their complete planning routes migrate. SCR and TRIAC symbol
+Resistor, diode and transistor handlers are connected to the primitive-plan route
+(WP-01). The capacitor and thyristor directories currently own typed symbol
+semantics only and remain unregistered until WP-02 migrates them. SCR and TRIAC symbol
 semantics live under `families/thyristor`, not the transistor family. Families
 select typed symbol requests but all symbol geometry remains under
 `symbols/composers`.
@@ -374,6 +374,14 @@ cell replay, and save/clip/restore behaviour, including exception restoration.
 Dependency tests keep configuration, presentation, catalogue, component, and legacy
 imports out of replay.
 
-Component gates render complete shipped jobs. Raster comparison occurs at coherent
-migration gates. Raster baselines are never regenerated to conceal unexplained
-differences. Printer alignment remains a separate physical calibration task.
+Component gates render complete shipped jobs. Visual acceptance compares against
+an explicitly reviewed v0.2 baseline, not pixel identity with legacy output
+(decision of WP-01). Raster baselines are never regenerated to conceal
+unexplained differences. Printer alignment remains a separate physical
+calibration task (WP-04).
+
+Static checks: `ruff check .` and `mypy` cover all production modules, tools and
+tests. The only exclusions are the legacy rendering modules listed in
+`pyproject.toml`, which are removed at CLI cutover (WP-03). Tests relax only the
+`union-attr` narrowing check. `tests/test_render_v02_tool.py` renders every
+migrated shipped job through the v0.2 tool.

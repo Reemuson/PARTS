@@ -1,6 +1,10 @@
 """TO-92 inline moulded package composition (flat-face front view)."""
 
-from src.packages.annotations import body_lead_appearance_t, package_annotation_t
+from src.packages.annotations import (
+    body_lead_appearance_t,
+    package_annotation_t,
+    package_appearance_t,
+)
 from src.packages.helpers.leaded_front_view import (
     compose_leaded_front_view,
     front_view_t,
@@ -16,7 +20,7 @@ from src.planning.models import package_primitive_plan_t
 
 def compose_to92(
     instance: resolved_package_instance_t,
-    appearance: body_lead_appearance_t,
+    appearance: package_appearance_t,
     annotation: package_annotation_t,
     bounds: rect_t,
     visual_profile: composer_visual_profile_t,

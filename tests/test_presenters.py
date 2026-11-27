@@ -45,7 +45,7 @@ def test_resistor_presentation_is_compact_and_deterministic():
     first = present_resistor(label)
     assert first == present_resistor(label)
     with pytest.raises(FrozenInstanceError):
-        first.title = "changed"
+        setattr(first, "title", "changed")
     assert first.title == "10 k\u03a9"
     assert first.component_classification == "Fixed Resistor"
     assert first.specification_lines == ("10 k\u03a9 \u00b11 %", "P = 0.25 W")
@@ -292,7 +292,7 @@ def test_package_annotations_are_prepared_without_raw_data():
 
 
 def test_every_shipped_label_presents_with_at_most_six_nonblank_lines():
-    seen = {}
+    seen: dict[tuple[str, str], tuple[object, ...]] = {}
     for path in Path("config").glob("*.json"):
         job = decode_schema_v1(json.loads(path.read_text(encoding="utf-8")))
         for label in job.labels:

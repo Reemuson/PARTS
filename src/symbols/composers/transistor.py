@@ -426,6 +426,7 @@ def _append_insulated_gates(
     gate_x = cx + r * _FET_GATE_X
     terminal_x = cx - r * _TERMINAL_OFFSET
 
+    gate_sections: tuple[tuple[float, float], ...]
     if count == 1:
         gate_sections = ((cy, r * _FET_GATE_HALF_HEIGHT),)
     else:

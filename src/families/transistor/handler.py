@@ -16,6 +16,7 @@ from src.packages.annotations import (
 from src.packages.composers.registry import PHASE_3_COMPOSERS
 from src.packages.visual_profiles import package_visual_profile_t
 from src.planning.geometry import rect_t
+from src.planning.models import illustration_plan_t
 from src.planning.text_metrics import font_metrics_t
 from src.presentation.models import label_content_t
 from src.symbols.composers.registry import SYMBOL_COMPOSERS
@@ -50,7 +51,7 @@ class transistor_family_handler_t:
         symbol_bounds = rect_t(
             bounds.left, bounds.bottom + half + 3.0, bounds.width, half
         )
-        plans = []
+        plans: list[illustration_plan_t] = []
         if isinstance(label.symbol, supported_symbol_request_t):
             plans.append(
                 SYMBOL_COMPOSERS.resolve(label.symbol.composer_id)(

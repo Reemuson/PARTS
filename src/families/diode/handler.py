@@ -6,6 +6,7 @@ from src.config.models import diode_label_t
 from src.drawing.styles import colour_t, fill_t, text_style_t
 from src.families.api import family_label_t, family_layout_t
 from src.families.diode.presentation import present_diode
+from src.families.models import quantity_t
 from src.packages.annotations import (
     axial_appearance_t,
     body_lead_appearance_t,
@@ -162,7 +163,7 @@ def led_lens_colour(label: diode_label_t) -> colour_t:
     than implying a colour.
     """
     wavelength = label.spec.values.get("wavelength")
-    if not hasattr(wavelength, "magnitude"):
+    if not isinstance(wavelength, quantity_t):
         return _UNKNOWN_LENS
     nanometres = wavelength.magnitude * _NM_FACTORS.get(wavelength.unit, Decimal(0))
     if nanometres <= 0:

@@ -35,7 +35,7 @@ def test_decode_is_immutable_and_preserves_null_positions():
     assert result.labels[1].spec.resistance.magnitude == Decimal("10")
     assert result.labels[1].spec.resistance.unit == "kΩ"
     with pytest.raises(AttributeError):
-        result.title = "changed"
+        setattr(result, "title", "changed")
 
 
 @pytest.mark.parametrize(
@@ -104,7 +104,9 @@ def test_temperature_ranges_are_the_only_negative_range():
             }
         )
     )
-    assert result.labels[0].spec.values["temperature_range"][0].magnitude == Decimal(
+    temperature_range = result.labels[0].spec.values["temperature_range"]
+    assert isinstance(temperature_range, tuple)
+    assert temperature_range[0].magnitude == Decimal(
         "-40"
     )
     with pytest.raises(config_error_t):

@@ -1,241 +1,124 @@
-# PARTS v0.2 Implementation Plan
+# PARTS Workshop Release Roadmap
 
-Status: active refactor plan
+Status: active
 
-Revised: 2 August 2026
+Revised: 27 November 2026
 
-Implementation baseline: `feat-capacitors` at `5dcab97`
+Objective: a usable production release for printing workshop component labels.
+The typed family-handler, package-composer, symbol-composer and immutable
+plan/replay architecture is retained. Do not add compatibility wrappers or
+speculative abstraction.
 
-This plan lists remaining work only. Git history and `docs/baseline-inventory.md` retain completed groundwork.
+Phases 0–6 of the former v0.2 plan (contract reset, plan/replay framework,
+package identity, first composers, authoritative presentation, typed symbols,
+resistor and diode coverage) are complete; see Git history up to `4f4df71` and
+`docs/baseline-inventory.md`.
 
-Complete phases in order. Do not start a later phase until the current gate passes.
+Rules for every work package:
 
-Do not create new compatibility wrappers or component-by-component migration slices.
+- Implement the minimum coherent change, with tests that assert correct
+  behaviour (not merely current output).
+- Run the full suite, `ruff check .` and `mypy`.
+- Render representative labels and inspect them enlarged and at print scale.
+- Record durable decisions in `SPEC.md` / `ARCHITECTURE.md`.
+- Commit each package independently. Do not push or merge without approval.
 
-## Phase 0: Reset the project contract and remove dead scaffolding
+## WP-01 Baseline stabilisation — complete
 
-- [x] `RESET-001` Replace `docs/SPEC.md` and `docs/TODO.md` with the revised v0.2 documents.
-- [x] `RESET-002` Rewrite the affected `docs/ARCHITECTURE.md` sections to match the revised contract.
-- [x] `RESET-003` Run the full tests and record the starting toolchain and known raster drift.
-- [x] `RESET-004` Trace imports before deleting any module.
-- [x] `RESET-005` Remove unreferenced empty capacitor package modules.
-- [x] `RESET-006` Remove unreferenced empty symbol modules.
-- [x] `RESET-007` Remove the isolated UF4003 render slice and its dedicated dispatch.
-- [x] `RESET-008` Remove stale duplicate roadmap or architecture text after preserving unique facts.
-- [x] `RESET-009` Mark the current production renderer as legacy and prohibit new dependencies on it.
-- [x] `RESET-010` Record the target source tree in `docs/ARCHITECTURE.md`.
+- [x] `WP-01a` Checkpoint, line-ending policy, resistor correctness
+  (IEC 60062 EIA-96 letters, R-notation, zero ohm, no assumed tolerance,
+  physical `spec.marking`, no `R =` prefix). SPEC §6.2.1–6.2.3.
+- [x] `WP-01b` Diode and LED correctness (two-terminal polarity, bidirectional
+  TVS, TO-220-AC, datasheet package identities, caption layout, LED lens
+  colour). SPEC §6.3.1.
+- [x] `WP-01c` Transistor correctness (pin captions on every package, front-view
+  bodies, TO-204 case terminal, SOT captions, legible arrows). SPEC §6.4.1.
+- [x] `WP-01d` Regression suite and tools (green suite, ruff and mypy over
+  production code, render-tool smoke tests, dead-code removal).
 
-Gate:
+## WP-02 Capacitor and thyristor migration
 
-- [x] The full non-raster suite passes after cleanup.
-- [x] No runtime import refers to a removed module.
-- [x] `SPEC.md`, `ARCHITECTURE.md`, and `TODO.md` define one architecture and one work order.
-- [x] The working tree contains no unexplained deletion or baseline change.
+Depends on: WP-01.
 
-## Phase 1: Build the plan-and-replay framework
+- [ ] `CAP-001` Register a capacitor family handler using the approved
+  capacitor presenter (SPEC §6.5).
+- [ ] `CAP-002` Implement and register `capacitor-disc` and `capacitor-bead`
+  composers. Port the legacy geometry; do not copy legacy drawer interfaces.
+- [ ] `CAP-003` Typed appearance and annotations for body value code, tolerance,
+  polarity and colour.
+- [ ] `CAP-004` MLCC: capacitor appearance on the shared two-terminal SMD
+  composer (0402–1210) with no invented marking.
+- [ ] `CAP-005` Radial electrolytic: definition plus composer (diameter, height,
+  pitch), negative-stripe polarity, can colours.
+- [ ] `CAP-006` Decide and implement axial/film/tantalum packages only where
+  shipped data needs them.
+- [ ] `THY-001` Register a thyristor handler for SCR and TRIAC with pin captions
+  (A/K/G, MT1/MT2/G).
+- [ ] `PKG-243` Implement and register the `to243` (SOT-89) composer.
+- [ ] Gate: `capacitors_config.json` and `example_config.json` render through
+  the v0.2 tool. No definition names an unregistered composer. Reviewed v0.2
+  baselines are captured for capacitor and thyristor labels.
 
-- [x] `FRAME-001` Add immutable point, rectangle, colour, stroke, fill, and text-style records.
-- [x] `FRAME-002` Add the minimum immutable primitive union from `SPEC.md`.
-- [x] `FRAME-003` Add immutable package, symbol, resistor-illustration, label, page, and job plan records.
-- [x] `FRAME-004` Add a PDF replay engine that consumes only the completed job plan.
-- [x] `FRAME-005` Add a font metric interface for preflight.
-- [x] `FRAME-006` Add primitive replay tests without package or component dependencies.
-- [x] `FRAME-007` Add canvas save, clip, and restore tests.
-- [x] `FRAME-008` Add bounds validation for final primitives.
-- [x] `FRAME-009` Create the `planning`, `drawing`, `packages/composers`, `packages/helpers`, `symbols/composers`, and `resistors` modules.
+## WP-03 Production CLI cutover and legacy removal
 
-Gate:
+Depends on: WP-02.
 
-- [x] The replay engine imports no configuration, presenter, package catalogue, or component module.
-- [x] The replay engine performs no measurement, fitting, lookup, dispatch, or fallback.
-- [x] All plan and primitive records are immutable and strongly typed.
-- [x] A synthetic plan renders successfully through the replay engine.
+- [ ] `CUT-001` Point `main.py` at decode → preflight_v02 → replay → atomic
+  publish, keeping the established exit codes, `--json` and `--quiet`.
+- [ ] `CUT-002` Fold `tools/render_v02.py` into the CLI.
+- [ ] `CUT-003` Pin the raster toolchain and capture reviewed v0.2 baselines for
+  all shipped jobs (replaces legacy pixel identity).
+- [ ] `CUT-004` Delete the legacy route: `src/components`, `src/render_engine.py`,
+  `src/preflight.py`, `src/render_policy.py`, `src/layout` (after moving the
+  layout definitions), legacy package drawers and registry, legacy symbol
+  drawers, `src/core/markup.py`, `src/drawing/sticker_rect.py`, and the
+  typed-to-legacy conversion in `config_loader.py`.
+- [ ] `CUT-005` Remove the corresponding ruff/mypy exclusions in `pyproject.toml`.
+- [ ] Gate: CLI smoke tests on all shipped jobs; no import of a deleted module;
+  full suite, ruff and mypy clean with no legacy exclusions.
 
-## Phase 2: Build package identity and composition foundations
+## WP-04 Workshop print acceptance
 
-- [x] `PKG-001` Define immutable package IDs, printable designations, aliases, definitions, geometry records, and terminal topologies.
-- [x] `PKG-002` Separate text-only catalogue records from drawable definitions.
-- [x] `PKG-003` Build one immutable catalogue and alias index.
-- [x] `PKG-004` Reject duplicate IDs, aliases, definitions, and composer registrations.
-- [x] `PKG-005` Validate typed, definition-declared refinements for named-standard package references; reject undeclared and identity-changing fields.
-- [x] `PKG-006` Decode typed instance fields for standard, parametric, manufacturer-specific, and custom package definitions.
-- [x] `PKG-007` Define typed appearance and annotation records.
-- [x] `PKG-008` Define the pure package composer interface.
-- [x] `PKG-009` Define explicit visual profiles without one universal package scale.
-- [x] `PKG-010` Resolve every shipped package reference into a complete immutable package instance.
+Depends on: WP-03.
 
-Gate:
+- [ ] `PRN-001` Honour `options.draw_outlines` in the v0.2 plan.
+- [ ] `PRN-002` Optional X/Y calibration offsets (mm) in job options, validated
+  against the cell bounds.
+- [ ] `PRN-003` Verify every layout (`AVERY_5260`, `AVERY_L7157`,
+  `AVERY_L7144`, `EJ_RANGE_24`) against physical label stock; correct
+  dimensions from measurement.
+- [ ] `PRN-004` Calibration job per layout; record printer, driver scaling and
+  measured offsets.
+- [ ] `PRN-005` Review shipped job data for print: electrical values flagged in
+  the WP-01 report (P4KE/1.5KE grades, SM4934 package, `1N4148` MELF naming).
+- [ ] Gate: printed sheets measured within ±0.5 mm per cell; minimum text
+  legible at print scale; signed print record per layout.
 
-- [x] Every shipped drawable reference resolves to a complete immutable instance.
-- [x] Every alias resolves to the identical canonical definition before refinements are applied.
-- [x] Refinements never mutate the definition.
-- [x] Variants that change identity, geometry family, or physical topology remain separate definitions.
-- [x] No generic parameter mapping, canvas object, or unresolved drawing input survives resolution.
+## WP-05 Mechanical fasteners
 
-## Phase 3: Implement shared primitives and first composers
+Depends on: WP-04.
 
-- [x] `COMP-001` Extract pure lead, pad, band, terminal-caption, and body-placement helpers.
-- [x] `COMP-002` Implement an axial cylindrical composer with typed THT termination geometry.
-- [x] `COMP-003` Implement the shared two-terminal SMD composer.
-- [x] `COMP-004` Support typed resistor, ceramic-capacitor, and diode appearance records in the two-terminal SMD composer.
-- [x] `COMP-005` Implement a shared round-can underside composer for TO-205 and TO-206.
-- [x] `COMP-006` Add primitive-plan tests for each composer.
-- [x] `COMP-007` Add one compact package gallery for deliberate visual review.
+- [ ] Fastener family (screws, nuts, washers, standoffs): text presentation and
+  simple outline composers. No planner or replay change.
 
-Gate:
+## WP-06 Expanded passives
 
-- [x] Composers receive only typed geometry, topology, appearance, annotations, and bounds.
-- [x] Composers return only final immutable primitives.
-- [x] Composers perform no semantic lookup or text measurement.
-- [x] Shared helpers have at least two proven consumers or one clear primitive responsibility.
+Depends on: WP-04.
 
-## Phase 4: Make presentation authoritative
+- [ ] Film and tantalum capacitors, inductors, ferrites, potentiometers and
+  trimmers with physical packages.
 
-- [x] `PRES-001` Make diode presenters match the established compact text and field order.
-- [x] `PRES-002` Make transistor presenters match the established compact text and field order.
-- [x] `PRES-003` Resolve capacitor text conflicts and approve its six-line policy.
-- [x] `PRES-004` Implement the approved capacitor presenter.
-- [x] `PRES-005` Separate resistor four-band and five-band encoding models.
-- [x] `PRES-006` Keep one shared resistor colour map.
-- [x] `PRES-007` Separate three-digit, four-digit, and EIA-96 SMD code calculation.
-- [x] `PRES-008` Build one combined resistor illustration plan from the independent encodings.
-- [x] `PRES-009` Fail preflight when required detailed text exceeds six lines.
-- [x] `PRES-010` Add semantic snapshots for every shipped component subtype.
+## WP-07 Integrated circuits
 
-Gate:
+Depends on: WP-04.
 
-- [x] Presenter snapshots contain exact final visible text.
-- [x] Presenters perform no measurement, fitting, layout, or drawing.
-- [x] Four-band and five-band resistor calculations pass independent boundary tests.
-- [x] The combined resistor label contains both valid band representations.
+- [ ] Generic DIP/SOIC/SOT outlines with pin-1 marking and pin-count
+  parametrics.
+- [ ] Specialised IC labels (logic, MCU, regulators) as presentation policies
+  over the generic outlines.
 
-## Phase 5: Port symbols behind the typed boundary
+## Deferred
 
-- [x] `SYM-001` Define immutable symbol IDs and narrow typed parameter records.
-- [x] `SYM-002` Define the pure symbol composer interface and immutable registry.
-- [x] `SYM-003` Port the established diode symbol algorithms.
-- [x] `SYM-004` Port the established transistor symbol algorithms.
-- [x] `SYM-005` Preserve polarity, channel, mode, and directionality through resolution.
-- [x] `SYM-006` Remove unknown-subtype symbol fallbacks.
-- [x] `SYM-007` Correct the current typed transistor fallback defect.
-- [x] `SYM-008` Add explicit standard, polarised, variable, and trimmer capacitor symbols.
-- [x] `SYM-009` Add a compact symbol gallery and typed plan tests.
-
-Gate:
-
-- [x] Every shipped diode and transistor semantic combination selects one explicit symbol.
-- [x] Every supported capacitor subtype selects one explicit symbol or approved no-symbol result.
-- [x] Symbol composers use no raw strings, generic mappings, or canvas objects.
-- [x] The corrected transistor symbols receive deliberate visual approval.
-
-## Phase 6: Complete resistor and diode package coverage
-
-- [x] `RD-001` Compose the combined resistor illustration through the new primitive framework.
-- [x] `RD-002` Preserve the established resistor title and SMD code display.
-- [x] `RD-003` Materialise all diode package definitions used by shipped jobs.
-- [x] `RD-004` Implement remaining diode composers required by shipped jobs.
-- [x] `RD-005` Pass polarity bands, LED appearance, and terminal captions as typed annotations.
-- [x] `RD-006` Connect resistor and diode jobs to the new preflight route.
-- [x] `RD-007` Render complete resistor and diode comparison jobs.
-
-Gate:
-
-- [ ] Every shipped resistor and diode label has a complete new render plan.
-- [ ] Semantic comparisons pass.
-- [ ] Each visual difference is zero or understood and approved.
-
-Family-boundary checkpoint:
-
-- [x] Add one typed component-family handler interface and registry.
-- [x] Move authoritative resistor semantics, encodings, presentation, and specialised
-  composition under `families/resistor` with temporary compatibility imports.
-- [x] Move diode presentation, appearance, polarity, terminal-role, package
-  compatibility, and symbol planning out of generic preflight and package composers.
-- [x] Split reusable MELF, round-lens, three-terminal SMD, and TO-220 physical
-  composition into package-owned composers.
-- [x] Give transistor, capacitor, and thyristor directories real typed symbol-semantic
-  ownership without registering unfinished render routes.
-- [x] Remove resistor/diode type dispatch from the new generic preflight route.
-- [x] Move banded axial body, lead, gradient, and band-placement construction under
-  component-neutral package composition; keep only encoding and combined-label
-  arrangement in the resistor family.
-- [x] Remove the resistor-specific render-plan record so every family emits the
-  same package and symbol primitive-plan categories.
-- [x] Render resistor values in engineering notation and remove the redundant
-  `R =` label prefix.
-
-## Phase 7: Complete transistor package coverage
-
-- [ ] `TRANS-001` Implement typed composers for shipped three-terminal SMD packages.
-- [ ] `TRANS-002` Implement the TO-92 composer.
-- [ ] `TRANS-003` Port TO-204 as a dedicated composer without hiding its package-specific geometry.
-- [ ] `TRANS-004` Port TO-218, TO-220, TO-225, TO-243, TO-247, and TO-264 as honest composers.
-- [ ] `TRANS-005` Extract only proven shared lead and body helpers.
-- [ ] `TRANS-006` Source and approve unresolved terminal topologies before materialising definitions.
-- [ ] `TRANS-007` Connect all shipped transistor jobs to the new preflight route.
-- [ ] `TRANS-008` Render the complete transistor comparison job.
-
-Gate:
-
-- [ ] Every shipped transistor label has a complete new render plan.
-- [ ] Package and pinout topology tests pass.
-- [ ] Semantic comparisons pass.
-- [ ] Each visual difference is zero or understood and approved.
-
-## Phase 8: Complete the v0.2 capacitor scope
-
-- [ ] `CAP-001` Freeze the approved capacitor text and symbol contract.
-- [ ] `CAP-002` Implement capacitor disc geometry and composition.
-- [ ] `CAP-003` Implement capacitor bead geometry and composition.
-- [ ] `CAP-004` Move body value, tolerance, polarity, and colour into typed appearance or annotations.
-- [ ] `CAP-005` Connect all shipped capacitor jobs to the new preflight route.
-- [ ] `CAP-006` Render the complete capacitor comparison job.
-- [ ] `CAP-007` Prove extension isolation with a design note for radial-can and two-terminal SMD capacitors.
-
-Gate:
-
-- [ ] Every shipped capacitor label has a complete new render plan.
-- [ ] Disc and bead composers contain no component specification lookup.
-- [ ] A future radial-can or SMD capacitor needs no presenter, preflight, or replay change.
-- [ ] Each visual difference is zero or understood and approved.
-
-## Phase 9: Integrate, cut over, and delete legacy rendering
-
-- [ ] `CUT-001` Connect configuration, resolution, presentation, preflight, replay, and atomic publishing through one application service.
-- [ ] `CUT-002` Run the new route for all shipped resistor, diode, transistor, and capacitor jobs.
-- [ ] `CUT-003` Pin the raster toolchain and run complete legacy-to-v0.2 comparisons.
-- [ ] `CUT-004` Record every approved visual change.
-- [ ] `CUT-005` Switch the command-line interface to the new route.
-- [ ] `CUT-006` Delete the typed-to-legacy conversion.
-- [ ] `CUT-007` Delete superseded component renderers, drawers, registries, and routing fallbacks.
-- [ ] `CUT-008` Delete temporary comparison code that has no continuing test value.
-- [ ] `CUT-009` Remove legacy terminology from public interfaces and documentation.
-
-Gate:
-
-- [ ] The production command-line route uses only immutable typed plans and PDF replay.
-- [ ] No runtime legacy fallback or compatibility adapter remains.
-- [ ] Full tests, static checks, CLI smoke tests, and pinned visual checks pass.
-- [ ] The final Git diff contains no unexplained generated file or baseline change.
-
-## Phase 10: Release v0.2
-
-- [ ] `REL-001` Generate component, package, composer, and symbol support tables.
-- [ ] `REL-002` Update examples and migration notes.
-- [ ] `REL-003` Document how to add a package definition, composer, appearance, and symbol.
-- [ ] `REL-004` Add one radial electrolytic or two-terminal SMD capacitor as the first post-core extension proof when time permits.
-- [ ] `REL-005` Run clean Linux and Windows environments.
-- [ ] `REL-006` Print and record one calibration sheet for each supported layout.
-- [ ] `REL-007` Run the complete release matrix.
-- [ ] `REL-008` Tag v0.2 only after every prior gate passes.
-
-## Deferred work
-
-- integrated-circuit rendering
-- broad package authoring formats
-- arbitrary standard-package geometry overrides
-- full radial, axial, film, and SMD capacitor libraries
-- inductors, ferrites, and fasteners
-- graphical interfaces
-- custom layouts
-- KiCad and inventory integration
+- graphical interface, database/inventory, KiCad integration
+- comprehensive package catalogue
+- custom paper layouts

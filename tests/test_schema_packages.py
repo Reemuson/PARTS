@@ -58,7 +58,7 @@ def test_package_defaults_are_immutable_and_not_mutated():
     assert before["TO-220-AB"] == after["TO-220-AB"]
     assert resolved.package.parameters.pin_count == 4
     with pytest.raises(FrozenInstanceError):
-        resolved.package.parameters.pin_count = 2
+        setattr(resolved.package.parameters, "pin_count", 2)
 
 
 def test_package_is_decoded_inside_typed_job_boundary():

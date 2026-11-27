@@ -11,7 +11,7 @@ from decimal import Decimal, InvalidOperation
 from types import MappingProxyType
 from typing import Any, Mapping
 
-from src.families.models import quantity_t
+from src.families.models import quantity_t, spec_value_t
 from src.families.capacitor.models import capacitor_spec_t
 from src.families.diode.models import diode_spec_t
 from src.families.resistor.encodings import decode_smd_code
@@ -54,7 +54,7 @@ class package_data_t:
 
 @dataclass(frozen=True)
 class integrated_circuit_spec_t:
-    values: Mapping[str, quantity_t | str | int] = MappingProxyType({})
+    values: Mapping[str, spec_value_t] = MappingProxyType({})
 
 
 @dataclass(frozen=True)
@@ -69,9 +69,9 @@ class label_base_t:
     symbol: symbol_result_t = approved_no_symbol_t("not resolved")
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class resistor_label_t(label_base_t):
-    spec: resistor_spec_t = None
+    spec: resistor_spec_t
 
 
 @dataclass(frozen=True)
@@ -298,7 +298,9 @@ def _decode_label(raw: Mapping[str, Any], index: int) -> label_t:
     kind = raw["kind"]
     package = _decode_package(raw.get("package"), index)
     pinout = decode_pinout(raw.get("pinout"), package, path=f"labels[{index}].pinout")
-    if not pinout and _uses_default_axial_diode_pinout(raw, package):
+    if not pinout and package is not None and _uses_default_axial_diode_pinout(
+        raw, package
+    ):
         pinout = (
             terminal_assignment_t(package.terminals[0], "A"),
             terminal_assignment_t(package.terminals[1], "K"),

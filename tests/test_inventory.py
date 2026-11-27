@@ -34,11 +34,13 @@ def test_baseline_summary_counts():
     directly_renderable = sum(
         1 for entry in OUTLINES.values() if entry.get("family_id") in FAMILY_DRAWERS
     )
-    assert len(OUTLINES) == 134
-    assert len(PACKAGE_ALIASES) == 49
+    # Legacy characterisation snapshot, revised in WP-01d after the SMD chip
+    # resistor and MELF outlines were added (see docs/baseline-inventory.md).
+    assert len(OUTLINES) == 148
+    assert len(PACKAGE_ALIASES) == 65
     assert len(PACKAGE_VARIANTS) == 49
     assert len(FAMILY_DRAWERS) == 18
-    assert directly_renderable == 27
+    assert directly_renderable == 41
 
 
 def test_catalogue_ids_that_are_also_aliases():

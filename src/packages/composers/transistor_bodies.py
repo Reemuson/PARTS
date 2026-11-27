@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from math import cos, radians, sin
+from typing import TypeVar
 
 from src.drawing.primitives import circle_t, ellipse_t, primitive_t
 from src.drawing.styles import colour_t, fill_t, stroke_t
@@ -38,13 +39,25 @@ _HOLE = colour_t(1.0, 1.0, 1.0)
 _PIN = colour_t(0.35, 0.35, 0.35)
 
 
-def _check(instance, appearance, profile, geometry_type, name: str) -> None:
+_G = TypeVar("_G")
+
+
+def _inputs(
+    instance: resolved_package_instance_t,
+    appearance: package_appearance_t,
+    profile: composer_visual_profile_t,
+    geometry_type: type[_G],
+    name: str,
+) -> tuple[_G, body_lead_appearance_t, package_visual_profile_t]:
+    """Narrow the composer inputs or raise for an incompatible combination."""
+    geometry = instance.geometry
     if (
-        not isinstance(instance.geometry, geometry_type)
+        not isinstance(geometry, geometry_type)
         or not isinstance(appearance, body_lead_appearance_t)
         or not isinstance(profile, package_visual_profile_t)
     ):
         raise TypeError(f"{name} composer received incompatible physical inputs")
+    return geometry, appearance, profile
 
 
 def _visual_lead(physical: float, body_height: float) -> float:
@@ -57,18 +70,19 @@ def compose_to225(
     appearance: package_appearance_t,
     annotation: package_annotation_t,
     bounds: rect_t,
-    profile: composer_visual_profile_t,
+    visual_profile: composer_visual_profile_t,
 ) -> package_primitive_plan_t:
     """TO-126/TO-225: moulded body with a moulded-in mounting hole."""
-    _check(instance, appearance, profile, inline_geometry_t, "TO-225")
-    g = instance.geometry
+    g, body_appearance, body_profile = _inputs(
+        instance, appearance, visual_profile, inline_geometry_t, "TO-225"
+    )
     height = float(g.body_height_mm)
     return compose_leaded_front_view(
         instance,
-        appearance,
+        body_appearance,
         annotation,
         bounds,
-        profile,
+        body_profile,
         front_view_t(
             float(g.body_width_mm),
             height,
@@ -85,18 +99,19 @@ def compose_to218(
     appearance: package_appearance_t,
     annotation: package_annotation_t,
     bounds: rect_t,
-    profile: composer_visual_profile_t,
+    visual_profile: composer_visual_profile_t,
 ) -> package_primitive_plan_t:
     """TO-218: moulded body below an exposed metal tab with a hole."""
-    _check(instance, appearance, profile, tabbed_inline_geometry_t, "TO-218")
-    g = instance.geometry
+    g, body_appearance, body_profile = _inputs(
+        instance, appearance, visual_profile, tabbed_inline_geometry_t, "TO-218"
+    )
     height = float(g.body_length_mm)
     return compose_leaded_front_view(
         instance,
-        appearance,
+        body_appearance,
         annotation,
         bounds,
-        profile,
+        body_profile,
         front_view_t(
             float(g.body_width_mm),
             height,
@@ -113,18 +128,19 @@ def compose_large_tabbed(
     appearance: package_appearance_t,
     annotation: package_annotation_t,
     bounds: rect_t,
-    profile: composer_visual_profile_t,
+    visual_profile: composer_visual_profile_t,
 ) -> package_primitive_plan_t:
     """TO-247/TO-264: fully moulded body with a moulded-in hole."""
-    _check(instance, appearance, profile, large_tabbed_geometry_t, "large tabbed")
-    g = instance.geometry
+    g, body_appearance, body_profile = _inputs(
+        instance, appearance, visual_profile, large_tabbed_geometry_t, "large tabbed"
+    )
     height = float(g.body_height_mm)
     return compose_leaded_front_view(
         instance,
-        appearance,
+        body_appearance,
         annotation,
         bounds,
-        profile,
+        body_profile,
         front_view_t(
             float(g.body_width_mm),
             height,
@@ -141,7 +157,7 @@ def compose_to204(
     appearance: package_appearance_t,
     annotation: package_annotation_t,
     bounds: rect_t,
-    profile: composer_visual_profile_t,
+    visual_profile: composer_visual_profile_t,
 ) -> package_primitive_plan_t:
     """TO-204 (TO-3) underside: metal can, two mounting holes, two pins.
 
@@ -149,8 +165,9 @@ def compose_to204(
     +65 and -65 degrees, matching the established legacy drawing. The case
     caption sits on the body between the left hole and the pins.
     """
-    _check(instance, appearance, profile, to204_geometry_t, "TO-204")
-    g = instance.geometry
+    g, body_appearance, body_profile = _inputs(
+        instance, appearance, visual_profile, to204_geometry_t, "TO-204"
+    )
     terminals = instance.topology.terminals
     if len(terminals) != 3:
         raise ValueError("TO-204 composer requires case plus two pins")
@@ -158,11 +175,11 @@ def compose_to204(
         bounds,
         float(g.body_tip_to_tip_mm),
         float(g.body_flat_to_flat_mm),
-        profile,
+        body_profile,
     )
     centre = point_t(fitted.left + fitted.width / 2, fitted.bottom + fitted.height / 2)
     primitives: list[primitive_t] = [
-        ellipse_t(fitted, stroke=_OUTLINE, fill=fill_t(appearance.body_colour))
+        ellipse_t(fitted, stroke=_OUTLINE, fill=fill_t(body_appearance.body_colour))
     ]
     hole_radius = float(g.mount_hole_diameter_mm) * scale / 2.0
     half_pitch = float(g.mount_hole_pitch_mm) * scale / 2.0

@@ -161,7 +161,7 @@ def test_led_lens_follows_emission_wavelength(wavelength, dominant):
     elif dominant == "yellow":
         assert colour.red > 0.9 and colour.green > 0.8 and colour.blue < 0.2
     else:
-        assert max(channels, key=channels.get) == dominant
+        assert max(channels, key=lambda name: channels[name]) == dominant
 
 
 def test_water_clear_lens_is_a_lighter_tint_and_unknown_is_neutral():

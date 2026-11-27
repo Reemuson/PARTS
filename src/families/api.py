@@ -36,5 +36,8 @@ class family_handler_t(Protocol):
 
 
 class family_label_t(Protocol):
-    kind: str
-    subtype: str
+    @property
+    def kind(self) -> str: ...
+
+    @property
+    def subtype(self) -> str: ...

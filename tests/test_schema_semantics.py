@@ -175,6 +175,7 @@ def test_tvs_breakdown_range_decodes_as_typed_voltage_bounds():
     }
     decoded = decode_schema_v1(job(label)).labels[0]
     bounds = decoded.spec.values["breakdown_voltage"]
+    assert isinstance(bounds, tuple)
     assert bounds[0].unit == "V"
     assert bounds[1].magnitude == Decimal("7.4")
 
@@ -284,5 +285,6 @@ def test_resistor_marking_distinguishes_printed_unmarked_and_unspecified():
 def test_contradictory_or_misplaced_resistor_marking_fails(marking, package, message):
     with pytest.raises(config_error_t) as error:
         decode_schema_v1(_chip_resistor(marking, package=package))
+    assert error.value.detail is not None
     assert error.value.detail.startswith("labels[0].spec.marking: ")
     assert message in error.value.detail

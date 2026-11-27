@@ -4,15 +4,23 @@ This is a characterization snapshot of the current registries and shipped JSON
 files. Lists are sorted for deterministic review. It is not a support claim for
 future schema-v1 behaviour.
 
+Revision (WP-01d, 2026-11-27): the summary counts below are current. The SMD chip
+resistor outlines (01005–2512, plus metric aliases) and MELF resistor outlines
+were added after the original snapshot, raising `OUTLINES` to 148, aliases to
+65 and directly renderable entries to 41. The detailed lists further down
+describe the original `5dcab97` snapshot and do not include these additions.
+The shipped diode and E12 jobs have also changed (TVS labels, one 0603 label,
+datasheet package corrections).
+
 ## Deterministic summary
 
 | Inventory item | Count |
 |---|---:|
-| Catalogue entries (`OUTLINES`) | 134 |
-| Direct aliases (`PACKAGE_ALIASES`) | 49 |
+| Catalogue entries (`OUTLINES`) | 148 |
+| Direct aliases (`PACKAGE_ALIASES`) | 65 |
 | Variant lookup keys (`PACKAGE_VARIANTS`) | 49 |
 | Registered package drawers | 18 |
-| Directly renderable catalogue entries | 27 |
+| Directly renderable catalogue entries | 41 |
 | Recognised catalogue entries without drawers | 107 |
 | Shipped JSON files | 6 |
 | Accepted-but-unsupported package references | 8 |

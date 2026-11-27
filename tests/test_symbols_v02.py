@@ -53,7 +53,7 @@ def test_ids_parameters_requests_and_plans_are_immutable():
     request = resolve_transistor_symbol("bjt", polarity=polarity_t.PNP)
     assert isinstance(request, supported_symbol_request_t)
     with pytest.raises(FrozenInstanceError):
-        request.parameters.polarity = polarity_t.NPN
+        setattr(request.parameters, "polarity", polarity_t.NPN)
     plan = compose(request)
     with pytest.raises(FrozenInstanceError):
         plan.primitives = ()
@@ -312,7 +312,7 @@ def test_all_shipped_diode_and_transistor_labels_have_typed_requests():
             if label is not None and label.kind in {"diode", "transistor"}:
                 assert isinstance(label.symbol, supported_symbol_request_t)
                 parameters = label.symbol.parameters
-                selectors = ()
+                selectors: tuple[str, ...] = ()
                 if isinstance(parameters, bjt_symbol_parameters_t):
                     selectors = (parameters.polarity.value,)
                 elif isinstance(parameters, mosfet_symbol_parameters_t):

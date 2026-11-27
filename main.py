@@ -11,7 +11,7 @@ from datetime import datetime
 import os
 from pathlib import Path
 import tempfile
-from typing import List, Optional
+from typing import List, Optional, Sequence
 
 from reportlab.pdfgen.canvas import Canvas
 
@@ -71,7 +71,7 @@ def _resolve_output_path(
     return str(out_dir / f"{timestamp}_{title_stem}.pdf")
 
 
-def _collect_warnings(labels: list[object]) -> list[str]:
+def _collect_warnings(labels: Sequence[object]) -> list[str]:
     warnings: list[str] = []
     for index, label in enumerate(labels):
         package = getattr(label, "package", None)

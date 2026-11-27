@@ -6,12 +6,13 @@
 
 import argparse
 import sys
+from typing import NoReturn
 
 from src.core.errors import cli_usage_error_t
 
 
 class _argument_parser_t(argparse.ArgumentParser):
-    def error(self, message: str) -> None:
+    def error(self, message: str) -> NoReturn:
         raise cli_usage_error_t("Invalid command-line arguments", detail=message)
 
 

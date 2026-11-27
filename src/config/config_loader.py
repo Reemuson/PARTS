@@ -299,14 +299,14 @@ def _parse_label_cell(raw: Dict[str, Any]) -> label_t:
 
         spec_raw = raw.get("spec")
         if spec_raw is None:
-            spec = None
+            capacitor_spec = None
         elif not isinstance(spec_raw, dict):
             raise config_error_t(
                 "spec for capacitor must be an object",
                 detail=context,
             )
         else:
-            spec = capacitor_spec_t(
+            capacitor_spec = capacitor_spec_t(
                 subtype=subtype,
                 c=spec_raw.get("c", spec_raw.get("capacitance")),
                 v_rated=spec_raw.get("v_rated", spec_raw.get("voltage")),
@@ -326,7 +326,7 @@ def _parse_label_cell(raw: Dict[str, Any]) -> label_t:
             part_number=part_number,
             subtype=subtype,
             package=package,
-            spec=spec,
+            spec=capacitor_spec,
         )
 
     if kind == "active":
@@ -345,13 +345,13 @@ def _parse_label_cell(raw: Dict[str, Any]) -> label_t:
 
         spec_raw = raw.get("spec")
         if spec_raw is None:
-            spec = None
+            transistor_spec = None
         elif not isinstance(spec_raw, dict):
             raise config_error_t(
                 "spec for transistor must be an object", detail=context
             )
         else:
-            spec = transistor_spec_t(
+            transistor_spec = transistor_spec_t(
                 pin_config=spec_raw.get("pin_config"),
                 i_c_cont=spec_raw.get("i_c_cont"),
                 i_c_max=spec_raw.get("i_c_max"),
@@ -381,7 +381,7 @@ def _parse_label_cell(raw: Dict[str, Any]) -> label_t:
             part_number=part_number,
             subtype=subtype,
             package=package,
-            spec=spec,
+            spec=transistor_spec,
         )
 
     raise config_error_t("Unsupported label kind", detail=context)

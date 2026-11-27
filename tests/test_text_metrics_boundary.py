@@ -8,6 +8,9 @@ class proportional_metrics_t:
     def text_width(self, text, font_name, font_size):
         return len(text) * font_size
 
+    def ascent_descent(self, font_name, font_size):
+        return font_size * 0.8, -font_size * 0.2
+
     def has_glyph(self, character, font_name):
         return character != "?"
 

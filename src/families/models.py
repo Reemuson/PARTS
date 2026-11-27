@@ -8,3 +8,8 @@ from decimal import Decimal
 class quantity_t:
     magnitude: Decimal
     unit: str
+
+
+# One decoded specification value: a quantity, a selector string, a count, or
+# an inclusive (minimum, maximum) quantity range such as a breakdown voltage.
+spec_value_t = quantity_t | str | int | tuple[quantity_t, quantity_t]

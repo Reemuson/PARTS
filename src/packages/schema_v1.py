@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal
 from types import MappingProxyType
-from typing import Any, Callable, Mapping
+from typing import Any, Mapping, NoReturn
 
 from src.core.errors import config_error_t
 from src.packages.outline_db import OUTLINES, PACKAGE_ALIASES, PACKAGE_VARIANTS
@@ -152,7 +152,7 @@ def resolve_schema_package(raw: Mapping[str, Any], *, path: str = "package") -> 
         if field != "id" and field not in allowed:
             _fail(f"{path}.{field}", "unknown package field")
     parameters = _decode_parameters(definition.family_id, raw, path, defaults=definition.defaults)
-    warning = ()
+    warning: tuple[package_warning_t, ...] = ()
     if definition.support == "text_only":
         warning = (package_warning_t(path, f"package {canonical_id} is text-only; printing {canonical_id}"),)
     return package_resolution_t(
@@ -225,7 +225,7 @@ def _terminals(parameters: package_parameters_t, family: str | None) -> tuple[st
     return tuple(str(index) for index in range(1, count + 1))
 
 
-def _fail(path: str, message: str) -> None:
+def _fail(path: str, message: str) -> NoReturn:
     raise config_error_t("Invalid schema-v1 package", detail=f"{path}: {message}")
 
 

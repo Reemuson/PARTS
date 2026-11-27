@@ -73,7 +73,7 @@ The v0.2 package system must permit each extension without changes to presenters
 - The PDF renderer only replays the completed render plan.
 - Package reuse uses composition, not a deep inheritance hierarchy.
 - Visual comparison occurs at coherent migration gates, not after each small internal change.
-- A non-identical final raster is acceptable only when the difference is understood and approved.
+- Visual acceptance uses an explicitly reviewed v0.2 baseline; pixel identity with legacy output is not required.
 
 ## 4. Terms
 
@@ -743,15 +743,18 @@ Use the following verification levels:
 | Pure helper | Deterministic unit tests for quantities, bands, codes, geometry, and placement |
 | Composer | Representative primitive-plan tests and a small visual gallery |
 | Component kind | Complete shipped-job render and deliberate visual review |
-| Cutover | Full suite, CLI smoke tests, semantic comparison, and full raster comparison |
+| Cutover | Full suite, CLI smoke tests, semantic comparison, and comparison against the reviewed v0.2 baselines |
 
 Intermediate changes do not need pixel-identical output.
 
-The final output must be pixel-identical or intentionally different with a recorded reason.
+Legacy output is not a pixel-identity target. Each component kind is accepted
+against an explicitly reviewed v0.2 visual baseline. The review records any
+loss of information against legacy output. Functional correctness (values,
+markings, polarity, pinouts) and useful information must be preserved.
 
 Do not regenerate a baseline to hide an unexplained difference.
 
-The raster toolchain must be pinned before final visual approval.
+The raster toolchain must be pinned before the reviewed baselines are captured.
 
 ## 13. CLI, output, and layouts
 
@@ -788,6 +791,6 @@ PARTS v0.2 is complete when all these statements are true:
 - No generic parameter dictionary or typed-to-legacy conversion remains.
 - No obsolete drawer, component renderer, or render slice remains in production.
 - Unknown and unsupported inputs fail before PARTS creates a PDF.
-- The final visual differences are zero or individually understood and approved.
+- Every component kind matches its explicitly reviewed v0.2 visual baseline.
 - The full test, static-check, CLI, and pinned-raster gates pass.
 - Repository documentation matches the implemented architecture.

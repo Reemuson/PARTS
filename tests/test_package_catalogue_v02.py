@@ -11,6 +11,7 @@ from src.packages.annotations import (
     package_annotation_t,
     surface_finish_t,
 )
+from src.packages.composers.registry import PHASE_3_COMPOSERS
 from src.packages.catalogue import (
     SHIPPED_ALIASES,
     SHIPPED_PACKAGE_CATALOGUE,
@@ -243,7 +244,16 @@ def test_every_shipped_reference_resolves_to_complete_immutable_instance():
     counts = {"standard": 0, "parametric": 0, "material": 0}
     seen = 0
     definitions_before = SHIPPED_PACKAGE_CATALOGUE.definitions
-    assert len(definitions_before) == 25
+    # Every definition must name a registered composer, except the explicitly
+    # pending capacitor and SOT-89 composers scheduled for WP-02.
+    pending = {"capacitor-disc", "capacitor-bead", "to243"}
+    unregistered = set()
+    for item in definitions_before:
+        try:
+            PHASE_3_COMPOSERS.resolve(item.composer_id)
+        except KeyError:
+            unregistered.add(item.composer_id.value)
+    assert unregistered == pending
     for path in Path("config").glob("*.json"):
         job = json.loads(path.read_text(encoding="utf-8"))
         for label in job["labels"]:
@@ -262,8 +272,8 @@ def test_every_shipped_reference_resolves_to_complete_immutable_instance():
                 counts["parametric"] += 1
             else:
                 counts["standard"] += 1
-    assert seen == 219
-    assert counts == {"standard": 133, "parametric": 56, "material": 30}
+    assert seen == 231
+    assert counts == {"standard": 144, "parametric": 56, "material": 31}
     assert SHIPPED_PACKAGE_CATALOGUE.definitions is definitions_before
 
 
@@ -277,7 +287,7 @@ def test_topology_is_explicit_immutable_and_rejects_duplicate_terminals():
 
 
 def test_composer_registry_rejects_duplicates_and_returns_typed_callable():
-    def compose(definition, appearance, annotation, bounds):
+    def compose(instance, appearance, annotation, bounds, visual_profile):
         return package_primitive_plan_t(())
 
     composer_id = package_composer_id_t("axial-cylindrical")

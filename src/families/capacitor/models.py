@@ -4,9 +4,9 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Mapping
 
-from src.families.models import quantity_t
+from src.families.models import spec_value_t
 
 
 @dataclass(frozen=True, slots=True)
 class capacitor_spec_t:
-    values: Mapping[str, quantity_t | str] = MappingProxyType({})
+    values: Mapping[str, spec_value_t] = MappingProxyType({})
