@@ -470,6 +470,8 @@ def _seed_current_renderables() -> None:
         group="Header Family",
         family_id="to243_tab",
         params={
+            # SOT-89 has three leads; the tab is part of terminal 2.
+            "pin_count": 3,
             "body_w": 4.5,
             "body_h": 2.76,
         },

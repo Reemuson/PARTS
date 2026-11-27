@@ -764,7 +764,7 @@
 				"directionality": "unidirectional",
 				"stand_off_voltage": "5.5 V",
 				"clamp_voltage": "10.8 V",
-				"breakdown_voltage": "6.1 V..7.4 V",
+				"breakdown_voltage": "6.12 V..7.48 V",
 				"peak_power": "400 W",
 				"peak_current": "38 A"
 			}

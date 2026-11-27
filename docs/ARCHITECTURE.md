@@ -95,12 +95,35 @@ terminal-role mapping, symbol requests, and specialised illustrations. Generic
 planning resolves a handler through `FAMILY_HANDLERS`; it does not dispatch on
 resistor, diode, transistor, capacitor, SCR, or TRIAC types.
 
-Resistor, diode and transistor handlers are connected to the primitive-plan route
-(WP-01). The capacitor and thyristor directories currently own typed symbol
-semantics only and remain unregistered until WP-02 migrates them. SCR and TRIAC symbol
-semantics live under `families/thyristor`, not the transistor family. Families
-select typed symbol requests but all symbol geometry remains under
-`symbols/composers`.
+Resistor, diode, transistor, capacitor and thyristor handlers are all registered
+on the primitive-plan route (WP-01, WP-02). Only integrated circuits remain
+unmigrated (WP-07) and fail explicitly. SCR and TRIAC are schema kind
+`transistor` but resolve to the `thyristor` family. Its handler reuses the
+transistor planning (symbol plus captioned leaded package) and restricts
+subtypes and visible ratings. Families select typed symbol requests, but all
+symbol geometry remains under `symbols/composers`.
+
+Each family decides component meaning, then hands typed appearance and
+annotations to package composers:
+
+- capacitor polarity convention: stripe on `−` for aluminium, polymer and
+  supercapacitor; band on `+` for tantalum
+- diode cathode bands and bidirectional TVS handling
+- LED lens colour from wavelength
+- transistor and thyristor pin captions
+
+Composers never interpret component meaning.
+
+`packages/helpers/leaded_front_view.py` is the shared front-view construction
+for vertically leaded bodies (TO-92, TO-126/225, TO-218, TO-247, TO-264,
+SOT-89, ceramic disc and bead, radial can, box film). It offers body shapes, an
+optional exposed tab and hole, a polarity stripe, a fitted body marking and the
+non-overlapping lead-caption row. Capacitor technologies share these shapes;
+none has its own geometry abstraction.
+
+`label_content_t.secondary_text` lets a family replace the package designation
+in the identity row (capacitors show `Ceramic  C0G`) without the generic
+planner dispatching on component kind.
 
 `src/packages` owns physical identity, geometry, topology, fitting, placement, and
 composition. Its appearance records describe generic physical construction such as
@@ -384,4 +407,17 @@ Static checks: `ruff check .` and `mypy` cover all production modules, tools and
 tests. The only exclusions are the legacy rendering modules listed in
 `pyproject.toml`, which are removed at CLI cutover (WP-03). Tests relax only the
 `union-attr` narrowing check. `tests/test_render_v02_tool.py` renders every
-migrated shipped job through the v0.2 tool.
+shipped job through the v0.2 tool. `tests/test_core_electrical_acceptance.py`
+checks coverage and bounds for every shipped job.
+
+Job data is split three ways:
+
+- `config/workshop/`: printed stock
+- `config/examples/`: user-facing examples, including
+  `electrical_coverage.json`, with one label per supported kind, subtype,
+  selector and package
+- `tests/fixtures/jobs/`: frozen test inputs
+
+Owner-review galleries are generated through the production route by
+`python -m tools.generate_review_galleries` (default `out/review/`).
+`docs/data-validation.md` records datasheet verification of shipped data.

@@ -9,6 +9,9 @@ resistor outlines (01005–2512, plus metric aliases) and MELF resistor outlines
 were added after the original snapshot, raising `OUTLINES` to 148, aliases to
 65 and directly renderable entries to 41. The detailed lists further down
 describe the original `5dcab97` snapshot and do not include these additions.
+WP-02 added the text-only capacitor outlines (`CAP-RADIAL`, `CAP-BOX`,
+`CAP-AXIAL`) and the EIA tantalum chip outlines, raising the counts to 155
+outlines, 69 aliases and 45 directly renderable entries.
 The shipped diode and E12 jobs have also changed (TVS labels, one 0603 label,
 datasheet package corrections).
 
@@ -16,12 +19,12 @@ datasheet package corrections).
 
 | Inventory item | Count |
 |---|---:|
-| Catalogue entries (`OUTLINES`) | 148 |
-| Direct aliases (`PACKAGE_ALIASES`) | 65 |
+| Catalogue entries (`OUTLINES`) | 155 |
+| Direct aliases (`PACKAGE_ALIASES`) | 69 |
 | Variant lookup keys (`PACKAGE_VARIANTS`) | 49 |
 | Registered package drawers | 18 |
-| Directly renderable catalogue entries | 41 |
-| Recognised catalogue entries without drawers | 107 |
+| Directly renderable catalogue entries | 45 |
+| Recognised catalogue entries without drawers | 110 |
 | Shipped JSON files | 6 |
 | Accepted-but-unsupported package references | 8 |
 

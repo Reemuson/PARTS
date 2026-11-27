@@ -35,9 +35,9 @@
     {
       "kind": "diode",
       "part_number": "SM4004",
-      "subtype": "fast_recovery",
+      "subtype": "rectifier",
       "package": {
-        "id": "DO-214-AC"
+        "id": "DO-213-AB"
       },
       "spec": {
         "reverse_voltage": "400 V",
@@ -126,7 +126,7 @@
       "part_number": "BY229",
       "subtype": "fast_recovery",
       "package": {
-        "id": "TO-220-AB"
+        "id": "TO-220-AC"
       },
       "spec": {
         "reverse_voltage": "600 V",
@@ -226,9 +226,6 @@
       "kind": "diode",
       "part_number": "BPW34",
       "subtype": "photodiode",
-      "package": {
-        "id": "TO-206-AA"
-      },
       "spec": {
         "reverse_voltage": "60 V"
       }
@@ -241,8 +238,8 @@
         "id": "DO-214-AA"
       },
       "spec": {
-        "reverse_voltage": "58 V",
-        "directionality": "unidirectional"
+        "stand_off_voltage": "58 V",
+        "directionality": "bidirectional"
       }
     },
     {
@@ -253,7 +250,7 @@
         "id": "DO-214-AA"
       },
       "spec": {
-        "reverse_voltage": "24 V",
+        "stand_off_voltage": "24 V",
         "directionality": "unidirectional"
       }
     },

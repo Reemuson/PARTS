@@ -112,6 +112,7 @@ def build_gallery() -> job_plan_t:
 
 
 if __name__ == "__main__":
-    destination = Path(".docs/symbol-gallery.pdf")
+    destination = Path("out/review/symbols.pdf")
+    destination.parent.mkdir(parents=True, exist_ok=True)
     render_pdf(destination, build_gallery())
     print(destination)

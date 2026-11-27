@@ -36,32 +36,35 @@ Rules for every work package:
 - [x] `WP-01d` Regression suite and tools (green suite, ruff and mypy over
   production code, render-tool smoke tests, dead-code removal).
 
-## WP-02 Capacitor and thyristor migration
+## WP-02 Capacitor and thyristor migration — complete, awaiting owner review
 
-Depends on: WP-01.
+- [x] Close-out of WP-01 review: unrecognised resistor markings kept as
+  printed, TO-3 manufacturer pin numbering, unspaced angles, short-label row
+  stacking, config split into `workshop/` and `examples/` with frozen test
+  fixtures.
+- [x] `WP-02a` Capacitor family on the typed route: approved presenter,
+  identity row with classification and dielectric, disc and bead composers,
+  IEC 60062 reference code row, explicit `spec.marking`. SPEC §6.5.1.
+- [x] `WP-02b` MLCC (shared chip geometry), radial aluminium, polymer and
+  supercapacitor (`CAP-RADIAL`), box film (`CAP-BOX`), axial electrolytic
+  (`CAP-AXIAL`), moulded tantalum EIA cases. Technology-specific polarity
+  marking; IEC polarised symbol. SPEC §6.5.2.
+- [x] `WP-02c` Thyristor family (SCR, TRIAC) with thyristor ratings and
+  datasheet pinouts; TO-243 (SOT-89) composer. SPEC §6.4.2.
+- [x] `WP-02d` Every shipped job renders through the typed route; coverage
+  example; component, package and symbol review galleries; bounds tests;
+  data validation record (`docs/data-validation.md`).
+- [ ] Owner visual review of `out/review/*.pdf` (generate with
+  `python -m tools.generate_review_galleries`); record approval or changes.
+- [ ] `DATA-001` Owner decisions on the unverifiable items in
+  `docs/data-validation.md` (P4KE/1.5KE grades and names, SM4934, MELF
+  1N4148, BB112).
 
-- [ ] `CAP-001` Register a capacitor family handler using the approved
-  capacitor presenter (SPEC §6.5).
-- [ ] `CAP-002` Implement and register `capacitor-disc` and `capacitor-bead`
-  composers. Port the legacy geometry; do not copy legacy drawer interfaces.
-- [ ] `CAP-003` Typed appearance and annotations for body value code, tolerance,
-  polarity and colour.
-- [ ] `CAP-004` MLCC: capacitor appearance on the shared two-terminal SMD
-  composer (0402–1210) with no invented marking.
-- [ ] `CAP-005` Radial electrolytic: definition plus composer (diameter, height,
-  pitch), negative-stripe polarity, can colours.
-- [ ] `CAP-006` Decide and implement axial/film/tantalum packages only where
-  shipped data needs them.
-- [ ] `THY-001` Register a thyristor handler for SCR and TRIAC with pin captions
-  (A/K/G, MT1/MT2/G).
-- [ ] `PKG-243` Implement and register the `to243` (SOT-89) composer.
-- [ ] `DATA-001` Pre-release data validation: verify shipped part numbers,
-  packages and electrical ratings against manufacturer datasheets (P4KE and
-  1.5KE grades and names, SM4934 package, MELF `1N4148`), and record any
-  value that cannot be verified.
-- [ ] Gate: `capacitors_config.json` and `example_config.json` render through
-  the v0.2 tool. No definition names an unregistered composer. Reviewed v0.2
-  baselines are captured for capacitor and thyristor labels.
+Known limitations carried forward:
+
+- No dual-diode (BAV99) symbol; three-emitter BJT arrows crowd.
+- Axial bands on blue sleeves are drawn black (shared diode convention).
+- The legacy route prints the new capacitor packages as text only.
 
 ## WP-03 Production CLI cutover and legacy removal
 
