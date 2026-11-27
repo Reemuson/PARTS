@@ -10,6 +10,18 @@
 		{
 			"kind": "resistor",
 			"subtype": "fixed",
+			"package": {
+				"id": "0603"
+			},
+			"spec": {
+				"resistance": "10 Ω",
+				"tolerance": "1 %",
+				"power_rating": "0.5 W"
+			}
+		},
+		{
+			"kind": "resistor",
+			"subtype": "fixed",
 			"spec": {
 				"resistance": "0 Ω"
 			}

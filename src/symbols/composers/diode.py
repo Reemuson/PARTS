@@ -44,7 +44,7 @@ def _body(
             line_t(
                 point_t(right, cy - s),
                 point_t(right, cy + s),
-                DOUBLE_STROKE,
+                STROKE,
             )
         )
 
@@ -81,7 +81,7 @@ def _zener_bar(
             line_to_t(point_t(x, cy - half_height)),
             line_to_t(point_t(x - hook_offset, cy - half_height)),
         ),
-        stroke=DOUBLE_STROKE,
+        stroke=STROKE,
     )
 
 
@@ -159,7 +159,7 @@ def compose_schottky(parameters: symbol_parameters_t, bounds: rect_t):
                     )
                 ),
             ),
-            stroke=DOUBLE_STROKE,
+            stroke=STROKE,
         )
     )
 

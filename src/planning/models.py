@@ -23,14 +23,7 @@ class symbol_primitive_plan_t:
     primitives: tuple[primitive_t, ...]
 
 
-@dataclass(frozen=True, slots=True)
-class resistor_illustration_plan_t:
-    primitives: tuple[primitive_t, ...]
-
-
-illustration_plan_t: TypeAlias = (
-    package_primitive_plan_t | symbol_primitive_plan_t | resistor_illustration_plan_t
-)
+illustration_plan_t: TypeAlias = package_primitive_plan_t | symbol_primitive_plan_t
 
 
 @dataclass(frozen=True, slots=True)

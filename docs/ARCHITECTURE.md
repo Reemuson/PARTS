@@ -86,7 +86,29 @@ are never stored in a generic dictionary.
 Resolution materialises package definitions, terminal topology, pin assignments,
 and explicit symbol choices. It does not select a legacy drawer or canvas callback.
 
-## 5. Presentation boundary
+## 5. Component-family boundary
+
+`src/families` owns component semantics above the shared physical and schematic
+layers. One typed handler interface supplies visible presentation, family label
+allocation policy, package compatibility, package appearance and annotations,
+terminal-role mapping, symbol requests, and specialised illustrations. Generic
+planning resolves a handler through `FAMILY_HANDLERS`; it does not dispatch on
+resistor, diode, transistor, capacitor, SCR, or TRIAC types.
+
+Resistor and diode handlers are connected to the primitive-plan route. Transistor
+and capacitor directories currently own typed symbol semantics only and remain
+unregistered until their complete planning routes migrate. SCR and TRIAC symbol
+semantics live under `families/thyristor`, not the transistor family. Families
+select typed symbol requests but all symbol geometry remains under
+`symbols/composers`.
+
+`src/packages` owns physical identity, geometry, topology, fitting, placement, and
+composition. Its appearance records describe generic physical construction such as
+body/lead, body/termination, round-lens, axial, and round-can appearance. Component
+meaning and the decision to apply polarity or terminal-role markings belong to the
+family handler.
+
+## 6. Presentation boundary
 
 One presenter owns the display policy for each component kind. A presenter returns
 the exact title, optional secondary text, zero to six ordered specification lines,
@@ -114,7 +136,7 @@ Axial lead-extension and lead-width ratios are visual exaggeration settings in t
 axial visual profile. Physical axial geometry contains only sourced body dimensions;
 no visual-only ratio is stored as physical package data.
 
-## 6. Planning and primitive plans
+## 7. Planning and primitive plans
 
 Planning uses immutable finite device-space geometry. Rectangles have positive
 dimensions. Colours, strokes, fills, and text styles are immutable.
@@ -145,7 +167,7 @@ Plan construction validates that:
 - every label cell remains inside its page
 - page, cell, clip, and primitive geometry is finite and positive where required
 
-## 7. Font metric boundary
+## 8. Font metric boundary
 
 Preflight depends on a small font metric interface with text-width and glyph-support
 operations. The ReportLab metric adapter can query registered font data, but it does
@@ -154,7 +176,7 @@ not create or draw on a canvas.
 Text fitting is deterministic and bounded by explicit initial size, minimum size,
 and decrement. Required text that does not fit is a preflight error.
 
-## 8. Replay renderer
+## 9. Replay renderer
 
 The replay renderer accepts one completed job plan.
 
@@ -172,13 +194,13 @@ Only `src/drawing/replay.py` in the new architecture imports the ReportLab canva
 Legacy files can continue to use canvas objects until cutover, but new planning,
 package, symbol, resistor, and presentation modules cannot depend on them.
 
-## 9. Package subsystem
+## 10. Package subsystem
 
 The package subsystem separates four concerns:
 
 1. Catalogue identity and lookup.
 2. Immutable typed definitions and topology.
-3. Pure family composition.
+3. Pure physical package composition.
 4. Final drawing primitives and focused placement helpers.
 
 A drawable definition owns:
@@ -222,7 +244,7 @@ Text-only catalogue records are separate from drawable definitions. A text-only
 result is explicit and produces a stable warning; a failed drawing is never silently
 omitted.
 
-### 9.1 Composer boundary
+### 10.1 Composer boundary
 
 A package composer receives one complete resolved package instance, typed appearance,
 typed annotation, and one immutable rectangle. It returns a package primitive plan.
@@ -235,11 +257,20 @@ Two-terminal SMD resistors, capacitors, and diodes can use one composer when the
 placement algorithm and topology match. Their definitions, geometry, appearance,
 markings, and annotations remain distinct.
 
+The combined resistor label remains specialised family presentation, but it does
+not own axial construction. `packages/helpers/banded_axial.py` owns the reusable
+physical body, lead, gradient, band-placement, and band-rendering algorithm. The
+resistor family converts its typed four-band and five-band semantic results into
+component-neutral physical appearances and arranges those package constructions in
+the combined label. Package code never imports resistor models or interprets band
+roles. This is the same boundary used by capacitor and diode packages: a family
+selects meaning and appearance; a package composer owns physical construction.
+
 Shared code follows three levels: primitives, proven focused placement helpers, and
 honest family composers. Similar appearance alone does not justify a common composer.
 There is no generic scene graph, universal scale, or broad tabbed-package hierarchy.
 
-## 10. Symbol subsystem
+## 11. Symbol subsystem
 
 Typed semantic resolution selects one explicit symbol ID and narrow typed parameter
 record. The job does not select a symbol or composer.
@@ -253,7 +284,7 @@ Unknown subtype fallback is prohibited. Transistor polarity, channel, and mode a
 diode directionality survive resolution as typed state. A supported explicit
 no-symbol result is distinct from failed resolution.
 
-## 11. Legacy boundary and migration
+## 12. Legacy boundary and migration
 
 `src/render_engine.py`, `src/components`, the existing package registry/drawers, and
 the typed-to-legacy conversion remain the legacy production route until coherent
@@ -274,7 +305,7 @@ renderers, registries, legacy drawers, and the typed-to-legacy conversion remove
 
 Integrated-circuit rendering is deferred and does not constrain these interfaces.
 
-## 12. Source structure
+## 13. Source structure
 
 The v0.2 refactor keeps the current broad source layout:
 
@@ -297,27 +328,32 @@ src/
     primitives.py
     replay.py
     styles.py
+  families/
+    api.py
+    registry.py
+    resistor/
+    diode/
+    transistor/
+    capacitor/
+    thyristor/
   packages/
     catalogue.py
     models.py
     annotations.py
     composers/
     helpers/
+      banded_axial.py
   symbols/
     catalogue.py
     models.py
     composers/
-  resistors/
-    bands.py
-    codes.py
-    illustration.py
 ```
 
 Files are added as their responsibility becomes real. Empty speculative package and
 symbol modules are not placeholders. Package algorithms move under `composers` only
 when migrated. The project does not add `src/parts` or a temporary `v02` namespace.
 
-## 13. Output and failure handling
+## 14. Output and failure handling
 
 Preflight finishes before output creation. The output helper creates a temporary
 file beside the destination, asks replay to complete and close it, and atomically
@@ -327,7 +363,7 @@ planning, replay, or publish failure preserves any existing destination.
 Expected errors use the established typed PARTS errors and exit-code contract.
 Successful warnings are deterministic, unique, and ordered by label position.
 
-## 14. Verification architecture
+## 15. Verification architecture
 
 Unit tests cover immutable geometry and styles, every primitive, primitive bounds,
 font metrics, package catalogue invariants, typed composition, and semantic

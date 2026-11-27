@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 import pytest
 
 from src.config.models import decode_schema_v1
@@ -159,6 +161,22 @@ def test_tvs_directionality_is_immutable_symbol_data():
     symbol = decode_schema_v1(job(label)).labels[0].symbol
     assert isinstance(symbol, supported_symbol_request_t)
     assert symbol.parameters.directionality is directionality_t.BIDIRECTIONAL
+
+
+def test_tvs_breakdown_range_decodes_as_typed_voltage_bounds():
+    label = {
+        "kind": "diode",
+        "subtype": "tvs",
+        "part_number": "D1",
+        "spec": {
+            "directionality": "unidirectional",
+            "breakdown_voltage": "6.1 V..7.4 V",
+        },
+    }
+    decoded = decode_schema_v1(job(label)).labels[0]
+    bounds = decoded.spec.values["breakdown_voltage"]
+    assert bounds[0].unit == "V"
+    assert bounds[1].magnitude == Decimal("7.4")
 
 
 def test_bjt_terminal_multiplicity_decodes_to_typed_symbol_parameters():

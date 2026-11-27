@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from os import PathLike
 
+from reportlab.lib.colors import Color
 from reportlab.pdfgen.canvas import Canvas
 
 from src.drawing.primitives import (
     arc_to_t,
     circle_t,
     clip_group_t,
+    clip_shape_t,
     close_path_t,
     curve_to_t,
     ellipse_t,
@@ -21,6 +23,7 @@ from src.drawing.primitives import (
     polyline_t,
     primitive_t,
     rectangle_t,
+    rounded_rectangle_clip_t,
     rounded_rectangle_t,
     text_run_t,
 )
@@ -49,7 +52,7 @@ def replay_job(canvas: Canvas, plan: job_plan_t) -> None:
 def _replay_label(canvas: Canvas, label: label_plan_t) -> None:
     canvas.saveState()
     try:
-        _clip_rectangle(canvas, label.clip)
+        _clip_shape(canvas, label.clip)
         for primitive in label.primitives:
             _replay_primitive(canvas, primitive)
         for illustration in label.illustrations:
@@ -126,7 +129,7 @@ def _replay_primitive(canvas: Canvas, primitive: primitive_t) -> None:
     elif isinstance(primitive, clip_group_t):
         canvas.saveState()
         try:
-            _clip_rectangle(canvas, primitive.clip)
+            _clip_shape(canvas, primitive.clip)
             for child in primitive.primitives:
                 _replay_primitive(canvas, child)
         finally:
@@ -174,9 +177,14 @@ def _replay_path(canvas: Canvas, primitive: path_t) -> None:
 def _replay_gradient(canvas: Canvas, primitive: linear_gradient_t) -> None:
     canvas.saveState()
     try:
-        _clip_rectangle(canvas, primitive.bounds)
+        _clip_shape(canvas, primitive.bounds)
         colours = [
-            (stop.colour.red, stop.colour.green, stop.colour.blue, stop.colour.alpha)
+            Color(
+                stop.colour.red,
+                stop.colour.green,
+                stop.colour.blue,
+                alpha=stop.colour.alpha,
+            )
             for stop in primitive.stops
         ]
         canvas.linearGradient(
@@ -191,9 +199,21 @@ def _replay_gradient(canvas: Canvas, primitive: linear_gradient_t) -> None:
         canvas.restoreState()
 
 
-def _clip_rectangle(canvas: Canvas, bounds: rect_t) -> None:
+def _clip_shape(canvas: Canvas, clip: clip_shape_t) -> None:
     path = canvas.beginPath()
-    path.rect(bounds.left, bounds.bottom, bounds.width, bounds.height)
+    if isinstance(clip, rect_t):
+        path.rect(clip.left, clip.bottom, clip.width, clip.height)
+    elif isinstance(clip, rounded_rectangle_clip_t):
+        bounds = clip.bounds
+        path.roundRect(
+            bounds.left,
+            bounds.bottom,
+            bounds.width,
+            bounds.height,
+            clip.radius,
+        )
+    else:
+        raise TypeError(f"unsupported clip shape: {type(clip)!r}")
     canvas.clipPath(path, stroke=0, fill=0)
 
 

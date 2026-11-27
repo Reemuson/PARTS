@@ -1,17 +1,23 @@
-"""Pure axial cylindrical package composition."""
+"""Pure component-neutral axial cylindrical package composition."""
 
 from __future__ import annotations
 
 from src.drawing.primitives import (
+    line_t,
     primitive_t,
-    rounded_rectangle_t,
     validate_primitive_bounds,
 )
-from src.drawing.styles import fill_t
+from src.drawing.styles import colour_t, stroke_t
 from src.packages.annotations import (
     axial_appearance_t,
     package_annotation_t,
     package_appearance_t,
+    prepared_text_t,
+)
+from src.packages.helpers.body_bands import compose_body_bands
+from src.packages.helpers.cylindrical_body import (
+    compose_cylindrical_body_gradient,
+    resolve_cylindrical_polarity_band_colour,
 )
 from src.packages.helpers.placement import (
     centred_prepared_text,
@@ -28,6 +34,14 @@ from src.packages.visual_profiles import (
 )
 from src.planning.geometry import point_t, rect_t
 from src.planning.models import package_primitive_plan_t
+
+
+_BLACK = colour_t(0.0, 0.0, 0.0)
+_LEAD_STROKE = stroke_t(_BLACK, 1.0)
+_BAND_OUTLINE = stroke_t(colour_t(0.2, 0.2, 0.2, 0.5), 0.3)
+
+_BAND_WIDTH_BODY_FRACTION = 0.16
+_CAPTION_BASELINE_FONT_FRACTION = 0.35
 
 
 def compose_axial_cylindrical(
@@ -47,7 +61,6 @@ def compose_axial_cylindrical(
         raise ValueError("axial composer requires explicit two-terminal topology")
     geometry = instance.geometry
     extension_ratio = visual_profile.lead_extension_body_ratio
-    width_ratio = visual_profile.lead_width_body_ratio
     total_length = geometry.body_length_mm * (1 + 2 * extension_ratio)
     fitted, scale = fit_physical_rect(
         bounds,
@@ -58,37 +71,46 @@ def compose_axial_cylindrical(
     body_width = float(geometry.body_length_mm) * scale
     body_height = fitted.height
     lead_length = float(geometry.body_length_mm * extension_ratio) * scale
-    lead_height = max(0.6, body_height * float(width_ratio))
     body = rect_t(fitted.left + lead_length, fitted.bottom, body_width, body_height)
-    lead_y = fitted.bottom + (body_height - lead_height) / 2.0
+    lead_y = fitted.bottom + body_height / 2.0
     primitives: list[primitive_t] = [
-        filled_rect(
-            rect_t(fitted.left, lead_y, lead_length, lead_height),
-            appearance.lead_colour,
+        line_t(
+            point_t(fitted.left, lead_y),
+            point_t(fitted.right, lead_y),
+            _LEAD_STROKE,
         ),
-        filled_rect(
-            rect_t(body.right, lead_y, lead_length, lead_height), appearance.lead_colour
-        ),
-        rounded_rectangle_t(
+        compose_cylindrical_body_gradient(
             body,
-            min(body.height * 0.35, body.width * 0.2),
-            fill=fill_t(appearance.body_colour),
+            appearance.body_colour,
+            appearance.material,
         ),
     ]
+    terminal_ids = tuple(item.terminal_id for item in instance.topology.terminals)
+    primitives.extend(
+        compose_body_bands(
+            annotation.body_bands,
+            body,
+            outline=_BAND_OUTLINE,
+        )
+    )
     if annotation.polarity_band is not None:
-        terminal_ids = tuple(item.terminal_id for item in instance.topology.terminals)
         try:
             terminal_index = terminal_ids.index(annotation.polarity_band.terminal_id)
         except ValueError as error:
             raise ValueError(
                 "polarity band terminal is not in package topology"
             ) from error
-        band_width = max(body.width * 0.10, 0.6)
-        band_left = body.left + body.width * (0.12 if terminal_index == 0 else 0.78)
+        band_width = body.width * _BAND_WIDTH_BODY_FRACTION
+        band_left = body.left if terminal_index == 0 else body.right - band_width
         primitives.append(
             filled_rect(
                 rect_t(band_left, body.bottom, band_width, body.height),
-                annotation.polarity_band.colour,
+                resolve_cylindrical_polarity_band_colour(
+                    appearance.body_colour,
+                    appearance.lead_colour,
+                    annotation.polarity_band.colour,
+                    appearance.material,
+                ),
             )
         )
     if annotation.body_marking is not None:
@@ -98,8 +120,8 @@ def compose_axial_cylindrical(
                 point_t(body.left + body.width / 2.0, body.bottom + body.height / 2.0),
             )
         )
-    for index, caption in enumerate(annotation.terminal_captions):
-        ids = tuple(item.terminal_id for item in instance.topology.terminals)
+    ids = terminal_ids
+    for caption in annotation.terminal_captions:
         if caption.terminal_id not in ids:
             raise ValueError("terminal caption is not in package topology")
         terminal_index = ids.index(caption.terminal_id)
@@ -111,9 +133,28 @@ def compose_axial_cylindrical(
         primitives.append(
             centred_prepared_text(
                 caption.prepared_text,
-                point_t(centre_x, fitted.bottom + fitted.height * 0.5),
+                point_t(
+                    centre_x,
+                    _caption_centre_y(caption.prepared_text, bounds, lead_y),
+                ),
             )
         )
     result = package_primitive_plan_t(tuple(primitives))
     validate_primitive_bounds(result.primitives, bounds)
     return result
+
+
+def _caption_centre_y(
+    prepared_text: prepared_text_t,
+    bounds: rect_t,
+    lead_y: float,
+) -> float:
+    """Place a prepared caption at the old above-lead baseline position."""
+    if prepared_text.height > bounds.height:
+        raise ValueError("terminal caption height exceeds package bounds")
+    desired_baseline = (
+        lead_y
+        + prepared_text.style.font_size * _CAPTION_BASELINE_FONT_FRACTION
+    )
+    desired_centre = desired_baseline + prepared_text.height / 2.0
+    return min(desired_centre, bounds.top - prepared_text.height / 2.0)

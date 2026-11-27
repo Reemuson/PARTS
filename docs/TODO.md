@@ -130,19 +130,39 @@ Gate:
 
 ## Phase 6: Complete resistor and diode package coverage
 
-- [ ] `RD-001` Compose the combined resistor illustration through the new primitive framework.
-- [ ] `RD-002` Preserve the established resistor title and SMD code display.
-- [ ] `RD-003` Materialise all diode package definitions used by shipped jobs.
-- [ ] `RD-004` Implement remaining diode composers required by shipped jobs.
-- [ ] `RD-005` Pass polarity bands, LED appearance, and terminal captions as typed annotations.
-- [ ] `RD-006` Connect resistor and diode jobs to the new preflight route.
-- [ ] `RD-007` Render complete resistor and diode comparison jobs.
+- [x] `RD-001` Compose the combined resistor illustration through the new primitive framework.
+- [x] `RD-002` Preserve the established resistor title and SMD code display.
+- [x] `RD-003` Materialise all diode package definitions used by shipped jobs.
+- [x] `RD-004` Implement remaining diode composers required by shipped jobs.
+- [x] `RD-005` Pass polarity bands, LED appearance, and terminal captions as typed annotations.
+- [x] `RD-006` Connect resistor and diode jobs to the new preflight route.
+- [x] `RD-007` Render complete resistor and diode comparison jobs.
 
 Gate:
 
 - [ ] Every shipped resistor and diode label has a complete new render plan.
 - [ ] Semantic comparisons pass.
 - [ ] Each visual difference is zero or understood and approved.
+
+Family-boundary checkpoint:
+
+- [x] Add one typed component-family handler interface and registry.
+- [x] Move authoritative resistor semantics, encodings, presentation, and specialised
+  composition under `families/resistor` with temporary compatibility imports.
+- [x] Move diode presentation, appearance, polarity, terminal-role, package
+  compatibility, and symbol planning out of generic preflight and package composers.
+- [x] Split reusable MELF, round-lens, three-terminal SMD, and TO-220 physical
+  composition into package-owned composers.
+- [x] Give transistor, capacitor, and thyristor directories real typed symbol-semantic
+  ownership without registering unfinished render routes.
+- [x] Remove resistor/diode type dispatch from the new generic preflight route.
+- [x] Move banded axial body, lead, gradient, and band-placement construction under
+  component-neutral package composition; keep only encoding and combined-label
+  arrangement in the resistor family.
+- [x] Remove the resistor-specific render-plan record so every family emits the
+  same package and symbol primitive-plan categories.
+- [x] Render resistor values in engineering notation and remove the redundant
+  `R =` label prefix.
 
 ## Phase 7: Complete transistor package coverage
 

@@ -213,7 +213,8 @@
 			"part_number": "1N4148",
 			"subtype": "signal",
 			"package": {
-				"id": "DO-213-AB"
+				"id": "DO-213-AB",
+				"material": "glass"
 			},
 			"spec": {
 				"reverse_voltage": "100 V",
@@ -752,16 +753,181 @@
 				"power_dissipation": "5 W"
 			}
 		},
-		null,
-		null,
-		null,
-		null,
-		null,
-		null,
-		null,
-		null,
-		null,
-		null,
-		null
+		{
+			"kind": "diode",
+			"part_number": "P4KE6.8",
+			"subtype": "tvs",
+			"package": {
+				"id": "DO-204-AL"
+			},
+			"spec": {
+				"directionality": "unidirectional",
+				"stand_off_voltage": "5.5 V",
+				"clamp_voltage": "10.8 V",
+				"breakdown_voltage": "6.1 V..7.4 V",
+				"peak_power": "400 W",
+				"peak_current": "38 A"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "P4KE15",
+			"subtype": "tvs",
+			"package": {
+				"id": "DO-204-AL"
+			},
+			"spec": {
+				"directionality": "unidirectional",
+				"stand_off_voltage": "12.1 V",
+				"clamp_voltage": "22 V",
+				"breakdown_voltage": "13.5 V..16.5 V",
+				"peak_power": "400 W",
+				"peak_current": "19 A"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "P4KE15AC",
+			"subtype": "tvs",
+			"package": {
+				"id": "DO-204-AL"
+			},
+			"spec": {
+				"directionality": "bidirectional",
+				"stand_off_voltage": "12.1 V",
+				"clamp_voltage": "22 V",
+				"breakdown_voltage": "13.5 V..16.5 V",
+				"peak_power": "400 W",
+				"peak_current": "19 A"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "P4KE16",
+			"subtype": "tvs",
+			"package": {
+				"id": "DO-204-AL"
+			},
+			"spec": {
+				"directionality": "unidirectional",
+				"stand_off_voltage": "12.9 V",
+				"clamp_voltage": "23.5 V",
+				"breakdown_voltage": "14.4 V..17.6 V",
+				"peak_power": "400 W",
+				"peak_current": "17.8 A"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "P4KE16AC",
+			"subtype": "tvs",
+			"package": {
+				"id": "DO-204-AL"
+			},
+			"spec": {
+				"directionality": "bidirectional",
+				"stand_off_voltage": "12.9 V",
+				"clamp_voltage": "23.5 V",
+				"breakdown_voltage": "14.4 V..17.6 V",
+				"peak_power": "400 W",
+				"peak_current": "17.8 A"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "P4KE400AC",
+			"subtype": "tvs",
+			"package": {
+				"id": "DO-204-AL"
+			},
+			"spec": {
+				"directionality": "bidirectional",
+				"stand_off_voltage": "12.9 V",
+				"clamp_voltage": "548 V",
+				"breakdown_voltage": "380 V..420 V",
+				"peak_power": "400 W",
+				"peak_current": "1.1 A"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1.5KE15",
+			"subtype": "tvs",
+			"package": {
+				"id": "DO-201-AA"
+			},
+			"spec": {
+				"directionality": "unidirectional",
+				"stand_off_voltage": "12.9 V",
+				"clamp_voltage": "21.2 V",
+				"breakdown_voltage": "14.3 V..15.8 V",
+				"peak_power": "1500 W",
+				"peak_current": "71.7 A"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1.5KE16",
+			"subtype": "tvs",
+			"package": {
+				"id": "DO-201-AA"
+			},
+			"spec": {
+				"directionality": "unidirectional",
+				"stand_off_voltage": "13.6 V",
+				"clamp_voltage": "22.5V",
+				"breakdown_voltage": "15.2 V..16.8 V",
+				"peak_power": "1500 W",
+				"peak_current": "67.6 A"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1.5KE16CA",
+			"subtype": "tvs",
+			"package": {
+				"id": "DO-201-AA"
+			},
+			"spec": {
+				"directionality": "bidirectional",
+				"stand_off_voltage": "13.6 V",
+				"clamp_voltage": "22.5V",
+				"breakdown_voltage": "15.2 V..16.8 V",
+				"peak_power": "1500 W",
+				"peak_current": "67.6 A"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1.5KE36CA",
+			"subtype": "tvs",
+			"package": {
+				"id": "DO-201-AA"
+			},
+			"spec": {
+				"directionality": "bidirectional",
+				"stand_off_voltage": "30.8 V",
+				"clamp_voltage": "49.9V",
+				"breakdown_voltage": "34.2 V..37.8 V",
+				"peak_power": "1500 W",
+				"peak_current": "30.5 A"
+			}
+		},
+		{
+			"kind": "diode",
+			"part_number": "1.5KE400CA",
+			"subtype": "tvs",
+			"package": {
+				"id": "DO-201-AA"
+			},
+			"spec": {
+				"directionality": "bidirectional",
+				"stand_off_voltage": "342 V",
+				"clamp_voltage": "548V",
+				"breakdown_voltage": "380 V..420 V",
+				"peak_power": "1500 W",
+				"peak_current": "3.7 A"
+			}
+		}
 	]
 }

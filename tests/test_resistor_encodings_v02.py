@@ -2,9 +2,9 @@ from decimal import Decimal
 
 import pytest
 
-from src.resistors.encodings import DIGIT_COLOURS, calculate_resistor_encodings
-from src.resistors.illustration import build_resistor_illustration_content
-from src.resistors.models import (
+from src.families.resistor.encodings import DIGIT_COLOURS, calculate_resistor_encodings
+from src.families.resistor.illustration import build_resistor_illustration_content
+from src.families.resistor.models import (
     five_band_encoding_t,
     four_band_encoding_t,
     resistor_colour_t,

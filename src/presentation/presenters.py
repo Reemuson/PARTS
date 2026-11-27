@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from src.families.diode.presentation import present_diode as _present_diode
+from src.families.resistor.presentation import present_resistor as _present_resistor
+
 from src.config.models import (
     capacitor_label_t,
     diode_label_t,
@@ -41,56 +44,11 @@ def present_label(label: label_t) -> label_content_t:
 
 
 def present_resistor(label: resistor_label_t) -> label_content_t:
-    lines = [f"R = {_format_quantity(label.spec.resistance)}"]
-    if label.spec.tolerance is not None:
-        lines[0] += f" \u00b1{_format_quantity(label.spec.tolerance)}"
-    if label.spec.power_rating is not None:
-        lines.append(f"P = {_format_quantity(label.spec.power_rating)}")
-    if label.spec.temperature_coefficient is not None:
-        lines.append(f"TCR = {_format_quantity(label.spec.temperature_coefficient)}")
-    return _content(
-        label.part_number or _format_quantity(label.spec.resistance),
-        "Fixed Resistor",
-        (),
-        label,
-        tuple(lines),
-    )
+    return _present_resistor(label)
 
 
 def present_diode(label: diode_label_t) -> label_content_t:
-    values = label.spec.values
-    lines: list[str] = []
-    _add(lines, "V_R", values.get("reverse_voltage"))
-    _add(lines, "I_F", values.get("forward_current"))
-    _add(lines, "V_F", values.get("forward_voltage"))
-    if label.subtype not in {"schottky", "zener", "tvs", "led", "varactor"}:
-        _add(lines, "T_rr", values.get("reverse_recovery_time"))
-    _add(lines, "V_Z", values.get("zener_voltage"))
-    _add(lines, "I_ZT", values.get("zener_test_current"))
-    _add(lines, "P_D", values.get("power_dissipation"))
-    _add(lines, "V_BR", values.get("breakdown_voltage"))
-    _add(lines, "V_WM", values.get("stand_off_voltage"))
-    _add(lines, "V_C", values.get("clamp_voltage"))
-    _add(lines, "I_pk", values.get("peak_current"))
-    _add(lines, "P_pk", values.get("peak_power"))
-    _add(lines, "I_V", values.get("luminous_intensity"))
-    _add(lines, "\u03bb", values.get("wavelength"))
-    _add(lines, "\u03b8", values.get("viewing_angle"))
-    minimum = values.get("minimum_capacitance")
-    maximum = values.get("maximum_capacitance")
-    if minimum is not None and maximum is not None:
-        text = f"C = {_format_value(minimum)}\u2013{_format_value(maximum)}"
-        test_voltage = values.get("test_voltage")
-        if test_voltage is not None:
-            text += f" @ {_format_value(test_voltage)}"
-        lines.append(text)
-    return _content(
-        label.part_number or label.subtype,
-        _diode_classification(label.subtype),
-        (),
-        label,
-        _six(lines),
-    )
+    return _present_diode(label)
 
 
 def present_transistor(label: transistor_label_t) -> label_content_t:
@@ -336,21 +294,6 @@ def _format_value(value: object) -> str:
 
 def _format_quantity(value: quantity_t) -> str:
     return f"{format(value.magnitude, 'f')} {value.unit}"
-
-
-def _diode_classification(subtype: str) -> str:
-    return {
-        "fast_recovery": "Fast-Recovery Diode",
-        "rectifier": "Rectifier Diode",
-        "schottky": "Schottky Diode",
-        "signal": "Signal Diode",
-        "zener": "Zener Diode",
-        "standard": "Diode",
-        "photodiode": "Photodiode",
-        "tvs": "TVS Diode",
-        "varactor": "Varactor Diode",
-        "led": "LED",
-    }.get(subtype, subtype)
 
 
 def _transistor_classification(subtype: str) -> str:

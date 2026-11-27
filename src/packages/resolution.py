@@ -198,6 +198,11 @@ def _decode_body_style(
             package_body_colour_t.METALLIC,
             package_finish_t.METALLIC,
         ),
+        "ceramic": (
+            package_material_t.CERAMIC,
+            package_body_colour_t.TAN,
+            package_finish_t.MATTE,
+        ),
     }
     try:
         return styles[value]

@@ -6,21 +6,20 @@ from typing import Any, Mapping, NoReturn
 from src.core.errors import config_error_t
 from src.packages.schema_v1 import resolved_package_v1_t
 from src.symbols.models import (
-    capacitor_function_t,
-    capacitor_polarisation_t,
     channel_t,
     directionality_t,
     fet_mode_t,
     polarity_t,
     symbol_result_t,
 )
-from src.symbols.resolution import (
-    resolve_capacitor_symbol,
-    resolve_diode_symbol,
-    resolve_integrated_circuit_symbol,
-    resolve_resistor_symbol,
-    resolve_transistor_symbol,
+from src.families.capacitor.semantics import resolve_symbol as resolve_capacitor_symbol
+from src.families.diode.semantics import resolve_symbol as resolve_diode_symbol
+from src.families.resistor.semantics import resolve_symbol as resolve_resistor_symbol
+from src.families.thyristor.semantics import resolve_symbol as resolve_thyristor_symbol
+from src.families.transistor.semantics import (
+    resolve_symbol as resolve_transistor_symbol,
 )
+from src.symbols.resolution import resolve_integrated_circuit_symbol
 
 
 @dataclass(frozen=True)
@@ -73,6 +72,10 @@ def resolve_symbol(label: Mapping[str, Any], *, path: str) -> symbol_result_t:
             polarity = spec.get("polarity")
             channel = spec.get("channel")
             mode = spec.get("mode")
+            if subtype in {"scr", "triac"}:
+                return resolve_thyristor_symbol(
+                    subtype, gate_count=spec.get("gate_count", 1)
+                )
             return resolve_transistor_symbol(
                 subtype,
                 polarity=None if polarity is None else polarity_t(polarity),
@@ -84,29 +87,7 @@ def resolve_symbol(label: Mapping[str, Any], *, path: str) -> symbol_result_t:
                 gate_count=spec.get("gate_count", 1),
             )
         if kind == "capacitor":
-            fixed = {
-                "standard",
-                "ceramic",
-                "monolithic",
-                "film",
-                "mica",
-                "paper",
-                "electrolytic",
-                "tantalum",
-                "polymer",
-                "supercapacitor",
-            }
-            if subtype not in fixed | {"variable", "trimmer"}:
-                raise ValueError(f"unsupported capacitor symbol semantics: {subtype!r}")
-            function = capacitor_function_t(
-                subtype if subtype in {"variable", "trimmer"} else "fixed"
-            )
-            polarisation = (
-                capacitor_polarisation_t.POLARISED
-                if subtype in {"electrolytic", "tantalum", "polymer", "supercapacitor"}
-                else capacitor_polarisation_t.NON_POLARISED
-            )
-            return resolve_capacitor_symbol(function, polarisation)
+            return resolve_capacitor_symbol(subtype)
     except (TypeError, ValueError) as error:
         _fail(path, str(error))
     _fail(f"{path}.kind", f"unsupported symbol combination {kind!r}/{subtype!r}")

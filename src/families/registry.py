@@ -1,0 +1,48 @@
+"""Registry of component families implemented by the primitive-plan route."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from src.families.api import family_handler_t, family_label_t
+from src.families.diode.handler import DIODE_FAMILY
+from src.families.resistor.handler import RESISTOR_FAMILY
+from src.families.transistor.handler import TRANSISTOR_FAMILY
+
+
+@dataclass(frozen=True, slots=True)
+class family_registration_t:
+    family_id: str
+    handler: family_handler_t
+
+
+@dataclass(frozen=True, slots=True)
+class family_registry_t:
+    registrations: tuple[family_registration_t, ...]
+
+    def __post_init__(self) -> None:
+        identities = tuple(item.family_id for item in self.registrations)
+        if len(identities) != len(set(identities)):
+            raise ValueError("duplicate component-family registration")
+
+    def resolve(self, label: family_label_t) -> family_handler_t:
+        family_id = _family_id(label.kind, label.subtype)
+        for registration in self.registrations:
+            if registration.family_id == family_id:
+                return registration.handler
+        raise ValueError("component kind is not migrated")
+
+
+def _family_id(kind: str, subtype: str) -> str:
+    if kind == "transistor" and subtype in {"scr", "triac"}:
+        return "thyristor"
+    return kind
+
+
+FAMILY_HANDLERS = family_registry_t(
+    (
+        family_registration_t("resistor", RESISTOR_FAMILY),
+        family_registration_t("diode", DIODE_FAMILY),
+        family_registration_t("transistor", TRANSISTOR_FAMILY),
+    )
+)

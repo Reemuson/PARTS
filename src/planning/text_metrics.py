@@ -9,21 +9,63 @@ from reportlab.pdfbase import pdfmetrics
 
 
 class font_metrics_t(Protocol):
-    def text_width(self, text: str, font_name: str, font_size: float) -> float: ...
+    def text_width(
+        self,
+        text: str,
+        font_name: str,
+        font_size: float,
+    ) -> float: ...
 
-    def has_glyph(self, character: str, font_name: str) -> bool: ...
+    def ascent_descent(
+        self,
+        font_name: str,
+        font_size: float,
+    ) -> tuple[float, float]: ...
+
+    def has_glyph(
+        self,
+        character: str,
+        font_name: str,
+    ) -> bool: ...
 
 
 @dataclass(frozen=True, slots=True)
 class reportlab_font_metrics_t:
     """Read-only ReportLab font metric adapter."""
 
-    def text_width(self, text: str, font_name: str, font_size: float) -> float:
-        return float(pdfmetrics.stringWidth(text, font_name, font_size))
+    def text_width(
+        self,
+        text: str,
+        font_name: str,
+        font_size: float,
+    ) -> float:
+        return float(
+            pdfmetrics.stringWidth(
+                text,
+                font_name,
+                font_size,
+            )
+        )
 
-    def has_glyph(self, character: str, font_name: str) -> bool:
+    def ascent_descent(
+        self,
+        font_name: str,
+        font_size: float,
+    ) -> tuple[float, float]:
+        ascent, descent = pdfmetrics.getAscentDescent(
+            font_name,
+            font_size,
+        )
+        return float(ascent), float(descent)
+
+    def has_glyph(
+        self,
+        character: str,
+        font_name: str,
+    ) -> bool:
         if len(character) != 1:
             raise ValueError("glyph lookup needs exactly one character")
+
         face = pdfmetrics.getFont(font_name).face
         return ord(character) in face.charToGlyph
 

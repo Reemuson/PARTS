@@ -13,9 +13,7 @@ from src.packages.annotations import (
     polarity_band_t,
     prepared_text_t,
     round_can_appearance_t,
-    smd_ceramic_capacitor_appearance_t,
-    smd_diode_appearance_t,
-    smd_resistor_appearance_t,
+    body_termination_appearance_t,
     surface_finish_t,
     terminal_caption_t,
 )
@@ -98,19 +96,19 @@ def build_gallery() -> job_plan_t:
             (
                 resistor,
                 compose_two_terminal_smd,
-                smd_resistor_appearance_t(BLACK, SILVER),
+                body_termination_appearance_t(BLACK, SILVER),
                 package_annotation_t(body_marking=_text("103")),
             ),
             (
                 capacitor,
                 compose_two_terminal_smd,
-                smd_ceramic_capacitor_appearance_t(TAN, SILVER),
+                body_termination_appearance_t(TAN, SILVER),
                 package_annotation_t(),
             ),
             (
                 chip,
                 compose_two_terminal_smd,
-                smd_diode_appearance_t(BLACK, SILVER),
+                body_termination_appearance_t(BLACK, SILVER),
                 package_annotation_t(
                     polarity_band=polarity_band_t(terminal_id_t("2"), WHITE)
                 ),

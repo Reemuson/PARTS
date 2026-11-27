@@ -82,10 +82,7 @@ class rounded_rectangle_t:
 
     def __post_init__(self) -> None:
         _require_paint(self.stroke, self.fill)
-        if not isfinite(self.radius) or self.radius <= 0.0:
-            raise ValueError("corner radius must be finite and positive")
-        if self.radius > min(self.bounds.width, self.bounds.height) / 2.0:
-            raise ValueError("corner radius does not fit the rectangle")
+        _require_corner_radius(self.bounds, self.radius)
 
 
 @dataclass(frozen=True, slots=True)
@@ -149,6 +146,20 @@ class linear_gradient_t:
 
 
 @dataclass(frozen=True, slots=True)
+class rounded_rectangle_clip_t:
+    """Rounded clipping boundary without paint semantics."""
+
+    bounds: rect_t
+    radius: float
+
+    def __post_init__(self) -> None:
+        _require_corner_radius(self.bounds, self.radius)
+
+
+clip_shape_t: TypeAlias = rect_t | rounded_rectangle_clip_t
+
+
+@dataclass(frozen=True, slots=True)
 class text_run_t:
     text: str
     origin: point_t
@@ -162,11 +173,11 @@ class text_run_t:
 
 @dataclass(frozen=True, slots=True)
 class clip_group_t:
-    clip: rect_t
+    clip: clip_shape_t
     primitives: tuple[primitive_t, ...]
 
     def __post_init__(self) -> None:
-        validate_primitive_bounds(self.primitives, self.clip)
+        validate_primitive_bounds(self.primitives, _clip_bounds(self.clip))
 
 
 primitive_t: TypeAlias = (
@@ -186,6 +197,17 @@ primitive_t: TypeAlias = (
 def _require_paint(stroke: stroke_t | None, fill: fill_t | None) -> None:
     if stroke is None and fill is None:
         raise ValueError("a shape needs a stroke or fill")
+
+
+def _require_corner_radius(bounds: rect_t, radius: float) -> None:
+    if not isfinite(radius) or radius <= 0.0:
+        raise ValueError("corner radius must be finite and positive")
+    if radius > min(bounds.width, bounds.height) / 2.0:
+        raise ValueError("corner radius does not fit the rectangle")
+
+
+def _clip_bounds(clip: clip_shape_t) -> rect_t:
+    return clip if isinstance(clip, rect_t) else clip.bounds
 
 
 def primitive_bounds(primitive: primitive_t) -> rect_t:
@@ -220,7 +242,7 @@ def primitive_bounds(primitive: primitive_t) -> rect_t:
     if isinstance(primitive, (linear_gradient_t, text_run_t)):
         return primitive.bounds
     if isinstance(primitive, clip_group_t):
-        return primitive.clip
+        return _clip_bounds(primitive.clip)
     raise TypeError(f"unsupported primitive: {type(primitive)!r}")
 
 

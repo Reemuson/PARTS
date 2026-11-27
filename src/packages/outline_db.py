@@ -579,6 +579,57 @@ def _seed_current_renderables() -> None:
             aliases=aliases,
         )
 
+    for outline_id, length, width, aliases in (
+        ("01005", 0.4, 0.2, ["0402M"]),
+        ("0201", 0.6, 0.3, ["0603M"]),
+        ("0402", 1.0, 0.5, ["1005M"]),
+        ("0603", 1.6, 0.8, ["1608M"]),
+        ("0805", 2.0, 1.25, ["2012M"]),
+        ("1206", 3.2, 1.6, ["3216M"]),
+        ("1210", 3.2, 2.5, ["3225M"]),
+        ("1812", 4.5, 3.2, ["4532M"]),
+        ("2010", 5.0, 2.5, ["5025M"]),
+        ("2512", 6.3, 3.2, ["6332M"]),
+    ):
+        _register_outline(
+            outline_id,
+            domain="IEC",
+            group="Two-Terminal Chip",
+            family_id="smd_2pad",
+            params={"body_length_mm": length, "body_width_mm": width},
+            aliases=aliases,
+        )
+
+    for outline_id, length, diameter, aliases in (
+        ("MELF-0102", 2.2, 1.1, ["RC2211M", "MMU-0102"]),
+        ("MELF-0204", 3.6, 1.4, ["RC3715M", "MMA-0204"]),
+        ("MELF-0207", 5.8, 2.2, ["RC6123M", "MMB-0207"]),
+    ):
+        _register_outline(
+            outline_id,
+            domain="IEC",
+            group="MELF Resistor",
+            family_id="melf",
+            params={
+                "body_length_mm": length,
+                "body_diameter_mm": diameter,
+                "material": "ceramic",
+            },
+            aliases=aliases,
+        )
+
+    _register_outline(
+        "RES-AXIAL",
+        domain="GEN",
+        group="Axial Resistor",
+        family_id="axial_round_body",
+        params={
+            "body_length_mm": 6.3,
+            "body_diameter_mm": 2.5,
+            "material": "ceramic",
+        },
+    )
+
     _register_outline(
         "SOT-23",
         domain="TO",

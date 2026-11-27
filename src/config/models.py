@@ -11,21 +11,28 @@ from decimal import Decimal, InvalidOperation
 from types import MappingProxyType
 from typing import Any, Mapping
 
+from src.families.models import quantity_t
+from src.families.capacitor.models import capacitor_spec_t
+from src.families.diode.models import diode_spec_t
+from src.families.resistor.models import resistor_spec_t
+from src.families.transistor.models import transistor_spec_t
+
 from src.config.schema_validation import validate_schema_v1
 from src.core.errors import config_error_t
-from src.packages.schema_v1 import resolved_package_v1_t, resolve_schema_package
+from src.packages.schema_v1 import (
+    axial_package_parameters_t,
+    resolved_package_v1_t,
+    resolve_schema_package,
+)
+from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
+from src.packages.models import resolved_package_instance_t
+from src.packages.resolution import decode_package_reference, resolve_package_reference
 from src.config.semantics import (
     decode_pinout,
     resolve_symbol,
     terminal_assignment_t,
 )
 from src.symbols.models import approved_no_symbol_t, symbol_result_t
-
-
-@dataclass(frozen=True)
-class quantity_t:
-    magnitude: Decimal
-    unit: str
 
 
 @dataclass(frozen=True)
@@ -40,29 +47,6 @@ class package_data_t:
 
 
 @dataclass(frozen=True)
-class resistor_spec_t:
-    resistance: quantity_t
-    tolerance: quantity_t | None = None
-    power_rating: quantity_t | None = None
-    temperature_coefficient: quantity_t | None = None
-
-
-@dataclass(frozen=True)
-class diode_spec_t:
-    values: Mapping[str, quantity_t | str] = MappingProxyType({})
-
-
-@dataclass(frozen=True)
-class transistor_spec_t:
-    values: Mapping[str, quantity_t | str] = MappingProxyType({})
-
-
-@dataclass(frozen=True)
-class capacitor_spec_t:
-    values: Mapping[str, quantity_t | str] = MappingProxyType({})
-
-
-@dataclass(frozen=True)
 class integrated_circuit_spec_t:
     values: Mapping[str, quantity_t | str | int] = MappingProxyType({})
 
@@ -73,6 +57,7 @@ class label_base_t:
     subtype: str
     part_number: str | None = None
     package: resolved_package_v1_t | None = None
+    package_instance: resolved_package_instance_t | None = None
     pinout: tuple[terminal_assignment_t, ...] = ()
     metadata: Mapping[str, Any] = MappingProxyType({})
     symbol: symbol_result_t = approved_no_symbol_t("not resolved")
@@ -80,7 +65,7 @@ class label_base_t:
 
 @dataclass(frozen=True)
 class resistor_label_t(label_base_t):
-    spec: resistor_spec_t = None  # type: ignore[assignment]
+    spec: resistor_spec_t = None
 
 
 @dataclass(frozen=True)
@@ -164,11 +149,13 @@ _UNITS = {
     "%": ("percent", "%"),
     "°C": ("temperature", "°C"),
     "C": ("temperature", "°C"),
+    "ppm/°C": ("temperature_coefficient", "ppm/°C"),
+    "ppm/K": ("temperature_coefficient", "ppm/K"),
 }
 _FIELD_CATEGORY = {
     "resistance": "resistance",
     "power_rating": "power",
-    "temperature_coefficient": "temperature",
+    "temperature_coefficient": "temperature_coefficient",
     "reverse_recovery_time": "time",
     "wavelength": "length",
     "viewing_angle": "angle",
@@ -304,14 +291,19 @@ def _validate_semantics(data: Mapping[str, Any]) -> None:
 def _decode_label(raw: Mapping[str, Any], index: int) -> label_t:
     kind = raw["kind"]
     package = _decode_package(raw.get("package"), index)
+    pinout = decode_pinout(raw.get("pinout"), package, path=f"labels[{index}].pinout")
+    if not pinout and _uses_default_axial_diode_pinout(raw, package):
+        pinout = (
+            terminal_assignment_t(package.terminals[0], "A"),
+            terminal_assignment_t(package.terminals[1], "K"),
+        )
     common = dict(
         kind=kind,
         subtype=raw["subtype"],
         part_number=raw.get("part_number"),
         package=package,
-        pinout=decode_pinout(
-            raw.get("pinout"), package, path=f"labels[{index}].pinout"
-        ),
+        package_instance=_decode_v02_package(raw.get("package"), kind),
+        pinout=pinout,
         metadata=MappingProxyType(dict(raw.get("metadata", {}))),
         symbol=resolve_symbol(raw, path=f"labels[{index}]"),
     )
@@ -328,22 +320,40 @@ def _decode_label(raw: Mapping[str, Any], index: int) -> label_t:
                 _optional_quantity(spec, "tolerance", index, "resistance"),
                 _optional_quantity(spec, "power_rating", index),
                 _optional_quantity(spec, "temperature_coefficient", index),
+                (
+                    _parse_temperature_range(
+                        spec["temperature_range"],
+                        f"labels[{index}].spec.temperature_range",
+                    )
+                    if "temperature_range" in spec
+                    else None
+                ),
             ),
         )
     values = _decode_spec(spec, index, kind)
-    cls = {
-        "diode": diode_label_t,
-        "transistor": transistor_label_t,
-        "capacitor": capacitor_label_t,
-        "integrated_circuit": integrated_circuit_label_t,
-    }[kind]
-    spec_cls = {
-        "diode": diode_spec_t,
-        "transistor": transistor_spec_t,
-        "capacitor": capacitor_spec_t,
-        "integrated_circuit": integrated_circuit_spec_t,
-    }[kind]
-    return cls(**common, spec=spec_cls(MappingProxyType(values)))
+    resolved_values = MappingProxyType(values)
+    if kind == "diode":
+        return diode_label_t(**common, spec=diode_spec_t(resolved_values))
+    if kind == "transistor":
+        return transistor_label_t(**common, spec=transistor_spec_t(resolved_values))
+    if kind == "capacitor":
+        return capacitor_label_t(**common, spec=capacitor_spec_t(resolved_values))
+    if kind == "integrated_circuit":
+        return integrated_circuit_label_t(
+            **common, spec=integrated_circuit_spec_t(resolved_values)
+        )
+    raise TypeError(f"unsupported decoded component kind: {kind}")
+
+
+def _uses_default_axial_diode_pinout(
+    raw: Mapping[str, Any], package: resolved_package_v1_t | None
+) -> bool:
+    return (
+        raw.get("kind") == "diode"
+        and package is not None
+        and isinstance(package.parameters, axial_package_parameters_t)
+        and len(package.terminals) == 2
+    )
 
 
 def _optional_quantity(
@@ -374,6 +384,7 @@ def _decode_spec(spec: Mapping[str, Any], index: int, kind: str) -> dict[str, An
             "family",
             "dc_current_gain_min",
             "dc_current_gain_max",
+            "breakdown_voltage",
         }:
             reference = None
             if field == "tolerance":
@@ -381,6 +392,8 @@ def _decode_spec(spec: Mapping[str, Any], index: int, kind: str) -> dict[str, An
             result[field] = parse_quantity(value, path, reference_category=reference)
         elif field == "temperature_range":
             result[field] = _parse_temperature_range(value, path)
+        elif field == "breakdown_voltage":
+            result[field] = _parse_quantity_range(value, path, "voltage")
         else:
             result[field] = value
     return result
@@ -406,9 +419,35 @@ def _parse_temperature_range(value: str, path: str) -> tuple[quantity_t, quantit
     )
 
 
+def _parse_quantity_range(
+    value: str, path: str, reference_category: str
+) -> tuple[quantity_t, quantity_t]:
+    parts = value.split("..")
+    if len(parts) != 2:
+        raise _quantity_error(path, "ranges must use '<min>..<max>'")
+    return (
+        parse_quantity(parts[0], path, reference_category=reference_category),
+        parse_quantity(parts[1], path, reference_category=reference_category),
+    )
+
+
 def _decode_package(
     value: Mapping[str, Any] | None, index: int
 ) -> resolved_package_v1_t | None:
     if value is None:
         return None
     return resolve_schema_package(value, path=f"labels[{index}].package").package
+
+
+def _decode_v02_package(
+    value: Mapping[str, Any] | None, kind: str
+) -> resolved_package_instance_t | None:
+    """Materialise packages only for component kinds on the isolated v0.2 route."""
+    if value is None or kind not in {"resistor", "diode", "transistor"}:
+        return None
+    try:
+        reference = decode_package_reference(value, SHIPPED_PACKAGE_CATALOGUE)
+    except KeyError:
+        # Schema-v1 has already classified known catalogue headings as text-only.
+        return None
+    return resolve_package_reference(reference, SHIPPED_PACKAGE_CATALOGUE)

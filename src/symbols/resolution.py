@@ -23,7 +23,7 @@ from src.symbols.models import (
 )
 
 
-def _request(
+def resolve_symbol_request(
     symbol: str,
     parameters: symbol_parameters_t,
     catalogue: symbol_catalogue_t = SYMBOL_CATALOGUE,
@@ -51,7 +51,7 @@ def resolve_resistor_symbol(subtype: str) -> symbol_result_t:
     symbol = symbols.get(subtype)
     if symbol is None:
         raise ValueError(f"unsupported resistor symbol semantics: {subtype!r}")
-    return _request(symbol, fixed_symbol_parameters_t())
+    return resolve_symbol_request(symbol, fixed_symbol_parameters_t())
 
 
 def resolve_diode_symbol(
@@ -61,7 +61,7 @@ def resolve_diode_symbol(
         if directionality is None:
             raise ValueError("TVS directionality must be explicit")
         name = f"diode.tvs.{directionality.value}"
-        return _request(name, diode_symbol_parameters_t(directionality))
+        return resolve_symbol_request(name, diode_symbol_parameters_t(directionality))
     names = {
         "standard": "diode.standard",
         "rectifier": "diode.standard",
@@ -77,7 +77,7 @@ def resolve_diode_symbol(
     symbol = names.get(subtype)
     if symbol is None:
         raise ValueError(f"unsupported diode symbol semantics: {subtype!r}")
-    return _request(symbol, diode_symbol_parameters_t())
+    return resolve_symbol_request(symbol, diode_symbol_parameters_t())
 
 
 def resolve_transistor_symbol(
@@ -96,7 +96,7 @@ def resolve_transistor_symbol(
             raise ValueError("insulated gate count is invalid for BJT transistors")
         if polarity is None:
             raise ValueError(f"{subtype} polarity must be explicit")
-        return _request(
+        return resolve_symbol_request(
             f"transistor.{subtype}",
             bjt_symbol_parameters_t(
                 polarity,
@@ -111,7 +111,7 @@ def resolve_transistor_symbol(
     if subtype == "mosfet":
         if channel is None or mode is None:
             raise ValueError("MOSFET channel and mode must be explicit")
-        return _request(
+        return resolve_symbol_request(
             "transistor.mosfet", mosfet_symbol_parameters_t(channel, mode, gate_count)
         )
     if subtype == "jfet":
@@ -119,17 +119,21 @@ def resolve_transistor_symbol(
             raise ValueError("insulated gate count is invalid for JFET transistors")
         if channel is None:
             raise ValueError("JFET channel must be explicit")
-        return _request("transistor.jfet", jfet_symbol_parameters_t(channel))
+        return resolve_symbol_request(
+            "transistor.jfet", jfet_symbol_parameters_t(channel)
+        )
     if subtype == "igbt":
         if channel is None:
             raise ValueError("IGBT channel must be explicit")
-        return _request(
+        return resolve_symbol_request(
             "transistor.igbt", igbt_symbol_parameters_t(channel, gate_count)
         )
     if subtype in {"scr", "triac"}:
         if gate_count != 1:
             raise ValueError("insulated gate count is invalid for thyristors")
-        return _request(f"transistor.{subtype}", fixed_symbol_parameters_t())
+        return resolve_symbol_request(
+            f"transistor.{subtype}", fixed_symbol_parameters_t()
+        )
     raise ValueError(f"unsupported transistor symbol semantics: {subtype!r}")
 
 
@@ -146,7 +150,7 @@ def resolve_capacitor_symbol(
         if polarisation is capacitor_polarisation_t.POLARISED
         else function.value
     )
-    return _request(
+    return resolve_symbol_request(
         f"capacitor.{name}", capacitor_symbol_parameters_t(function, polarisation)
     )
 

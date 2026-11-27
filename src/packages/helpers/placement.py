@@ -50,17 +50,26 @@ def filled_rect(bounds: rect_t, colour: colour_t) -> rectangle_t:
     return rectangle_t(bounds, fill=fill_t(colour))
 
 
-def centred_prepared_text(text: prepared_text_t, centre: point_t) -> text_run_t:
-    """Place already-measured text around a supplied centre without measuring it."""
+def centred_prepared_text(
+    text: prepared_text_t,
+    centre: point_t,
+) -> text_run_t:
+    """Centre prepared text while retaining its measured font baseline."""
     bounds = rect_t(
         centre.x - text.width / 2.0,
         centre.y - text.height / 2.0,
         text.width,
         text.height,
     )
+
+    baseline_y = bounds.bottom + text.baseline_from_bottom
+
     return text_run_t(
         text.text,
-        point_t(bounds.left, bounds.bottom),
+        point_t(
+            bounds.left,
+            baseline_y,
+        ),
         bounds,
         text.style,
     )

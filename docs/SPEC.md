@@ -245,7 +245,9 @@ The resistor label uses its specialised structure.
 
 ### 6.2 Resistor presentation and illustration
 
-The resistor title uses the established compact resistance format.
+The resistor title and visible resistance use engineering notation with a space
+before the prefixed ohm unit, for example `4.7 kΩ`. The visible resistance does not
+use an `R =` prefix.
 
 Four-band and five-band encodings are separate typed results.
 
@@ -260,6 +262,11 @@ The combined resistor label shows both banded bodies when both representations a
 The combined layout can also show the established three-digit, four-digit, and EIA-96 SMD codes.
 
 Resistor code calculation, band calculation, body composition, and label layout must remain separate functions.
+
+Axial body, lead, and band placement are reusable package construction. The
+resistor family supplies resolved band colours and arranges the combined four-band
+and five-band label; package code must not interpret resistance digits,
+multipliers, or tolerances.
 
 Future SMD resistor support must use a package definition and the shared two-terminal SMD composer.
 
@@ -503,7 +510,7 @@ The render plan contains:
 - clipping rectangles
 - package primitive plans
 - symbol primitive plans
-- specialised resistor illustration primitives
+- package and symbol primitive plans, including specialised family arrangements
 - deterministic warnings
 
 The render plan must not contain:
@@ -575,6 +582,14 @@ src/
     primitives.py
     replay.py
     styles.py
+  families/
+    api.py
+    registry.py
+    resistor/
+    diode/
+    transistor/
+    capacitor/
+    thyristor/
   packages/
     catalogue.py
     models.py
@@ -585,10 +600,6 @@ src/
     catalogue.py
     models.py
     composers/
-  resistors/
-    bands.py
-    codes.py
-    illustration.py
 ```
 
 The implementation can adapt exact filenames when repository evidence supports a smaller structure.
@@ -598,6 +609,14 @@ New modules must follow the dependency direction in this specification.
 The legacy `src/components` and `src/render_slices` directories are not part of the target structure.
 
 Package files should move into `packages/composers` as their algorithms migrate.
+
+Component-specific semantics, presentation, symbol selection, package compatibility,
+appearance and annotations, terminal roles, and specialised illustrations belong
+under `families`. Package composers remain reusable physical algorithms, and symbol
+composers remain reusable schematic geometry. Generic preflight obtains implemented
+family behaviour through one typed family registry rather than component-type
+dispatch. The authoritative resistor implementation lives in
+`families/resistor`; there is no parallel resistor namespace.
 
 The refactor must not move the whole project into `src/parts` during v0.2.
 

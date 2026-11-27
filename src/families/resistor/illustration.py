@@ -1,6 +1,6 @@
 """Combined semantic resistor illustration content, independent of layout."""
 
-from src.resistors.models import (
+from src.families.resistor.models import (
     five_band_encoding_t,
     four_band_encoding_t,
     resistor_encoding_set_t,

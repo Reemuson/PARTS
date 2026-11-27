@@ -4,12 +4,13 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from src.resistors.models import (
+from src.families.resistor.models import (
     five_band_encoding_t,
     four_band_encoding_t,
     resistor_colour_t,
     resistor_encoding_set_t,
     smd_code_t,
+    smd_code_scheme_t,
     unavailable_encoding_t,
 )
 
@@ -169,8 +170,16 @@ def calculate_resistor_encodings(
         resistance_ohms,
         _bands(resistance_ohms, tolerance, 2),
         _bands(resistance_ohms, tolerance, 3),
-        _smd_numeric(resistance_ohms, 2),
-        _smd_numeric(resistance_ohms, 3),
+        _smd_numeric(
+            resistance_ohms,
+            2,
+            smd_code_scheme_t.THREE_DIGIT,
+        ),
+        _smd_numeric(
+            resistance_ohms,
+            3,
+            smd_code_scheme_t.FOUR_DIGIT,
+        ),
         _eia96(resistance_ohms, tolerance),
     )
 
@@ -196,14 +205,18 @@ def _bands(resistance: Decimal, tolerance: Decimal, digits: int):
     )
 
 
-def _smd_numeric(resistance: Decimal, digits: int):
+def _smd_numeric(
+    resistance: Decimal,
+    digits: int,
+    scheme: smd_code_scheme_t,
+):
     representation = _exact_significand(resistance, digits, 0, 9)
     if representation is None:
         return unavailable_encoding_t(
             f"resistance has no exact {digits + 1}-digit SMD code"
         )
     significant, multiplier = representation
-    return smd_code_t(f"{significant:0{digits}d}{multiplier}")
+    return smd_code_t(f"{significant:0{digits}d}{multiplier}", scheme)
 
 
 def _eia96(resistance: Decimal, tolerance: Decimal):
@@ -212,7 +225,10 @@ def _eia96(resistance: Decimal, tolerance: Decimal):
     for multiplier, letter in E96_MULTIPLIERS:
         base = resistance / multiplier
         if base == base.to_integral_value() and int(base) in E96_VALUES:
-            return smd_code_t(f"{E96_VALUES.index(int(base)) + 1:02d}{letter}")
+            return smd_code_t(
+                f"{E96_VALUES.index(int(base)) + 1:02d}{letter}",
+                smd_code_scheme_t.EIA96,
+            )
     return unavailable_encoding_t("resistance is not an exact EIA-96 value")
 
 

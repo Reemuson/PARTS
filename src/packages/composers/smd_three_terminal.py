@@ -1,0 +1,80 @@
+"""Generic three-terminal SMD physical package composition."""
+
+from src.drawing.primitives import primitive_t
+from src.packages.annotations import (
+    body_lead_appearance_t,
+    package_annotation_t,
+    package_appearance_t,
+)
+from src.packages.helpers.annotations import append_terminal_captions, package_plan
+from src.packages.helpers.placement import filled_rect, fit_physical_rect
+from src.packages.models import (
+    resolved_package_instance_t,
+    three_terminal_smd_geometry_t,
+)
+from src.packages.visual_profiles import (
+    composer_visual_profile_t,
+    package_visual_profile_t,
+)
+from src.planning.geometry import point_t, rect_t
+from src.planning.models import package_primitive_plan_t
+
+
+def compose_three_terminal_smd(
+    instance: resolved_package_instance_t,
+    appearance: package_appearance_t,
+    annotation: package_annotation_t,
+    bounds: rect_t,
+    visual_profile: composer_visual_profile_t,
+) -> package_primitive_plan_t:
+    if (
+        not isinstance(instance.geometry, three_terminal_smd_geometry_t)
+        or not isinstance(appearance, body_lead_appearance_t)
+        or not isinstance(visual_profile, package_visual_profile_t)
+    ):
+        raise TypeError(
+            "three-terminal SMD composer received incompatible physical inputs"
+        )
+    g = instance.geometry
+    fitted, scale = fit_physical_rect(
+        bounds,
+        float(g.body_width_mm),
+        float(g.body_height_mm + g.bottom_pad_height_mm + g.top_pad_height_mm),
+        visual_profile,
+    )
+    bw, bh = float(g.body_width_mm) * scale, float(g.body_height_mm) * scale
+    body = rect_t(
+        fitted.left + (fitted.width - bw) / 2,
+        fitted.bottom + (fitted.height - bh) / 2,
+        bw,
+        bh,
+    )
+    pw, ph, pitch = (
+        float(g.bottom_pad_width_mm) * scale,
+        float(g.bottom_pad_height_mm) * scale,
+        float(g.bottom_pad_pitch_mm) * scale,
+    )
+    topw, toph, cx = (
+        float(g.top_pad_width_mm) * scale,
+        float(g.top_pad_height_mm) * scale,
+        body.left + body.width / 2,
+    )
+    pads = (
+        rect_t(cx - pitch / 2 - pw / 2, fitted.bottom, pw, ph),
+        rect_t(cx + pitch / 2 - pw / 2, fitted.bottom, pw, ph),
+        rect_t(cx - topw / 2, fitted.top - toph, topw, toph),
+    )
+    primitives: list[primitive_t] = [
+        *(filled_rect(item, appearance.lead_colour) for item in pads),
+        filled_rect(body, appearance.body_colour),
+    ]
+    append_terminal_captions(
+        primitives,
+        instance,
+        annotation,
+        tuple(
+            point_t(item.left + item.width / 2, item.bottom + item.height / 2)
+            for item in pads
+        ),
+    )
+    return package_plan(primitives, bounds)

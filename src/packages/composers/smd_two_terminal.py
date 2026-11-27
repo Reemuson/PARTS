@@ -6,9 +6,7 @@ from src.drawing.primitives import primitive_t, validate_primitive_bounds
 from src.packages.annotations import (
     package_annotation_t,
     package_appearance_t,
-    smd_ceramic_capacitor_appearance_t,
-    smd_diode_appearance_t,
-    smd_resistor_appearance_t,
+    body_termination_appearance_t,
 )
 from src.packages.helpers.placement import (
     centred_prepared_text,
@@ -24,13 +22,6 @@ from src.planning.geometry import point_t, rect_t
 from src.planning.models import package_primitive_plan_t
 
 
-SMD_APPEARANCES = (
-    smd_resistor_appearance_t,
-    smd_ceramic_capacitor_appearance_t,
-    smd_diode_appearance_t,
-)
-
-
 def compose_two_terminal_smd(
     instance: resolved_package_instance_t,
     appearance: package_appearance_t,
@@ -40,7 +31,7 @@ def compose_two_terminal_smd(
 ) -> package_primitive_plan_t:
     if not isinstance(instance.geometry, two_terminal_smd_geometry_t):
         raise TypeError("chip composer requires two-terminal SMD geometry")
-    if not isinstance(appearance, SMD_APPEARANCES):
+    if not isinstance(appearance, body_termination_appearance_t):
         raise TypeError("chip composer requires a typed SMD appearance")
     if not isinstance(visual_profile, package_visual_profile_t):
         raise TypeError("chip composer requires a package visual profile")

@@ -16,9 +16,7 @@ from src.packages.annotations import (
     polarity_band_t,
     prepared_text_t,
     round_can_appearance_t,
-    smd_ceramic_capacitor_appearance_t,
-    smd_diode_appearance_t,
-    smd_resistor_appearance_t,
+    body_termination_appearance_t,
     surface_finish_t,
     terminal_caption_t,
 )
@@ -99,9 +97,9 @@ def test_blue_selector_is_colour_not_material():
 @pytest.mark.parametrize(
     "appearance",
     (
-        smd_resistor_appearance_t(BLACK, SILVER),
-        smd_ceramic_capacitor_appearance_t(TAN, SILVER),
-        smd_diode_appearance_t(BLACK, SILVER),
+        body_termination_appearance_t(BLACK, SILVER),
+        body_termination_appearance_t(TAN, SILVER),
+        body_termination_appearance_t(BLACK, SILVER),
     ),
 )
 def test_smd_appearances_share_geometry_without_changing_identity_or_topology(
@@ -118,7 +116,7 @@ def test_smd_appearances_share_geometry_without_changing_identity_or_topology(
 
 def test_smd_marking_and_band_are_only_emitted_when_prepared():
     instance = resolved("DO-214-AA")
-    appearance = smd_diode_appearance_t(BLACK, SILVER)
+    appearance = body_termination_appearance_t(BLACK, SILVER)
     empty = compose_two_terminal_smd(
         instance, appearance, package_annotation_t(), BOUNDS, PROFILE
     )

@@ -44,6 +44,9 @@ NO_REFINEMENTS = package_refinement_policy_t()
 AXIAL_REFINEMENTS = package_refinement_policy_t(
     allow_geometry=True, allow_material=True, allow_finish=True
 )
+MELF_REFINEMENTS = package_refinement_policy_t(
+    allow_material=True, allow_finish=True
+)
 PARAMETRIC_REFINEMENTS = package_refinement_policy_t(allow_geometry=True)
 
 
@@ -124,6 +127,8 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
             "axial-cylindrical",
             policy=AXIAL_REFINEMENTS,
             material=package_material_t.GLASS,
+            body_colour=package_body_colour_t.NATURAL,
+            finish=package_finish_t.GLOSS,
         ),
         _definition(
             "DO-204-AL",
@@ -158,7 +163,10 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
             axial_cylindrical_geometry_t(D("5"), D("2.4")),
             2,
             "melf",
+            policy=MELF_REFINEMENTS,
             material=package_material_t.GLASS,
+            body_colour=package_body_colour_t.NATURAL,
+            finish=package_finish_t.GLOSS,
         ),
         *(
             _definition(
@@ -173,6 +181,70 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
                 ("DO-214-AB", ("6.86", "5.9", "1.2", "2.97")),
                 ("DO-214-AC", ("4.3", "2.6", "1.2", "1.45")),
             )
+        ),
+        # Shared flat-chip geometry. Component families own the body colour and
+        # marking policy, so these definitions serve resistors and MLCCs alike.
+        # Overall dimensions and termination lengths follow the nominal values
+        # in Vishay flat-chip resistor data; body length excludes both caps.
+        *(
+            _definition(
+                package_id,
+                package_geometry_kind_t.TWO_TERMINAL_SMD,
+                two_terminal_smd_geometry_t(*map(D, values)),
+                2,
+                "two-terminal-smd",
+                material=package_material_t.CERAMIC,
+                provenance=(
+                    "Vishay flat-chip resistor dimensions, documents 20059, "
+                    "20052, and standard nominal case designations"
+                ),
+            )
+            for package_id, values in (
+                ("01005", ("0.20", "0.20", "0.10", "0.20")),
+                ("0201", ("0.30", "0.30", "0.15", "0.30")),
+                ("0402", ("0.50", "0.50", "0.25", "0.50")),
+                ("0603", ("1.00", "0.80", "0.30", "0.80")),
+                ("0805", ("1.40", "1.25", "0.30", "1.25")),
+                ("1206", ("2.30", "1.60", "0.45", "1.60")),
+                ("1210", ("2.30", "2.50", "0.45", "2.50")),
+                ("1812", ("3.50", "3.20", "0.50", "3.20")),
+                ("2010", ("3.80", "2.50", "0.60", "2.50")),
+                ("2512", ("5.10", "3.20", "0.60", "3.20")),
+            )
+        ),
+        # IEC/DIN MELF resistor sizes. These remain separate from DO-213-AB,
+        # whose default glass appearance is retained for diode use.
+        *(
+            _definition(
+                package_id,
+                axial,
+                axial_cylindrical_geometry_t(D(length), D(diameter)),
+                2,
+                "melf",
+                policy=MELF_REFINEMENTS,
+                material=package_material_t.CERAMIC,
+                body_colour=package_body_colour_t.TAN,
+                provenance=(
+                    "Vishay MMU/MMA/MMB MELF dimensions, document 28718"
+                ),
+            )
+            for package_id, length, diameter in (
+                ("MELF-0102", "2.2", "1.1"),
+                ("MELF-0204", "3.6", "1.4"),
+                ("MELF-0207", "5.8", "2.2"),
+            )
+        ),
+        _definition(
+            "RES-AXIAL",
+            axial,
+            axial_cylindrical_geometry_t(D("6.3"), D("2.5")),
+            2,
+            "axial-cylindrical",
+            policy=AXIAL_REFINEMENTS,
+            kind=package_definition_kind_t.PARAMETRIC,
+            material=package_material_t.CERAMIC,
+            body_colour=package_body_colour_t.TAN,
+            provenance="generic 0.25 W axial resistor default; geometry is refinable",
         ),
         _definition(
             "SOT-23",
@@ -335,6 +407,22 @@ SHIPPED_ALIASES = (
     package_alias_t("DO-41", package_id_t("DO-204-AL")),
     package_alias_t("SOT-89", package_id_t("TO-243-AA")),
     package_alias_t("SC-62", package_id_t("TO-243-AA")),
+    package_alias_t("0402M", package_id_t("01005")),
+    package_alias_t("0603M", package_id_t("0201")),
+    package_alias_t("1005M", package_id_t("0402")),
+    package_alias_t("1608M", package_id_t("0603")),
+    package_alias_t("2012M", package_id_t("0805")),
+    package_alias_t("3216M", package_id_t("1206")),
+    package_alias_t("3225M", package_id_t("1210")),
+    package_alias_t("4532M", package_id_t("1812")),
+    package_alias_t("5025M", package_id_t("2010")),
+    package_alias_t("6332M", package_id_t("2512")),
+    package_alias_t("RC2211M", package_id_t("MELF-0102")),
+    package_alias_t("RC3715M", package_id_t("MELF-0204")),
+    package_alias_t("RC6123M", package_id_t("MELF-0207")),
+    package_alias_t("MMU-0102", package_id_t("MELF-0102")),
+    package_alias_t("MMA-0204", package_id_t("MELF-0204")),
+    package_alias_t("MMB-0207", package_id_t("MELF-0207")),
 )
 
 
