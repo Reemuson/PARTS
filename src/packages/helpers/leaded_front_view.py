@@ -8,7 +8,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from src.drawing.primitives import circle_t, primitive_t, rounded_rectangle_t
+from enum import Enum
+
+from src.drawing.primitives import (
+    circle_t,
+    ellipse_t,
+    primitive_t,
+    rounded_rectangle_t,
+)
 from src.drawing.styles import colour_t, fill_t, stroke_t
 from src.packages.annotations import body_lead_appearance_t, package_annotation_t
 from src.packages.helpers.annotations import (
@@ -16,7 +23,12 @@ from src.packages.helpers.annotations import (
     caption_row_height,
     package_plan,
 )
-from src.packages.helpers.placement import filled_rect, fit_physical_rect
+from src.packages.helpers.placement import (
+    centred_prepared_text,
+    filled_rect,
+    fit_physical_rect,
+    scaled_to_fit,
+)
 from src.packages.models import resolved_package_instance_t
 from src.packages.visual_profiles import package_visual_profile_t
 from src.planning.geometry import point_t, rect_t
@@ -27,6 +39,27 @@ TAB_COLOUR = colour_t(0.72, 0.72, 0.72)
 _OUTLINE = stroke_t(colour_t(0.25, 0.25, 0.25), 0.3)
 _LEAD_WIDTH_PITCH_FRACTION = 0.3
 _MINIMUM_LEAD_WIDTH = 0.6
+
+
+class body_shape_t(Enum):
+    """Front-view outline of the body.
+
+    RECTANGLE: moulded transistor or box body. ROUNDED_TOP: TO-92 face.
+    CAN: cylinder seen from the side, slightly rounded. DISC: round ceramic
+    disc. BEAD: dipped bead with fully rounded ends.
+    """
+
+    RECTANGLE = "rectangle"
+    ROUNDED_TOP = "rounded_top"
+    CAN = "can"
+    DISC = "disc"
+    BEAD = "bead"
+
+
+_ROUND_SHAPES = frozenset({body_shape_t.DISC, body_shape_t.BEAD})
+_POLARITY_STRIPE_FRACTION = 0.22
+_MARKING_WIDTH_FRACTION = 0.8
+_MARKING_HEIGHT_FRACTION = 0.5
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,7 +78,7 @@ class front_view_t:
     lead_length_mm: float
     lead_pitch_mm: float
     hole_diameter_mm: float | None
-    rounded_top: bool = False
+    shape: body_shape_t = body_shape_t.RECTANGLE
 
 
 def compose_leaded_front_view(
@@ -85,12 +118,16 @@ def compose_leaded_front_view(
         max(_MINIMUM_LEAD_WIDTH, pitch * _LEAD_WIDTH_PITCH_FRACTION), pitch * 0.6
     )
     first = cx - pitch * (len(terminals) - 1) / 2.0
+    # Leads of round bodies run up behind the body so they meet its curve.
+    lead_top = (
+        body.bottom + body.height / 2.0 if view.shape in _ROUND_SHAPES else body.bottom
+    )
     leads = tuple(
         rect_t(
             first + index * pitch - lead_width / 2.0,
             fitted.bottom,
             lead_width,
-            lead_height,
+            lead_top - fitted.bottom,
         )
         for index in range(len(terminals))
     )
@@ -107,14 +144,18 @@ def compose_leaded_front_view(
         )
         primitives.append(filled_rect(tab, TAB_COLOUR))
         hole_centre_y = tab.bottom + tab.height / 2.0
-    radius = min(body.width * 0.25, body.height * 0.35) if view.rounded_top else 0.0
-    primitives.append(
-        rounded_rectangle_t(
-            body, radius, stroke=_OUTLINE, fill=fill_t(appearance.body_colour)
+    primitives.append(_body(view.shape, body, appearance))
+    if annotation.polarity_band is not None:
+        primitives.append(_polarity_stripe(instance, annotation, body, view.shape))
+    if annotation.body_marking is not None:
+        marking = scaled_to_fit(
+            annotation.body_marking,
+            body.width * _MARKING_WIDTH_FRACTION,
+            body.height * _MARKING_HEIGHT_FRACTION,
         )
-        if radius
-        else filled_rect(body, appearance.body_colour)
-    )
+        primitives.append(
+            centred_prepared_text(marking, point_t(cx, body.bottom + body.height / 2.0))
+        )
     if view.hole_diameter_mm:
         primitives.append(
             circle_t(
@@ -132,3 +173,39 @@ def compose_leaded_front_view(
         bounds,
     )
     return package_plan(primitives, bounds)
+
+
+def _body(
+    shape: body_shape_t, body: rect_t, appearance: body_lead_appearance_t
+) -> primitive_t:
+    fill = fill_t(appearance.body_colour)
+    if shape is body_shape_t.RECTANGLE:
+        return filled_rect(body, appearance.body_colour)
+    if shape is body_shape_t.DISC:
+        return ellipse_t(body, stroke=_OUTLINE, fill=fill)
+    radius = {
+        body_shape_t.ROUNDED_TOP: min(body.width * 0.25, body.height * 0.35),
+        body_shape_t.CAN: min(body.width, body.height) * 0.12,
+        body_shape_t.BEAD: min(body.width, body.height) * 0.48,
+    }[shape]
+    return rounded_rectangle_t(body, radius, stroke=_OUTLINE, fill=fill)
+
+
+def _polarity_stripe(
+    instance: resolved_package_instance_t,
+    annotation: package_annotation_t,
+    body: rect_t,
+    shape: body_shape_t,
+) -> primitive_t:
+    """A vertical stripe on the body side nearest the marked terminal."""
+    band = annotation.polarity_band
+    assert band is not None
+    if shape not in {body_shape_t.CAN, body_shape_t.RECTANGLE}:
+        raise ValueError("polarity stripe needs a can or box body")
+    ids = tuple(item.terminal_id for item in instance.topology.terminals)
+    if band.terminal_id not in ids:
+        raise ValueError("polarity band terminal is not in package topology")
+    width = body.width * _POLARITY_STRIPE_FRACTION
+    on_left = ids.index(band.terminal_id) < len(ids) / 2.0
+    left = body.left + width * 0.35 if on_left else body.right - width * 1.35
+    return filled_rect(rect_t(left, body.bottom, width, body.height), band.colour)

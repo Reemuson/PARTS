@@ -848,7 +848,7 @@
         "capacitance": "22 nF",
         "rated_voltage": "50 V",
         "tolerance": "±20%",
-        "dielectric": "Y5 V",
+        "dielectric": "Y5V",
         "temperature_range": "-30 °C..+85 °C"
       }
     },
@@ -864,7 +864,7 @@
         "capacitance": "47 nF",
         "rated_voltage": "50 V",
         "tolerance": "±20%",
-        "dielectric": "Y5 V",
+        "dielectric": "Y5V",
         "temperature_range": "-30 °C..+85 °C"
       }
     },
@@ -896,7 +896,7 @@
         "capacitance": "220 nF",
         "rated_voltage": "50 V",
         "tolerance": "±20%",
-        "dielectric": "Y5 V",
+        "dielectric": "Y5V",
         "temperature_range": "-30 °C..+85 °C"
       }
     },
@@ -912,7 +912,7 @@
         "capacitance": "470 nF",
         "rated_voltage": "50 V",
         "tolerance": "±20%",
-        "dielectric": "Y5 V",
+        "dielectric": "Y5V",
         "temperature_range": "-30 °C..+85 °C"
       }
     },
@@ -928,7 +928,7 @@
         "capacitance": "1µF",
         "rated_voltage": "50 V",
         "tolerance": "±20%",
-        "dielectric": "Y5 V",
+        "dielectric": "Y5V",
         "temperature_range": "-30 °C..+85 °C"
       }
     }

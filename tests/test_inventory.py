@@ -37,12 +37,12 @@ def test_baseline_summary_counts():
         1 for entry in OUTLINES.values() if entry.get("family_id") in FAMILY_DRAWERS
     )
     # Legacy characterisation snapshot, revised in WP-01d after the SMD chip
-    # resistor and MELF outlines were added (see docs/baseline-inventory.md).
-    assert len(OUTLINES) == 148
-    assert len(PACKAGE_ALIASES) == 65
+    # resistor, MELF, tantalum and capacitor outlines were added (WP-02).
+    assert len(OUTLINES) == 155
+    assert len(PACKAGE_ALIASES) == 69
     assert len(PACKAGE_VARIANTS) == 49
     assert len(FAMILY_DRAWERS) == 18
-    assert directly_renderable == 41
+    assert directly_renderable == 45
 
 
 def test_catalogue_ids_that_are_also_aliases():

@@ -6,6 +6,7 @@ from src.packages.annotations import (
     package_appearance_t,
 )
 from src.packages.helpers.leaded_front_view import (
+    body_shape_t,
     compose_leaded_front_view,
     front_view_t,
 )
@@ -47,6 +48,6 @@ def compose_to92(
             min(float(g.lead_length_mm), body_height),
             float(g.lead_pitch_mm),
             None,
-            rounded_top=True,
+            shape=body_shape_t.ROUNDED_TOP,
         ),
     )

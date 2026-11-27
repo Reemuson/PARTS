@@ -363,6 +363,51 @@ class to243_geometry_t:
         )
 
 
+@dataclass(frozen=True, slots=True)
+class radial_can_geometry_t:
+    """Upright cylindrical can with two leads from its base (radial electrolytic)."""
+
+    body_diameter_mm: Decimal
+    body_height_mm: Decimal
+    lead_pitch_mm: Decimal
+    lead_diameter_mm: Decimal
+
+    def __post_init__(self) -> None:
+        _positive_values(
+            (
+                ("body diameter", self.body_diameter_mm),
+                ("body height", self.body_height_mm),
+                ("lead pitch", self.lead_pitch_mm),
+                ("lead diameter", self.lead_diameter_mm),
+            )
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class box_geometry_t:
+    """Rectangular moulded box with two leads from its base (box film).
+
+    ``body_width_mm`` is the box thickness seen from the side.
+    """
+
+    body_length_mm: Decimal
+    body_height_mm: Decimal
+    body_width_mm: Decimal
+    lead_pitch_mm: Decimal
+    lead_diameter_mm: Decimal
+
+    def __post_init__(self) -> None:
+        _positive_values(
+            (
+                ("body length", self.body_length_mm),
+                ("body height", self.body_height_mm),
+                ("body width", self.body_width_mm),
+                ("lead pitch", self.lead_pitch_mm),
+                ("lead diameter", self.lead_diameter_mm),
+            )
+        )
+
+
 package_geometry_t: TypeAlias = (
     axial_cylindrical_geometry_t
     | two_terminal_smd_geometry_t
@@ -377,6 +422,8 @@ package_geometry_t: TypeAlias = (
     | large_tabbed_geometry_t
     | to204_geometry_t
     | to243_geometry_t
+    | radial_can_geometry_t
+    | box_geometry_t
 )
 
 
@@ -401,6 +448,8 @@ class package_geometry_kind_t(Enum):
     LARGE_TABBED = "large_tabbed"
     TO204 = "to204"
     TO243 = "to243"
+    RADIAL_CAN = "radial_can"
+    BOX = "box"
 
 
 class package_material_t(Enum):
@@ -524,5 +573,7 @@ def geometry_matches_kind(
         package_geometry_kind_t.LARGE_TABBED: large_tabbed_geometry_t,
         package_geometry_kind_t.TO204: to204_geometry_t,
         package_geometry_kind_t.TO243: to243_geometry_t,
+        package_geometry_kind_t.RADIAL_CAN: radial_can_geometry_t,
+        package_geometry_kind_t.BOX: box_geometry_t,
     }
     return isinstance(geometry, expected_types[kind])

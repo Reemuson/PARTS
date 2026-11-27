@@ -90,10 +90,11 @@ def _plan_label(
 
 def _text_primitives(content, bounds: rect_t, font: str, metrics: font_metrics_t):
     identity_rows = [(content.title, False, "title", BLACK)]
-    if content.printable_package_designation:
+    secondary = content.secondary_text or content.printable_package_designation
+    if secondary:
         identity_rows.append(
             (
-                content.printable_package_designation,
+                secondary,
                 False,
                 "secondary",
                 SECONDARY_TEXT,

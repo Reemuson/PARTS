@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import Enum
 
-from src.families.models import quantity_t
+from src.families.models import quantity_t, unmarked_marking_t
 
 
 class resistor_colour_t(Enum):
@@ -66,11 +66,6 @@ class printed_marking_t:
     """The code actually printed on one physical part."""
 
     code: smd_code_t
-
-
-@dataclass(frozen=True, slots=True)
-class unmarked_marking_t:
-    """The physical part carries no value marking."""
 
 
 resistor_marking_t = printed_marking_t | unmarked_marking_t

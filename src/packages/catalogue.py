@@ -24,7 +24,9 @@ from src.packages.models import (
     package_record_t,
     package_refinement_policy_t,
     printable_designation_t,
+    box_geometry_t,
     radial_bead_geometry_t,
+    radial_can_geometry_t,
     radial_disc_geometry_t,
     round_can_geometry_t,
     tabbed_inline_geometry_t,
@@ -302,6 +304,69 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
             body_colour=package_body_colour_t.TAN,
         ),
         _definition(
+            "CAP-RADIAL",
+            package_geometry_kind_t.RADIAL_CAN,
+            radial_can_geometry_t(D("5"), D("11"), D("2"), D("0.5")),
+            2,
+            "radial-can",
+            policy=PARAMETRIC_REFINEMENTS,
+            kind=package_definition_kind_t.PARAMETRIC,
+            material=package_material_t.METAL,
+            body_colour=package_body_colour_t.BLACK,
+            provenance=(
+                "parametric radial can; default 5 x 11 mm, 2 mm pitch "
+                "(Panasonic FC, Nichicon UPW case codes)"
+            ),
+        ),
+        _definition(
+            "CAP-BOX",
+            package_geometry_kind_t.BOX,
+            box_geometry_t(D("7.2"), D("6.5"), D("2.5"), D("5"), D("0.5")),
+            2,
+            "box",
+            policy=PARAMETRIC_REFINEMENTS,
+            kind=package_definition_kind_t.PARAMETRIC,
+            material=package_material_t.MOULDED,
+            body_colour=package_body_colour_t.BLUE,
+            provenance=(
+                "parametric box; default 7.2 x 2.5 x 6.5 mm at 5 mm pitch "
+                "(WIMA MKS2, EPCOS B32529 box sizes)"
+            ),
+        ),
+        _definition(
+            "CAP-AXIAL",
+            package_geometry_kind_t.AXIAL_CYLINDRICAL,
+            axial_cylindrical_geometry_t(D("11"), D("5")),
+            2,
+            "axial-cylindrical",
+            policy=PARAMETRIC_REFINEMENTS,
+            kind=package_definition_kind_t.PARAMETRIC,
+            material=package_material_t.METAL,
+            body_colour=package_body_colour_t.BLUE,
+            provenance="parametric axial can; default 5 x 11 mm",
+        ),
+        *(
+            _definition(
+                package_id,
+                package_geometry_kind_t.TWO_TERMINAL_SMD,
+                two_terminal_smd_geometry_t(*map(D, values)),
+                2,
+                "two-terminal-smd",
+                material=package_material_t.MOULDED,
+                body_colour=package_body_colour_t.TAN,
+                provenance=(
+                    "EIA-535-BAAC moulded tantalum case sizes (KEMET T491, "
+                    "AVX TAJ case A-D)"
+                ),
+            )
+            for package_id, values in (
+                ("EIA-3216-18", ("2.40", "1.60", "0.40", "1.20")),
+                ("EIA-3528-21", ("2.70", "2.80", "0.40", "2.20")),
+                ("EIA-6032-28", ("4.80", "3.20", "0.60", "2.20")),
+                ("EIA-7343-31", ("6.10", "4.30", "0.60", "2.40")),
+            )
+        ),
+        _definition(
             "TO-204-AA",
             package_geometry_kind_t.TO204,
             to204_geometry_t(
@@ -444,6 +509,10 @@ SHIPPED_ALIASES = (
     package_alias_t("MMU-0102", package_id_t("MELF-0102")),
     package_alias_t("MMA-0204", package_id_t("MELF-0204")),
     package_alias_t("MMB-0207", package_id_t("MELF-0207")),
+    package_alias_t("TANT-A", package_id_t("EIA-3216-18")),
+    package_alias_t("TANT-B", package_id_t("EIA-3528-21")),
+    package_alias_t("TANT-C", package_id_t("EIA-6032-28")),
+    package_alias_t("TANT-D", package_id_t("EIA-7343-31")),
 )
 
 

@@ -27,6 +27,9 @@ class disc_capacitor_parameters_t:
     body_diameter_mm: Decimal | None = None
     lead_diameter_mm: Decimal | None = None
     body_colour: str | None = None
+    body_length_mm: Decimal | None = None
+    body_width_mm: Decimal | None = None
+    body_height_mm: Decimal | None = None
 
 
 @dataclass(frozen=True)

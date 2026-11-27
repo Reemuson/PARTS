@@ -74,6 +74,9 @@ class label_content_t:
     package: resolved_package_v1_t | None
     package_annotation: presented_package_annotation_t | None
     capacitor_identity: capacitor_identity_t | None = None
+    # Optional identity-row text replacing the package designation, for a
+    # family whose established layout shows classification there instead.
+    secondary_text: str | None = None
 
     def __post_init__(self) -> None:
         if not self.title.strip():

@@ -81,10 +81,10 @@
         "power_rating": {"$ref": "#/$defs/quantity"},
         "temperature_coefficient": {"$ref": "#/$defs/quantity"},
         "temperature_range": {"$ref": "#/$defs/optional_non_empty_string"},
-        "marking": {"$ref": "#/$defs/resistor_marking"}
+        "marking": {"$ref": "#/$defs/printed_marking"}
       }
     },
-    "resistor_marking": {
+    "printed_marking": {
       "oneOf": [
         {
           "type": "object",
@@ -176,7 +176,8 @@
         "leakage_current": {"$ref": "#/$defs/quantity"},
         "minimum_capacitance": {"$ref": "#/$defs/quantity"},
         "maximum_capacitance": {"$ref": "#/$defs/quantity"},
-        "test_frequency": {"$ref": "#/$defs/quantity"}
+        "test_frequency": {"$ref": "#/$defs/quantity"},
+        "marking": {"$ref": "#/$defs/printed_marking"}
       }
     },
     "integrated_circuit_spec": {

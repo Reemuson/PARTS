@@ -441,6 +441,26 @@ visible, classification/badge content, or catalogue-only. They never iterate a
 generic mapping to construct a label. Seven required visible lines fail
 deterministically; no presenter truncates.
 
+#### 6.5.1 Capacitor labels on the typed route (WP-02a)
+
+- The identity row under the title shows classification and badges
+  (`Ceramic  C0G`). It replaces the package designation through
+  `label_content_t.secondary_text`. A fixed-size package designation (for
+  example `0805`) is appended. Parametric bodies (disc, bead, radial can, box,
+  axial) are drawn to their dimensions, so their generic designation is omitted.
+- The reference capacitance code (IEC 60062 / EIA-198) appears in its own row
+  below the package. From 10 pF it is the three-digit pF code (`104` = 100 nF);
+  below 10 pF it is the RKM form (`4p7`). The IEC tolerance letter is appended
+  when the stated tolerance maps exactly (B C D F / F G J K M). Values without
+  an exact code get none.
+- `spec.marking` records the actual printed marking, using the same shape as
+  for resistors. The text is drawn on the body exactly as given and is never
+  decoded. Absent or unmarked leaves the body blank. Earlier releases printed
+  the calculated code on disc bodies as though it were physical; that is no
+  longer done.
+- Polarised two-terminal capacitors default to terminal 1 = `+` and
+  terminal 2 = `-`.
+
 ## 7. Package architecture
 
 The package subsystem has four layers:

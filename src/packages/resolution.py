@@ -17,7 +17,9 @@ from src.packages.models import (
     package_material_t,
     package_reference_t,
     package_refinement_t,
+    box_geometry_t,
     radial_bead_geometry_t,
+    radial_can_geometry_t,
     radial_disc_geometry_t,
     resolved_package_instance_t,
 )
@@ -146,7 +148,48 @@ def _decode_geometry(
             raise ValueError("required parametric geometry is missing")
         bead_candidate = radial_bead_geometry_t(length, width, pitch, lead)
         return None if bead_candidate == default else bead_candidate
+    if definition.geometry_kind is package_geometry_kind_t.RADIAL_CAN:
+        default = definition.geometry
+        if default is not None and not isinstance(default, radial_can_geometry_t):
+            raise ValueError("definition geometry does not match its family")
+        fields = _dimensions(
+            raw,
+            default,
+            ("body_diameter_mm", "body_height_mm", "lead_pitch_mm", "lead_diameter_mm"),
+        )
+        can_candidate = radial_can_geometry_t(*fields)
+        return None if can_candidate == default else can_candidate
+    if definition.geometry_kind is package_geometry_kind_t.BOX:
+        default = definition.geometry
+        if default is not None and not isinstance(default, box_geometry_t):
+            raise ValueError("definition geometry does not match its family")
+        fields = _dimensions(
+            raw,
+            default,
+            (
+                "body_length_mm",
+                "body_height_mm",
+                "body_width_mm",
+                "lead_pitch_mm",
+                "lead_diameter_mm",
+            ),
+        )
+        box_candidate = box_geometry_t(*fields)
+        return None if box_candidate == default else box_candidate
     return None
+
+
+def _dimensions(
+    raw: Mapping[str, Any], default: object, names: tuple[str, ...]
+) -> tuple[Decimal, ...]:
+    """Read declared dimensions, falling back to the definition defaults."""
+    values = tuple(
+        _dimension(raw, name, None if default is None else getattr(default, name))
+        for name in names
+    )
+    if any(value is None for value in values):
+        raise ValueError("required parametric geometry is missing")
+    return tuple(value for value in values if value is not None)
 
 
 def _dimension(
@@ -227,6 +270,21 @@ def _geometry_field_names(kind: package_geometry_kind_t) -> set[str]:
     if kind is package_geometry_kind_t.RADIAL_BEAD:
         return {
             "body_length_mm",
+            "body_width_mm",
+            "lead_pitch_mm",
+            "lead_diameter_mm",
+        }
+    if kind is package_geometry_kind_t.RADIAL_CAN:
+        return {
+            "body_diameter_mm",
+            "body_height_mm",
+            "lead_pitch_mm",
+            "lead_diameter_mm",
+        }
+    if kind is package_geometry_kind_t.BOX:
+        return {
+            "body_length_mm",
+            "body_height_mm",
             "body_width_mm",
             "lead_pitch_mm",
             "lead_diameter_mm",

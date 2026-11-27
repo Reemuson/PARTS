@@ -600,6 +600,31 @@ def _seed_current_renderables() -> None:
             aliases=aliases,
         )
 
+    # Capacitor outlines drawn only by the typed route; the legacy route
+    # treats them as text-only records (no legacy drawer family).
+    for outline_id, family_id in (
+        ("CAP-RADIAL", "capacitor_radial_can"),
+        ("CAP-BOX", "capacitor_box"),
+        ("CAP-AXIAL", "capacitor_axial_can"),
+    ):
+        _register_outline(
+            outline_id, domain="CAP", group="Capacitor Body", family_id=family_id
+        )
+    for outline_id, length, width, aliases in (
+        ("EIA-3216-18", 3.2, 1.6, ["TANT-A"]),
+        ("EIA-3528-21", 3.5, 2.8, ["TANT-B"]),
+        ("EIA-6032-28", 6.0, 3.2, ["TANT-C"]),
+        ("EIA-7343-31", 7.3, 4.3, ["TANT-D"]),
+    ):
+        _register_outline(
+            outline_id,
+            domain="EIA",
+            group="Moulded Tantalum Chip",
+            family_id="smd_2pad",
+            params={"body_length_mm": length, "body_width_mm": width},
+            aliases=aliases,
+        )
+
     for outline_id, length, diameter, aliases in (
         ("MELF-0102", 2.2, 1.1, ["RC2211M", "MMU-0102"]),
         ("MELF-0204", 3.6, 1.4, ["RC3715M", "MMA-0204"]),

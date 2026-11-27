@@ -11,8 +11,14 @@ from decimal import Decimal, InvalidOperation
 from types import MappingProxyType
 from typing import Any, Mapping
 
-from src.families.models import quantity_t, spec_value_t
-from src.families.capacitor.models import capacitor_spec_t
+from src.families.models import (
+    printed_text_marking_t,
+    quantity_t,
+    spec_value_t,
+    unmarked_marking_t,
+)
+from src.families.capacitor.models import capacitor_marking_t, capacitor_spec_t
+from src.families.capacitor.semantics import POLARISED_SUBTYPES
 from src.families.diode.models import diode_spec_t
 from src.families.resistor.encodings import decode_smd_code
 from src.families.resistor.models import (
@@ -21,7 +27,6 @@ from src.families.resistor.models import (
     resistor_spec_t,
     smd_code_scheme_t,
     smd_code_t,
-    unmarked_marking_t,
 )
 from src.families.transistor.models import transistor_spec_t
 
@@ -306,6 +311,18 @@ def _decode_label(raw: Mapping[str, Any], index: int) -> label_t:
             terminal_assignment_t(package.terminals[0], "A"),
             terminal_assignment_t(package.terminals[1], "K"),
         )
+    if (
+        not pinout
+        and package is not None
+        and kind == "capacitor"
+        and raw.get("subtype") in POLARISED_SUBTYPES
+        and len(package.terminals) == 2
+    ):
+        # Polarised two-terminal capacitors: terminal 1 is positive.
+        pinout = (
+            terminal_assignment_t(package.terminals[0], "+"),
+            terminal_assignment_t(package.terminals[1], "-"),
+        )
     common = dict(
         kind=kind,
         subtype=raw["subtype"],
@@ -346,14 +363,21 @@ def _decode_label(raw: Mapping[str, Any], index: int) -> label_t:
                 ),
             ),
         )
-    values = _decode_spec(spec, index, kind)
+    values = _decode_spec(
+        {key: value for key, value in spec.items() if key != "marking"}, index, kind
+    )
     resolved_values = MappingProxyType(values)
     if kind == "diode":
         return diode_label_t(**common, spec=diode_spec_t(resolved_values))
     if kind == "transistor":
         return transistor_label_t(**common, spec=transistor_spec_t(resolved_values))
     if kind == "capacitor":
-        return capacitor_label_t(**common, spec=capacitor_spec_t(resolved_values))
+        return capacitor_label_t(
+            **common,
+            spec=capacitor_spec_t(
+                resolved_values, _decode_capacitor_marking(spec.get("marking"))
+            ),
+        )
     if kind == "integrated_circuit":
         return integrated_circuit_label_t(
             **common, spec=integrated_circuit_spec_t(resolved_values)
@@ -421,6 +445,21 @@ def _decode_resistor_marking(
             path, f"{raw['text']!r} decodes to {value} Ω, not {ohms} Ω"
         )
     return printed_marking_t(smd_code_t(raw["text"].strip().upper(), scheme))
+
+
+def _decode_capacitor_marking(
+    raw: Mapping[str, Any] | None,
+) -> capacitor_marking_t | None:
+    """Decode an explicit capacitor marking; ``None`` means unspecified.
+
+    Capacitor codes vary by technology and maker, so the text is kept exactly
+    as printed and never decoded.
+    """
+    if raw is None:
+        return None
+    if raw["kind"] == "unmarked":
+        return unmarked_marking_t()
+    return printed_text_marking_t(raw["text"].strip())
 
 
 def _optional_quantity(
@@ -510,7 +549,7 @@ def _decode_v02_package(
     value: Mapping[str, Any] | None, kind: str
 ) -> resolved_package_instance_t | None:
     """Materialise packages only for component kinds on the isolated v0.2 route."""
-    if value is None or kind not in {"resistor", "diode", "transistor"}:
+    if value is None or kind not in {"resistor", "diode", "transistor", "capacitor"}:
         return None
     try:
         reference = decode_package_reference(value, SHIPPED_PACKAGE_CATALOGUE)

@@ -11,7 +11,7 @@ SHIPPED_JOBS = sorted((ROOT / "config").rglob("*.json"))
 # Jobs that still contain a kind the v0.2 route does not yet render. WP-02
 # empties this set; a job listed here must keep failing explicitly.
 PENDING_JOBS: frozenset[str] = frozenset(
-    {"workshop/capacitors.json", "examples/mixed_components.json"}
+    {"examples/mixed_components.json"}
 )
 
 

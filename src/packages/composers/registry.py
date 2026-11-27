@@ -5,6 +5,12 @@ from src.packages.composers.api import (
     package_composer_registry_t,
 )
 from src.packages.composers.axial import compose_axial_cylindrical
+from src.packages.composers.capacitor_bodies import (
+    compose_box,
+    compose_capacitor_bead,
+    compose_capacitor_disc,
+    compose_radial_can,
+)
 from src.packages.composers.led_round import compose_led_round
 from src.packages.composers.melf import compose_melf
 from src.packages.composers.round_can import compose_round_can_underside
@@ -38,6 +44,16 @@ PHASE_3_COMPOSERS = package_composer_registry_t(
             package_composer_id_t("three-terminal-smd"), compose_three_terminal_smd
         ),
         composer_registration_t(package_composer_id_t("to220"), compose_to220),
+        composer_registration_t(
+            package_composer_id_t("capacitor-disc"), compose_capacitor_disc
+        ),
+        composer_registration_t(
+            package_composer_id_t("capacitor-bead"), compose_capacitor_bead
+        ),
+        composer_registration_t(
+            package_composer_id_t("radial-can"), compose_radial_can
+        ),
+        composer_registration_t(package_composer_id_t("box"), compose_box),
         composer_registration_t(package_composer_id_t("to92"), compose_to92),
         composer_registration_t(package_composer_id_t("to204"), compose_to204),
         composer_registration_t(package_composer_id_t("to218"), compose_to218),
