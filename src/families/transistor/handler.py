@@ -13,7 +13,7 @@ from src.packages.annotations import (
     round_can_appearance_t,
     terminal_caption_t,
 )
-from src.packages.composers.registry import PHASE_3_COMPOSERS
+from src.packages.composers.registry import PACKAGE_COMPOSERS
 from src.packages.visual_profiles import package_visual_profile_t
 from src.planning.geometry import rect_t
 from src.planning.models import illustration_plan_t
@@ -25,7 +25,7 @@ from src.symbols.models import approved_no_symbol_t, supported_symbol_request_t
 BLACK = colour_t(0, 0, 0)
 SILVER = colour_t(0.75, 0.75, 0.75)
 BODY_COLOURS = {"black": BLACK, "metallic": SILVER}
-CAPTION_SIZE = 4.5
+CAPTION_SIZE = 6.0
 
 
 class transistor_family_handler_t:
@@ -46,10 +46,16 @@ class transistor_family_handler_t:
     ):
         if not isinstance(label, transistor_label_t):
             raise TypeError("transistor handler requires a transistor label")
-        half = (bounds.height - 3.0) / 2.0
-        package_bounds = rect_t(bounds.left, bounds.bottom, bounds.width, half)
+        available_height = bounds.height - 3.0
+        package_height = available_height * 0.55
+        package_bounds = rect_t(
+            bounds.left, bounds.bottom, bounds.width, package_height
+        )
         symbol_bounds = rect_t(
-            bounds.left, bounds.bottom + half + 3.0, bounds.width, half
+            bounds.left,
+            bounds.bottom + package_height + 3.0,
+            bounds.width,
+            available_height - package_height,
         )
         plans: list[illustration_plan_t] = []
         if isinstance(label.symbol, supported_symbol_request_t):
@@ -63,13 +69,13 @@ class transistor_family_handler_t:
         instance = label.package_instance
         if instance is not None:
             plans.append(
-                PHASE_3_COMPOSERS.resolve(instance.composer_id)(
+                PACKAGE_COMPOSERS.resolve(instance.composer_id)(
                     instance,
                     _appearance(instance),
                     package_annotation_t(_captions(label, font_name, metrics)),
                     package_bounds,
                     package_visual_profile_t(
-                        "package-miniature", Decimal("3"), Decimal("1")
+                        "package-miniature", Decimal("4.5"), Decimal("1")
                     ),
                 )
             )

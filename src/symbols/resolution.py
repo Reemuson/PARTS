@@ -62,6 +62,8 @@ def resolve_diode_symbol(
             raise ValueError("TVS directionality must be explicit")
         name = f"diode.tvs.{directionality.value}"
         return resolve_symbol_request(name, diode_symbol_parameters_t(directionality))
+    if subtype == "dual_series":
+        return resolve_symbol_request("diode.dual_series", fixed_symbol_parameters_t())
     names = {
         "standard": "diode.standard",
         "rectifier": "diode.standard",

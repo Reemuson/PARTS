@@ -172,6 +172,6 @@ def compose_box(
             height * _LEAD_BODY_FRACTION,
             float(g.lead_pitch_mm),
             None,
-            shape=body_shape_t.CAN,
+            shape=body_shape_t.BOX,
         ),
     )

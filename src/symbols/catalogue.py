@@ -67,6 +67,7 @@ SYMBOL_CATALOGUE = symbol_catalogue_t(
                 fixed_symbol_parameters_t,
             ),
             ("diode.standard", "diode.standard", diode_symbol_parameters_t),
+            ("diode.dual_series", "diode.dual_series", fixed_symbol_parameters_t),
             ("diode.zener", "diode.zener", diode_symbol_parameters_t),
             ("diode.schottky", "diode.schottky", diode_symbol_parameters_t),
             ("diode.led", "diode.led", diode_symbol_parameters_t),

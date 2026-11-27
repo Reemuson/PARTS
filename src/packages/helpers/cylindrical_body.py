@@ -115,8 +115,10 @@ def resolve_cylindrical_polarity_band_colour(
     palette = _resolve_palette(body_colour, material)
     if palette == _EPOXY_PALETTE:
         return termination_colour
-    if palette in (_GLASS_PALETTE, _METALLIC_PALETTE, _BLUE_PALETTE):
+    if palette in (_GLASS_PALETTE, _METALLIC_PALETTE):
         return BLACK
+    if palette == _BLUE_PALETTE:
+        return requested_colour
     return requested_colour
 
 

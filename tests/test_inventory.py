@@ -38,7 +38,7 @@ def test_baseline_summary_counts():
     )
     # Legacy characterisation snapshot, revised in WP-01d after the SMD chip
     # resistor, MELF, tantalum and capacitor outlines were added (WP-02).
-    assert len(OUTLINES) == 155
+    assert len(OUTLINES) == 156
     assert len(PACKAGE_ALIASES) == 69
     assert len(PACKAGE_VARIANTS) == 49
     assert len(FAMILY_DRAWERS) == 18

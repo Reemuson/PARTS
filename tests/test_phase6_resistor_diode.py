@@ -11,7 +11,7 @@ from src.config.models import job_t
 from src.drawing.primitives import primitive_bounds, text_run_t
 from src.drawing.styles import colour_t, fill_t, text_style_t
 from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
-from src.packages.composers.registry import PHASE_3_COMPOSERS
+from src.packages.composers.registry import PACKAGE_COMPOSERS
 from src.planning.preflight_v02 import preflight_v02_job
 from src.planning.text_markup import (
     parse_text_markup,
@@ -65,6 +65,7 @@ def test_current_symbol_catalogue_is_exact_and_unique():
         "resistor.potentiometer",
         "resistor.trimmer_potentiometer",
         "diode.standard",
+        "diode.dual_series",
         "diode.zener",
         "diode.schottky",
         "diode.led",
@@ -87,14 +88,14 @@ def test_current_symbol_catalogue_is_exact_and_unique():
     }
     actual = {item.symbol_id.value for item in SYMBOL_CATALOGUE.definitions}
     assert actual == expected
-    assert len(actual) == len(SYMBOL_CATALOGUE.definitions) == 25
+    assert len(actual) == len(SYMBOL_CATALOGUE.definitions) == 26
 
 
 def test_shipped_diode_package_and_composer_coverage_is_exact():
     for package_id, composer_id in DIODE_PACKAGES.items():
         definition = SHIPPED_PACKAGE_CATALOGUE.definition(package_id)
         assert definition.composer_id.value == composer_id
-        assert PHASE_3_COMPOSERS.resolve(definition.composer_id)
+        assert PACKAGE_COMPOSERS.resolve(definition.composer_id)
 
 
 def test_resistor_prepared_content_is_immutable_and_uses_shared_colours():
@@ -234,7 +235,7 @@ def test_specification_lines_share_one_font_size():
     assert len(sizes) == 1
 
 
-def test_short_labels_stack_rows_from_the_top():
+def test_zero_ohm_identity_is_printed_once_and_stays_at_the_top():
     plan = preflight_v02_job(_typed_job("resistors_e12_config.json"))
     label = next(
         item
@@ -250,7 +251,5 @@ def test_short_labels_stack_rows_from_the_top():
         for run in label.primitives
         if isinstance(run, text_run_t) and run.text == "0 Ω"
     ]
-    title, value = sorted(runs, key=lambda run: -run.origin.y)
-    # Two rows occupy the top half of the cell, not its full height.
-    assert title.origin.y - value.origin.y < label.cell.height / 2.0
-    assert value.origin.y > label.cell.bottom + label.cell.height / 3.0
+    assert len(runs) == 1
+    assert runs[0].origin.y > label.cell.bottom + label.cell.height / 2.0

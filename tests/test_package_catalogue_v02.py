@@ -11,7 +11,7 @@ from src.packages.annotations import (
     package_annotation_t,
     surface_finish_t,
 )
-from src.packages.composers.registry import PHASE_3_COMPOSERS
+from src.packages.composers.registry import PACKAGE_COMPOSERS
 from src.packages.catalogue import (
     SHIPPED_ALIASES,
     SHIPPED_PACKAGE_CATALOGUE,
@@ -250,7 +250,7 @@ def test_every_shipped_reference_resolves_to_complete_immutable_instance():
     unregistered = set()
     for item in definitions_before:
         try:
-            PHASE_3_COMPOSERS.resolve(item.composer_id)
+            PACKAGE_COMPOSERS.resolve(item.composer_id)
         except KeyError:
             unregistered.add(item.composer_id.value)
     assert unregistered == pending

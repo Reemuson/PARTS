@@ -405,6 +405,8 @@ def _uses_default_axial_diode_pinout(
         )
         and package is not None
         and len(package.terminals) == 2
+        and package.family_id
+        in {"axial_round_body", "melf", "smd2", "smd_2pad"}
     )
 
 

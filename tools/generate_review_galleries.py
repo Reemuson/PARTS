@@ -66,6 +66,12 @@ def _package_label(definition: package_definition_t) -> dict[str, Any]:
     composer = definition.composer_id.value
     terminals = [item.terminal_id.value for item in definition.topology.terminals]
     base: dict[str, Any] = {"part_number": package_id, "package": {"id": package_id}}
+    if composer == "bpw34":
+        return {
+            "kind": "diode",
+            "subtype": "photodiode",
+            **base,
+        }
     if composer in {"capacitor-disc", "capacitor-bead", "radial-can", "box"} or (
         package_id.startswith(("CAP-", "EIA-"))
     ):

@@ -3,6 +3,7 @@
 from src.drawing.primitives import line_t, primitive_t, validate_primitive_bounds
 from src.drawing.styles import colour_t, stroke_t
 from src.packages.annotations import package_annotation_t
+from src.packages.annotations import prepared_text_t
 from src.packages.helpers.placement import centred_prepared_text
 from src.packages.models import resolved_package_instance_t
 from src.planning.geometry import point_t, rect_t
@@ -31,6 +32,7 @@ def append_terminal_captions(
 
 
 CAPTION_GAP = 1.0
+SPREAD_CAPTION_GAP = 3.0
 CAPTION_LEADER = stroke_t(colour_t(0.45, 0.45, 0.45), 0.3)
 
 
@@ -88,6 +90,41 @@ def append_lead_caption_row(
         if abs(centre.x - end.x) > 0.25:
             primitives.append(
                 line_t(end, point_t(centre.x, row_top), CAPTION_LEADER)
+            )
+        primitives.append(centred_prepared_text(text, centre))
+
+
+def append_spread_caption_row(
+    primitives: list[primitive_t],
+    captions: tuple[tuple[point_t, prepared_text_t], ...],
+    bounds: rect_t,
+    centre_y: float,
+) -> None:
+    """Place one ordered caption row with a readable minimum gap."""
+    if not captions:
+        return
+    lefts: list[float] = []
+    for anchor, text in captions:
+        left = anchor.x - text.width / 2.0
+        if lefts:
+            previous = captions[len(lefts) - 1][1]
+            left = max(left, lefts[-1] + previous.width + SPREAD_CAPTION_GAP)
+        lefts.append(left)
+    overflow = lefts[-1] + captions[-1][1].width - bounds.right
+    if overflow > 0.0:
+        lefts = [left - overflow for left in lefts]
+    if lefts[0] < bounds.left - 1e-9:
+        raise ValueError("terminal captions do not fit below the package")
+
+    for (anchor, text), left in zip(captions, lefts, strict=True):
+        centre = point_t(left + text.width / 2.0, centre_y)
+        if abs(centre.x - anchor.x) > 0.25:
+            primitives.append(
+                line_t(
+                    anchor,
+                    point_t(centre.x, centre_y + text.height / 2.0),
+                    CAPTION_LEADER,
+                )
             )
         primitives.append(centred_prepared_text(text, centre))
 

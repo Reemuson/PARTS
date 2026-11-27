@@ -1,10 +1,11 @@
-"""Deterministic registrations for the Phase 3 package composers."""
+"""Deterministic registrations for the package composers."""
 
 from src.packages.composers.api import (
     composer_registration_t,
     package_composer_registry_t,
 )
 from src.packages.composers.axial import compose_axial_cylindrical
+from src.packages.composers.bpw34 import compose_bpw34
 from src.packages.composers.capacitor_bodies import (
     compose_box,
     compose_capacitor_bead,
@@ -28,7 +29,7 @@ from src.packages.composers.transistor_bodies import (
 from src.packages.models import package_composer_id_t
 
 
-PHASE_3_COMPOSERS = package_composer_registry_t(
+PACKAGE_COMPOSERS = package_composer_registry_t(
     (
         composer_registration_t(
             package_composer_id_t("axial-cylindrical"), compose_axial_cylindrical
@@ -55,6 +56,7 @@ PHASE_3_COMPOSERS = package_composer_registry_t(
             package_composer_id_t("radial-can"), compose_radial_can
         ),
         composer_registration_t(package_composer_id_t("box"), compose_box),
+        composer_registration_t(package_composer_id_t("bpw34"), compose_bpw34),
         composer_registration_t(package_composer_id_t("to92"), compose_to92),
         composer_registration_t(package_composer_id_t("to204"), compose_to204),
         composer_registration_t(package_composer_id_t("to218"), compose_to218),

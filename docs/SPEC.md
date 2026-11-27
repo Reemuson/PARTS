@@ -367,6 +367,26 @@ Shipped diode identities corrected against datasheets: SM4004 and SM5819 are
 MELF DO-213-AB (Diotec); SM4004 is a standard-recovery rectifier. BY229 and
 MBR735 are TO-220-AC. SM5822 remains DO-214-AB (SMC).
 
+#### 6.3.2 Additional diode visuals (WP-02 acceptance)
+
+- BAV99 uses a two-diode series symbol with the shared electrical junction
+  brought out as pin 3. Physical pin functions are 1 = A1, 2 = K2, and
+  3 = K1/A2, following the [Nexperia BAV99 datasheet](https://assets.nexperia.com/documents/data-sheet/BAV99_SER.pdf).
+- The Vishay BPW34 package uses the flat, two-lead body in datasheet 81521.
+  Package geometry is drawn from its mechanical views. No lead polarity
+  caption or cathode mark is added without a verified orientation.
+- Package illustrations preserve each package's physical aspect ratio. Their
+  visual scale is selected by family profile, not forced to one physical size
+  across unrelated packages. Diode, transistor, and radial-capacitor packages
+  receive 55 % of the available illustration stack and use a 4.5 pt/mm fit
+  target; chip packages retain their larger dedicated profile.
+- Package pin captions use 6 pt text. Crowded rows are spread with thin
+  leaders, with at least 3 pt between the SOT-23 lower pin captions;
+  preflight rejects captions that cannot fit without overlap.
+- Film-box bodies have near-square corners. The negative stripe on a blue
+  axial electrolytic sleeve uses a light contrasting colour.
+- A zero-ohm label does not repeat its title as a specification line.
+
 ### 6.4 Transistor text
 
 The title is the required part number. The second line is the printable package designation.
@@ -401,8 +421,10 @@ Polarity, channel, mode, and pin assignments are semantic selectors. They are no
   Style 1: pin 1 base, pin 2 emitter, case collector.
 - SOT-23/SOT-323 captions sit beyond the pads: the top pad above, the bottom
   pads below.
-- Emitter arrows are 0.32–0.50 of the symbol radius and FET arrows 0.30, so
-  NPN/PNP and N/P-channel symbols remain distinguishable at print size.
+- A single BJT emitter arrow uses 0.50 of the symbol radius. Multi-emitter
+  BJT arrows use 0.24 to leave a visible gap between branches. FET arrows use
+  0.30. NPN/PNP and N/P-channel direction remains distinguishable at print
+  size.
 
 #### 6.4.2 Thyristors (WP-02c)
 
@@ -418,6 +440,8 @@ Polarity, channel, mode, and pin assignments are semantic selectors. They are no
   with pin 1 K, pin 2 A, pin 3 G and tab A (Littelfuse/onsemi Style 2).
 - TO-243 (SOT-89) is drawn as a top view: body, three leads and a
   heat-transfer tab on the opposite side. The tab belongs to terminal 2.
+- The SCR gate branch meets the cathode bus. The TRIAC gate branch meets one
+  main-terminal bus; its two thyristor halves face opposite directions.
 
 ### 6.5 Capacitor text
 

@@ -1,4 +1,4 @@
-"""Generate the deterministic Phase 5 typed-symbol review gallery."""
+"""Generate the deterministic typed-symbol review gallery."""
 
 from pathlib import Path
 
@@ -25,6 +25,7 @@ from src.symbols.resolution import (
 def _requests():
     return (
         resolve_diode_symbol("standard"),
+        resolve_diode_symbol("dual_series"),
         resolve_diode_symbol("zener"),
         resolve_diode_symbol("schottky"),
         resolve_diode_symbol("led"),
@@ -106,7 +107,7 @@ def build_gallery() -> job_plan_t:
             )
         )
     return job_plan_t(
-        "PARTS Phase 5 symbol gallery",
+        "PARTS Symbol Gallery",
         (page_plan_t(630.0, page_height, tuple(labels)),),
     )
 

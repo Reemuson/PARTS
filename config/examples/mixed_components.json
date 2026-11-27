@@ -196,7 +196,7 @@
     {
       "kind": "diode",
       "part_number": "BAV99",
-      "subtype": "standard",
+      "subtype": "dual_series",
       "package": {
         "id": "SOT-23"
       },
@@ -205,9 +205,9 @@
         "forward_current": "200 mA"
       },
       "pinout": {
-        "1": "A",
-        "2": "K",
-        "3": "KA"
+        "1": "A1",
+        "2": "K2",
+        "3": "K1/A2"
       }
     },
     {
@@ -226,6 +226,13 @@
       "kind": "diode",
       "part_number": "BPW34",
       "subtype": "photodiode",
+      "package": {
+        "id": "BPW34"
+      },
+      "metadata": {
+        "manufacturer": "Vishay",
+        "source": "Datasheet 81521"
+      },
       "spec": {
         "reverse_voltage": "60 V"
       }

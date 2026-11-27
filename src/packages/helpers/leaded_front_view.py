@@ -44,12 +44,14 @@ _MINIMUM_LEAD_WIDTH = 0.6
 class body_shape_t(Enum):
     """Front-view outline of the body.
 
-    RECTANGLE: moulded transistor or box body. ROUNDED_TOP: TO-92 face.
-    CAN: cylinder seen from the side, slightly rounded. DISC: round ceramic
-    disc. BEAD: dipped bead with fully rounded ends.
+    RECTANGLE: moulded transistor body. BOX: square-cornered film body.
+    ROUNDED_TOP: TO-92 face. CAN: cylinder seen from the side, slightly
+    rounded. DISC: round ceramic disc. BEAD: dipped bead with fully rounded
+    ends.
     """
 
     RECTANGLE = "rectangle"
+    BOX = "box"
     ROUNDED_TOP = "rounded_top"
     CAN = "can"
     DISC = "disc"
@@ -190,6 +192,7 @@ def _body(
         return ellipse_t(body, stroke=_OUTLINE, fill=fill)
     radius = {
         body_shape_t.ROUNDED_TOP: min(body.width * 0.25, body.height * 0.35),
+        body_shape_t.BOX: min(body.width, body.height) * 0.025,
         body_shape_t.CAN: min(body.width, body.height) * 0.12,
         body_shape_t.BEAD: min(body.width, body.height) * 0.48,
     }[shape]
@@ -205,7 +208,7 @@ def _polarity_stripe(
     """A vertical stripe on the body side nearest the marked terminal."""
     band = annotation.polarity_band
     assert band is not None
-    if shape not in {body_shape_t.CAN, body_shape_t.RECTANGLE}:
+    if shape not in {body_shape_t.CAN, body_shape_t.RECTANGLE, body_shape_t.BOX}:
         raise ValueError("polarity stripe needs a can or box body")
     ids = tuple(item.terminal_id for item in instance.topology.terminals)
     if band.terminal_id not in ids:

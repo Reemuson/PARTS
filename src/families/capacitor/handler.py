@@ -33,7 +33,7 @@ from src.packages.annotations import (
     surface_finish_t,
     terminal_caption_t,
 )
-from src.packages.composers.registry import PHASE_3_COMPOSERS
+from src.packages.composers.registry import PACKAGE_COMPOSERS
 from src.packages.models import (
     package_definition_kind_t,
     resolved_package_instance_t,
@@ -58,7 +58,7 @@ BLACK = colour_t(0.0, 0.0, 0.0)
 SILVER = colour_t(0.75, 0.75, 0.75)
 LIGHT_STRIPE = colour_t(0.82, 0.82, 0.85)
 TANTALUM_BAND = colour_t(0.40, 0.22, 0.08)
-CAPTION_SIZE = 4.5
+CAPTION_SIZE = 6.0
 CODE_SIZE = 6.0
 MARKING_SIZE = 6.0
 GAP = 2.0
@@ -103,9 +103,14 @@ class capacitor_family_handler_t:
     ) -> tuple[illustration_plan_t, ...]:
         if not isinstance(label, capacitor_label_t):
             raise TypeError("capacitor handler requires a capacitor label")
-        half = (bounds.height - 3.0) / 2.0
+        available_height = bounds.height - 3.0
+        package_height = available_height * 0.55
+        symbol_height = available_height - package_height
         symbol_bounds = rect_t(
-            bounds.left, bounds.bottom + half + 3.0, bounds.width, half
+            bounds.left,
+            bounds.bottom + package_height + 3.0,
+            bounds.width,
+            symbol_height,
         )
         plans: list[illustration_plan_t] = []
         if isinstance(label.symbol, supported_symbol_request_t):
@@ -116,7 +121,9 @@ class capacitor_family_handler_t:
             )
         elif not isinstance(label.symbol, approved_no_symbol_t):
             raise TypeError("unresolved capacitor symbol result")
-        package_bounds = rect_t(bounds.left, bounds.bottom, bounds.width, half)
+        package_bounds = rect_t(
+            bounds.left, bounds.bottom, bounds.width, package_height
+        )
         code = _reference_code(label, font_name, metrics, bounds.width)
         if code is not None:
             row_height = code.height + GAP
@@ -129,7 +136,7 @@ class capacitor_family_handler_t:
                 bounds.left,
                 bounds.bottom + row_height,
                 bounds.width,
-                half - row_height,
+                package_height - row_height,
             )
         if label.package_instance is not None:
             plans.append(
@@ -188,12 +195,14 @@ def _compose_package(
         # Chips use the same larger chip profile as SMD resistors.
         package_visual_profile_t("capacitor-chip", Decimal("8"), Decimal("2"))
         if composer_id == "two-terminal-smd"
-        else package_visual_profile_t("package-miniature", Decimal("3"), Decimal("1"))
+        else package_visual_profile_t(
+            "package-miniature", Decimal("4.5"), Decimal("1")
+        )
     )
     profile: package_visual_profile_t | axial_visual_profile_t = physical
     if composer_id == "axial-cylindrical":
         profile = axial_visual_profile_t(physical, Decimal("0.65"), Decimal("0.12"))
-    return PHASE_3_COMPOSERS.resolve(instance.composer_id)(
+    return PACKAGE_COMPOSERS.resolve(instance.composer_id)(
         instance, _appearance(instance, technology), annotation, bounds, profile
     )
 

@@ -82,6 +82,7 @@ def _classification(subtype: str) -> str:
         "signal": "Signal Diode",
         "zener": "Zener Diode",
         "standard": "Diode",
+        "dual_series": "Dual Series Diode",
         "photodiode": "Photodiode",
         "tvs": "TVS Diode",
         "varactor": "Varactor Diode",

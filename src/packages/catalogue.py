@@ -91,7 +91,7 @@ def _definition(
     material: package_material_t = package_material_t.MOULDED,
     body_colour: package_body_colour_t = package_body_colour_t.BLACK,
     finish: package_finish_t = package_finish_t.MATTE,
-    provenance: str = "legacy catalogue and package construction",
+    provenance: str = "package geometry provenance not recorded",
     case_terminal: bool = False,
 ) -> package_definition_t:
     return package_definition_t(
@@ -280,6 +280,20 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
             led_round_geometry_t(*map(D, ("5", "8.6", "17", "2.54", "0.6"))),
             2,
             "led-round",
+        ),
+        _definition(
+            "BPW34",
+            package_geometry_kind_t.INLINE,
+            inline_geometry_t(D("4.65"), D("2"), D("1.1"), D("4.75")),
+            2,
+            "bpw34",
+            material=package_material_t.UNSPECIFIED,
+            body_colour=package_body_colour_t.NATURAL,
+            provenance=(
+                "Vishay BPW34 datasheet 81521 Rev. 2.1: front view width "
+                "4.65 mm, body height 2 mm, 0.35 mm leads, 5.1 mm outer "
+                "lead span; pitch derives from the documented span and width"
+            ),
         ),
         _definition(
             "CAP-DISC",

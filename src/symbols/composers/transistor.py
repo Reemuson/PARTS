@@ -53,8 +53,8 @@ _DARLINGTON_STAGE_Y_OFFSET = -0.30
 _EMITTER_ARROW_INNER_FRACTION = 0.38
 _EMITTER_ARROW_OUTER_FRACTION = 0.74
 _EMITTER_ARROW_MAX_SIZE = 0.50
-_EMITTER_ARROW_MIN_SIZE = 0.32
 _EMITTER_ARROW_SIZE_STEP = 0.045
+_EMITTER_ARROW_MULTI_SIZE = 0.24
 
 _FET_CHANNEL_X = -0.12
 _FET_GATE_X = -0.52
@@ -340,23 +340,26 @@ def _append_emitters(
         start_x_ratio=start_x_ratio,
     )
 
-    for branch in branches:
+    for index, branch in enumerate(branches):
         _append_branch_conductor(primitives, branch, continuous)
-
-        arrow_inner = _point_along(
-            branch.internal_start,
-            branch.knee,
-            _EMITTER_ARROW_INNER_FRACTION,
-        )
-        arrow_outer = _point_along(
-            branch.internal_start,
-            branch.knee,
-            _EMITTER_ARROW_OUTER_FRACTION,
-        )
-        arrow_size_ratio = max(
-            _EMITTER_ARROW_MIN_SIZE,
-            _EMITTER_ARROW_MAX_SIZE
-            - _EMITTER_ARROW_SIZE_STEP * (count - _MIN_TERMINAL_COUNT),
+        if count == 1:
+            inner_fraction = _EMITTER_ARROW_INNER_FRACTION
+            outer_fraction = _EMITTER_ARROW_OUTER_FRACTION
+        else:
+            centre_fraction = (
+                0.25 + 0.50 * index
+                if count == 2
+                else 0.20 + 0.30 * index
+            )
+            inner_fraction = centre_fraction - 0.18
+            outer_fraction = centre_fraction + 0.18
+        arrow_inner = _point_along(branch.internal_start, branch.knee, inner_fraction)
+        arrow_outer = _point_along(branch.internal_start, branch.knee, outer_fraction)
+        arrow_size_ratio = (
+            _EMITTER_ARROW_MULTI_SIZE
+            if count > 1
+            else _EMITTER_ARROW_MAX_SIZE
+            - _EMITTER_ARROW_SIZE_STEP * (count - _MIN_TERMINAL_COUNT)
         )
         primitives.extend(
             arrow(

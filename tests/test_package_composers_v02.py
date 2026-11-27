@@ -23,7 +23,7 @@ from src.packages.annotations import (
 )
 from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
 from src.packages.composers.axial import compose_axial_cylindrical
-from src.packages.composers.registry import PHASE_3_COMPOSERS
+from src.packages.composers.registry import PACKAGE_COMPOSERS
 from src.packages.composers.round_can import compose_round_can_underside
 from src.packages.composers.smd_two_terminal import compose_two_terminal_smd
 from src.packages.models import package_body_colour_t, terminal_id_t
@@ -177,8 +177,8 @@ def test_uniform_fit_is_centred_and_rejects_too_small_bounds():
 
 def test_registry_selection_is_deterministic_and_plans_are_immutable():
     instance = resolved("DO-204-AL")
-    composer = PHASE_3_COMPOSERS.resolve(instance.composer_id)
-    assert composer is PHASE_3_COMPOSERS.resolve(instance.composer_id)
+    composer = PACKAGE_COMPOSERS.resolve(instance.composer_id)
+    assert composer is PACKAGE_COMPOSERS.resolve(instance.composer_id)
     plan = composer(
         instance,
         axial_appearance_t(BLACK, SILVER, surface_finish_t.MATTE),

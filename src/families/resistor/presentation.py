@@ -13,7 +13,7 @@ from src.presentation.models import (
 
 def present_resistor(label: resistor_label_t) -> label_content_t:
     resistance = _format_resistance(label.spec.resistance)
-    lines = [resistance]
+    lines = [] if resistance == "0 Ω" and label.part_number is None else [resistance]
     if label.spec.tolerance is not None:
         lines[0] += f" ±{format_quantity(label.spec.tolerance)}"
     if label.spec.power_rating is not None:

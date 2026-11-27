@@ -8,6 +8,7 @@ from src.packages.annotations import (
 )
 from src.packages.helpers.annotations import (
     append_terminal_captions,
+    append_spread_caption_row,
     caption_row_height,
     package_plan,
 )
@@ -40,6 +41,8 @@ def compose_three_terminal_smd(
             "three-terminal SMD composer received incompatible physical inputs"
         )
     g = instance.geometry
+    if len(instance.topology.terminals) != 3:
+        raise ValueError("three-terminal SMD composer requires three terminals")
     # Captions sit beyond the pads: one row below and one above the body.
     caption = caption_row_height(annotation)
     package_bounds = rect_t(
@@ -78,14 +81,35 @@ def compose_three_terminal_smd(
         filled_rect(body, appearance.body_colour),
     ]
     offset = caption / 2.0
+    terminal_ids = tuple(item.terminal_id for item in instance.topology.terminals)
+    captions = {
+        item.terminal_id: item.prepared_text
+        for item in annotation.terminal_captions
+    }
     append_terminal_captions(
         primitives,
         instance,
-        annotation,
+        package_annotation_t(
+            tuple(
+                item
+                for item in annotation.terminal_captions
+                if item.terminal_id == terminal_ids[2]
+            )
+        ),
         (
             point_t(pads[0].left + pads[0].width / 2, pads[0].bottom - offset),
             point_t(pads[1].left + pads[1].width / 2, pads[1].bottom - offset),
             point_t(pads[2].left + pads[2].width / 2, pads[2].top + offset),
         ),
+    )
+    append_spread_caption_row(
+        primitives,
+        tuple(
+            (point_t(pad.left + pad.width / 2, pad.bottom), captions[terminal_id])
+            for terminal_id, pad in zip(terminal_ids[:2], pads[:2], strict=True)
+            if terminal_id in captions
+        ),
+        bounds,
+        bounds.bottom + offset,
     )
     return package_plan(primitives, bounds)

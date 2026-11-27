@@ -6,6 +6,7 @@ from src.symbols.composers.common import FILL, STROKE, DOUBLE_STROKE, arrow, fra
 from src.symbols.models import (
     diode_symbol_parameters_t,
     directionality_t,
+    fixed_symbol_parameters_t,
     symbol_parameters_t,
 )
 
@@ -88,6 +89,51 @@ def _zener_bar(
 def compose_standard(parameters: symbol_parameters_t, bounds: rect_t):
     _parameters(parameters)
     primitives, _, _, _ = _body(bounds)
+    return plan(primitives, bounds)
+
+
+def compose_dual_series(parameters: symbol_parameters_t, bounds: rect_t):
+    """Compose two series diodes with their electrical midpoint brought out."""
+    if not isinstance(parameters, fixed_symbol_parameters_t):
+        raise TypeError("dual-series diode composer requires fixed parameters")
+    _, cx, cy, radius = frame(bounds)
+    first_base = cx - radius * 0.68
+    junction = cx - radius * 0.08
+    second_base = cx + radius * 0.08
+    second_cathode = cx + radius * 0.68
+    y_bottom, y_top = cy - radius * 0.30, cy + radius * 0.30
+    primitives: list[primitive_t] = [
+        line_t(point_t(cx - radius, cy), point_t(first_base, cy), STROKE),
+        path_t(
+            (
+                move_to_t(point_t(first_base, y_bottom)),
+                line_to_t(point_t(first_base, y_top)),
+                line_to_t(point_t(junction, cy)),
+            ),
+            fill=FILL,
+        ),
+        line_t(point_t(junction, y_bottom), point_t(junction, y_top), STROKE),
+        line_t(point_t(junction, cy), point_t(second_base, cy), STROKE),
+        path_t(
+            (
+                move_to_t(point_t(second_base, y_bottom)),
+                line_to_t(point_t(second_base, y_top)),
+                line_to_t(point_t(second_cathode, cy)),
+            ),
+            fill=FILL,
+        ),
+        line_t(
+            point_t(second_cathode, y_bottom),
+            point_t(second_cathode, y_top),
+            STROKE,
+        ),
+        line_t(
+            point_t(second_cathode, cy), point_t(cx + radius, cy), STROKE
+        ),
+        line_t(
+            point_t(junction, cy), point_t(junction, cy + radius * 0.72), STROKE
+        ),
+    ]
     return plan(primitives, bounds)
 
 

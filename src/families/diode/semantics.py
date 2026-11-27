@@ -3,6 +3,7 @@
 from src.symbols.models import (
     diode_symbol_parameters_t,
     directionality_t,
+    fixed_symbol_parameters_t,
     symbol_result_t,
 )
 from src.symbols.resolution import resolve_symbol_request
@@ -18,6 +19,8 @@ def resolve_symbol(
             f"diode.tvs.{directionality.value}",
             diode_symbol_parameters_t(directionality),
         )
+    if subtype == "dual_series":
+        return resolve_symbol_request("diode.dual_series", fixed_symbol_parameters_t())
     symbols = {
         "standard": "diode.standard",
         "rectifier": "diode.standard",

@@ -16,7 +16,7 @@ from src.packages.annotations import (
     terminal_caption_t,
 )
 from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
-from src.packages.composers.registry import PHASE_3_COMPOSERS
+from src.packages.composers.registry import PACKAGE_COMPOSERS
 from src.packages.models import terminal_id_t
 from src.packages.resolution import decode_package_reference, resolve_package_reference
 from src.packages.visual_profiles import package_visual_profile_t
@@ -90,7 +90,7 @@ def test_sot89_composes_with_captions():
         )
         for terminal, text in (("1", "B"), ("2", "C"), ("3", "E"))
     )
-    plan = PHASE_3_COMPOSERS.resolve(instance.composer_id)(
+    plan = PACKAGE_COMPOSERS.resolve(instance.composer_id)(
         instance,
         body_lead_appearance_t(colour_t(0, 0, 0), colour_t(0.75, 0.75, 0.75)),
         package_annotation_t(captions),

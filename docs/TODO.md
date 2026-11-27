@@ -36,7 +36,7 @@ Rules for every work package:
 - [x] `WP-01d` Regression suite and tools (green suite, ruff and mypy over
   production code, render-tool smoke tests, dead-code removal).
 
-## WP-02 Capacitor and thyristor migration — complete, awaiting owner review
+## WP-02 Visual acceptance and data validation — in progress
 
 - [x] Close-out of WP-01 review: unrecognised resistor markings kept as
   printed, TO-3 manufacturer pin numbering, unspaced angles, short-label row
@@ -54,17 +54,15 @@ Rules for every work package:
 - [x] `WP-02d` Every shipped job renders through the typed route; coverage
   example; component, package and symbol review galleries; bounds tests;
   data validation record (`docs/data-validation.md`).
-- [ ] Owner visual review of `out/review/*.pdf` (generate with
-  `python -m tools.generate_review_galleries`); record approval or changes.
-- [ ] `DATA-001` Owner decisions on the unverifiable items in
-  `docs/data-validation.md` (P4KE/1.5KE grades and names, SM4934, MELF
-  1N4148, BB112).
+- [x] Owner-requested visual corrections implemented and independently
+  verified: package fit/readability, BAV99
+  dual-series symbol and pin functions, BPW34 package drawing, capacitor
+  box/stripe, zero-ohm identity, multi-emitter arrows, SCR/TRIAC gate
+  connectivity. Reviewed enlarged and at print scale in all three galleries.
+- [ ] `DATA-001` Apply only manufacturer-supported corrections; quarantine
+  unverified ratings and package identity while preserving reported stock IDs.
 
-Known limitations carried forward:
-
-- No dual-diode (BAV99) symbol; three-emitter BJT arrows crowd.
-- Axial bands on blue sleeves are drawn black (shared diode convention).
-- The legacy route prints the new capacitor packages as text only.
+Remaining owner data questions are listed in `docs/data-validation.md`.
 
 ## WP-03 Production CLI cutover and legacy removal
 

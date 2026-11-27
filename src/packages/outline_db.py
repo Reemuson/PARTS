@@ -782,6 +782,15 @@ def _seed_current_renderables() -> None:
         aliases=["LED5MM", "5MMLED"],
     )
 
+    # The typed package composer supplies the production BPW34 drawing. This
+    # temporary name record lets schema-v1 jobs pass through the remaining
+    # legacy decoder until the WP-03 route is removed.
+    _register_outline(
+        "BPW34",
+        domain="Vishay",
+        group="Flat photodiode",
+    )
+
     _register_outline(
         "CAP-DISC",
         domain="GEN",

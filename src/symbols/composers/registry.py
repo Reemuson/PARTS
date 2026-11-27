@@ -7,6 +7,7 @@ from src.symbols.composers.api import (
 from src.symbols.composers.capacitor import compose_capacitor
 from src.symbols.composers.diode import (
     compose_bidirectional_tvs,
+    compose_dual_series,
     compose_led,
     compose_photodiode,
     compose_schottky,
@@ -50,6 +51,7 @@ SYMBOL_COMPOSERS = symbol_composer_registry_t(
                 compose_trimmer_potentiometer,
             ),
             ("diode.standard", compose_standard),
+            ("diode.dual_series", compose_dual_series),
             ("diode.zener", compose_zener),
             ("diode.schottky", compose_schottky),
             ("diode.led", compose_led),
