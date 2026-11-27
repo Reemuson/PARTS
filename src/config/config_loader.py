@@ -112,13 +112,22 @@ def _legacy_render_data(data: Dict[str, Any], typed_job: Any) -> Dict[str, Any]:
             spec["pin_config"] = " ".join(pinout.values())
         if item["kind"] == "resistor":
             quantity = typed.spec.resistance
-            multiplier = {"Ω": 1.0, "kΩ": 1000.0, "MΩ": 1_000_000.0}.get(quantity.unit, 1.0)
-            labels.append({"kind": "resistor", "value_ohms": float(quantity.magnitude) * multiplier})
+            multiplier = {"Ω": 1.0, "kΩ": 1000.0, "MΩ": 1_000_000.0}.get(
+                quantity.unit, 1.0
+            )
+            labels.append(
+                {
+                    "kind": "resistor",
+                    "value_ohms": float(quantity.magnitude) * multiplier,
+                }
+            )
             continue
         if item["kind"] == "diode":
             if item.get("subtype") == "tvs":
                 directionality = spec.get("directionality")
-                item["subtype"] = "tvs-bi" if directionality == "bidirectional" else "tvs-uni"
+                item["subtype"] = (
+                    "tvs-bi" if directionality == "bidirectional" else "tvs-uni"
+                )
             item["spec"] = _legacy_diode_spec(spec)
         elif item["kind"] == "capacitor":
             item["spec"] = _legacy_capacitor_spec(spec)
@@ -128,22 +137,83 @@ def _legacy_render_data(data: Dict[str, Any], typed_job: Any) -> Dict[str, Any]:
             item["kind"] = "active"
             item["role"] = item.get("subtype", "")
         labels.append(item)
-    return {"title": data["title"], "layout": data["layout"], "options": data.get("options", {}), "labels": labels}
+    return {
+        "title": data["title"],
+        "layout": data["layout"],
+        "options": data.get("options", {}),
+        "labels": labels,
+    }
 
 
 def _legacy_diode_spec(spec: Dict[str, Any]) -> Dict[str, Any]:
-    mapping = {"reverse_voltage": "vr", "forward_current": "if", "forward_voltage": "vf", "reverse_recovery_time": "trr", "zener_voltage": "vz", "zener_test_current": "izt", "power_dissipation": "pd", "breakdown_voltage": "vbr", "stand_off_voltage": "vwm", "clamp_voltage": "vc", "peak_current": "ipk", "peak_power": "ppk", "luminous_intensity": "iv", "viewing_angle": "view", "minimum_capacitance": "cmin", "maximum_capacitance": "cmax", "test_voltage": "vtest"}
-    return {mapping.get(key, key): _legacy_value(value) for key, value in spec.items() if key != "directionality"}
+    mapping = {
+        "reverse_voltage": "vr",
+        "forward_current": "if",
+        "forward_voltage": "vf",
+        "reverse_recovery_time": "trr",
+        "zener_voltage": "vz",
+        "zener_test_current": "izt",
+        "power_dissipation": "pd",
+        "breakdown_voltage": "vbr",
+        "stand_off_voltage": "vwm",
+        "clamp_voltage": "vc",
+        "peak_current": "ipk",
+        "peak_power": "ppk",
+        "luminous_intensity": "iv",
+        "viewing_angle": "view",
+        "minimum_capacitance": "cmin",
+        "maximum_capacitance": "cmax",
+        "test_voltage": "vtest",
+    }
+    return {
+        mapping.get(key, key): _legacy_value(value)
+        for key, value in spec.items()
+        if key != "directionality"
+    }
 
 
 def _legacy_capacitor_spec(spec: Dict[str, Any]) -> Dict[str, Any]:
-    mapping = {"capacitance": "c", "rated_voltage": "v_rated", "tolerance": "tol", "temperature_range": "t_rated", "ripple_current": "i_ripple", "leakage_current": "i_leak", "minimum_capacitance": "c_min", "maximum_capacitance": "c_max", "test_frequency": "f_test"}
+    mapping = {
+        "capacitance": "c",
+        "rated_voltage": "v_rated",
+        "tolerance": "tol",
+        "temperature_range": "t_rated",
+        "ripple_current": "i_ripple",
+        "leakage_current": "i_leak",
+        "minimum_capacitance": "c_min",
+        "maximum_capacitance": "c_max",
+        "test_frequency": "f_test",
+    }
     return {mapping.get(key, key): _legacy_value(value) for key, value in spec.items()}
 
 
 def _legacy_transistor_spec(spec: Dict[str, Any]) -> Dict[str, Any]:
-    mapping = {"collector_emitter_voltage": "v_ceo", "continuous_collector_current": "i_c_cont", "peak_collector_current": "i_c_max", "power_dissipation": "p_d", "dc_current_gain_min": "h_fe", "transition_frequency": "f_t", "base_emitter_on_voltage": "v_be_on", "drain_source_voltage": "v_ds", "continuous_drain_current": "i_d_cont", "peak_drain_current": "i_d_max", "drain_source_on_resistance": "r_ds_on", "gate_threshold_voltage": "v_gs_th", "gate_charge": "q_g", "zero_gate_drain_current": "i_dss", "gate_source_cutoff_voltage": "v_gs_off", "transconductance": "g_m", "collector_emitter_saturation_voltage": "v_ce_sat", "maximum_gate_emitter_voltage": "v_ge_max", "switching_energy": "e_switch"}
-    return {mapping.get(key, key): _legacy_value(value) for key, value in spec.items() if key not in {"polarity", "channel", "mode"}}
+    mapping = {
+        "collector_emitter_voltage": "v_ceo",
+        "continuous_collector_current": "i_c_cont",
+        "peak_collector_current": "i_c_max",
+        "power_dissipation": "p_d",
+        "dc_current_gain_min": "h_fe",
+        "transition_frequency": "f_t",
+        "base_emitter_on_voltage": "v_be_on",
+        "drain_source_voltage": "v_ds",
+        "continuous_drain_current": "i_d_cont",
+        "peak_drain_current": "i_d_max",
+        "drain_source_on_resistance": "r_ds_on",
+        "gate_threshold_voltage": "v_gs_th",
+        "gate_charge": "q_g",
+        "zero_gate_drain_current": "i_dss",
+        "gate_source_cutoff_voltage": "v_gs_off",
+        "transconductance": "g_m",
+        "collector_emitter_saturation_voltage": "v_ce_sat",
+        "maximum_gate_emitter_voltage": "v_ge_max",
+        "switching_energy": "e_switch",
+    }
+    return {
+        mapping.get(key, key): _legacy_value(value)
+        for key, value in spec.items()
+        if key not in {"polarity", "channel", "mode"}
+    }
 
 
 def _legacy_value(value: Any) -> Any:

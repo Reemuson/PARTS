@@ -107,7 +107,11 @@ def build_catalogue() -> Mapping[str, package_definition_t]:
     for record in PACKAGE_VARIANTS.values():
         base_id = record.get("base_id")
         variant_id = record.get("variant_id")
-        if isinstance(base_id, str) and isinstance(variant_id, str) and base_id in OUTLINES:
+        if (
+            isinstance(base_id, str)
+            and isinstance(variant_id, str)
+            and base_id in OUTLINES
+        ):
             aliases_by_id[base_id].append(variant_id)
     result: dict[str, package_definition_t] = {}
     for canonical_id, entry in sorted(OUTLINES.items()):
@@ -127,7 +131,9 @@ def build_catalogue() -> Mapping[str, package_definition_t]:
     return MappingProxyType(result)
 
 
-def resolve_schema_package(raw: Mapping[str, Any], *, path: str = "package") -> package_resolution_t:
+def resolve_schema_package(
+    raw: Mapping[str, Any], *, path: str = "package"
+) -> package_resolution_t:
     """Decode one explicit schema-v1 package object."""
     if not isinstance(raw, Mapping):
         _fail(path, "package must be an object with an id")
@@ -151,12 +157,25 @@ def resolve_schema_package(raw: Mapping[str, Any], *, path: str = "package") -> 
     for field in raw:
         if field != "id" and field not in allowed:
             _fail(f"{path}.{field}", "unknown package field")
-    parameters = _decode_parameters(definition.family_id, raw, path, defaults=definition.defaults)
+    parameters = _decode_parameters(
+        definition.family_id, raw, path, defaults=definition.defaults
+    )
     warning: tuple[package_warning_t, ...] = ()
     if definition.support == "text_only":
-        warning = (package_warning_t(path, f"package {canonical_id} is text-only; printing {canonical_id}"),)
+        warning = (
+            package_warning_t(
+                path, f"package {canonical_id} is text-only; printing {canonical_id}"
+            ),
+        )
     return package_resolution_t(
-        resolved_package_v1_t(canonical_id, canonical_id, definition.family_id, parameters, definition.terminals, definition.support),
+        resolved_package_v1_t(
+            canonical_id,
+            canonical_id,
+            definition.family_id,
+            parameters,
+            definition.terminals,
+            definition.support,
+        ),
         warning,
     )
 
@@ -178,11 +197,24 @@ def _allowed_fields(parameters: package_parameters_t) -> set[str]:
     return {field for field in parameters.__dataclass_fields__}
 
 
-def _decode_parameters(family: str | None, raw: Mapping[str, Any], path: str, *, defaults: package_parameters_t | None = None) -> package_parameters_t:
+def _decode_parameters(
+    family: str | None,
+    raw: Mapping[str, Any],
+    path: str,
+    *,
+    defaults: package_parameters_t | None = None,
+) -> package_parameters_t:
     cls: type[package_parameters_t]
     if family in {"axial_round_body", "melf"}:
         cls = axial_package_parameters_t
-    elif family in {"capacitor_disc", "capacitor_bead", "capacitor_box", "capacitor_drop", "capacitor_axial_can", "capacitor_radial_can"}:
+    elif family in {
+        "capacitor_disc",
+        "capacitor_bead",
+        "capacitor_box",
+        "capacitor_drop",
+        "capacitor_axial_can",
+        "capacitor_radial_can",
+    }:
         cls = disc_capacitor_parameters_t
     elif family and family.startswith("to"):
         cls = tabbed_package_parameters_t

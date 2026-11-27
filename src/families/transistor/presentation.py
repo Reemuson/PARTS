@@ -11,33 +11,91 @@ from src.presentation.models import (
 def present_transistor(label: transistor_label_t) -> label_content_t:
     values = label.spec.values
     groups = {
-        "bjt": (("V_CEO", "collector_emitter_voltage"), ("I_C", "continuous_collector_current"), ("I_CM", "peak_collector_current"), ("P_D", "power_dissipation"), ("h_FE", ("dc_current_gain_min", "dc_current_gain_max")), ("f_T", "transition_frequency"), ("V_BE(on)", "base_emitter_on_voltage")),
-        "darlington": (("V_CEO", "collector_emitter_voltage"), ("I_C", "continuous_collector_current"), ("I_CM", "peak_collector_current"), ("P_D", "power_dissipation"), ("h_FE", ("dc_current_gain_min", "dc_current_gain_max")), ("f_T", "transition_frequency"), ("V_BE(on)", "base_emitter_on_voltage")),
-        "mosfet": (("V_DS", "drain_source_voltage"), ("I_D", "continuous_drain_current"), ("I_DM", "peak_drain_current"), ("R_DS(on)", "drain_source_on_resistance"), ("V_GS(th)", "gate_threshold_voltage"), ("Q_G", "gate_charge")),
-        "jfet": (("I_DSS", "zero_gate_drain_current"), ("V_GS(off)", "gate_source_cutoff_voltage"), ("g_m", "transconductance")),
-        "igbt": (("V_CES", "collector_emitter_voltage"), ("V_CE(sat)", "collector_emitter_saturation_voltage"), ("V_GE(max)", "maximum_gate_emitter_voltage"), ("E_sw", "switching_energy"), ("Q_G", "gate_charge")),
+        "bjt": (
+            ("V_CEO", "collector_emitter_voltage"),
+            ("I_C", "continuous_collector_current"),
+            ("I_CM", "peak_collector_current"),
+            ("P_D", "power_dissipation"),
+            ("h_FE", ("dc_current_gain_min", "dc_current_gain_max")),
+            ("f_T", "transition_frequency"),
+            ("V_BE(on)", "base_emitter_on_voltage"),
+        ),
+        "darlington": (
+            ("V_CEO", "collector_emitter_voltage"),
+            ("I_C", "continuous_collector_current"),
+            ("I_CM", "peak_collector_current"),
+            ("P_D", "power_dissipation"),
+            ("h_FE", ("dc_current_gain_min", "dc_current_gain_max")),
+            ("f_T", "transition_frequency"),
+            ("V_BE(on)", "base_emitter_on_voltage"),
+        ),
+        "mosfet": (
+            ("V_DS", "drain_source_voltage"),
+            ("I_D", "continuous_drain_current"),
+            ("I_DM", "peak_drain_current"),
+            ("R_DS(on)", "drain_source_on_resistance"),
+            ("V_GS(th)", "gate_threshold_voltage"),
+            ("Q_G", "gate_charge"),
+        ),
+        "jfet": (
+            ("I_DSS", "zero_gate_drain_current"),
+            ("V_GS(off)", "gate_source_cutoff_voltage"),
+            ("g_m", "transconductance"),
+        ),
+        "igbt": (
+            ("V_CES", "collector_emitter_voltage"),
+            ("V_CE(sat)", "collector_emitter_saturation_voltage"),
+            ("V_GE(max)", "maximum_gate_emitter_voltage"),
+            ("E_sw", "switching_energy"),
+            ("Q_G", "gate_charge"),
+        ),
     }
     lines = []
     fields = groups.get(label.subtype, ())
     # The compact established label gives the peak rating precedence when
     # both continuous and peak collector current are supplied.
-    if label.subtype in {"bjt", "darlington"} and values.get("peak_collector_current") is not None:
+    if (
+        label.subtype in {"bjt", "darlington"}
+        and values.get("peak_collector_current") is not None
+    ):
         fields = tuple(item for item in fields if item[0] != "I_C")
     for caption, field in fields:
-        value = values.get(field) if isinstance(field, str) else tuple(values.get(item) for item in field)
-        if value is None or (isinstance(value, tuple) and any(item is None for item in value)):
+        value = (
+            values.get(field)
+            if isinstance(field, str)
+            else tuple(values.get(item) for item in field)
+        )
+        if value is None or (
+            isinstance(value, tuple) and any(item is None for item in value)
+        ):
             continue
         lines.append(f"{caption} = {_format(value)}")
     if len(lines) > 6:
         raise ValueError("visible specification policy exceeds six lines")
-    annotation = None if label.package is None else presented_package_annotation_t(
-        tuple((item.terminal, item.function) for item in label.pinout), None
+    annotation = (
+        None
+        if label.package is None
+        else presented_package_annotation_t(
+            tuple((item.terminal, item.function) for item in label.pinout), None
+        )
     )
     classification = {
-        "bjt": "BJT", "darlington": "Darlington Transistor", "mosfet": "MOSFET",
-        "jfet": "JFET", "igbt": "IGBT",
+        "bjt": "BJT",
+        "darlington": "Darlington Transistor",
+        "mosfet": "MOSFET",
+        "jfet": "JFET",
+        "igbt": "IGBT",
     }.get(label.subtype, label.subtype)
-    return label_content_t(label.part_number or label.subtype, classification, (), printable_package_designation(label), tuple(lines), label.symbol, label.package, annotation)
+    return label_content_t(
+        label.part_number or label.subtype,
+        classification,
+        (),
+        printable_package_designation(label),
+        tuple(lines),
+        label.symbol,
+        label.package,
+        annotation,
+    )
 
 
 def _format(value: object) -> str:

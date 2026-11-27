@@ -12,7 +12,12 @@ from src.packages.composers.smd_two_terminal import compose_two_terminal_smd
 from src.packages.composers.smd_three_terminal import compose_three_terminal_smd
 from src.packages.composers.to220 import compose_to220
 from src.packages.composers.to92 import compose_to92
-from src.packages.composers.transistor_bodies import compose_large_tabbed, compose_to204, compose_to218, compose_to225
+from src.packages.composers.transistor_bodies import (
+    compose_large_tabbed,
+    compose_to204,
+    compose_to218,
+    compose_to225,
+)
 from src.packages.models import package_composer_id_t
 
 
