@@ -4,7 +4,7 @@ Status: production architecture
 
 Revised: 28 November 2026
 
-Architecture evidence: `.docs/package-rendering-architecture-audit.md`
+Historical architecture audit: `git show 9aa1b63:.docs/package-rendering-architecture-audit.md`.
 
 This document defines the implementation boundaries for the production renderer.
 `SPEC.md` is the behavioural contract and `TODO.md` is the ordered work plan.
@@ -377,12 +377,11 @@ Dependency tests keep configuration, presentation, catalogue, and family imports
 out of replay.
 
 Component gates render complete shipped jobs. Owner-review galleries are generated
-through the production route and reviewed enlarged and at print scale. Printer
-alignment remains a separate physical calibration task (WP-04).
+through the production route and reviewed enlarged and at print scale. Physical printer alignment and readability remain part of WP-04b commissioning.
 
 Static checks: Ruff and mypy cover all remaining source modules, tools, tests, and
 the CLI. No production-module exclusions remain. `tests/test_production_cli.py`
-renders every shipped job through `main.py`. `tests/test_core_electrical_acceptance.py`
+renders every shipped job on every supported layout through `main.py`. `tests/test_core_electrical_acceptance.py`
 checks family coverage and bounds for the shipped jobs.
 
 Job data is split three ways:

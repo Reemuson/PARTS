@@ -6,20 +6,27 @@ and a package illustration.
 
 ## Run
 
-Install the Python dependencies and render a shipped job:
+Use Python 3.10 or newer. From the checkout root, create a virtual environment
+and render a shipped job. On Windows PowerShell:
 
 ```powershell
-python -m pip install -r requirements.txt
-python main.py config/workshop/diodes.json
+py -3.13 -m venv .venv
+.venv/Scripts/python.exe -m pip install -r requirements.txt -c requirements.lock
+.venv/Scripts/python.exe main.py config/workshop/diodes.json
 ```
+
+The commands below assume the virtual environment is active. In PowerShell use
+`.venv/Scripts/Activate.ps1` or keep the explicit Python path from the example.
+On macOS or Linux use `python3 -m venv .venv` and `source .venv/bin/activate`.
 
 Choose the output PDF or machine-readable status when needed:
 
 ```powershell
-python main.py config/examples/mixed_components.json --output out/mixed.pdf
+python main.py config/examples/mixed_components.json --output out/labels/mixed.pdf
 python main.py --config config/workshop/resistors_e12.json --json
 ```
 
+Default PDFs go under `out/labels/` relative to the working directory.
 The CLI also accepts `--quiet`. It validates and plans the whole job before
 publishing the PDF. If rendering fails, an existing output file is preserved.
 
@@ -74,6 +81,23 @@ python -m tools.generate_review_galleries
 See [docs/SPEC.md](docs/SPEC.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
 and [docs/TODO.md](docs/TODO.md) for behaviour, implementation boundaries, and
 the remaining roadmap.
+
+## Development
+
+Install the pinned development environment and run the same checks as CI.
+
+```powershell
+python -m pip install -r requirements.lock
+python -m tools.run_tests
+python -m ruff check .
+python -m ruff format --check .
+python -m mypy
+git diff --check
+```
+
+See [development](docs/development.md) for dependency provenance, concurrent
+test workspaces, output locations and historical reproduction. See
+[visual design](docs/visual-design.md) for the approved appearance.
 
 ## License
 

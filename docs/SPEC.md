@@ -4,7 +4,7 @@ Status: production behaviour and architecture contract
 
 Revised: 28 November 2026
 
-Architecture evidence: `.docs/package-rendering-architecture-audit.md`
+Historical architecture audit: `git show 9aa1b63:.docs/package-rendering-architecture-audit.md`.
 
 This document defines the supported behaviour and architecture of PARTS.
 
@@ -100,8 +100,6 @@ definitions.
 | Preflight | Planning that resolves, measures, fits, composes, and validates the complete job |
 | Render plan | The complete immutable input to PDF replay |
 | Replay renderer | Code that draws only the primitives and text already stored in the render plan |
-
-The new architecture does not use `drawer` as a public term.
 
 ## 5. Job and schema contract
 

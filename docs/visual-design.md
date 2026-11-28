@@ -1,13 +1,12 @@
 # PARTS Visual Design Specification (WP-04d)
 
-Status: **provisionally accepted at `72c8326`, close-out awaiting final owner review**.
+Status: **screen-reviewed and accepted at `c741c85`**.
 Physical readability remains subject to WP-04b print commissioning.
 
 Legacy values are recovered from the historical renderer `9aa1b63`, which
 reproduces the owner reference sheets (`260803_*`, `260804_*`,
-`example_output.pdf`). Retain the typed architecture, verified electrical data,
-package identities, pinouts, polarity and quarantine behaviour; restore
-appearance only. Do not restore legacy data, pin orders or architecture.
+`example_output.pdf`). The accepted design uses the typed architecture, verified electrical data,
+package identities, pinouts, polarity and quarantine behaviour.
 
 Each parameter is either a **nominal design value** (what a label uses when it
 fits) or a **fit constraint** (the bounded mechanism applied only when content
@@ -237,7 +236,7 @@ Multilayer construction does not determine physical geometry.
   marking sits in the centre at up to 0.75 r in measured text height.
   The monolithic marking uses up to 60 % of the body height.
 * *Scale*: transistor, diode and dipped-ceramic packages use
-  `legacy_package_profile(k)` (2.0 × k pt/mm, reduced to fit). Documented
+  `nominal_package_profile(k)` (2.0 × k pt/mm, reduced to fit). Documented
   small-package enlargement: dipped ceramics may enlarge to 1.5 × nominal
   when space allows so on-body codes stay legible. Radial cans, boxes, axial
   capacitors and chips keep their profiles.
@@ -359,7 +358,7 @@ the 12 six-line transistor labels reduce uniformly to 96 % of nominal on
 L7144, L7157 and Avery 5260 (title 8.65 pt on L7144); no other workshop label
 is reduced. EJ_RANGE_24 needs no reduction.
 
-**Deviations from legacy appearance (open for owner review)**
+**Approved differences from the historical appearance**
 
 * Metal cans use an enlarged illustration region and stay within the label
   bounds. Caption clearance constrains the printed diameter.
@@ -391,12 +390,11 @@ is reduced. EJ_RANGE_24 needs no reduction.
 Criteria 1, 2 and the symbol part of 7 are enforced by
 `tests/test_symbol_geometry.py`. Regression tests cover package captions,
 formed leads, markings and all shipped jobs on all supported layouts.
-The close-out comparison PDF is at `.docs/wp04d/closeout/WP-04d-closeout.pdf`.
-The axial consolidation review is in `.docs/wp04d/axial-resistors/`, with
-`axial-comparison.pdf` for enlarged label crops and `axial-l7144.pdf` for the
-complete production sheet.
-It compares the historical renderer `9aa1b63`, the provisionally accepted
-`72c8326`, and the close-out proposal. The historical LED label crops include an
-overlay rendered by the original side-view helper because the historical CLI
-left the package region empty. The production PDFs under
-`.docs/wp04d/closeout/production/` are available for review at actual size.
+The [external archive](development.md#reproduce-historical-output) retains the close-out comparison under
+`archive/wp04d-c741c85/closeout/` and the axial resistor comparison and full
+L7144 proof under `archive/wp04d-c741c85/axial/`. The close-out compares
+historical renderer `9aa1b63`, provisional revision `72c8326`, and the
+close-out that preceded axial consolidation. For the historical LED crops,
+the review used an overlay drawn by the original side-view helper because
+the historical CLI left that package region empty. See
+[development](development.md) for historical recovery.

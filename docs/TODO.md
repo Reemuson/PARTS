@@ -13,7 +13,7 @@ Rules for every work package:
 
 - Implement the minimum coherent change, with tests that assert correct
   behaviour (not merely current output).
-- Run the full suite, `ruff check .` and `mypy`.
+- Run the full suite, Ruff lint and format checks, mypy, and Git diff checks.
 - Render representative labels and inspect them enlarged and at print scale.
 - Record durable decisions in `SPEC.md` / `ARCHITECTURE.md`.
 - Commit each package independently. Do not push or merge without approval.
@@ -89,24 +89,20 @@ Depends on: WP-03.
 - [x] `WP-04a` Generate calibration sheets for all four supported layouts from
   production page and cell geometry; prepare a representative sample job and
   document actual-size printing and commissioning records.
-- [ ] `WP-04b` Owner physical verification: select one printer/stock combination
-  for first-release qualification. Initially print calibration targets on
+- [ ] `WP-04b` Physical commissioning, pending printer availability. Select
+  one printer/stock combination for the first release. Print calibration targets on
   ordinary paper and overlay them on the adhesive stock. Measure dimensions and
   repeated feeds; print and inspect the sample job. Other layouts remain
   programmatically verified until physically commissioned.
-- [ ] `WP-04c` After owner evidence, correct confirmed defects, add optional
-  offsets only for repeatable measured error, complete the release record, and
+- [ ] `WP-04c` First formal workshop release. After owner commissioning, correct
+  confirmed defects, add optional offsets only for repeatable measured error,
+  complete the release record, and
   verify generation from a clean checkout.
 
-- [ ] `WP-04d` Visual design restoration (see
-  [docs/visual-design.md](visual-design.md)). Stages 1–3 accepted
-  (provisionally for 2–3). The owner provisionally accepted `72c8326` and the
-  requested close-out refinements and axial resistor consolidation are
-  implemented. Final owner visual
-  acceptance is pending. Establish the visual baseline after owner approval.
-
-- [ ] `WP-04e` Repository consolidation and hygiene, after WP-04d owner
-  visual acceptance.
+- [x] `WP-04d` Screen-reviewed visual design accepted at `c741c85`.
+  See [visual design](visual-design.md).
+- [x] `WP-04e` Repository consolidation, local commits, and verified archival
+  relocation complete. See the [consolidation report](wp04e-consolidation.md).
 
 See [docs/commissioning.md](commissioning.md) for calibration commands, print
 settings, measurement guidance, and the record template. No printer offsets are
@@ -122,7 +118,7 @@ Depends on: WP-04.
 - [ ] Fastener family (screws, nuts, washers, standoffs): text presentation and
   simple outline composers. No planner or replay change.
 
-## WP-06 Additional component families
+## WP-06 Expanded passives
 
 Depends on: WP-04.
 
