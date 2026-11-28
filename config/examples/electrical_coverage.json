@@ -898,7 +898,9 @@
 			"kind": "diode",
 			"part_number": "BPW34",
 			"subtype": "photodiode",
-			"package": {"id": "BPW34"},
+			"package": {
+				"id": "BPW34"
+			},
 			"metadata": {
 				"manufacturer": "Vishay",
 				"source": "Datasheet 81521"

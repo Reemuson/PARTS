@@ -1,398 +1,398 @@
 {
-  "$schema": "../../schema/parts-job-v1.schema.json",
-  "schema_version": 1,
-  "title": "LED Component Labels",
-  "layout": "AVERY_L7144",
-  "options": {
-    "draw_outlines": true
-  },
-  "labels": [
-    {
-      "kind": "diode",
-      "subtype": "led",
-      "part_number": "ZD0150",
-      "package": {
-        "id": "5MM ROUND T/H"
-      },
-      "spec": {
-        "wavelength": "700nm",
-        "forward_current": "20 mA",
-        "forward_voltage": "2.3 V",
-        "luminous_intensity": "12mcd",
-        "viewing_angle": "50°",
-        "lens": "diffused"
-      }
-    },
-    {
-      "kind": "diode",
-      "subtype": "led",
-      "part_number": "ZD0152",
-      "package": {
-        "id": "5MM ROUND T/H"
-      },
-      "spec": {
-        "wavelength": "660nm",
-        "forward_current": "20 mA",
-        "forward_voltage": "1.7 V",
-        "luminous_intensity": "1200mcd",
-        "viewing_angle": "15°",
-        "lens": "waterclear"
-      }
-    },
-    {
-      "kind": "diode",
-      "subtype": "led",
-      "part_number": "ZD0154",
-      "package": {
-        "id": "5MM ROUND T/H"
-      },
-      "spec": {
-        "wavelength": "625nm",
-        "forward_current": "20 mA",
-        "forward_voltage": "2.0 V",
-        "luminous_intensity": "3800mcd",
-        "viewing_angle": "15°",
-        "lens": "waterclear"
-      }
-    },
-    {
-      "kind": "diode",
-      "subtype": "led",
-      "part_number": "ZD0156",
-      "package": {
-        "id": "5MM ROUND T/H"
-      },
-      "spec": {
-        "wavelength": "625nm",
-        "forward_current": "20 mA",
-        "forward_voltage": "2.1 V",
-        "luminous_intensity": "9600mcd",
-        "viewing_angle": "15°",
-        "lens": "waterclear"
-      }
-    },
-    {
-      "kind": "diode",
-      "subtype": "led",
-      "part_number": "ZD0178",
-      "package": {
-        "id": "5MM ROUND T/H"
-      },
-      "spec": {
-        "wavelength": "616nm",
-        "forward_current": "50 mA",
-        "forward_voltage": "2.1 V",
-        "luminous_intensity": "20000mcd",
-        "viewing_angle": "8°",
-        "lens": "waterclear"
-      }
-    },
-    {
-      "kind": "diode",
-      "subtype": "led",
-      "part_number": "ZD0194",
-      "package": {
-        "id": "5MM ROUND T/H"
-      },
-      "spec": {
-        "wavelength": "624nm",
-        "forward_current": "30 mA",
-        "forward_voltage": "2.1 V",
-        "luminous_intensity": "23500mcd",
-        "viewing_angle": "15°",
-        "lens": "waterclear"
-      }
-    },
-    {
-      "kind": "diode",
-      "subtype": "led",
-      "part_number": "ZD0169",
-      "package": {
-        "id": "5MM ROUND T/H"
-      },
-      "spec": {
-        "wavelength": "635nm",
-        "forward_current": "20 mA",
-        "forward_voltage": "2.0 V",
-        "luminous_intensity": "80mcd",
-        "viewing_angle": "40°",
-        "lens": "diffused"
-      }
-    },
-    {
-      "kind": "diode",
-      "subtype": "led",
-      "part_number": "ZD0172",
-      "package": {
-        "id": "5MM ROUND T/H"
-      },
-      "spec": {
-        "wavelength": "585nm",
-        "forward_current": "20 mA",
-        "forward_voltage": "2.1 V",
-        "luminous_intensity": "70mcd",
-        "viewing_angle": "50°",
-        "lens": "diffused"
-      }
-    },
-    {
-      "kind": "diode",
-      "subtype": "led",
-      "part_number": "ZD0160",
-      "package": {
-        "id": "5MM ROUND T/H"
-      },
-      "spec": {
-        "wavelength": "590nm",
-        "forward_current": "20 mA",
-        "forward_voltage": "2.2 V",
-        "luminous_intensity": "2500mcd",
-        "viewing_angle": "15°",
-        "lens": "waterclear"
-      }
-    },
-    {
-      "kind": "diode",
-      "subtype": "led",
-      "part_number": "ZD0162",
-      "package": {
-        "id": "5MM ROUND T/H"
-      },
-      "spec": {
-        "wavelength": "588nm",
-        "forward_current": "20 mA",
-        "forward_voltage": "2.0 V",
-        "luminous_intensity": "4000mcd",
-        "viewing_angle": "15°",
-        "lens": "waterclear"
-      }
-    },
-    {
-      "kind": "diode",
-      "subtype": "led",
-      "part_number": "ZD0164",
-      "package": {
-        "id": "5MM ROUND T/H"
-      },
-      "spec": {
-        "wavelength": "588nm",
-        "forward_current": "20 mA",
-        "forward_voltage": "2.3 V",
-        "luminous_intensity": "12000mcd",
-        "viewing_angle": "15°",
-        "lens": "waterclear"
-      }
-    },
-    {
-      "kind": "diode",
-      "subtype": "led",
-      "part_number": "ZD0166",
-      "package": {
-        "id": "5MM ROUND T/H"
-      },
-      "spec": {
-        "wavelength": "591nm",
-        "forward_current": "30 mA",
-        "forward_voltage": "2.1 V",
-        "luminous_intensity": "23500mcd",
-        "viewing_angle": "15°",
-        "lens": "waterclear"
-      }
-    },
-    {
-      "kind": "diode",
-      "subtype": "led",
-      "part_number": "ZD0170",
-      "package": {
-        "id": "5MM ROUND T/H"
-      },
-      "spec": {
-        "wavelength": "570nm",
-        "forward_current": "20 mA",
-        "forward_voltage": "2.3 V",
-        "luminous_intensity": "80mcd",
-        "viewing_angle": "50°",
-        "lens": "diffused"
-      }
-    },
-    {
-      "kind": "diode",
-      "subtype": "led",
-      "part_number": "ZD0174",
-      "package": {
-        "id": "5MM ROUND T/H"
-      },
-      "spec": {
-        "wavelength": "525nm",
-        "forward_current": "20 mA",
-        "forward_voltage": "3.5 V",
-        "luminous_intensity": "7500mcd",
-        "viewing_angle": "30°",
-        "lens": "waterclear"
-      }
-    },
-    {
-      "kind": "diode",
-      "subtype": "led",
-      "part_number": "ZD0176",
-      "package": {
-        "id": "5MM ROUND T/H"
-      },
-      "spec": {
-        "wavelength": "515nm",
-        "forward_current": "20 mA",
-        "forward_voltage": "3.5 V",
-        "luminous_intensity": "8500mcd",
-        "viewing_angle": "15°",
-        "lens": "waterclear"
-      }
-    },
-    {
-      "kind": "diode",
-      "subtype": "led",
-      "part_number": "ZD0177",
-      "package": {
-        "id": "5MM ROUND T/H"
-      },
-      "spec": {
-        "wavelength": "525nm",
-        "forward_current": "30 mA",
-        "forward_voltage": "3.2 V",
-        "luminous_intensity": "36000mcd",
-        "viewing_angle": "20°",
-        "lens": "waterclear"
-      }
-    },
-    {
-      "kind": "diode",
-      "subtype": "led",
-      "part_number": "ZD0292",
-      "package": {
-        "id": "5MM ROUND T/H"
-      },
-      "spec": {
-        "wavelength": "527nm",
-        "forward_current": "30 mA",
-        "forward_voltage": "3.2 V",
-        "luminous_intensity": "64600mcd",
-        "viewing_angle": "15°",
-        "lens": "waterclear"
-      }
-    },
-    {
-      "kind": "diode",
-      "subtype": "led",
-      "part_number": "ZD0185",
-      "package": {
-        "id": "5MM ROUND T/H"
-      },
-      "spec": {
-        "wavelength": "505nm",
-        "forward_current": "20 mA",
-        "forward_voltage": "3.5 V",
-        "luminous_intensity": "7000mcd",
-        "viewing_angle": "15°",
-        "lens": "waterclear"
-      }
-    },
-    {
-      "kind": "diode",
-      "subtype": "led",
-      "part_number": "ZD0180",
-      "package": {
-        "id": "5MM ROUND T/H"
-      },
-      "spec": {
-        "wavelength": "470nm",
-        "forward_current": "20 mA",
-        "forward_voltage": "3.3 V",
-        "luminous_intensity": "350mcd",
-        "viewing_angle": "40°",
-        "lens": "diffused"
-      }
-    },
-    {
-      "kind": "diode",
-      "subtype": "led",
-      "part_number": "ZD0183",
-      "package": {
-        "id": "5MM ROUND T/H"
-      },
-      "spec": {
-        "wavelength": "468nm",
-        "forward_current": "20 mA",
-        "forward_voltage": "3.2 V",
-        "luminous_intensity": "2500mcd",
-        "viewing_angle": "15°",
-        "lens": "waterclear"
-      }
-    },
-    {
-      "kind": "diode",
-      "subtype": "led",
-      "part_number": "ZD0187",
-      "package": {
-        "id": "5MM ROUND T/H"
-      },
-      "spec": {
-        "wavelength": "470nm",
-        "forward_current": "30 mA",
-        "forward_voltage": "3.2 V",
-        "luminous_intensity": "13500mcd",
-        "viewing_angle": "20°",
-        "lens": "waterclear"
-      }
-    },
-    {
-      "kind": "diode",
-      "subtype": "led",
-      "part_number": "ZD0189",
-      "package": {
-        "id": "5MM ROUND T/H"
-      },
-      "spec": {
-        "wavelength": "470nm",
-        "forward_current": "30 mA",
-        "forward_voltage": "3.2 V",
-        "luminous_intensity": "23500mcd",
-        "viewing_angle": "15°",
-        "lens": "waterclear"
-      }
-    },
-    null,
-    null,
-    {
-      "kind": "diode",
-      "subtype": "led",
-      "part_number": "ZD0196",
-      "package": {
-        "id": "5MM ROUND T/H"
-      },
-      "spec": {
-        "wavelength": "500nm",
-        "forward_current": "30 mA",
-        "forward_voltage": "3.2 V",
-        "luminous_intensity": "33000mcd",
-        "viewing_angle": "20°",
-        "lens": "waterclear"
-      }
-    },
-    null,
-    {
-      "kind": "diode",
-      "subtype": "led",
-      "part_number": "ZD0260",
-      "package": {
-        "id": "5MM ROUND T/H"
-      },
-      "spec": {
-        "wavelength": "405nm",
-        "forward_current": "20 mA",
-        "forward_voltage": "3.3 V",
-        "luminous_intensity": "60mcd",
-        "viewing_angle": "30°",
-        "lens": "waterclear"
-      }
-    }
-  ]
+	"$schema": "../../schema/parts-job-v1.schema.json",
+	"schema_version": 1,
+	"title": "LED Component Labels",
+	"layout": "AVERY_L7144",
+	"options": {
+		"draw_outlines": true
+	},
+	"labels": [
+		{
+			"kind": "diode",
+			"subtype": "led",
+			"part_number": "ZD0150",
+			"package": {
+				"id": "5MM ROUND T/H"
+			},
+			"spec": {
+				"wavelength": "700nm",
+				"forward_current": "20 mA",
+				"forward_voltage": "2.3 V",
+				"luminous_intensity": "12mcd",
+				"viewing_angle": "50°",
+				"lens": "diffused"
+			}
+		},
+		{
+			"kind": "diode",
+			"subtype": "led",
+			"part_number": "ZD0152",
+			"package": {
+				"id": "5MM ROUND T/H"
+			},
+			"spec": {
+				"wavelength": "660nm",
+				"forward_current": "20 mA",
+				"forward_voltage": "1.7 V",
+				"luminous_intensity": "1200mcd",
+				"viewing_angle": "15°",
+				"lens": "waterclear"
+			}
+		},
+		{
+			"kind": "diode",
+			"subtype": "led",
+			"part_number": "ZD0154",
+			"package": {
+				"id": "5MM ROUND T/H"
+			},
+			"spec": {
+				"wavelength": "625nm",
+				"forward_current": "20 mA",
+				"forward_voltage": "2.0 V",
+				"luminous_intensity": "3800mcd",
+				"viewing_angle": "15°",
+				"lens": "waterclear"
+			}
+		},
+		{
+			"kind": "diode",
+			"subtype": "led",
+			"part_number": "ZD0156",
+			"package": {
+				"id": "5MM ROUND T/H"
+			},
+			"spec": {
+				"wavelength": "625nm",
+				"forward_current": "20 mA",
+				"forward_voltage": "2.1 V",
+				"luminous_intensity": "9600mcd",
+				"viewing_angle": "15°",
+				"lens": "waterclear"
+			}
+		},
+		{
+			"kind": "diode",
+			"subtype": "led",
+			"part_number": "ZD0178",
+			"package": {
+				"id": "5MM ROUND T/H"
+			},
+			"spec": {
+				"wavelength": "616nm",
+				"forward_current": "50 mA",
+				"forward_voltage": "2.1 V",
+				"luminous_intensity": "20000mcd",
+				"viewing_angle": "8°",
+				"lens": "waterclear"
+			}
+		},
+		{
+			"kind": "diode",
+			"subtype": "led",
+			"part_number": "ZD0194",
+			"package": {
+				"id": "5MM ROUND T/H"
+			},
+			"spec": {
+				"wavelength": "624nm",
+				"forward_current": "30 mA",
+				"forward_voltage": "2.1 V",
+				"luminous_intensity": "23500mcd",
+				"viewing_angle": "15°",
+				"lens": "waterclear"
+			}
+		},
+		{
+			"kind": "diode",
+			"subtype": "led",
+			"part_number": "ZD0169",
+			"package": {
+				"id": "5MM ROUND T/H"
+			},
+			"spec": {
+				"wavelength": "635nm",
+				"forward_current": "20 mA",
+				"forward_voltage": "2.0 V",
+				"luminous_intensity": "80mcd",
+				"viewing_angle": "40°",
+				"lens": "diffused"
+			}
+		},
+		{
+			"kind": "diode",
+			"subtype": "led",
+			"part_number": "ZD0172",
+			"package": {
+				"id": "5MM ROUND T/H"
+			},
+			"spec": {
+				"wavelength": "585nm",
+				"forward_current": "20 mA",
+				"forward_voltage": "2.1 V",
+				"luminous_intensity": "70mcd",
+				"viewing_angle": "50°",
+				"lens": "diffused"
+			}
+		},
+		{
+			"kind": "diode",
+			"subtype": "led",
+			"part_number": "ZD0160",
+			"package": {
+				"id": "5MM ROUND T/H"
+			},
+			"spec": {
+				"wavelength": "590nm",
+				"forward_current": "20 mA",
+				"forward_voltage": "2.2 V",
+				"luminous_intensity": "2500mcd",
+				"viewing_angle": "15°",
+				"lens": "waterclear"
+			}
+		},
+		{
+			"kind": "diode",
+			"subtype": "led",
+			"part_number": "ZD0162",
+			"package": {
+				"id": "5MM ROUND T/H"
+			},
+			"spec": {
+				"wavelength": "588nm",
+				"forward_current": "20 mA",
+				"forward_voltage": "2.0 V",
+				"luminous_intensity": "4000mcd",
+				"viewing_angle": "15°",
+				"lens": "waterclear"
+			}
+		},
+		{
+			"kind": "diode",
+			"subtype": "led",
+			"part_number": "ZD0164",
+			"package": {
+				"id": "5MM ROUND T/H"
+			},
+			"spec": {
+				"wavelength": "588nm",
+				"forward_current": "20 mA",
+				"forward_voltage": "2.3 V",
+				"luminous_intensity": "12000mcd",
+				"viewing_angle": "15°",
+				"lens": "waterclear"
+			}
+		},
+		{
+			"kind": "diode",
+			"subtype": "led",
+			"part_number": "ZD0166",
+			"package": {
+				"id": "5MM ROUND T/H"
+			},
+			"spec": {
+				"wavelength": "591nm",
+				"forward_current": "30 mA",
+				"forward_voltage": "2.1 V",
+				"luminous_intensity": "23500mcd",
+				"viewing_angle": "15°",
+				"lens": "waterclear"
+			}
+		},
+		{
+			"kind": "diode",
+			"subtype": "led",
+			"part_number": "ZD0170",
+			"package": {
+				"id": "5MM ROUND T/H"
+			},
+			"spec": {
+				"wavelength": "570nm",
+				"forward_current": "20 mA",
+				"forward_voltage": "2.3 V",
+				"luminous_intensity": "80mcd",
+				"viewing_angle": "50°",
+				"lens": "diffused"
+			}
+		},
+		{
+			"kind": "diode",
+			"subtype": "led",
+			"part_number": "ZD0174",
+			"package": {
+				"id": "5MM ROUND T/H"
+			},
+			"spec": {
+				"wavelength": "525nm",
+				"forward_current": "20 mA",
+				"forward_voltage": "3.5 V",
+				"luminous_intensity": "7500mcd",
+				"viewing_angle": "30°",
+				"lens": "waterclear"
+			}
+		},
+		{
+			"kind": "diode",
+			"subtype": "led",
+			"part_number": "ZD0176",
+			"package": {
+				"id": "5MM ROUND T/H"
+			},
+			"spec": {
+				"wavelength": "515nm",
+				"forward_current": "20 mA",
+				"forward_voltage": "3.5 V",
+				"luminous_intensity": "8500mcd",
+				"viewing_angle": "15°",
+				"lens": "waterclear"
+			}
+		},
+		{
+			"kind": "diode",
+			"subtype": "led",
+			"part_number": "ZD0177",
+			"package": {
+				"id": "5MM ROUND T/H"
+			},
+			"spec": {
+				"wavelength": "525nm",
+				"forward_current": "30 mA",
+				"forward_voltage": "3.2 V",
+				"luminous_intensity": "36000mcd",
+				"viewing_angle": "20°",
+				"lens": "waterclear"
+			}
+		},
+		{
+			"kind": "diode",
+			"subtype": "led",
+			"part_number": "ZD0292",
+			"package": {
+				"id": "5MM ROUND T/H"
+			},
+			"spec": {
+				"wavelength": "527nm",
+				"forward_current": "30 mA",
+				"forward_voltage": "3.2 V",
+				"luminous_intensity": "64600mcd",
+				"viewing_angle": "15°",
+				"lens": "waterclear"
+			}
+		},
+		{
+			"kind": "diode",
+			"subtype": "led",
+			"part_number": "ZD0185",
+			"package": {
+				"id": "5MM ROUND T/H"
+			},
+			"spec": {
+				"wavelength": "505nm",
+				"forward_current": "20 mA",
+				"forward_voltage": "3.5 V",
+				"luminous_intensity": "7000mcd",
+				"viewing_angle": "15°",
+				"lens": "waterclear"
+			}
+		},
+		{
+			"kind": "diode",
+			"subtype": "led",
+			"part_number": "ZD0180",
+			"package": {
+				"id": "5MM ROUND T/H"
+			},
+			"spec": {
+				"wavelength": "470nm",
+				"forward_current": "20 mA",
+				"forward_voltage": "3.3 V",
+				"luminous_intensity": "350mcd",
+				"viewing_angle": "40°",
+				"lens": "diffused"
+			}
+		},
+		{
+			"kind": "diode",
+			"subtype": "led",
+			"part_number": "ZD0183",
+			"package": {
+				"id": "5MM ROUND T/H"
+			},
+			"spec": {
+				"wavelength": "468nm",
+				"forward_current": "20 mA",
+				"forward_voltage": "3.2 V",
+				"luminous_intensity": "2500mcd",
+				"viewing_angle": "15°",
+				"lens": "waterclear"
+			}
+		},
+		{
+			"kind": "diode",
+			"subtype": "led",
+			"part_number": "ZD0187",
+			"package": {
+				"id": "5MM ROUND T/H"
+			},
+			"spec": {
+				"wavelength": "470nm",
+				"forward_current": "30 mA",
+				"forward_voltage": "3.2 V",
+				"luminous_intensity": "13500mcd",
+				"viewing_angle": "20°",
+				"lens": "waterclear"
+			}
+		},
+		{
+			"kind": "diode",
+			"subtype": "led",
+			"part_number": "ZD0189",
+			"package": {
+				"id": "5MM ROUND T/H"
+			},
+			"spec": {
+				"wavelength": "470nm",
+				"forward_current": "30 mA",
+				"forward_voltage": "3.2 V",
+				"luminous_intensity": "23500mcd",
+				"viewing_angle": "15°",
+				"lens": "waterclear"
+			}
+		},
+		null,
+		null,
+		{
+			"kind": "diode",
+			"subtype": "led",
+			"part_number": "ZD0196",
+			"package": {
+				"id": "5MM ROUND T/H"
+			},
+			"spec": {
+				"wavelength": "500nm",
+				"forward_current": "30 mA",
+				"forward_voltage": "3.2 V",
+				"luminous_intensity": "33000mcd",
+				"viewing_angle": "20°",
+				"lens": "waterclear"
+			}
+		},
+		null,
+		{
+			"kind": "diode",
+			"subtype": "led",
+			"part_number": "ZD0260",
+			"package": {
+				"id": "5MM ROUND T/H"
+			},
+			"spec": {
+				"wavelength": "405nm",
+				"forward_current": "20 mA",
+				"forward_voltage": "3.3 V",
+				"luminous_intensity": "60mcd",
+				"viewing_angle": "30°",
+				"lens": "waterclear"
+			}
+		}
+	]
 }
