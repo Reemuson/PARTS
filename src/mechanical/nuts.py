@@ -4,8 +4,8 @@ A nut has no nominal length and no head: it is a hexagon body of across-flats
 s and overall height (m, or h with an insert collar) around an internal
 thread. Resolution follows ``resolution.py``: explicit override, selected
 standard, calculation, illustrative proportion, each with provenance. The
-internal thread uses the ISO 724 basic minor diameter D1 (``threads.py``),
-never the external d3.
+internal thread uses the basic internal minor diameter D1 of its family
+(``threads.py``), never the external d3.
 
 A nylon insert nut adds a collar of height ``insert_height`` above the
 wrenching hexagon. Its collar and insert diameters are drawing proportions
@@ -28,9 +28,12 @@ from src.mechanical.resolution import (
     resolved_dimension_t,
 )
 from src.mechanical.sources import dimension_meaning_t
-from src.mechanical.standards import dimension_row_t, product_standard_t
+from src.mechanical.standards import (
+    dimension_row_t,
+    product_standard_t,
+    standard_row,
+)
 from src.mechanical.threads import (
-    THREAD_SOURCE,
     thread_designation_t,
     thread_geometry,
     thread_role_t,
@@ -108,17 +111,7 @@ def resolve_nut(request: nut_request_t) -> nut_geometry_t:
     standard = request.standard
     row: dimension_row_t | None = None
     if standard is not None:
-        name = standard.identity.designation
-        if standard.profile.form is not form:
-            raise ValueError(f"{name} does not cover {form.subtype}")
-        if request.thread.series not in standard.profile.thread_series:
-            raise ValueError(
-                f"{name} specifies coarse-pitch threads; {request.thread.text} is "
-                "fine pitch. Use the coarse designation or remove the standard"
-            )
-        row = standard.profile.rows.get(request.thread.nominal_size)
-        if row is None:
-            raise ValueError(f"{name} has no registered row for {request.thread.text}")
+        row = standard_row(standard, form, request.thread.size, request.thread)
     for given in request.overrides.given():
         if given not in form.overrides:
             raise ValueError(f"{given} does not apply to a {form.designation}")
@@ -132,18 +125,18 @@ def resolve_nut(request: nut_request_t) -> nut_geometry_t:
         )
 
     major = resolved_dimension_t(
-        d, provenance_t.EXPLICIT, dimension_meaning_t.NOMINAL, (THREAD_SOURCE,)
+        d, provenance_t.EXPLICIT, dimension_meaning_t.NOMINAL, (thread.source,)
     )
     pitch = resolved_dimension_t(
         thread.pitch_mm,
         provenance_t.EXPLICIT,
         dimension_meaning_t.NOMINAL,
-        (THREAD_SOURCE,),
+        (thread.source,),
     )
     minor = calculated_dimension(
         thread.minor_diameter_mm(thread_role_t.INTERNAL),
         dimension_meaning_t.REFERENCE,
-        "ISO 724 basic internal minor diameter D1 = D - 1.082532 P",
+        thread.internal_basis,
         major,
         pitch,
     )

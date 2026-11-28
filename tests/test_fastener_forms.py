@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from src.mechanical.threads import metric_size
+
 import math
 from decimal import Decimal
 
@@ -129,7 +131,7 @@ EXPECTED_COVERAGE = {
 @pytest.mark.parametrize(("standard_id", "sizes"), EXPECTED_COVERAGE.items())
 def test_registered_rows_are_exactly_the_corroborated_coverage(standard_id, sizes):
     rows = resolve_standard(standard_id, None).profile.rows
-    assert sorted(rows) == sorted(Decimal(size) for size in sizes)
+    assert set(rows) == {metric_size(Decimal(size)) for size in sizes}
 
 
 def test_catalogue_registers_every_standard_once():
@@ -150,13 +152,14 @@ def test_uncorroborated_reference_thread_lengths_are_not_encoded():
     for standard_id in ("ISO 7380-2", "ISO 10642", "ISO 4014", "ISO 4017"):
         profile = resolve_standard(standard_id, None).profile
         assert all(row.thread_length is None for row in profile.rows.values())
-    b = resolve_standard("ISO 7380-1", None).profile.rows[Decimal("8")].thread_length
+    rows = resolve_standard("ISO 7380-1", None).profile.rows
+    b = rows[metric_size(Decimal("8"))].thread_length
     assert b is not None and b.value_mm == Decimal("28")
 
 
 def test_button_head_parts_share_k_s_t_but_not_head_diameter():
-    one = resolve_standard("ISO 7380-1", None).profile.rows[Decimal("6")]
-    two = resolve_standard("ISO 7380-2", None).profile.rows[Decimal("6")]
+    one = resolve_standard("ISO 7380-1", None).profile.rows[metric_size(Decimal("6"))]
+    two = resolve_standard("ISO 7380-2", None).profile.rows[metric_size(Decimal("6"))]
     assert one.head_height == two.head_height
     assert one.socket_size == two.socket_size
     assert one.head_diameter.value_mm == Decimal("10.5")
@@ -171,7 +174,7 @@ def test_hexagon_head_bolt_and_screw_share_one_head_table():
     assert bolt.form.head is screw.form.head is head_shape_t.HEXAGON
     for size, row in bolt.rows.items():
         assert row == screw.rows[size]
-    m10 = screw.rows[Decimal("10")]
+    m10 = screw.rows[metric_size(Decimal("10"))]
     assert m10.across_flats.value_mm == Decimal("16")  # ISO, not DIN 933's 17
     assert m10.across_corners.meaning is dimension_meaning_t.MINIMUM
 
@@ -548,6 +551,7 @@ def test_fastener_gallery_covers_every_example_job():
         "fasteners_set_screws.json",
         "fasteners_nuts.json",
         "fasteners_washers.json",
+        "fasteners_imperial.json",
     ]
 
 

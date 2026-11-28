@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from typing import Any
+
 import pytest
 
 from src.config.config_loader import load_job_config
@@ -246,7 +248,7 @@ def test_irrelevant_screw_nut_and_thread_properties_are_rejected():
 def test_nominal_size_validation_and_screw_nut_fields():
     _rejects("plain_washer", "includes a thread pitch", nominal_size="M8x1")
     _rejects("plain_washer", "not supported", nominal_size="M14")
-    _rejects("plain_washer", "unsupported nominal size", nominal_size="6")
+    _rejects("plain_washer", "has no unit", nominal_size="6")
     with pytest.raises(config_error_t) as error:
         decode_schema_v1(
             {
@@ -284,33 +286,57 @@ def test_nominal_size_validation_and_screw_nut_fields():
 # Hardness and material -----------------------------------------------------------
 
 
-def test_hardness_classes_follow_the_standards_material_table():
+@pytest.mark.parametrize("subtype", WASHERS)
+def test_hardness_classes_follow_the_standards_material_table(subtype):
+    # Table 3 of all four 2000 editions: steel 200/300 HV; stainless A2, F1,
+    # C1, A4, C4 200 HV (A4 was previously misread as unlisted).
     for material, hardness in (
         ("steel", "200 HV"),
         ("steel", "300 HV"),
         ("alloy_steel", "300 HV"),
         ("stainless_a2", "200 HV"),
+        ("stainless_a4", "200 HV"),
     ):
-        spec = _decode(material=material, hardness_class=hardness).spec
-        assert spec.hardness.value == hardness
-    _rejects(
-        "plain_washer",
-        "not listed for material",
-        material="stainless_a2",
-        hardness_class="300 HV",
+        extras: tuple[dict[str, Any], ...] = ({}, _std(subtype))
+        for extra in extras:
+            spec = _decode(
+                subtype, material=material, hardness_class=hardness, **extra
+            ).spec
+            assert spec.hardness.value == hardness
+    for material, hardness in (
+        ("stainless_a2", "300 HV"),
+        ("stainless_a4", "300 HV"),
+        ("brass", "200 HV"),
+        ("nylon", "200 HV"),
+    ):
+        _rejects(
+            subtype,
+            "not documented for material",
+            material=material,
+            hardness_class=hardness,
+        )
+
+
+def test_edition_hardness_table_is_checked_separately_from_the_generic_rule():
+    from dataclasses import replace
+
+    from src.families.fastener.decode import _check_hardness
+    from src.families.fastener.models import hardness_class_t
+    from src.mechanical.appearance import material_t
+
+    standard = resolve_standard("ISO 7089", None)
+    assert standard.profile.hardness_materials is not None
+    narrow = replace(
+        standard,
+        profile=replace(
+            standard.profile,
+            hardness_materials={"200 HV": frozenset({material_t.STEEL})},
+        ),
     )
-    _rejects(
-        "plain_washer",
-        "not listed for material",
-        material="stainless_a4",
-        hardness_class="200 HV",
-    )
-    _rejects(
-        "plain_washer",
-        "not listed for material",
-        material="brass",
-        hardness_class="200 HV",
-    )
+    _check_hardness(hardness_class_t.HV200, material_t.STAINLESS_A4, None, "p")
+    _check_hardness(hardness_class_t.HV200, material_t.STAINLESS_A4, standard, "p")
+    with pytest.raises(ValueError, match="ISO 7089:2000 Table 3 does not list"):
+        _check_hardness(hardness_class_t.HV200, material_t.STAINLESS_A4, narrow, "p")
 
 
 def test_hardness_and_material_are_never_inferred():

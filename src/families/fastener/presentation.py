@@ -3,8 +3,11 @@
 Title precedence: MPN, SPN, intrinsic identity. The identity row is the
 component designation, prefixed by the selected standard identifier when one
 is given (edition omitted, D9). When a part number occupies the title, the
-intrinsic identity heads the specification block. Pitch is always shown.
+intrinsic identity heads the specification block. Pitch is always shown
+(for Unified threads as the series, since the TPI is in the identity).
 Only printable (explicit, standard-derived, calculated) dimensions appear.
+Dimensions of an inch part print in inches (``lengths.inch_text``), of a
+metric part in millimetres (§17.4).
 """
 
 from __future__ import annotations
@@ -13,6 +16,7 @@ from decimal import Decimal
 
 from src.families.fastener.models import fastener_spec_t
 from src.mechanical.appearance import finish_t, material_t
+from src.mechanical.lengths import inch_text
 from src.mechanical.nuts import nut_geometry_t
 from src.mechanical.resolution import (
     screw_geometry_t,
@@ -42,14 +46,33 @@ SEPARATOR = " · "
 
 
 def intrinsic_identity(spec: fastener_spec_t) -> str:
-    """``M4 × 12`` for a screw; the thread alone (``M6``, ``M8 × 1``) for a nut;
-    the nominal size of the compatible fastener (``M6``) for a washer."""
+    """``M4 × 12`` or ``#6-32 × 1/2″`` for a screw; the thread alone (``M6``,
+    ``M8 × 1``, ``1/4-20``) for a nut; the nominal size of the compatible
+    fastener (``M6``, ``1/4″``) for a washer."""
     if isinstance(spec.geometry, washer_geometry_t):
         return spec.geometry.size_text
     if isinstance(spec.geometry, nut_geometry_t):
         return spec.geometry.thread.identity_text
-    length = _number(Decimal(repr(spec.geometry.length.value_mm)))
-    return f"{spec.geometry.thread.identity_text} × {length}"
+    thread = spec.geometry.thread
+    value = spec.geometry.length.value_mm
+    length = inch_text(value) if thread.size.imperial else _mm_number(value)
+    return f"{thread.identity_text} × {length}"
+
+
+def _imperial(spec: fastener_spec_t) -> bool:
+    geometry = spec.geometry
+    if isinstance(geometry, washer_geometry_t):
+        return geometry.size.imperial
+    return geometry.thread.size.imperial
+
+
+def _length(value_mm: float, imperial: bool) -> str:
+    """``12 mm`` or ``1/2″``."""
+    return inch_text(value_mm) if imperial else f"{_mm_number(value_mm)} mm"
+
+
+def _mm_number(value_mm: float) -> str:
+    return _number(Decimal(repr(value_mm)))
 
 
 def present_fastener(part_number: str | None, spec: fastener_spec_t) -> label_content_t:
@@ -71,6 +94,9 @@ def present_fastener(part_number: str | None, spec: fastener_spec_t) -> label_co
         # A bare nut class (8, 04) is ambiguous on its own, so it is labelled.
         value = spec.property_class.value
         first.append(f"Class {value}" if nut else value)
+    if spec.grade is not None:
+        first.append(spec.grade.text)
+    imperial = _imperial(spec)
     lines = [SEPARATOR.join(first)]
     finish = [
         text
@@ -83,9 +109,9 @@ def present_fastener(part_number: str | None, spec: fastener_spec_t) -> label_co
     if finish:
         lines.append(SEPARATOR.join(finish))
     thread = (
-        _nut_line(geometry)
+        _nut_line(geometry, imperial)
         if isinstance(geometry, nut_geometry_t)
-        else _thread_line(spec)
+        else _thread_line(spec, imperial)
     )
     if thread:
         lines.append(thread)
@@ -115,8 +141,9 @@ def _present_washer(
     """Nominal size, then printable d1, d2 and h, then material, finish and
     hardness. A washer has no pitch."""
     lines: list[str] = []
+    imperial = geometry.size.imperial
     diameters = [
-        f"{label} = {_number(Decimal(repr(item.value_mm)))} mm"
+        f"{label} = {_length(item.value_mm, imperial)}"
         for label, item in (
             ("ID", geometry.inner_diameter),
             ("OD", geometry.outer_diameter),
@@ -126,9 +153,7 @@ def _present_washer(
     if diameters:
         lines.append(SEPARATOR.join(diameters))
     if _printable_nominal(geometry.thickness):
-        lines.append(
-            f"Thickness = {_number(Decimal(repr(geometry.thickness.value_mm)))} mm"
-        )
+        lines.append(f"Thickness = {_length(geometry.thickness.value_mm, imperial)}")
     if title != identity:
         # The intrinsic identity heads the block when a part number is the
         # title; it shares the first line to keep the block compact.
@@ -168,18 +193,18 @@ def _printable_nominal(dimension: resolved_dimension_t) -> bool:
     )
 
 
-def _nut_line(geometry: nut_geometry_t) -> str | None:
+def _nut_line(geometry: nut_geometry_t, imperial: bool) -> str | None:
     """Wrench size s when printable; a height only when supplied by the job,
     since a standard height is a limit, not the part's actual dimension."""
     parts: list[str] = []
     if geometry.across_flats.printable:
-        parts.append(f"s = {_number(Decimal(repr(geometry.across_flats.value_mm)))} mm")
+        parts.append(f"s = {_length(geometry.across_flats.value_mm, imperial)}")
     if geometry.height.provenance is provenance_t.EXPLICIT:
-        parts.append(f"m = {_number(Decimal(repr(geometry.height.value_mm)))} mm")
+        parts.append(f"m = {_length(geometry.height.value_mm, imperial)}")
     return SEPARATOR.join(parts) if parts else None
 
 
-def _thread_line(spec: fastener_spec_t) -> str | None:
+def _thread_line(spec: fastener_spec_t, imperial: bool) -> str | None:
     geometry = spec.geometry
     assert isinstance(geometry, screw_geometry_t)
     threaded = geometry.threaded_length
@@ -188,7 +213,7 @@ def _thread_line(spec: fastener_spec_t) -> str | None:
     if geometry.coverage is thread_coverage_t.FULL:
         return None if geometry.coverage_inherent else "Fully threaded"
     if threaded.printable and threaded.value_mm < geometry.shank_length_mm:
-        return f"Thread Length = {_number(Decimal(repr(threaded.value_mm)))} mm"
+        return f"Thread Length = {_length(threaded.value_mm, imperial)}"
     if (
         geometry.coverage is thread_coverage_t.PARTIAL
         and not geometry.coverage_inherent

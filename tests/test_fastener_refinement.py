@@ -72,7 +72,7 @@ def test_internal_and_external_minor_diameters_follow_iso_724(text):
     geometry = thread_geometry(thread)
     pitch = float(thread.pitch_mm)
     h = math.sqrt(3.0) / 2.0 * pitch
-    d = float(thread.nominal_size)
+    d = float(thread.size.major_diameter_mm)
     assert geometry.internal_minor_diameter_mm == pytest.approx(d - 1.25 * h, abs=1e-6)
     assert geometry.external_minor_diameter_mm == pytest.approx(
         d - 17.0 / 12.0 * h, abs=1e-6

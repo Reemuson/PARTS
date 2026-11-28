@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from src.mechanical.threads import metric_size
+
 from dataclasses import replace
 from decimal import Decimal
 
@@ -76,7 +78,9 @@ def test_iso_metric_designations(text, pitch, series, display):
     assert thread.text == display
 
 
-@pytest.mark.parametrize("text", ["M4x0.6", "M16", "M8x1.5", "1/4-20 UNC", "4"])
+@pytest.mark.parametrize(
+    "text", ["M4x0.6", "M16", "M8x1.5", "1/4-20", "1/4-20 UNEF", "4"]
+)
 def test_unregistered_threads_are_rejected(text):
     with pytest.raises(ValueError):
         parse_thread(text)
@@ -97,7 +101,7 @@ def test_as_1420_shares_iso_4762_profile_but_keeps_its_identity():
 
 
 def test_standard_dimensions_keep_meaning_and_source():
-    row = resolve_standard("ISO 4762", "2004").profile.rows[Decimal("4")]
+    row = resolve_standard("ISO 4762", "2004").profile.rows[metric_size(Decimal("4"))]
     assert row.head_diameter.meaning is dimension_meaning_t.MAXIMUM
     assert row.socket_size.meaning is dimension_meaning_t.NOMINAL
     assert row.socket_depth.meaning is dimension_meaning_t.MINIMUM

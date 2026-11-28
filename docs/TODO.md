@@ -155,7 +155,15 @@ Depends on: WP-04.
   face-view-primary annulus drawing. Awaiting owner visual and architectural
   acceptance of `out/review/washers.pdf`. No Australian equivalent exists
   (AS 1237.1 = ISO 887, AS 1237.2 = ISO 4759-3).
-- [ ] `WP-05d+` Inch threads, standoffs and inserts.
+- [ ] `WP-05e.1` Imperial thread architecture and proof slice implemented
+  (mechanical-fasteners.md §17): ASME B1.1 UNC/UNF #0–1/2 in, exact inch
+  lengths, thread classes, SAE J429/J995 grades, inch presentation, generic
+  inch screws, nuts and washers, `out/review/imperial.pdf`; washer A4 200 HV
+  amendment. Awaiting owner architectural and visual acceptance.
+- [ ] `WP-05e.2` ASME B18.3 and B18.2.1 screw and bolt tables (§17.9).
+- [ ] `WP-05e.3` ASME B18.2.2, B18.16.6 nut and B18.21.1 washer tables (§17.9).
+- [ ] Threads: UNEF, UNS, BSW, BSF, BA, BSP, NPT; current ASME B1.1 edition.
+- [ ] Standoffs and inserts.
 - [ ] Fine-pitch nut standards (ISO 8673, 8674, 8675, 10512); generic fine
   nuts are supported.
 - [ ] Backlog, outside current scope: split spring washers.
@@ -191,6 +199,8 @@ Depends on: WP-04.
 - [ ] Fasteners: newer editions are unsupported until their tables are seen:
   ISO 4014:2022, ISO 4017:2022, ISO 10642:2019/:2026, ISO 4026/4027/4028/4029:2026
   (M1,6–M30; ISO 4027 "truncated cone point"), AS/NZS 1110.x:2026.
+- [ ] Washers: ISO 3506-7:2024 (stainless washers) evidence not seen;
+  stainless F1, C1, C4 not modelled materials.
 - [ ] Set screws: the shaded short-length region of ISO 4026–4029 Table 1
   (socket depth t, 90°/120° cone, short/long dog), dp/dt/dz minima, M1.6 and
   M16–M30, stainless groups A1/A3/A5 as materials, ISO 898-5 and ISO 3506-3

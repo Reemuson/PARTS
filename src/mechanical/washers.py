@@ -15,7 +15,6 @@ detail whose size is illustrative and never printed.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from decimal import Decimal
 
 from src.mechanical.forms import washer_edge_t, washer_form_t
 from src.mechanical.resolution import (
@@ -26,7 +25,12 @@ from src.mechanical.resolution import (
     resolved_dimension_t,
 )
 from src.mechanical.sources import dimension_meaning_t
-from src.mechanical.standards import dimension_row_t, product_standard_t
+from src.mechanical.standards import (
+    dimension_row_t,
+    product_standard_t,
+    standard_row,
+)
+from src.mechanical.threads import nominal_size_t
 
 _CHAMFER_SHARE = 0.4  # chamfer width and depth / thickness (drawing only)
 _CHAMFER_MAX_SHARE = 0.25  # chamfer width never exceeds this of the annulus
@@ -35,7 +39,7 @@ _CHAMFER_MAX_SHARE = 0.25  # chamfer width never exceeds this of the annulus
 @dataclass(frozen=True, slots=True)
 class washer_request_t:
     form: washer_form_t
-    nominal_size: Decimal
+    nominal_size: nominal_size_t
     standard: product_standard_t | None = None
     overrides: dimension_overrides_t = dimension_overrides_t()
 
@@ -51,6 +55,7 @@ class washer_geometry_t:
 
     form: washer_form_t
     standard: product_standard_t | None
+    size: nominal_size_t
     nominal_size: resolved_dimension_t
     inner_diameter: resolved_dimension_t  # d1
     outer_diameter: resolved_dimension_t  # d2
@@ -63,8 +68,8 @@ class washer_geometry_t:
 
     @property
     def size_text(self) -> str:
-        value = Decimal(repr(self.nominal_size.value_mm)).normalize()
-        return f"M{format(value, 'f')}"
+        """``M6``, ``#10`` or ``1/4″``."""
+        return self.size.text
 
     @property
     def envelope_diameter_mm(self) -> float:
@@ -75,16 +80,11 @@ def resolve_washer(request: washer_request_t) -> washer_geometry_t:
     form = request.form
     standard = request.standard
     size = request.nominal_size
-    name = f"M{format(size, 'f')}"
-    d = float(size)
+    name = size.text
+    d = float(size.major_diameter_mm)
     row: dimension_row_t | None = None
     if standard is not None:
-        label = standard.identity.designation
-        if standard.profile.form is not form:
-            raise ValueError(f"{label} does not cover {form.subtype}")
-        row = standard.profile.rows.get(size)
-        if row is None:
-            raise ValueError(f"{label} has no registered row for {name}")
+        row = standard_row(standard, form, size)
     for given in request.overrides.given():
         if given not in form.overrides:
             raise ValueError(f"{given} does not apply to a {form.designation}")
@@ -131,6 +131,7 @@ def resolve_washer(request: washer_request_t) -> washer_geometry_t:
     return washer_geometry_t(
         form=form,
         standard=standard,
+        size=size,
         nominal_size=nominal,
         inner_diameter=inner,
         outer_diameter=outer,

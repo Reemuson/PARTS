@@ -1,0 +1,114 @@
+{
+	"$schema": "../../schema/parts-job-v1.schema.json",
+	"schema_version": 1,
+	"title": "Imperial Fasteners",
+	"layout": "AVERY_L7144",
+	"options": {
+		"draw_outlines": true
+	},
+	"metadata": {
+		"purpose": "WP-05e.1: Unified UNC/UNF threads (ASME B1.1) on generic socket cap, hexagon, set screw, nut and plain washer forms; fractional, mixed and decimal inch lengths; thread classes; SAE grades; inch dimensions; part-number precedence. No ASME product standard is registered, so drawn proportions are illustrative.",
+		"data_status": "Part numbers, manufacturer and supplier names are placeholders."
+	},
+	"labels": [
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "#6-32 UNC",
+				"length": "1/2 in",
+				"material": "alloy_steel",
+				"finish": "black_oxide"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "1/4-20 UNC-3A",
+				"length": "1 1/4 in",
+				"material": "stainless_a2",
+				"thread_coverage": "partial"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_screw",
+			"spec": {
+				"thread": "1/4-28 UNF",
+				"length": "1 in",
+				"grade": "SAE J429 Grade 5",
+				"finish": "zinc_clear"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_bolt",
+			"part_number": "HB-3816-125-G8",
+			"spec": {
+				"thread": "3/8-16 UNC-2A",
+				"length": "1.25 in",
+				"grade": "SAE J429 Grade 8",
+				"finish": "zinc_yellow",
+				"thread_length": "1 in",
+				"supplier": "Example Supply"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "cup_point_set_screw",
+			"spec": {
+				"thread": "#10-32 UNF",
+				"length": "1/4 in",
+				"material": "alloy_steel",
+				"finish": "black_oxide"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "1/4-20 UNC",
+				"grade": "SAE J995 Grade 5",
+				"finish": "zinc_clear",
+				"dimensions": {
+					"across_flats": "7/16 in"
+				}
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "nylon_insert_lock_nut",
+			"spec": {
+				"thread": "#8-32 UNC-2B",
+				"material": "stainless_a2",
+				"manufacturer": "Example Fasteners",
+				"supplier": "Example Supply",
+				"supplier_part_number": "NL-832-A2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "1/4 in",
+				"material": "steel",
+				"finish": "zinc_clear"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "#10",
+				"material": "stainless_a4",
+				"hardness_class": "200 HV",
+				"dimensions": {
+					"inner_diameter": "0.219 in",
+					"outer_diameter": "1/2 in",
+					"thickness": "0.049 in"
+				}
+			}
+		}
+	]
+}

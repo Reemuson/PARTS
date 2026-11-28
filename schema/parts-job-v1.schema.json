@@ -187,9 +187,10 @@
         "marking": {"$ref": "#/$defs/printed_marking"}
       }
     },
-    "length_mm": {
+    "fastener_length": {
+      "description": "Millimetres ('12 mm') or inches ('1/2 in', '1 1/4 in', '0.75 in', '1/2″'); inches convert exactly (1 in = 25.4 mm).",
       "type": "string",
-      "pattern": "^\\s*\\d+(\\.\\d+)?\\s*mm\\s*$"
+      "pattern": "^\\s*(\\d+(\\.\\d+)?\\s*mm|(\\d+\\s+\\d+/\\d+|\\d+/\\d+|\\d+(\\.\\d+)?|\\.\\d+)\\s*(in|″|\"))\\s*$"
     },
     "fastener_spec": {
       "type": "object",
@@ -197,7 +198,7 @@
       "properties": {
         "thread": {"$ref": "#/$defs/non_empty_string"},
         "nominal_size": {"$ref": "#/$defs/non_empty_string"},
-        "length": {"$ref": "#/$defs/length_mm"},
+        "length": {"$ref": "#/$defs/fastener_length"},
         "standard": {
           "type": "object",
           "required": ["id"],
@@ -219,30 +220,32 @@
           "45H", "A1-12H", "A2-21H", "A3-21H", "A4-21H", "A5-21H",
           "5", "6", "8", "10", "12", "A2-50", "A4-50",
           "04", "05", "A2-025", "A2-035", "A4-025", "A4-035", "A4-040"]},
+        "grade": {"enum": ["SAE J429 Grade 2", "SAE J429 Grade 5", "SAE J429 Grade 8",
+          "SAE J995 Grade 2", "SAE J995 Grade 5", "SAE J995 Grade 8"]},
         "hardness_class": {"enum": ["200 HV", "300 HV"]},
         "material": {"enum": ["steel", "alloy_steel", "stainless_a2", "stainless_a4", "brass", "nylon"]},
         "finish": {"enum": ["plain", "black_oxide", "zinc_clear", "zinc_yellow"]},
         "thread_coverage": {"enum": ["full", "partial", "unspecified"]},
-        "thread_length": {"$ref": "#/$defs/length_mm"},
+        "thread_length": {"$ref": "#/$defs/fastener_length"},
         "dimensions": {
           "type": "object",
           "additionalProperties": false,
           "minProperties": 1,
           "properties": {
-            "head_diameter": {"$ref": "#/$defs/length_mm"},
-            "head_height": {"$ref": "#/$defs/length_mm"},
-            "socket_size": {"$ref": "#/$defs/length_mm"},
-            "socket_depth": {"$ref": "#/$defs/length_mm"},
-            "flange_diameter": {"$ref": "#/$defs/length_mm"},
-            "flange_thickness": {"$ref": "#/$defs/length_mm"},
-            "across_flats": {"$ref": "#/$defs/length_mm"},
-            "point_diameter": {"$ref": "#/$defs/length_mm"},
-            "point_length": {"$ref": "#/$defs/length_mm"},
-            "nut_height": {"$ref": "#/$defs/length_mm"},
-            "insert_height": {"$ref": "#/$defs/length_mm"},
-            "inner_diameter": {"$ref": "#/$defs/length_mm"},
-            "outer_diameter": {"$ref": "#/$defs/length_mm"},
-            "thickness": {"$ref": "#/$defs/length_mm"}
+            "head_diameter": {"$ref": "#/$defs/fastener_length"},
+            "head_height": {"$ref": "#/$defs/fastener_length"},
+            "socket_size": {"$ref": "#/$defs/fastener_length"},
+            "socket_depth": {"$ref": "#/$defs/fastener_length"},
+            "flange_diameter": {"$ref": "#/$defs/fastener_length"},
+            "flange_thickness": {"$ref": "#/$defs/fastener_length"},
+            "across_flats": {"$ref": "#/$defs/fastener_length"},
+            "point_diameter": {"$ref": "#/$defs/fastener_length"},
+            "point_length": {"$ref": "#/$defs/fastener_length"},
+            "nut_height": {"$ref": "#/$defs/fastener_length"},
+            "insert_height": {"$ref": "#/$defs/fastener_length"},
+            "inner_diameter": {"$ref": "#/$defs/fastener_length"},
+            "outer_diameter": {"$ref": "#/$defs/fastener_length"},
+            "thickness": {"$ref": "#/$defs/fastener_length"}
           }
         },
         "manufacturer": {"$ref": "#/$defs/non_empty_string"},

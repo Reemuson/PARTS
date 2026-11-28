@@ -20,7 +20,7 @@ comparisons.
 | --- | --- |
 | `out/labels/` | Default CLI output relative to the working directory |
 | `out/calibration/` | `python -m tools.generate_calibration_sheets` |
-| `out/review/` | `python -m tools.generate_review_galleries` (components, packages, symbols, fasteners, set-screws, nuts, washers) |
+| `out/review/` | `python -m tools.generate_review_galleries` (components, packages, symbols, fasteners, set-screws, nuts, washers, imperial) |
 | `.tmp/pytest/` | Private directories created by `python -m tools.run_tests` |
 | `.tmp/scratch/` | Scratch work and isolated Git exports |
 | `.cache/pytest/`, `.cache/ruff/`, `.cache/mypy/` | Tool caches |
@@ -53,7 +53,7 @@ python -m tools.plan_digests --output .tmp/scratch/head.tsv
 
 At v0.2.0 the manifest has 64 plans: the ten shipped electrical jobs (the
 40 plans WP-04e compared) and the six fixtures. Fastener examples add four
-plans each (five examples: 84 plans, of which the 80 earlier plans are unchanged by WP-05d.3). Digests depend on the interpreter's float formatting; compare
+plans each (six examples: 88 plans; the 84 earlier plans are unchanged by WP-05e.1). Digests depend on the interpreter's float formatting; compare
 them within one environment and keep them out of Git.
 
 ## Reproduce historical output

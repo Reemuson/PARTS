@@ -35,9 +35,9 @@ from src.mechanical.standards import (
     dimension_row_t,
     product_standard_t,
     standard_dimension_t,
+    standard_row,
 )
 from src.mechanical.threads import (
-    THREAD_SOURCE,
     thread_designation_t,
     thread_geometry,
     thread_role_t,
@@ -271,17 +271,7 @@ def resolve_screw(request: screw_request_t) -> screw_geometry_t:
     standard = request.standard
     row: dimension_row_t | None = None
     if standard is not None:
-        name = standard.identity.designation
-        if standard.profile.form is not form:
-            raise ValueError(f"{name} does not cover {form.subtype}")
-        if request.thread.series not in standard.profile.thread_series:
-            raise ValueError(
-                f"{name} specifies coarse-pitch threads; {request.thread.text} is "
-                "fine pitch. Use the coarse designation or remove the standard"
-            )
-        row = standard.profile.rows.get(request.thread.nominal_size)
-        if row is None:
-            raise ValueError(f"{name} has no registered row for {request.thread.text}")
+        row = standard_row(standard, form, request.thread.size, request.thread)
     for given in request.overrides.given():
         if given not in form.overrides:
             raise ValueError(f"{given} does not apply to a {form.designation}")
@@ -297,13 +287,13 @@ def resolve_screw(request: screw_request_t) -> screw_geometry_t:
     head, drive = _resolve_head(form, d, length, dimension)
     point = _resolve_point(form, d, length, dimension, row)
     major = resolved_dimension_t(
-        d, provenance_t.EXPLICIT, dimension_meaning_t.NOMINAL, (THREAD_SOURCE,)
+        d, provenance_t.EXPLICIT, dimension_meaning_t.NOMINAL, (thread.source,)
     )
     pitch = resolved_dimension_t(
         thread.pitch_mm,
         provenance_t.EXPLICIT,
         dimension_meaning_t.NOMINAL,
-        (THREAD_SOURCE,),
+        (thread.source,),
     )
     explicit_length = resolved_dimension_t(
         length, provenance_t.EXPLICIT, dimension_meaning_t.NOMINAL
@@ -317,7 +307,7 @@ def resolve_screw(request: screw_request_t) -> screw_geometry_t:
         external_minor_diameter=calculated_dimension(
             thread.minor_diameter_mm(thread_role_t.EXTERNAL),
             dimension_meaning_t.REFERENCE,
-            "ISO 724 design-profile d3 = d - 1.226869 P",
+            thread.external_basis,
             major,
             pitch,
         ),

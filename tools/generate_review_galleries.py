@@ -1,6 +1,6 @@
 """Generate the owner-review galleries through the production typed route.
 
-Writes seven PDFs (default ``out/review/``):
+Writes eight PDFs (default ``out/review/``):
 
 - ``components.pdf``: ``config/examples/electrical_coverage.json``, one label
   per supported kind, subtype, selector and package.
@@ -9,7 +9,8 @@ Writes seven PDFs (default ``out/review/``):
 - ``symbols.pdf``: every registered schematic symbol.
 - ``fasteners.pdf``: ``config/examples/fasteners_iso4762.json``,
   ``fasteners_metric.json``, ``fasteners_set_screws.json`` and
-  ``fasteners_nuts.json`` and ``fasteners_washers.json`` on every
+  ``fasteners_nuts.json``, ``fasteners_washers.json`` and
+  ``fasteners_imperial.json`` on every
   supported paper layout, one page per job and layout, so each form compares
   across layouts.
 
@@ -19,6 +20,9 @@ Writes seven PDFs (default ``out/review/``):
   sizes, grouped by size, on every supported paper layout.
 - ``washers.pdf``: every plain washer form (ISO 7089, 7090, 7092, 7093-1) at
   six sizes, grouped by size, on every supported paper layout.
+- ``imperial.pdf``: generic socket cap, hexagon head and cup point set
+  screws, hexagon nuts and plain washers on Unified (UNC/UNF) threads at
+  eight sizes from #4 to 1/2 in, grouped by size, on every supported layout.
 
 Every gallery is planned by the same preflight and replay code as a real job,
 so what is reviewed is what prints.
@@ -49,6 +53,7 @@ FASTENER_JOBS = (
     ROOT / "config" / "examples" / "fasteners_set_screws.json",
     ROOT / "config" / "examples" / "fasteners_nuts.json",
     ROOT / "config" / "examples" / "fasteners_washers.json",
+    ROOT / "config" / "examples" / "fasteners_imperial.json",
 )
 _LEADED_TRANSISTOR_COMPOSERS = frozenset(
     {
@@ -309,6 +314,86 @@ def washer_gallery_plan() -> job_plan_t:
     return job_plan_t("Washer comparison", tuple(pages), tuple(warnings))
 
 
+# (size, coarse thread, fine thread, screw length, set screw length): binary
+# fraction lengths of about four and one and a half diameters.
+_IMPERIAL_SIZES = (
+    ("#4", "#4-40 UNC", "#4-48 UNF", "1/2 in", "1/8 in"),
+    ("#6", "#6-32 UNC", "#6-40 UNF", "1/2 in", "3/16 in"),
+    ("#8", "#8-32 UNC", "#8-36 UNF", "5/8 in", "1/4 in"),
+    ("#10", "#10-24 UNC", "#10-32 UNF", "3/4 in", "1/4 in"),
+    ("1/4 in", "1/4-20 UNC", "1/4-28 UNF", "1 in", "3/8 in"),
+    ("5/16 in", "5/16-18 UNC", "5/16-24 UNF", "1 1/4 in", "1/2 in"),
+    ("3/8 in", "3/8-16 UNC", "3/8-24 UNF", "1 1/2 in", "1/2 in"),
+    ("1/2 in", "1/2-13 UNC", "1/2-20 UNF", "2 in", "3/4 in"),
+)
+
+
+def imperial_comparison_job() -> dict[str, Any]:
+    """Generic forms on Unified threads, grouped by size. No ASME product
+    standard is registered (WP-05e.2/3), so proportions are illustrative."""
+    labels: list[dict[str, Any]] = []
+    for size, coarse, fine, length, set_length in _IMPERIAL_SIZES:
+        specs: tuple[tuple[str, dict[str, Any]], ...] = (
+            (
+                "socket_cap_screw",
+                {
+                    "thread": coarse,
+                    "length": length,
+                    "material": "alloy_steel",
+                    "finish": "black_oxide",
+                },
+            ),
+            (
+                "hex_screw",
+                {
+                    "thread": fine,
+                    "length": length,
+                    "grade": "SAE J429 Grade 5",
+                    "finish": "zinc_clear",
+                },
+            ),
+            (
+                "cup_point_set_screw",
+                {
+                    "thread": coarse,
+                    "length": set_length,
+                    "material": "alloy_steel",
+                    "finish": "black_oxide",
+                },
+            ),
+            (
+                "hex_nut",
+                {"thread": coarse, "grade": "SAE J995 Grade 5", "finish": "zinc_clear"},
+            ),
+            (
+                "plain_washer",
+                {"nominal_size": size, "material": "steel", "finish": "zinc_clear"},
+            ),
+        )
+        labels.extend(
+            {"kind": "fastener", "subtype": subtype, "spec": spec}
+            for subtype, spec in specs
+        )
+    return {
+        "schema_version": 1,
+        "title": "Imperial Comparison",
+        "layout": "AVERY_L7144",
+        "labels": labels,
+    }
+
+
+def imperial_gallery_plan() -> job_plan_t:
+    """The imperial comparison planned on every supported layout."""
+    raw = decode_schema_v1(imperial_comparison_job())
+    pages: list[page_plan_t] = []
+    warnings: list[str] = []
+    for layout in get_paper_layouts():
+        plan = preflight_job(replace(raw, layout=layout))
+        pages.extend(plan.pages)
+        warnings.extend(f"{layout} {warning}" for warning in plan.warnings)
+    return job_plan_t("Imperial comparison", tuple(pages), tuple(warnings))
+
+
 def generate(destination: Path) -> tuple[Path, ...]:
     destination.mkdir(parents=True, exist_ok=True)
     components = destination / "components.pdf"
@@ -328,7 +413,18 @@ def generate(destination: Path) -> tuple[Path, ...]:
     render_pdf(nuts, nut_gallery_plan())
     washers = destination / "washers.pdf"
     render_pdf(washers, washer_gallery_plan())
-    return components, packages, symbols, fasteners, set_screws, nuts, washers
+    imperial = destination / "imperial.pdf"
+    render_pdf(imperial, imperial_gallery_plan())
+    return (
+        components,
+        packages,
+        symbols,
+        fasteners,
+        set_screws,
+        nuts,
+        washers,
+        imperial,
+    )
 
 
 def main() -> int:

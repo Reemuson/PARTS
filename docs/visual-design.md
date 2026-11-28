@@ -487,3 +487,17 @@ layouts in `out/review/washers.pdf`; awaiting owner visual acceptance:
 - Colours are the existing material and finish colours. Only nominal values
   (explicit job values and the standards' nominal d1, d2, h) print;
   illustrative values never do.
+
+WP-05e.1 imperial fasteners (`mechanical-fasteners.md` §17), screen-reviewed
+on all four layouts in `out/review/imperial.pdf`; awaiting owner visual
+acceptance:
+
+- Titles `#6-32 × 1/2″`, `1/4-28 × 1″`, `1/4-20` (nut), `1/4″` and `#10`
+  (washers), using the double prime ″ (Arimo covers it). The first line is
+  the series (`UNC`, `UNF`, or `UNC-2A` with a stated class) in place of the
+  metric pitch, then `Grade 5` when stated.
+- Inch dimensions print as exact binary fractions (`s = 7/16″`) or decimal
+  inches (`ID = 0.219″`); metric parts keep millimetres.
+- Drawings reuse the metric composers and illustrative proportions at the
+  same nominal 50 % scale, 5-point steps, right-hand datum and face-first
+  nuts and washers; no new drawing elements.

@@ -241,7 +241,9 @@ thread_designation_t   family, nominal size token, pitch, series, as written
 thread_geometry_t      major diameter, pitch, basic profile parameters, provenance
 ```
 
-The designation (`M4`, later `1/4-20 UNC`, `G 1/2`) and the geometry are
+Implemented as described in §17 (one `thread_designation_t` holding a
+`nominal_size_t`, an exact pitch, the series, TPI and an optional Unified
+class). The designation (`M4`, `1/4-20 UNC`, later `G 1/2`) and the geometry are
 separate records. For metric threads the major diameter is numerically the
 nominal size. For pipe threads (later) it is looked up, never inferred. TPI
 families store pitch as threads per inch, and pitch in mm is a calculated
@@ -1010,10 +1012,13 @@ one (for example an illustrative d2 grows beyond an explicit d1).
 
 ### 16.3 Hardness and material
 
-`hardness_class` is `200 HV` or `300 HV` (ISO 7089 and related, Table 3):
-steel takes either, A2 stainless 200 HV only. A class with A4, brass or nylon
-is rejected, and hardness and material are never inferred from each other
-or from the standard. Hardness prints after material and finish.
+`hardness_class` is `200 HV` or `300 HV`. Amended in WP-05e.1 (§17.7):
+Table 3 of all four standards lists stainless A2, F1, C1, **A4** and C4 at
+200 HV (the A4/C4 line was missed in WP-05d.3). Steel takes either class,
+A2 and A4 200 HV only; brass and nylon are rejected. The generic rule and the
+selected edition's own table are checked separately. Hardness and material
+are never inferred from each other or from the standard. Hardness prints
+after material and finish.
 
 ### 16.4 Drawing
 
@@ -1052,6 +1057,139 @@ the example.
 
 - Visual acceptance of the open bore, the omitted edge view at M2 and the
   restrained ISO 7090 chamfer.
-- Whether stainless A4 should accept 200 HV (not listed in Table 3).
+- ~~Whether stainless A4 should accept 200 HV~~: resolved in WP-05e.1
+  (§17.7), Table 3 lists A4.
 - Whether the ISO 7090/7092/7093-1 M1.6 and sizes above M12 are wanted.
+- Physical print commissioning remains outstanding.
+
+## 17. WP-05e.1 imperial thread architecture and proof slice (current)
+
+Baseline `b0f8e21` (1121 tests, 84 plans). Unified inch threads are added to
+the existing configuration, resolution and rendering path; no parallel
+system. No ASME product standard is registered (WP-05e.2/3, §17.9).
+
+### 17.1 Thread catalogue
+
+`threads.py` holds one typed identity per thread:
+
+| Record | Content |
+|---|---|
+| `nominal_size_t` | family, name (`M6`, `#6`, `1/4`), exact basic major diameter in mm |
+| `thread_designation_t` | size, exact pitch (`Fraction` mm), series, TPI, optional `thread_class_t` |
+| `thread_geometry_t` | float drawing geometry, the family's source and the basis text of D1 and d3 |
+
+Unified UNC/UNF from ASME B1.1-2003 (R2008) Table 1: #0 (UNF 80 only), #1,
+#2, #3, #4, #5, #6, #8, #10, #12 and 1/4, 5/16, 3/8, 7/16, 1/2 in. #1, #3
+and #12 are secondary sizes; #7, #9, #11 are not defined. The series is
+always explicit (`1/4-20 UNC`); a missing series, a TPI that contradicts the
+series (`1/4-28 UNC`), an undefined size/series (`#0-80 UNC`), a bare
+integer (`6-32 UNC`, read as 6 inch; use `#6`), non-reduced fractions and
+unregistered series (UNEF, UNS, UN, UNR) are rejected with the defined
+alternatives. Decimal sizes are accepted only when exactly equal to a
+tabulated basic major diameter (`0.250-20 UNC`).
+
+Geometry (Table 5): internal basic minor D1 = D − 1.08253175 P; UNR external
+design root d3 = D − 1.19078493 P, both before allowance and tolerance. Pitch
+is 25.4/TPI mm held exactly (13 TPI does not terminate); floats appear only in
+`thread_geometry_t`. ISO metric keeps its Decimal arithmetic unchanged.
+
+Extension path: a new family adds a `thread_family_t` member, a catalogue
+table, a parse branch and a geometry branch; BSW, BSF, BA, BSP and NPT are
+not implemented, and UNEF/UNS/UN/UNR parse to an explicit "not supported
+yet" error.
+
+### 17.2 Dimensional handling
+
+`lengths.py` parses `12 mm`, `1/2 in`, `1 1/4 in`, `0.75 in`, `.5 in` and
+`1/2″` (or `"`). Millimetres stay canonical; inches convert exactly
+(1 in = 25.4 mm = 127/5 mm). An inch value whose millimetre value does not
+terminate (`1/3 in`) is rejected, not rounded. Improper mixed fractions and
+zero denominators are rejected. All screw lengths, thread lengths and
+dimension overrides accept either unit (schema `fastener_length`).
+
+### 17.3 Thread classes
+
+`thread_class_t` represents 1A/2A/3A (external) and 1B/2B/3B (internal),
+written `1/4-20 UNC-2A`. A class is never inferred and derives no toleranced
+geometry; a class of the wrong role for the part type (2A on a nut) is
+rejected.
+
+### 17.4 Presentation
+
+| Part | Title | First line |
+|---|---|---|
+| Screw | `#6-32 × 1/2″` | `UNC` (or `UNC-2A`), then grade |
+| Nut | `1/4-20` | `UNC · Grade 5` |
+| Washer | `1/4″`, `#10` | dimensions |
+
+The series replaces the metric pitch line, since the TPI is already in the
+identity. With a part number as title the identity leads the first line
+(`3/8-16 × 1 1/4″ · UNC-2A · Grade 8`). Dimensions of an inch part print in
+inches, of a metric part in millimetres, whichever unit the job used.
+`inch_text` writes a binary fraction up to 1/64 only when the value is
+exactly that fraction, otherwise decimal inches rounded for display to at
+most four places (`0.219″`, `0.7874″` for 20 mm); nothing is approximated to
+a fraction. MPN → SPN →
+identity precedence, standard-prefixed secondary text, material and finish
+are unchanged.
+
+### 17.5 Mechanical properties
+
+`inch_grade_t` is a separate field (`grade`) and system: SAE J429 Grade 2, 5,
+8 for hex bolts and hex screws only, and SAE J995 Grade 2, 5, 8 for hex nuts
+only (inch socket screws are ASTM A574/F835 parts and insert nuts are graded
+within ASME B18.16.6; neither is registered). A grade needs a Unified thread; an ISO property class needs a metric
+thread; both together are rejected. Set screws, thin nuts and washers take no
+inch grade yet. Grades infer only `steel` (D8); no material or grade is
+inferred from a thread. J995 Grade 5 is never equated with ISO nut class 5.
+
+### 17.6 Geometry and standards
+
+Generic socket cap, hexagon head (bolt and screw), set screw, nut, nylon
+insert nut and plain washer forms resolve from the inch major diameter with
+their existing illustrative proportions (never printed). Profiles gain
+`thread_family` (ISO metric for all registered standards) and rows are keyed
+by `nominal_size_t`; `standards.standard_row` checks form, family, series and
+row once for screws, nuts and washers, so an ISO standard rejects an inch
+thread or washer size. Scale, quantisation, datum, face-first views, optional
+secondary view and thread detail selection are unchanged.
+
+### 17.7 Washer correctness amendment
+
+Table 3 of ISO 7089, 7090, 7092 and 7093-1:2000 was re-read from the previews:
+stainless grades A2 F1 C1 / A4 C4 at 200 HV in all four. The generic rule
+(`models.HARDNESS_MATERIALS`: 200 HV for steel, alloy steel, A2, A4; 300 HV
+for steel and alloy steel) is now independent of the edition table
+(`geometry_profile_t.hardness_materials`), which is checked in addition when a
+standard is selected. ISO 3506-7:2024 is recorded in the evidence backlog.
+
+### 17.8 Regression manifest
+
+All 84 earlier plans are digest-identical. `fasteners_imperial.json` adds four
+(88). `out/review/imperial.pdf` compares five generic forms at eight sizes
+(#4–1/2) on all four layouts; `fasteners.pdf` includes the example.
+
+### 17.9 Candidate ASME evidence for WP-05e.2 and WP-05e.3
+
+From search summaries only (delegated); no table seen, editions to confirm:
+
+| Forms | Dimensional standard | Properties |
+|---|---|---|
+| Socket cap, button, flat, set screws | ASME B18.3 (2012; a 2026 edition is listed) | ASTM A574, F835, F912 |
+| Hex cap screws, hex bolts | ASME B18.2.1-2012 (R2021) | SAE J429 |
+| Hex, jam, machine screw nuts | ASME B18.2.2-2022 | SAE J995, ASTM A563 |
+| Nylon insert lock nuts | ASME B18.16.6-2017 (R2022) | grades within B18.16.6 |
+| Plain washers (types A N/W, B) | ASME B18.21.1-2009 (R2016), superseding B18.22.1 | ASTM F436 (hardened) |
+
+Needed: head diameter/height, key size and socket depth (B18.3), across flats
+and head/nut heights (B18.2.1/2), washer ID/OD/thickness by series (B18.21.1),
+each corroborated by two public sources, and the current ASME B1.1 (2019 and
+2024 editions are listed; 2003 seen).
+
+### 17.10 Open for owner review
+
+- Architectural acceptance of the typed identity (`nominal_size_t`) and the
+  `grade` field, and visual acceptance of `out/review/imperial.pdf`.
+- Whether UNR external d3 (B1.1) or the ISO-style d3 is preferred for UN
+  screws (UNR adopted; the difference is 0.036 P).
 - Physical print commissioning remains outstanding.

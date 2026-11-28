@@ -2,7 +2,8 @@
 
 Each dimension keeps its meaning (nominal, basic, minimum, maximum or
 reference) and its source. A geometry profile selects a component form
-(``forms.py``) and supplies rows keyed by nominal diameter. A profile is
+(``forms.py``) and supplies rows keyed by nominal size (``threads.nominal_size_t``)
+within one thread family. A profile is
 shared by standards only through an evidence-backed equivalence record; the
 selected standard identity and edition are always retained.
 
@@ -45,8 +46,15 @@ from src.mechanical.forms import (
     nut_form_t,
     washer_form_t,
 )
+from src.mechanical.appearance import material_t
 from src.mechanical.sources import dimension_meaning_t, dimensional_source_t
-from src.mechanical.threads import thread_series_t
+from src.mechanical.threads import (
+    metric_size,
+    nominal_size_t,
+    thread_designation_t,
+    thread_family_t,
+    thread_series_t,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,10 +121,15 @@ class geometry_profile_t:
     profile_id: str
     form: component_form_t | nut_form_t | washer_form_t
     thread_series: frozenset[thread_series_t]
-    rows: Mapping[Decimal, dimension_row_t]
+    rows: Mapping[nominal_size_t, dimension_row_t]
     # Property classes the standard's mechanical-properties clause lists, or
     # None when that list is not corroborated (then nothing is checked).
     property_classes: frozenset[str] | None = None
+    # Washers: the hardness classes and materials this edition's own table
+    # lists (ISO 7089 and related, Table 3), checked in addition to the
+    # generic washer rule. None when the table is not corroborated.
+    hardness_materials: Mapping[str, frozenset[material_t]] | None = None
+    thread_family: thread_family_t = thread_family_t.ISO_METRIC
 
     @property
     def subtype(self) -> str:
@@ -145,10 +158,10 @@ def _table(
     source: dimensional_source_t,
     columns: tuple[tuple[str, dimension_meaning_t], ...],
     rows: Mapping[str, tuple[str, ...]],
-) -> Mapping[Decimal, dimension_row_t]:
+) -> Mapping[nominal_size_t, dimension_row_t]:
     """Build rows from a declarative column list and per-diameter values."""
     names = {item.name for item in fields(dimension_row_t)}
-    table: dict[Decimal, dimension_row_t] = {}
+    table: dict[nominal_size_t, dimension_row_t] = {}
     for diameter, values in rows.items():
         if len(values) != len(columns):
             raise ValueError(f"row M{diameter} does not match its columns")
@@ -157,7 +170,7 @@ def _table(
             if name not in names:
                 raise ValueError(f"unknown dimension {name!r}")
             record[name] = standard_dimension_t(Decimal(value), meaning, source)
-        table[Decimal(diameter)] = dimension_row_t(**record)
+        table[metric_size(Decimal(diameter))] = dimension_row_t(**record)
     return MappingProxyType(table)
 
 
@@ -478,7 +491,7 @@ def _dog_profile() -> geometry_profile_t:
     source = _set_screw_source("4028", "dog point")
     rows = {}
     for size, row in base.rows.items():
-        key = format(size.normalize(), "f")
+        key = format(size.major_diameter_mm, "f")
         rows[size] = replace(
             row,
             point_length=standard_dimension_t(
@@ -704,6 +717,19 @@ _WASHER_LARGE = {
 }
 
 
+# Table 3 of each of the four standards (2000 editions, re-read from the
+# previews): steel 200 HV and 300 HV (hardened and tempered); stainless
+# steel grades A2, F1, C1, A4, C4 (ISO 3506) 200 HV. F1, C1 and C4 are not
+# modelled materials. Other materials are "as agreed", so no class is listed.
+_TABLE_3_STEEL = frozenset({material_t.STEEL, material_t.ALLOY_STEEL})
+_WASHER_TABLE_3: Mapping[str, frozenset[material_t]] = MappingProxyType(
+    {
+        "200 HV": _TABLE_3_STEEL | {material_t.STAINLESS_A2, material_t.STAINLESS_A4},
+        "300 HV": _TABLE_3_STEEL,
+    }
+)
+
+
 def _washer_profile(
     profile_id: str,
     form: washer_form_t,
@@ -716,6 +742,7 @@ def _washer_profile(
         form,
         _COARSE,
         _table(_washer_source(number, title), _WASHER_COLUMNS, rows),
+        hardness_materials=_WASHER_TABLE_3,
     )
 
 
@@ -819,6 +846,35 @@ PRODUCT_STANDARDS: Mapping[str, tuple[product_standard_t, ...]] = MappingProxyTy
         "AS 1110.2": _adopted(AS_1110_2_2015, ISO_4017_PROFILE, ISO_4017_2014),
     }
 )
+
+
+def standard_row(
+    standard: product_standard_t,
+    form: component_form_t | nut_form_t | washer_form_t,
+    size: nominal_size_t,
+    thread: thread_designation_t | None = None,
+) -> dimension_row_t:
+    """The selected standard's row for ``size``, after checking that the
+    standard covers the form, the thread family and (when threaded) series."""
+    name = standard.identity.designation
+    profile = standard.profile
+    if profile.form is not form:
+        raise ValueError(f"{name} does not cover {form.subtype}")
+    label = size.text if thread is None else thread.text
+    if size.family is not profile.thread_family:
+        raise ValueError(
+            f"{name} specifies {profile.thread_family.title} sizes; {label} is "
+            f"{size.family.title}. Remove the standard for a generic part"
+        )
+    if thread is not None and thread.series not in profile.thread_series:
+        raise ValueError(
+            f"{name} specifies coarse-pitch threads; {thread.text} is "
+            "fine pitch. Use the coarse designation or remove the standard"
+        )
+    row = profile.rows.get(size)
+    if row is None:
+        raise ValueError(f"{name} has no registered row for {label}")
+    return row
 
 
 def resolve_standard(standard_id: str, edition: str | None) -> product_standard_t:

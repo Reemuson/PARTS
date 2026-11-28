@@ -2,20 +2,23 @@
 
 from __future__ import annotations
 
-import re
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 from typing import Any, Mapping
 
 from src.families.fastener.models import (
     CLASSES,
     COMPATIBLE_MATERIALS,
     HARDNESS_MATERIALS,
+    INCH_GRADE_MATERIALS,
+    INCH_GRADES,
     INFERRED_MATERIAL,
     hardness_class_t,
     fastener_spec_t,
     fastener_subtype_t,
+    inch_grade_t,
     property_class_t,
 )
+from src.mechanical.lengths import parse_length
 from src.mechanical.appearance import finish_t, material_t
 from src.mechanical.forms import nut_form_t, property_family_t, washer_form_t
 from src.mechanical.nuts import nut_geometry_t, nut_request_t, resolve_nut
@@ -27,8 +30,14 @@ from src.mechanical.resolution import (
     screw_request_t,
     thread_coverage_t,
 )
-from src.mechanical.standards import resolve_standard
-from src.mechanical.threads import parse_nominal_size, parse_thread
+from src.mechanical.standards import product_standard_t, resolve_standard
+from src.mechanical.threads import (
+    nominal_size_t,
+    parse_nominal_size,
+    parse_thread,
+    thread_family_t,
+    thread_role_t,
+)
 from src.mechanical.washers import washer_geometry_t, resolve_washer, washer_request_t
 
 # Fields that only describe a screw: a nut has no nominal length or coverage.
@@ -45,7 +54,6 @@ _EXAMPLES = {
     property_family_t.NUT: "such as 8 or A2-70",
     property_family_t.THIN_NUT: "such as 04 or A2-035",
 }
-_LENGTH = re.compile(r"^\s*(?P<value>\d+(?:\.\d+)?)\s*mm\s*$")
 
 
 def decode_fastener_spec(
@@ -78,14 +86,23 @@ def decode_fastener_spec(
     material = None if "material" not in spec else material_t(spec["material"])
     inferred = False
     if hardness is not None and material is not None:
-        if material not in HARDNESS_MATERIALS[hardness]:
+        _check_hardness(hardness, material, standard, path)
+    grade = None if "grade" not in spec else inch_grade_t(spec["grade"])
+    if grade is not None:
+        if property_class is not None:
             raise ValueError(
-                f"{path}.hardness_class: {hardness.value} is not listed for "
-                f"material {material.value}; steel takes 200 HV or 300 HV and "
-                "A2 stainless 200 HV (ISO 7089 and related Table 3)"
+                f"{path}.grade: give either an ISO property_class or an inch "
+                "grade, not both; they are separate systems"
             )
+        material, inferred = _check_grade(kind, grade, thread, material, path)
     if property_class is not None:
         _check_property_family(kind, property_class, path)
+        if thread is not None and thread.family is not thread_family_t.ISO_METRIC:
+            raise ValueError(
+                f"{path}.property_class: {property_class.value} is an ISO "
+                f"property class for metric threads; {thread.text} is an inch "
+                "thread, so state an inch grade (grade) instead"
+            )
         if material is None:
             material = INFERRED_MATERIAL.get(property_class)
             inferred = material is not None
@@ -135,6 +152,7 @@ def decode_fastener_spec(
         subtype=kind,
         geometry=geometry,
         property_class=property_class,
+        grade=grade,
         material=material,
         material_inferred=inferred,
         hardness=hardness,
@@ -147,18 +165,18 @@ def decode_fastener_spec(
 
 def _identify(
     kind: fastener_subtype_t, spec: Mapping[str, Any], path: str
-) -> tuple[thread_designation_t | None, Decimal | None]:
+) -> tuple[thread_designation_t | None, nominal_size_t | None]:
     """Identity by form: a thread for screws and nuts, the nominal size of the
     compatible fastener for a washer. Fields of the other kinds are rejected."""
     if kind.is_washer:
-        for name in ("thread", *_SCREW_ONLY, "property_class"):
+        for name in ("thread", *_SCREW_ONLY, "property_class", "grade"):
             if name in spec:
                 hint = (
                     "a washer is identified by nominal_size, not a thread"
                     if name == "thread"
-                    else "a washer has no thread or property class; "
+                    else "a washer has no thread, property class or grade; "
                     "hardness_class states its hardness"
-                    if name == "property_class"
+                    if name in ("property_class", "grade")
                     else "a washer is identified by its nominal size"
                 )
                 raise ValueError(
@@ -186,6 +204,14 @@ def _identify(
         thread = parse_thread(spec["thread"])
     except ValueError as error:
         raise ValueError(f"{path}.thread: {error}") from error
+    role = thread_role_t.INTERNAL if kind.is_nut else thread_role_t.EXTERNAL
+    if thread.thread_class is not None and thread.thread_class.role is not role:
+        wanted = "1B, 2B or 3B" if kind.is_nut else "1A, 2A or 3A"
+        raise ValueError(
+            f"{path}.thread: class {thread.thread_class.value} is for "
+            f"{thread.thread_class.role.value} threads; a {kind.designation} has "
+            f"an {role.value} thread ({wanted})"
+        )
     if kind.is_nut:
         for name in _SCREW_ONLY:
             if name in spec:
@@ -231,14 +257,66 @@ def _check_property_family(
     )
 
 
+def _check_hardness(
+    hardness: hardness_class_t,
+    material: material_t,
+    standard: product_standard_t | None,
+    path: str,
+) -> None:
+    """The generic washer rule, then the selected edition's own table."""
+    if material not in HARDNESS_MATERIALS[hardness]:
+        raise ValueError(
+            f"{path}.hardness_class: {hardness.value} is not documented for "
+            f"material {material.value}; steel takes 200 HV or 300 HV and "
+            "stainless A2 or A4 200 HV"
+        )
+    if standard is None or standard.profile.hardness_materials is None:
+        return
+    listed = standard.profile.hardness_materials.get(hardness.value, frozenset())
+    if material not in listed:
+        identity = standard.identity
+        raise ValueError(
+            f"{path}.hardness_class: {identity.designation}:{identity.edition} "
+            f"Table 3 does not list {hardness.value} for {material.value}; "
+            "remove the standard for a non-standard washer"
+        )
+
+
+def _check_grade(
+    kind: fastener_subtype_t,
+    grade: inch_grade_t,
+    thread: thread_designation_t | None,
+    material: material_t | None,
+    path: str,
+) -> tuple[material_t | None, bool]:
+    """An inch grade needs an inch thread and its own part-type system."""
+    form = kind.form
+    assert not isinstance(form, washer_form_t)  # washers reject grade
+    assert thread is not None
+    if thread.family is not thread_family_t.UNIFIED:
+        raise ValueError(
+            f"{path}.grade: {grade.value} is an inch grade; {thread.text} is an "
+            "ISO metric thread, so state an ISO property class instead"
+        )
+    permitted = INCH_GRADES.get(kind.value, frozenset())
+    if grade not in permitted:
+        listed = ", ".join(sorted(item.value for item in permitted)) or "none yet"
+        raise ValueError(
+            f"{path}.grade: {grade.value} does not apply to a {kind.designation} "
+            f"(registered: {listed})"
+        )
+    if material is None:
+        return material_t.STEEL, True
+    if material not in INCH_GRADE_MATERIALS:
+        raise ValueError(
+            f"{path}.grade: {grade.value} does not apply to material {material.value}"
+        )
+    return material, False
+
+
 def _millimetres(text: str, path: str) -> Decimal:
-    match = _LENGTH.match(text)
-    if match is None:
-        raise ValueError(f"{path}: expected a length in mm, e.g. '12 mm'")
+    """Exact millimetres from a mm or inch length (``lengths.parse_length``)."""
     try:
-        value = Decimal(match["value"])
-    except InvalidOperation as error:  # pragma: no cover - regex guards this
-        raise ValueError(f"{path}: invalid number") from error
-    if value <= 0:
-        raise ValueError(f"{path}: must be positive")
-    return value
+        return parse_length(text).millimetres
+    except ValueError as error:
+        raise ValueError(f"{path}: {error}") from error

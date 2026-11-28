@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from src.mechanical.threads import metric_size
+
 import math
 from decimal import Decimal
 
@@ -218,14 +220,14 @@ def test_set_screw_forms_are_headless_overall_length_and_fully_threaded():
     ],
 )
 def test_point_diameters_match_the_iso_tables(standard, size, point):
-    row = resolve_standard(standard, None).profile.rows[Decimal(size)]
+    row = resolve_standard(standard, None).profile.rows[metric_size(Decimal(size))]
     assert row.point_diameter is not None
     assert row.point_diameter.value_mm == Decimal(point)
 
 
 def test_socket_dimensions_match_across_the_four_standards():
     rows = [resolve_standard(s, None).profile.rows for s in SET_SCREWS.values()]
-    for size in map(Decimal, SIZES):
+    for size in (metric_size(Decimal(item)) for item in SIZES):
         assert (
             len(
                 {
@@ -235,12 +237,12 @@ def test_socket_dimensions_match_across_the_four_standards():
             )
             == 1
         )
-    m12 = rows[0][Decimal("12")]
+    m12 = rows[0][metric_size(Decimal("12"))]
     assert (m12.socket_size.value_mm, m12.socket_depth.value_mm) == (6, Decimal("4.8"))
 
 
 def test_dog_length_rows_hold_both_cases_as_references():
-    row = resolve_standard("ISO 4028", None).profile.rows[Decimal("6")]
+    row = resolve_standard("ISO 4028", None).profile.rows[metric_size(Decimal("6"))]
     assert row.point_length.value_mm == Decimal("3")
     assert row.point_length_short.value_mm == Decimal("1.5")
     assert row.point_length.meaning.value == "reference"

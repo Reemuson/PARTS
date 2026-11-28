@@ -101,9 +101,9 @@ class property_class_t(Enum):
 class hardness_class_t(Enum):
     """Washer Vickers hardness classes (ISO 7089, 7090, 7092, 7093-1 Table 3).
 
-    Steel: 200 HV (200 to 300 HV) and 300 HV (hardened and tempered, 300 to
-    370 HV). Stainless steel (grades A2, F1, C1): 200 HV only. Distinct from
-    the property classes of screws, set screws and nuts.
+    200 HV (200 to 300 HV) and 300 HV (hardened and tempered steel, 300 to
+    370 HV). Distinct from the property classes of screws, set screws and
+    nuts and from inch strength grades.
     """
 
     HV200 = "200 HV"
@@ -111,12 +111,55 @@ class hardness_class_t(Enum):
 
 
 _STEEL = frozenset({material_t.STEEL, material_t.ALLOY_STEEL})
-# Only the steel and A2 stainless materials the standards' Table 3 lists.
-# Other metallic materials are "as agreed", so no class is stated for them.
+# Generic washer rule, independent of any product standard: a Vickers class
+# states a measured hardness range of a metallic washer. 200 HV is
+# documented for steel and for austenitic stainless A2 and A4 (ISO 7089 and
+# related Table 3); 300 HV names hardened and tempered steel. Brass is not
+# documented in either range and nylon is not metallic, so both are
+# rejected. A selected standard's own table (``hardness_materials`` on its
+# profile) is checked in addition. Hardness is never inferred.
 HARDNESS_MATERIALS: dict[hardness_class_t, frozenset[material_t]] = {
-    hardness_class_t.HV200: _STEEL | {material_t.STAINLESS_A2},
+    hardness_class_t.HV200: _STEEL | {material_t.STAINLESS_A2, material_t.STAINLESS_A4},
     hardness_class_t.HV300: _STEEL,
 }
+
+
+class inch_grade_t(Enum):
+    """Inch strength grades, a separate system from ISO property classes.
+
+    SAE J429 grades apply to inch hexagon bolts and screws, SAE J995 grades
+    to inch hex nuts. They require a Unified thread and are never equated with ISO
+    classes of similar number (J995 Grade 5 is not ISO 898-2 class 5). No
+    grade is inferred from a thread, and none is admitted for set screws,
+    thin nuts or washers until its standard is registered.
+    """
+
+    J429_2 = "SAE J429 Grade 2"
+    J429_5 = "SAE J429 Grade 5"
+    J429_8 = "SAE J429 Grade 8"
+    J995_2 = "SAE J995 Grade 2"
+    J995_5 = "SAE J995 Grade 5"
+    J995_8 = "SAE J995 Grade 8"
+
+    @property
+    def text(self) -> str:
+        """Printed form, ``Grade 5``; the system follows from the part type."""
+        return self.value.split(" ", 2)[2]
+
+
+# Per subtype: J429 grades are hexagon bolt and screw grades (inch socket
+# screws are ASTM A574/F835 parts), J995 grades plain hex nut grades (insert
+# nuts are graded within ASME B18.16.6). Other forms take none yet.
+_J429 = frozenset({inch_grade_t.J429_2, inch_grade_t.J429_5, inch_grade_t.J429_8})
+_J995 = frozenset({inch_grade_t.J995_2, inch_grade_t.J995_5, inch_grade_t.J995_8})
+INCH_GRADES: dict[str, frozenset[inch_grade_t]] = {
+    "hex_bolt": _J429,
+    "hex_screw": _J429,
+    "hex_nut": _J995,
+}
+# All six grades are carbon or alloy steel; "steel" is the only unambiguous
+# inference (D8), as for ISO 898-1 classes.
+INCH_GRADE_MATERIALS = _STEEL
 
 
 TENSILE_CLASSES = frozenset(
@@ -211,11 +254,13 @@ INFERRED_MATERIAL: dict[property_class_t, material_t] = {
 class fastener_spec_t:
     """``geometry`` is resolved once at decode and reused (immutable): a
     screw, nut or washer geometry by subtype. ``hardness`` is a washer's
-    Vickers class; screws and nuts use ``property_class``."""
+    Vickers class; screws and nuts use ``property_class`` (ISO metric) or
+    ``grade`` (inch)."""
 
     subtype: fastener_subtype_t
     geometry: screw_geometry_t | nut_geometry_t | washer_geometry_t
     property_class: property_class_t | None = None
+    grade: inch_grade_t | None = None
     material: material_t | None = None
     material_inferred: bool = False
     hardness: hardness_class_t | None = None
