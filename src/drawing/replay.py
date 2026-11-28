@@ -33,11 +33,24 @@ from src.planning.models import job_plan_t, label_plan_t
 
 
 def render_pdf(destination: str | PathLike[str], plan: job_plan_t) -> None:
+    # Start the canvas on a font the plan already uses so the PDF carries no
+    # unembedded base-14 font reference (ReportLab's Helvetica default).
     canvas = Canvas(
-        str(destination), pagesize=(plan.pages[0].width, plan.pages[0].height)
+        str(destination),
+        pagesize=(plan.pages[0].width, plan.pages[0].height),
+        **_initial_font(plan),
     )
     replay_job(canvas, plan)
     canvas.save()
+
+
+def _initial_font(plan: job_plan_t) -> dict[str, str]:
+    for page in plan.pages:
+        for label in page.labels:
+            for primitive in label.primitives:
+                if isinstance(primitive, text_run_t):
+                    return {"initialFontName": primitive.style.font_name}
+    return {}
 
 
 def replay_job(canvas: Canvas, plan: job_plan_t) -> None:

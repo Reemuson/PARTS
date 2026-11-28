@@ -55,3 +55,16 @@ def test_pin_captions_use_the_regular_face():
     caption = prepare_pin_caption("E", load_font_family(), reportlab_font_metrics_t())
     assert caption.style.font_name == REGULAR_FONT
     assert caption.style.font_size == PIN_CAPTION_SIZE
+
+
+def test_rendered_pdf_references_no_unembedded_base_font(tmp_path):
+    from src.config.config_loader import load_job_config
+    from src.drawing.replay import render_pdf
+    from src.planning.preflight import preflight_job
+
+    job = load_job_config("config/workshop/transistors.json")
+    output = tmp_path / "fonts.pdf"
+    render_pdf(output, preflight_job(job))
+    data = output.read_bytes()
+    assert b"/BaseFont /Helvetica" not in data
+    assert b"Arimo-Bold" in data and b"Arimo-Regular" in data
