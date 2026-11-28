@@ -229,7 +229,7 @@ def test_specification_lines_share_one_font_size():
     assert len(sizes) == 1
 
 
-def test_zero_ohm_identity_is_printed_once_and_stays_at_the_top():
+def test_zero_ohm_identity_is_printed_once_and_centred():
     plan = preflight_job(_typed_job("resistors_e12_config.json"))
     label = next(
         item
@@ -246,4 +246,6 @@ def test_zero_ohm_identity_is_printed_once_and_stays_at_the_top():
         if isinstance(run, text_run_t) and run.text == "0 Ω"
     ]
     assert len(runs) == 1
-    assert runs[0].origin.y > label.cell.bottom + label.cell.height / 2.0
+    # WP-04d legacy generic resistor layout: one large value, centred.
+    centre = runs[0].bounds.bottom + runs[0].bounds.height / 2.0
+    assert centre == pytest.approx(label.cell.bottom + label.cell.height / 2.0, abs=2.5)

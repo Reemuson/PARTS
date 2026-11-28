@@ -4,7 +4,12 @@ from decimal import Decimal
 
 from src.config.models import diode_label_t
 from src.drawing.styles import colour_t
-from src.families.captions import prepare_pin_caption
+from src.families.captions import PIN_CAPTION_SIZE, prepare_pin_caption
+from src.families.api import (
+    DETAILED_LAYOUT,
+    illustration_regions,
+    scale_strokes,
+)
 from src.families.api import family_label_t, family_layout_t
 from src.families.diode.presentation import present_diode
 from src.families.models import quantity_t
@@ -25,7 +30,7 @@ from src.packages.models import package_geometry_kind_t, resolved_package_instan
 from src.packages.visual_profiles import (
     axial_visual_profile_t,
 )
-from src.packages.visual_profiles import LEGACY_PACKAGE_PROFILE
+from src.packages.visual_profiles import legacy_package_profile
 from src.planning.geometry import rect_t
 from src.planning.models import illustration_plan_t
 from src.planning.text_metrics import font_metrics_t
@@ -59,7 +64,10 @@ SUPPORTED_COMPOSERS = frozenset(
 
 class diode_family_handler_t:
     family_id = "diode"
-    layout = family_layout_t(0.60)
+    layout = DETAILED_LAYOUT
+
+    def layout_for(self, label: family_label_t) -> family_layout_t:
+        return self.layout
 
     def present(self, label: family_label_t) -> label_content_t:
         if not isinstance(label, diode_label_t):
@@ -72,25 +80,20 @@ class diode_family_handler_t:
         bounds: rect_t,
         font_name: str,
         metrics: font_metrics_t,
+        layout_scale: float = 1.0,
     ) -> tuple[illustration_plan_t, ...]:
         if not isinstance(label, diode_label_t):
             raise TypeError("diode handler requires a diode label")
-        available_height = bounds.height - 3.0
-        package_height = available_height * 0.55
-        package_bounds = rect_t(
-            bounds.left, bounds.bottom, bounds.width, package_height
-        )
-        symbol_bounds = rect_t(
-            bounds.left,
-            bounds.bottom + package_height + 3.0,
-            bounds.width,
-            available_height - package_height,
-        )
+        symbol_bounds, package_bounds = illustration_regions(bounds)
         plans: list[illustration_plan_t] = []
         if isinstance(label.symbol, supported_symbol_request_t):
             plans.append(
-                SYMBOL_COMPOSERS.resolve(label.symbol.composer_id)(
-                    label.symbol.parameters, symbol_bounds
+                scale_strokes(
+                    SYMBOL_COMPOSERS.resolve(label.symbol.composer_id)(
+                        label.symbol.parameters, symbol_bounds
+                    ),
+                    layout_scale,
+                    symbol_bounds,
                 )
             )
         elif not isinstance(label.symbol, approved_no_symbol_t):
@@ -99,7 +102,7 @@ class diode_family_handler_t:
         if instance is not None:
             plans.append(
                 _compose_package(
-                    label, instance, package_bounds, font_name, metrics
+                    label, instance, package_bounds, font_name, metrics, layout_scale
                 )
             )
         return tuple(plans)
@@ -111,6 +114,7 @@ def _compose_package(
     bounds: rect_t,
     font: str,
     metrics: font_metrics_t,
+    layout_scale: float = 1.0,
 ):
     if instance.composer_id.value not in SUPPORTED_COMPOSERS:
         raise ValueError("package is incompatible with diode-family semantics")
@@ -121,7 +125,9 @@ def _compose_package(
                 for item in instance.topology.terminals
                 if item.terminal_id.value == assignment.terminal
             ),
-            prepare_pin_caption(assignment.function, font, metrics),
+            prepare_pin_caption(
+                assignment.function, font, metrics, PIN_CAPTION_SIZE * layout_scale
+            ),
         )
         for assignment in label.pinout
     )
@@ -141,7 +147,7 @@ def _compose_package(
             )
         ),
     )
-    physical = LEGACY_PACKAGE_PROFILE
+    physical = legacy_package_profile(layout_scale)
     profile = (
         axial_visual_profile_t(physical, Decimal("0.65"), Decimal("0.12"))
         if instance.definition.geometry_kind

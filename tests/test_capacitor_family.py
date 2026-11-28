@@ -83,8 +83,9 @@ def test_capacitors_use_the_registered_family_handler():
 
 def test_secondary_row_shows_classification_and_dielectric():
     content = CAPACITOR_FAMILY.present(_job(_disc(dielectric="X7R")).labels[0])
-    assert content.secondary_text == "Ceramic  X7R"
-    assert content.specification_lines[0] == "C = 100 nF ±10 %"
+    # WP-04d legacy knockout (white-on-black) dielectric and tolerance tags.
+    assert content.secondary_text == "Ceramic  [[X7R]]"
+    assert content.specification_lines[0] == "C = 100 nF [[±10 %]]"
 
 
 def _texts(label):
@@ -129,7 +130,8 @@ def test_unspecified_marking_shows_calculated_code_on_body_with_external_ref():
     disc = _disc_body(label)
     assert _inside(runs["104K"], disc)
     assert not _inside(runs["REF."], disc)
-    assert runs["REF."].bounds.top < disc.centre.y - disc.radius
+    # REF. sits beside the body, outside it.
+    assert runs["REF."].bounds.left > disc.centre.x + disc.radius
 
 
 def test_printed_marking_is_drawn_exactly_as_given():

@@ -119,7 +119,7 @@ def test_box_film_is_non_polarised():
     label = _label("CAP-BOX", "film")
     assert label.pinout == ()
     assert _captions(label) == {}
-    assert CAPACITOR_FAMILY.present(label).secondary_text == "Film  PET"
+    assert CAPACITOR_FAMILY.present(label).secondary_text == "Film  [[PET]]"
 
 
 def test_tantalum_case_aliases_resolve_to_eia_identity():

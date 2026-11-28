@@ -54,8 +54,10 @@ LEAD_COLOUR = colour_t(0.80, 0.80, 0.80)
 RIM_WIDTH = 1.0
 MIN_MARKING_SIZE = 3.0
 MARKING_GAP = 1.0
-_PADDING = 1.0
-_STRAIGHT_LEAD_BODY_FRACTION = 0.5
+_PADDING = 0.6
+# Lead strokes end at the bottom; leave room for their half-width.
+_BOTTOM_PADDING = 1.4
+_STRAIGHT_LEAD_BODY_FRACTION = 0.1
 _DISC_EXIT = 0.28
 _BLOCK_EXIT = 0.55
 _BLOCK_CORNER = 0.18
@@ -86,9 +88,17 @@ def compose_dipped_radial(
     ink = appearance.outline_colour or appearance.body_colour
     reference = annotation.reference_label
     base = caption_row_height(annotation)
-    reserve = base + (reference.height + MARKING_GAP if reference else 0.0)
+    reserve = base
+    side = reference.width + MARKING_GAP if reference is not None else 0.0
     layout = _layout(
-        bounds, reserve, profile, body, body_width_mm, body_height_mm, lead_pitch_mm
+        bounds,
+        reserve,
+        profile,
+        body,
+        body_width_mm,
+        body_height_mm,
+        lead_pitch_mm,
+        side,
     )
     marking = annotation.body_marking
     on_body = marking is not None and _fits_on_body(marking, layout.body, body)
@@ -128,10 +138,14 @@ def compose_dipped_radial(
                 )
             )
             if reference is not None:
+                # REF. sits outside the body, beside it at mid-height.
                 primitives.append(
                     centred_prepared_text(
                         reference,
-                        point_t(layout.cx, bounds.bottom + base + reference.height / 2),
+                        point_t(
+                            layout.body.right + MARKING_GAP + reference.width / 2.0,
+                            layout.body_centre.y,
+                        ),
                     )
                 )
         else:
@@ -168,6 +182,7 @@ def _layout(
     width_mm: float,
     height_mm: float,
     pitch_mm: float,
+    side: float = 0.0,
 ) -> _layout_t:
     exit_mm = (_DISC_EXIT if body is dipped_body_t.DISC else _BLOCK_EXIT) * (
         width_mm / 2.0
@@ -178,9 +193,9 @@ def _layout(
     total_h = height_mm + kink_mm + straight_mm
     available = rect_t(
         bounds.left + _PADDING,
-        bounds.bottom + reserve + _PADDING,
-        bounds.width - 2.0 * _PADDING,
-        bounds.height - reserve - 2.0 * _PADDING,
+        bounds.bottom + reserve + _BOTTOM_PADDING,
+        bounds.width - 2.0 * _PADDING - side,
+        bounds.height - reserve - _PADDING - _BOTTOM_PADDING,
     )
     if available.width <= 0.0 or available.height <= 0.0:
         raise ValueError("dipped radial bounds are too small")
@@ -213,7 +228,7 @@ def _marking_box(box: rect_t, body: dipped_body_t) -> tuple[float, float]:
     if body is dipped_body_t.DISC:
         # Legacy disc marking: up to 0.75 r tall, inside the circle.
         radius = min(box.width, box.height) / 2.0
-        return radius * 1.4, radius * 0.75
+        return radius * 1.7, radius * 0.75
     return box.width * 0.85, box.height * 0.6
 
 

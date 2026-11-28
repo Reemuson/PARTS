@@ -1,10 +1,15 @@
 """Transistor-family package and symbol planning policy."""
 
-
 from src.config.models import transistor_label_t
 from src.drawing.styles import colour_t
-from src.families.api import family_label_t, family_layout_t
-from src.families.captions import prepare_pin_caption
+from src.families.api import (
+    DETAILED_LAYOUT,
+    family_label_t,
+    family_layout_t,
+    illustration_regions,
+    scale_strokes,
+)
+from src.families.captions import PIN_CAPTION_SIZE, prepare_pin_caption
 from src.families.transistor.presentation import present_transistor
 from src.packages.annotations import (
     body_lead_appearance_t,
@@ -13,7 +18,7 @@ from src.packages.annotations import (
     terminal_caption_t,
 )
 from src.packages.composers.registry import PACKAGE_COMPOSERS
-from src.packages.visual_profiles import LEGACY_PACKAGE_PROFILE
+from src.packages.visual_profiles import legacy_package_profile
 from src.planning.geometry import rect_t
 from src.planning.models import illustration_plan_t
 from src.planning.text_metrics import font_metrics_t
@@ -30,7 +35,10 @@ BODY_COLOURS = {"black": EPOXY, "metallic": SILVER}
 
 class transistor_family_handler_t:
     family_id = "transistor"
-    layout = family_layout_t(0.60)
+    layout = DETAILED_LAYOUT
+
+    def layout_for(self, label: family_label_t) -> family_layout_t:
+        return self.layout
 
     def present(self, label: family_label_t) -> label_content_t:
         if not isinstance(label, transistor_label_t):
@@ -43,25 +51,20 @@ class transistor_family_handler_t:
         bounds: rect_t,
         font_name: str,
         metrics: font_metrics_t,
+        layout_scale: float = 1.0,
     ):
         if not isinstance(label, transistor_label_t):
             raise TypeError("transistor handler requires a transistor label")
-        available_height = bounds.height - 3.0
-        package_height = available_height * 0.55
-        package_bounds = rect_t(
-            bounds.left, bounds.bottom, bounds.width, package_height
-        )
-        symbol_bounds = rect_t(
-            bounds.left,
-            bounds.bottom + package_height + 3.0,
-            bounds.width,
-            available_height - package_height,
-        )
+        symbol_bounds, package_bounds = illustration_regions(bounds)
         plans: list[illustration_plan_t] = []
         if isinstance(label.symbol, supported_symbol_request_t):
             plans.append(
-                SYMBOL_COMPOSERS.resolve(label.symbol.composer_id)(
-                    label.symbol.parameters, symbol_bounds
+                scale_strokes(
+                    SYMBOL_COMPOSERS.resolve(label.symbol.composer_id)(
+                        label.symbol.parameters, symbol_bounds
+                    ),
+                    layout_scale,
+                    symbol_bounds,
                 )
             )
         elif not isinstance(label.symbol, approved_no_symbol_t):
@@ -72,15 +75,22 @@ class transistor_family_handler_t:
                 PACKAGE_COMPOSERS.resolve(instance.composer_id)(
                     instance,
                     _appearance(instance),
-                    package_annotation_t(_captions(label, font_name, metrics)),
+                    package_annotation_t(
+                        _captions(label, font_name, metrics, layout_scale)
+                    ),
                     package_bounds,
-                    LEGACY_PACKAGE_PROFILE,
+                    legacy_package_profile(layout_scale),
                 )
             )
         return tuple(plans)
 
 
-def _captions(label: transistor_label_t, font_name: str, metrics: font_metrics_t):
+def _captions(
+    label: transistor_label_t,
+    font_name: str,
+    metrics: font_metrics_t,
+    layout_scale: float = 1.0,
+):
     """Prepare upper-case pin-function captions (E, B, C, G, D, S, MT1...)."""
     instance = drawable_package_instance(label)
     assert instance is not None
@@ -90,7 +100,12 @@ def _captions(label: transistor_label_t, font_name: str, metrics: font_metrics_t
     captions = [
         terminal_caption_t(
             terminals[assignment.terminal],
-            prepare_pin_caption(assignment.function.upper(), font_name, metrics),
+            prepare_pin_caption(
+                assignment.function.upper(),
+                font_name,
+                metrics,
+                PIN_CAPTION_SIZE * layout_scale,
+            ),
         )
         for assignment in label.pinout
     ]

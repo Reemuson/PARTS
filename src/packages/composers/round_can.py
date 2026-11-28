@@ -20,6 +20,7 @@ from src.packages.annotations import (
     round_can_appearance_t,
 )
 from src.packages.helpers.metal_can import (
+    CAPTION_GAP,
     CAN_FILL,
     CAN_RIM,
     CAN_RIM_STROKE,
@@ -93,9 +94,52 @@ def compose_round_can_underside(
     tab_mm = float(geometry.tab_height_mm)
     extent = float(geometry.body_diameter_mm) + 2.0 * tab_mm
     fitted, scale = fit_physical_rect(bounds, extent, extent, visual_profile)
+    # Radial captions sit outside their pins; cap the scale so each caption
+    # stays inside the bounds along its own axis: pins 1 and 3 need
+    # horizontal room for their caption widths, pin 2 vertical room for its
+    # caption height.
+    caption_texts = {
+        item.terminal_id: item.prepared_text for item in annotation.terminal_captions
+    }
+    reach_mm = (
+        float(geometry.pin_ring_radius_mm)
+        + float(geometry.pin_diameter_mm) * _PIN_RING_SCALE / 2.0
+    )
+    # Below the centre the can reaches its radius (the tab at 225 degrees
+    # reaches less, about 0.707 of radius + protrusion plus half its width).
+    below_mm = max(
+        float(geometry.body_diameter_mm) / 2.0,
+        0.7072 * (float(geometry.body_diameter_mm) / 2.0 + tab_mm)
+        + 0.7072 * float(geometry.tab_width_mm) / 2.0,
+    )
+    top_caption = 0.0
+    for terminal, angle in zip(
+        instance.topology.terminals, _PIN_ANGLES_DEGREES, strict=True
+    ):
+        text = caption_texts.get(terminal.terminal_id)
+        if text is None:
+            continue
+        if abs(cos(radians(angle))) > 0.5:
+            # Side pins: caption width must fit in the horizontal half-width.
+            room = bounds.width / 2.0 - 0.5 - CAPTION_GAP - text.width
+            if room <= 0.0:
+                raise ValueError("round-can captions do not fit the package bounds")
+            scale = min(scale, room / reach_mm)
+        else:
+            top_caption = max(top_caption, CAPTION_GAP + text.height)
+    # Vertically, anchor the can low: the top caption and the can bottom
+    # share the full height instead of each taking half.
+    vertical_room = bounds.height - 1.0 - top_caption
+    if vertical_room <= 0.0:
+        raise ValueError("round-can captions do not fit the package bounds")
+    up_mm = max(reach_mm if top_caption else 0.0, float(geometry.body_diameter_mm) / 2)
+    scale = min(scale, vertical_room / (up_mm + below_mm))
     body_radius = float(geometry.body_diameter_mm) * scale / 2.0
+    up = max(reach_mm * scale + top_caption, body_radius)
+    down = below_mm * scale
     centre = point_t(
-        fitted.left + fitted.width / 2.0, fitted.bottom + fitted.height / 2.0
+        bounds.left + bounds.width / 2.0,
+        bounds.bottom + (bounds.height - (up + down)) / 2.0 + down,
     )
     primitives: list[primitive_t] = [
         _index_tab(

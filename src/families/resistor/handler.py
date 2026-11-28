@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from src.config.models import resistor_label_t
 from src.drawing.styles import colour_t, fill_t, text_style_t
-from src.families.api import family_label_t, family_layout_t
+from src.families.api import family_label_t, family_layout_t, text_mode_t
 from src.families.resistor.composer import (
     compose_axial_resistor_illustration,
     compose_melf_resistor_illustration,
@@ -45,12 +45,33 @@ CODE_FONT_SIZE = 7.0
 MINIMUM_CODE_FONT_SIZE = 4.5
 CODE_GAP = 2.0
 CODE_ROW_INSET = 4.0
+# Legacy generic resistor: value column beside side-by-side band bodies.
+GENERIC_LAYOUT = family_layout_t(0.50, text_mode_t.VALUE)
 _OHM_FACTORS = {"Ω": Decimal(1), "kΩ": Decimal(1000), "MΩ": Decimal(1000000)}
 
 
 class resistor_family_handler_t:
     family_id = "resistor"
     layout = family_layout_t(0.34)
+
+    def layout_for(self, label: family_label_t) -> family_layout_t:
+        """Legacy generic identification layout for value-only resistors.
+
+        A fixed resistor without a package whose specification lines only
+        repeat its value shows one large value beside the band bodies and
+        codes. Anything with more data keeps the detailed layout, so no
+        information is dropped.
+        """
+        if not isinstance(label, resistor_label_t):
+            raise TypeError("resistor handler requires a resistor label")
+        content = present_resistor(label)
+        if (
+            label.subtype == "fixed"
+            and label.package_instance is None
+            and set(content.specification_lines) <= {content.title}
+        ):
+            return GENERIC_LAYOUT
+        return self.layout
 
     def present(self, label: family_label_t) -> label_content_t:
         if not isinstance(label, resistor_label_t):
@@ -63,6 +84,7 @@ class resistor_family_handler_t:
         bounds: rect_t,
         font_name: str,
         metrics: font_metrics_t,
+        layout_scale: float = 1.0,
     ) -> tuple[illustration_plan_t, ...]:
         if not isinstance(label, resistor_label_t):
             raise TypeError("resistor handler requires a resistor label")
@@ -70,7 +92,11 @@ class resistor_family_handler_t:
         if label.subtype != "fixed":
             return self._compose_adjustable(label, bounds)
         prepared = _prepare_fixed_illustration(
-            label, font_name, metrics, bounds.width - CODE_ROW_INSET
+            label,
+            font_name,
+            metrics,
+            bounds.width - CODE_ROW_INSET,
+            CODE_FONT_SIZE * layout_scale,
         )
         return _compose_fixed_package(label, prepared, bounds, font_name, metrics)
 
@@ -119,19 +145,20 @@ def _prepare_fixed_illustration(
     font_name: str,
     metrics: font_metrics_t,
     available_width: float,
+    nominal: float = 7.0,
 ) -> prepared_resistor_illustration_t:
     """Calculate reference encodings without assuming a tolerance.
 
     The reference-code row is fitted to ``available_width`` here, during
     preflight, so composition receives final text sizes.
     """
-    tolerance = (
-        None if label.spec.tolerance is None else label.spec.tolerance.magnitude
-    )
+    tolerance = None if label.spec.tolerance is None else label.spec.tolerance.magnitude
     encodings = calculate_resistor_encodings(resistance_ohms(label), tolerance)
     content = build_resistor_illustration_content(encodings)
     texts = tuple(code.text for code in content.smd_codes)
-    font_size = _fitted_code_font_size(texts, font_name, metrics, available_width)
+    font_size = _fitted_code_font_size(
+        texts, font_name, metrics, available_width, nominal
+    )
     codes = tuple(
         _prepared_code(code.text, code.scheme, font_name, font_size, metrics, BLACK)
         for code in content.smd_codes
@@ -144,14 +171,15 @@ def _fitted_code_font_size(
     font_name: str,
     metrics: font_metrics_t,
     available_width: float,
+    nominal: float = 7.0,
 ) -> float:
     if not texts:
-        return CODE_FONT_SIZE
-    width = sum(metrics.text_width(text, font_name, CODE_FONT_SIZE) for text in texts)
+        return nominal
+    width = sum(metrics.text_width(text, font_name, nominal) for text in texts)
     gaps = CODE_GAP * (len(texts) - 1)
     if width + gaps <= available_width:
-        return CODE_FONT_SIZE
-    fitted = CODE_FONT_SIZE * (available_width - gaps) / width
+        return nominal
+    fitted = nominal * (available_width - gaps) / width
     if fitted < MINIMUM_CODE_FONT_SIZE:
         raise ValueError("resistor reference codes do not fit the label")
     return fitted

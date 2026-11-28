@@ -2,22 +2,84 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from enum import Enum
 from typing import Protocol
 
+from src.drawing.primitives import validate_primitive_bounds
 from src.planning.geometry import rect_t
 from src.planning.models import illustration_plan_t
 from src.planning.text_metrics import font_metrics_t
 from src.presentation.models import label_content_t
 
 
+class text_mode_t(Enum):
+    """How preflight sets a label's text column (docs/visual-design.md §2).
+
+    DETAILED: title, designation, divider and specification lines.
+    VALUE: one large value centred in its column (legacy generic resistor).
+    """
+
+    DETAILED = "detailed"
+    VALUE = "value"
+
+
 @dataclass(frozen=True, slots=True)
 class family_layout_t:
     text_width_fraction: float
+    text_mode: text_mode_t = text_mode_t.DETAILED
 
     def __post_init__(self) -> None:
         if not 0.0 < self.text_width_fraction < 1.0:
             raise ValueError("family text width fraction must be between zero and one")
+
+
+# Legacy semiconductor and capacitor composition: 67 % text column; the
+# illustration column holds the symbol in its top 60 % and the package in its
+# bottom 32 % at 90 % width (docs/visual-design.md §2).
+DETAILED_LAYOUT = family_layout_t(0.67)
+SYMBOL_HEIGHT_FRACTION = 0.60
+PACKAGE_HEIGHT_FRACTION = 0.32
+PACKAGE_WIDTH_FRACTION = 0.90
+PACKAGE_BOTTOM_FRACTION = 0.05
+
+
+def illustration_regions(bounds: rect_t) -> tuple[rect_t, rect_t]:
+    """Return the (symbol, package) rectangles of an illustration column."""
+    symbol_height = bounds.height * SYMBOL_HEIGHT_FRACTION
+    symbol = rect_t(
+        bounds.left, bounds.top - symbol_height, bounds.width, symbol_height
+    )
+    package_width = bounds.width * PACKAGE_WIDTH_FRACTION
+    package = rect_t(
+        bounds.left + (bounds.width - package_width) / 2.0,
+        bounds.bottom + bounds.height * PACKAGE_BOTTOM_FRACTION,
+        package_width,
+        bounds.height * PACKAGE_HEIGHT_FRACTION,
+    )
+    return symbol, package
+
+
+def scale_strokes(
+    plan: illustration_plan_t, factor: float, bounds: rect_t
+) -> illustration_plan_t:
+    """Scale every stroke width in a composed plan (approved layout scale).
+
+    Geometry is already fitted to ``bounds``; only line weights follow the
+    layout scale so symbols keep their legacy weight-to-size relationship.
+    """
+    if factor == 1.0:
+        return plan
+    primitives = tuple(_scaled(item, factor) for item in plan.primitives)
+    validate_primitive_bounds(primitives, bounds)
+    return replace(plan, primitives=primitives)
+
+
+def _scaled(primitive, factor: float):
+    stroke = getattr(primitive, "stroke", None)
+    if stroke is None:
+        return primitive
+    return replace(primitive, stroke=replace(stroke, width=stroke.width * factor))
 
 
 class family_handler_t(Protocol):
@@ -26,12 +88,15 @@ class family_handler_t(Protocol):
 
     def present(self, label: family_label_t) -> label_content_t: ...
 
+    def layout_for(self, label: family_label_t) -> family_layout_t: ...
+
     def compose_illustrations(
         self,
         label: family_label_t,
         bounds: rect_t,
         font_name: str,
         metrics: font_metrics_t,
+        layout_scale: float = 1.0,
     ) -> tuple[illustration_plan_t, ...]: ...
 
 

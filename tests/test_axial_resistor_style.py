@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from src.drawing.primitives import (
+    line_t,
     clip_group_t,
     linear_gradient_t,
     rectangle_t,
@@ -54,10 +55,15 @@ def _prepared() -> prepared_resistor_illustration_t:
 def test_axial_bodies_use_rounded_gradient_clips_and_final_outlines() -> None:
     plan = compose_resistor_illustration(_prepared(), rect_t(0.0, 0.0, 120.0, 80.0))
 
-    assert len(plan.primitives) == 6
-    for offset in (0, 3):
-        group = plan.primitives[offset + 1]
-        outline = plan.primitives[offset + 2]
+    # WP-04d legacy generic layout: two lead-less bodies side by side.
+    assert len(plan.primitives) == 4
+    assert not any(isinstance(item, line_t) for item in plan.primitives)
+    first, second = plan.primitives[0], plan.primitives[2]
+    assert second.clip.bounds.left > first.clip.bounds.right
+    assert second.clip.bounds.bottom == pytest.approx(first.clip.bounds.bottom)
+    for offset in (0, 2):
+        group = plan.primitives[offset]
+        outline = plan.primitives[offset + 1]
         assert isinstance(group, clip_group_t)
         assert isinstance(group.clip, rounded_rectangle_clip_t)
         assert isinstance(group.primitives[0], linear_gradient_t)
@@ -78,8 +84,8 @@ def test_axial_bodies_use_rounded_gradient_clips_and_final_outlines() -> None:
 def test_four_and_five_band_bodies_retain_the_approved_palettes() -> None:
     plan = compose_resistor_illustration(_prepared(), rect_t(0.0, 0.0, 120.0, 80.0))
 
-    four_gradient = plan.primitives[1].primitives[0]
-    five_gradient = plan.primitives[4].primitives[0]
+    four_gradient = plan.primitives[0].primitives[0]
+    five_gradient = plan.primitives[2].primitives[0]
     assert isinstance(four_gradient, linear_gradient_t)
     assert isinstance(five_gradient, linear_gradient_t)
     assert tuple(stop.colour for stop in four_gradient.stops) == (
@@ -95,7 +101,7 @@ def test_four_and_five_band_bodies_retain_the_approved_palettes() -> None:
 def test_gold_and_silver_bands_add_six_metallic_rows() -> None:
     plan = compose_resistor_illustration(_prepared(), rect_t(0.0, 0.0, 120.0, 80.0))
 
-    expected_counts = {1: (4, 9), 4: (5, 10)}
+    expected_counts = {0: (4, 9), 2: (5, 10)}
     for group_index, (outline_count, fill_count) in expected_counts.items():
         group = plan.primitives[group_index]
         assert isinstance(group, clip_group_t)

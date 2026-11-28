@@ -6,32 +6,25 @@ from src.core.errors import config_error_t
 from src.config.models import job_t
 from src.core.fonts import load_font_family
 from src.drawing.primitives import (
-    line_t,
-    primitive_t,
     rounded_rectangle_t,
-    text_run_t,
 )
-from src.drawing.styles import colour_t, fill_t, stroke_t, text_style_t
+from src.drawing.styles import colour_t, stroke_t
 from src.families.registry import FAMILY_HANDLERS
 from src.packages.models import text_only_package_t
-from src.planning.geometry import point_t, rect_t
+from src.planning.geometry import rect_t
 from src.planning.models import job_plan_t, label_plan_t, page_plan_t
 from src.planning.paper_layouts import get_paper_layouts, paper_config_t
 from src.planning.text_metrics import (
     font_metrics_t,
-    fit_font_size,
     reportlab_font_metrics_t,
 )
-from src.planning.text_markup import parse_text_markup, text_position_t, text_segment_t
-from src.planning.text_policy import FONT_ROLE_INITIAL_SIZES, FONT_ROLE_MINIMUM_SIZES
+from src.families.api import text_mode_t
+from src.planning.label_text import compose_detailed_text, compose_value_text
 
 BLACK = colour_t(0.0, 0.0, 0.0)
-SECONDARY_TEXT = colour_t(0.38, 0.38, 0.38)
-MINIMUM_ROW_SLOTS = 4
-DIVIDER = stroke_t(colour_t(0.68, 0.68, 0.68), 0.45)
-IDENTITY_DIVIDER_GAP = 0.5
-OUTLINE_STROKE = stroke_t(colour_t(0.48, 0.48, 0.48), 0.45)
-OUTLINE_INSET = 0.5
+# Legacy optional cell outline: 0.1 pt black at 50 % alpha.
+OUTLINE_STROKE = stroke_t(colour_t(0.0, 0.0, 0.0, 0.5), 0.1)
+OUTLINE_INSET = 0.05
 
 
 def preflight_job(
@@ -55,6 +48,7 @@ def preflight_job(
     resolved_font = font_name or load_font_family()
     resolved_metrics = metrics or reportlab_font_metrics_t()
     capacity = layout.num_stickers_horizontal * layout.num_stickers_vertical
+    scale = layout_scale(layout)
     pages: list[page_plan_t] = []
     warnings: list[str] = []
     draw_outlines = job.options.get("draw_outlines", False)
@@ -80,11 +74,18 @@ def preflight_job(
             label = page_labels[offset] if offset < len(page_labels) else None
             cell = _cell(layout, offset)
             try:
-                plan = (
-                    label_plan_t(cell, cell)
-                    if label is None
-                    else _plan_label(label, cell, resolved_font, resolved_metrics)
-                )
+                if label is None:
+                    plan = label_plan_t(cell, cell)
+                else:
+                    plan, reductions = _plan_label(
+                        label, cell, resolved_font, resolved_metrics, scale
+                    )
+                    label_index = page_start + offset
+                    if reductions:
+                        warnings.append(
+                            f"W_TEXT_REDUCED labels[{label_index}]: "
+                            + ", ".join(reductions)
+                        )
             except config_error_t:
                 raise
             except (TypeError, ValueError) as error:
@@ -120,187 +121,66 @@ def _with_outline(plan: label_plan_t, layout: paper_config_t) -> label_plan_t:
     )
 
 
+# Approved layout scale reference: Avery L7144 (docs/visual-design.md §1).
+REFERENCE_CELL_WIDTH = 38.1 * 72.0 / 25.4
+REFERENCE_CELL_HEIGHT = 21.2 * 72.0 / 25.4
+MAXIMUM_LAYOUT_SCALE = 1.35
+# Legacy horizontal inset (0.05 in) and a safe vertical clearance, at k = 1.
+HORIZONTAL_INSET = 3.6
+TEXT_CLEARANCE = 1.5
+ILLUSTRATION_CLEARANCE = 2.0
+
+
+def layout_scale(layout: paper_config_t) -> float:
+    """k = min(cell width / 38.1 mm, cell height / 21.2 mm, 1.35)."""
+    return min(
+        float(layout.sticker_width) / REFERENCE_CELL_WIDTH,
+        float(layout.sticker_height) / REFERENCE_CELL_HEIGHT,
+        MAXIMUM_LAYOUT_SCALE,
+    )
+
+
 def _plan_label(
-    label, cell: rect_t, font: str, metrics: font_metrics_t
-) -> label_plan_t:
+    label, cell: rect_t, font: str, metrics: font_metrics_t, scale: float = 1.0
+) -> tuple[label_plan_t, tuple[str, ...]]:
     handler = FAMILY_HANDLERS.resolve(label)
     content = handler.present(label)
-    margin = 4.0
+    family_layout = handler.layout_for(label)
+    inset = HORIZONTAL_INSET * scale
     usable = rect_t(
-        cell.left + margin,
-        cell.bottom + margin,
-        cell.width - 2 * margin,
-        cell.height - 2 * margin,
+        cell.left + inset, cell.bottom, cell.width - 2.0 * inset, cell.height
     )
-    text_width = usable.width * handler.layout.text_width_fraction
-    text_bounds = rect_t(usable.left, usable.bottom, text_width, usable.height)
+    text_width = usable.width * family_layout.text_width_fraction
+    text_column = rect_t(usable.left, usable.bottom, text_width, usable.height)
+    clearance = ILLUSTRATION_CLEARANCE * scale
     drawing = rect_t(
-        usable.left + text_width + 3.0,
-        usable.bottom,
-        usable.width - text_width - 3.0,
-        usable.height,
+        usable.left + text_width,
+        cell.bottom + clearance,
+        usable.width - text_width,
+        cell.height - 2.0 * clearance,
     )
-    primitives = _text_primitives(content, text_bounds, font, metrics)
-    illustrations = handler.compose_illustrations(label, drawing, font, metrics)
-    return label_plan_t(cell, cell, tuple(primitives), illustrations)
-
-
-def _text_primitives(content, bounds: rect_t, font: str, metrics: font_metrics_t):
-    identity_rows = [(content.title, False, "title", BLACK)]
-    secondary = content.secondary_text or content.printable_package_designation
-    if secondary:
-        identity_rows.append(
-            (
-                secondary,
-                False,
-                "secondary",
-                SECONDARY_TEXT,
-            )
-        )
-    specification_rows = [
-        (line, True, "specification", BLACK)
-        for line in content.specification_lines
-    ]
-    rows = [*identity_rows, *specification_rows]
-    divider_gap = IDENTITY_DIVIDER_GAP if specification_rows else 0.0
-    available_height = bounds.height - divider_gap
-    if available_height <= 0.0:
-        raise ValueError("text bounds are too short for identity hierarchy")
-    # Rows stack from the top. Short labels use at least this many row slots
-    # so a title and package designation stay together instead of being
-    # spread over the full height.
-    row_heights = _allocate_row_heights(rows, available_height)
-    sizes = [
-        _fitted_row_size(
-            text, uses_markup, role, bounds.width, row_heights[index], font, metrics
-        )
-        for index, (text, uses_markup, role, _) in enumerate(rows)
-    ]
-    # Specification lines share one size so a long line is not visibly
-    # smaller than its neighbours.
-    specification_sizes = [
-        size for size, row in zip(sizes, rows) if row[2] == "specification"
-    ]
-    if specification_sizes:
-        uniform = min(specification_sizes)
-        sizes = [
-            uniform if row[2] == "specification" else size
-            for size, row in zip(sizes, rows)
-        ]
-    result: list[primitive_t] = []
-    top = bounds.top
-    for index, (text, uses_markup, role, colour) in enumerate(rows):
-        row_height = row_heights[index]
-        if index == len(identity_rows) and specification_rows:
-            divider_y = top - divider_gap / 2.0
-            result.append(
-                line_t(
-                    point_t(bounds.left, divider_y),
-                    point_t(bounds.right, divider_y),
-                    DIVIDER,
-                )
-            )
-            top -= divider_gap
-        segments = parse_text_markup(text) if uses_markup else ()
-        size = sizes[index]
-        if not segments:
-            segments = (text_segment_t(text),)
-        for character in "".join(segment.text for segment in segments):
-            if not metrics.has_glyph(character, font):
-                raise ValueError(f"required glyph is unavailable: {character!r}")
-        bottom = top - row_height
-        x = bounds.left
-        for segment in segments:
-            segment_size = (
-                size if segment.position is text_position_t.BASELINE else size * 0.72
-            )
-            width = metrics.text_width(segment.text, font, segment_size)
-            baseline = bottom + size * 0.22
-            if segment.position is text_position_t.SUBSCRIPT:
-                baseline = bottom + size * 0.05
-            elif segment.position is text_position_t.SUPERSCRIPT:
-                baseline = bottom + size * 0.48
-            result.append(
-                text_run_t(
-                    segment.text,
-                    point_t(x, baseline),
-                    rect_t(x, bottom, max(width, 1e-9), row_height),
-                    text_style_t(font, segment_size, fill_t(colour)),
-                )
-            )
-            x += width
-        top = bottom
-    return result
-
-
-def _allocate_row_heights(rows, available_height: float) -> tuple[float, ...]:
-    slot_count = max(len(rows), MINIMUM_ROW_SLOTS)
-    base_height = available_height / slot_count
-    row_heights = [base_height for _ in rows]
-    if len(rows) < MINIMUM_ROW_SLOTS or not row_heights:
-        return tuple(row_heights)
-
-    title_floor = FONT_ROLE_MINIMUM_SIZES["title"] / 0.90 + 1e-6
-    extra_title_height = max(0.0, title_floor - row_heights[0])
-    if extra_title_height == 0.0:
-        return tuple(row_heights)
-
-    reduction = extra_title_height / (len(row_heights) - 1)
-    for index, row in enumerate(rows[1:], start=1):
-        minimum_height = FONT_ROLE_MINIMUM_SIZES[row[2]] / 0.90
-        if row_heights[index] - reduction < minimum_height:
-            raise ValueError("required text does not fit vertically")
-        row_heights[index] -= reduction
-    row_heights[0] += extra_title_height
-    return tuple(row_heights)
-
-
-def _fitted_row_size(
-    text: str,
-    uses_markup: bool,
-    role: str,
-    width: float,
-    row_height: float,
-    font: str,
-    metrics: font_metrics_t,
-) -> float:
-    segments = parse_text_markup(text) if uses_markup else ()
-    size = (
-        _fit_markup_size(metrics, segments, font, width, role)
-        if segments
-        else fit_font_size(
-            metrics,
-            text,
+    if family_layout.text_mode is text_mode_t.VALUE:
+        block = compose_value_text(
+            content.title,
+            text_column,
+            TEXT_CLEARANCE * scale,
+            scale,
             font,
-            width,
-            FONT_ROLE_INITIAL_SIZES[role],
-            FONT_ROLE_MINIMUM_SIZES[role],
+            metrics,
         )
-    )
-    # Keep the established diode-style hierarchy while allowing the
-    # contractually valid six-line transistor labels to use their row.
-    size = min(size, row_height * 0.90)
-    if size < FONT_ROLE_MINIMUM_SIZES[role]:
-        raise ValueError("required text does not fit vertically")
-    return size
-
-
-def _fit_markup_size(metrics, segments, font: str, width: float, role: str) -> float:
-    size = FONT_ROLE_INITIAL_SIZES[role]
-    minimum = FONT_ROLE_MINIMUM_SIZES[role]
-    while size >= minimum:
-        measured = sum(
-            metrics.text_width(
-                segment.text,
-                font,
-                size if segment.position is text_position_t.BASELINE else size * 0.72,
-            )
-            for segment in segments
+    else:
+        block = compose_detailed_text(
+            content.title,
+            content.secondary_text or content.printable_package_designation,
+            content.specification_lines,
+            text_column,
+            TEXT_CLEARANCE * scale,
+            scale,
+            font,
+            metrics,
         )
-        if measured <= width:
-            return size
-        size -= 0.5
-    raise ValueError("required marked-up text does not fit")
+    illustrations = handler.compose_illustrations(label, drawing, font, metrics, scale)
+    return label_plan_t(cell, cell, block.primitives, illustrations), block.reductions
 
 
 def _cell(layout: paper_config_t, offset: int) -> rect_t:

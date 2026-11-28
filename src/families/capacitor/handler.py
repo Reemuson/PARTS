@@ -20,7 +20,14 @@ from decimal import Decimal
 from src.config.models import capacitor_label_t
 from src.drawing.primitives import text_run_t
 from src.drawing.styles import colour_t, fill_t, text_style_t
-from src.families.captions import prepare_pin_caption
+from src.core.fonts import load_regular_font
+from src.families.captions import PIN_CAPTION_SIZE, prepare_pin_caption
+from src.planning.text_markup import knockout
+from src.families.api import (
+    DETAILED_LAYOUT,
+    illustration_regions,
+    scale_strokes,
+)
 from src.families.api import family_label_t, family_layout_t
 from src.families.capacitor.encodings import capacitance_code
 from src.families.models import printed_text_marking_t, quantity_t
@@ -41,7 +48,7 @@ from src.packages.models import (
     text_only_package_t,
 )
 from src.packages.visual_profiles import (
-    LEGACY_PACKAGE_PROFILE,
+    legacy_package_profile,
     axial_visual_profile_t,
     package_visual_profile_t,
 )
@@ -62,8 +69,8 @@ BLACK = colour_t(0.0, 0.0, 0.0)
 SILVER = colour_t(0.75, 0.75, 0.75)
 LIGHT_STRIPE = colour_t(0.82, 0.82, 0.85)
 TANTALUM_BAND = colour_t(0.40, 0.22, 0.08)
-CAPTION_SIZE = 6.0
-CODE_SIZE = 6.0
+# Calculated reference code: specification size (docs/visual-design.md §2).
+CODE_SIZE = 5.4
 MARKING_SIZE = 6.0
 GAP = 2.0
 # External annotation distinguishing calculated codes from confirmed markings.
@@ -79,6 +86,9 @@ _BODY_COLOURS = {
 # Legacy dipped-ceramic ink (#c27f49) for the established tan body (#e2ad58).
 _CERAMIC_INK = colour_t(0.761, 0.498, 0.286)
 _DIPPED_COMPOSERS = frozenset({"capacitor-disc", "capacitor-bead"})
+# Documented small-package enlargement for dipped ceramics so on-body codes
+# stay legible (docs/visual-design.md §6).
+DIPPED_ENLARGEMENT = Decimal("1.5")
 _MLCC_BODY = colour_t(0.78, 0.63, 0.45)
 _TANTALUM_BODY = colour_t(0.93, 0.74, 0.22)
 _STRIPED_COMPOSERS = frozenset(
@@ -95,13 +105,20 @@ _NEGATIVE_MARKED = frozenset(
 
 class capacitor_family_handler_t:
     family_id = "capacitor"
-    layout = family_layout_t(0.60)
+    layout = DETAILED_LAYOUT
+
+    def layout_for(self, label: family_label_t) -> family_layout_t:
+        return self.layout
 
     def present(self, label: family_label_t) -> label_content_t:
         if not isinstance(label, capacitor_label_t):
             raise TypeError("capacitor handler requires a capacitor label")
         content = present_capacitor(label)
-        return replace(content, secondary_text=_secondary_text(content, label))
+        return replace(
+            content,
+            secondary_text=_secondary_text(content, label),
+            specification_lines=_knockout_tolerance(content.specification_lines),
+        )
 
     def compose_illustrations(
         self,
@@ -109,31 +126,27 @@ class capacitor_family_handler_t:
         bounds: rect_t,
         font_name: str,
         metrics: font_metrics_t,
+        layout_scale: float = 1.0,
     ) -> tuple[illustration_plan_t, ...]:
         if not isinstance(label, capacitor_label_t):
             raise TypeError("capacitor handler requires a capacitor label")
-        available_height = bounds.height - 3.0
-        package_height = available_height * 0.55
-        symbol_height = available_height - package_height
-        symbol_bounds = rect_t(
-            bounds.left,
-            bounds.bottom + package_height + 3.0,
-            bounds.width,
-            symbol_height,
-        )
+        symbol_bounds, package_bounds = illustration_regions(bounds)
         plans: list[illustration_plan_t] = []
         if isinstance(label.symbol, supported_symbol_request_t):
             plans.append(
-                SYMBOL_COMPOSERS.resolve(label.symbol.composer_id)(
-                    label.symbol.parameters, symbol_bounds
+                scale_strokes(
+                    SYMBOL_COMPOSERS.resolve(label.symbol.composer_id)(
+                        label.symbol.parameters, symbol_bounds
+                    ),
+                    layout_scale,
+                    symbol_bounds,
                 )
             )
         elif not isinstance(label.symbol, approved_no_symbol_t):
             raise TypeError("unresolved capacitor symbol result")
-        package_bounds = rect_t(
-            bounds.left, bounds.bottom, bounds.width, package_height
+        code = _reference_code(
+            label, font_name, metrics, bounds.width, CODE_SIZE * layout_scale
         )
-        code = _reference_code(label, font_name, metrics, bounds.width)
         instance = drawable_package_instance(label)
         marking = label.spec.marking
         # Marking provenance (docs/visual-design.md §7):
@@ -151,21 +164,28 @@ class capacitor_family_handler_t:
             code_for_row = None
         else:
             code_for_row = code
-        reference = prepare_pin_caption(REFERENCE_TEXT, font_name, metrics)
+        reference = prepare_pin_caption(
+            REFERENCE_TEXT, font_name, metrics, PIN_CAPTION_SIZE * layout_scale
+        )
         if code_for_row is not None:
             row_height = max(code_for_row.height, reference.height) + GAP
             plans.append(
                 _code_row(
                     reference,
                     code_for_row,
-                    rect_t(bounds.left, bounds.bottom, bounds.width, row_height),
+                    rect_t(
+                        package_bounds.left,
+                        package_bounds.bottom,
+                        package_bounds.width,
+                        row_height,
+                    ),
                 )
             )
             package_bounds = rect_t(
-                bounds.left,
-                bounds.bottom + row_height,
-                bounds.width,
-                package_height - row_height,
+                package_bounds.left,
+                package_bounds.bottom + row_height,
+                package_bounds.width,
+                package_bounds.height - row_height,
             )
         if instance is not None:
             plans.append(
@@ -176,6 +196,7 @@ class capacitor_family_handler_t:
                     font_name,
                     metrics,
                     (code, reference) if reference_on_body and code else None,
+                    layout_scale,
                 )
             )
         return tuple(plans)
@@ -187,7 +208,11 @@ def _secondary_text(content: label_content_t, label: capacitor_label_t) -> str:
     Parametric bodies (disc, bead, radial can, box, axial) are drawn to their
     dimensions, so their generic designation adds nothing.
     """
-    parts = [content.component_classification or "", *content.badges]
+    # Legacy reversed (white-on-black) dielectric/class tags.
+    parts = [
+        content.component_classification or "",
+        *(knockout(badge) for badge in content.badges),
+    ]
     record = label.package_instance
     if isinstance(record, text_only_package_t):
         parts.append(record.printable_designation.value)
@@ -198,6 +223,17 @@ def _secondary_text(content: label_content_t, label: capacitor_label_t) -> str:
     ):
         parts.append(instance.definition.printable_designation.value)
     return "  ".join(part for part in parts if part)
+
+
+def _knockout_tolerance(lines: tuple[str, ...]) -> tuple[str, ...]:
+    """Show the capacitance tolerance as a legacy knockout tag."""
+    if not lines or not lines[0].startswith("C = "):
+        return lines
+    first = lines[0]
+    index = first.find(" ±")
+    if index < 0:
+        return lines
+    return (first[: index + 1] + knockout(first[index + 1 :]), *lines[1:])
 
 
 def _technology(label: capacitor_label_t) -> capacitor_technology_t:
@@ -219,6 +255,7 @@ def _compose_package(
     font: str,
     metrics: font_metrics_t,
     reference: tuple[prepared_text_t, prepared_text_t] | None = None,
+    layout_scale: float = 1.0,
 ) -> illustration_plan_t:
     """``reference`` is (calculated code, ``REF.`` label) for on-body use."""
     composer_id = instance.composer_id.value
@@ -226,7 +263,7 @@ def _compose_package(
         raise ValueError("package is incompatible with capacitor-family semantics")
     technology = _technology(label)
     annotation = package_annotation_t(
-        _captions(label, instance, font, metrics),
+        _captions(label, instance, font, metrics, layout_scale),
         polarity_band=_polarity_band(label, instance, technology),
         body_marking=(
             _body_marking(label, instance, technology, font, metrics)
@@ -239,11 +276,9 @@ def _compose_package(
         # Chips use the same larger chip profile as SMD resistors.
         package_visual_profile_t("capacitor-chip", Decimal("8"), Decimal("2"))
         if composer_id == "two-terminal-smd"
-        else LEGACY_PACKAGE_PROFILE
+        else legacy_package_profile(layout_scale, DIPPED_ENLARGEMENT)
         if composer_id in _DIPPED_COMPOSERS
-        else package_visual_profile_t(
-            "package-miniature", Decimal("4.5"), Decimal("1")
-        )
+        else package_visual_profile_t("package-miniature", Decimal("4.5"), Decimal("1"))
     )
     profile: package_visual_profile_t | axial_visual_profile_t = physical
     if composer_id == "axial-cylindrical":
@@ -320,10 +355,12 @@ def _captions(
     instance: resolved_package_instance_t,
     font: str,
     metrics: font_metrics_t,
+    layout_scale: float = 1.0,
 ) -> tuple[terminal_caption_t, ...]:
     if not _is_polarised(label):
         return ()
-    minus = "−" if metrics.has_glyph("−", font) else "-"
+    # Captions use the regular face; check the minus glyph there.
+    minus = "−" if metrics.has_glyph("−", load_regular_font()) else "-"
     terminals = {
         item.terminal_id.value: item.terminal_id for item in instance.topology.terminals
     }
@@ -334,6 +371,7 @@ def _captions(
                 minus if assignment.function == "-" else assignment.function,
                 font,
                 metrics,
+                PIN_CAPTION_SIZE * layout_scale,
             ),
         )
         for assignment in label.pinout
@@ -365,7 +403,11 @@ def _on_body_ink(text: prepared_text_t, body: colour_t) -> prepared_text_t:
 
 
 def _reference_code(
-    label: capacitor_label_t, font: str, metrics: font_metrics_t, width: float
+    label: capacitor_label_t,
+    font: str,
+    metrics: font_metrics_t,
+    width: float,
+    nominal: float = 5.4,
 ) -> prepared_text_t | None:
     capacitance = label.spec.values.get("capacitance")
     tolerance = label.spec.values.get("tolerance")
@@ -376,7 +418,7 @@ def _reference_code(
     )
     if code is None:
         return None
-    size = CODE_SIZE
+    size = nominal
     while metrics.text_width(code, font, size) > width and size > 4.0:
         size -= 0.5
     return _prepared(code, font, size, metrics, BLACK)

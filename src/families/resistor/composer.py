@@ -119,6 +119,12 @@ class prepared_resistor_illustration_t:
             raise ValueError("prepared SMD codes must match illustration content")
 
 
+# Legacy generic body: about 1.7 : 1, nearly filling its column.
+GENERIC_BODY_ASPECT = 1.7
+GENERIC_BODY_WIDTH_FRACTION = 0.97
+GENERIC_CODE_GAP = 1.0
+
+
 @dataclass(frozen=True, slots=True)
 class _resistor_illustration_layout_t:
     body_rows: tuple[tuple[band_encoding_t, rect_t], ...]
@@ -161,7 +167,13 @@ def compose_resistor_illustration(
     primitives: list[primitive_t] = []
     for body, body_bounds in layout.body_rows:
         primitives.extend(
-            compose_banded_axial_body(_banded_appearance(body), body_bounds)
+            compose_banded_axial_body(
+                _banded_appearance(body),
+                body_bounds,
+                body_aspect_ratio=GENERIC_BODY_ASPECT,
+                leads=False,
+                body_width_fraction=GENERIC_BODY_WIDTH_FRACTION,
+            )
         )
     primitives.extend(layout.code_primitives)
     result = package_primitive_plan_t(tuple(primitives))
@@ -244,28 +256,36 @@ def _layout_resistor_illustration(
     prepared: prepared_resistor_illustration_t,
     bounds: rect_t,
 ) -> _resistor_illustration_layout_t:
-    """Resolve shared body rows and prepared code positions once."""
-    margin = 2.0
-    if bounds.width <= 2 * margin + 20 or bounds.height <= 2 * margin + 18:
+    """Legacy generic layout: band bodies side by side, codes centred below."""
+    margin = 1.0
+    if bounds.width <= 2 * margin + 20 or bounds.height <= 2 * margin + 12:
         raise ValueError("resistor illustration bounds are too small")
-    body_count = len(prepared.content.bodies)
+    body_count = max(len(prepared.content.bodies), 1)
     code_height = max((item.height for item in prepared.codes), default=0.0)
-    body_area_height = (
-        bounds.height - 2 * margin - (code_height + margin if prepared.codes else 0)
+    code_band = code_height + margin if prepared.codes else 0.0
+    # Bodies sit just above the codes, as one group centred vertically.
+    body_height = min(
+        (bounds.height - 2 * margin - code_band) * 0.62,
+        (bounds.width - 2 * margin) / body_count / GENERIC_BODY_ASPECT,
     )
-    row_height = body_area_height / max(body_count, 1)
+    group = body_height + GENERIC_CODE_GAP + code_band
+    bottom = bounds.bottom + (bounds.height - group) / 2.0
+    column = (bounds.width - 2 * margin) / body_count
     body_rows: list[tuple[band_encoding_t, rect_t]] = []
     for index, body in enumerate(prepared.content.bodies):
-        cy = bounds.top - margin - row_height * (index + 0.5)
-        body_bounds = rect_t(
-            bounds.left + margin,
-            cy - row_height * 0.3,
-            bounds.width - 2 * margin,
-            row_height * 0.6,
+        body_rows.append(
+            (
+                body,
+                rect_t(
+                    bounds.left + margin + column * index,
+                    bottom + code_band + GENERIC_CODE_GAP,
+                    column,
+                    body_height,
+                ),
+            )
         )
-        body_rows.append((body, body_bounds))
     code_primitives = _code_row_primitives(
-        prepared.codes, bounds.left, bounds.width, bounds.bottom + margin
+        prepared.codes, bounds.left, bounds.width, bottom
     )
     return _resistor_illustration_layout_t(tuple(body_rows), code_primitives)
 

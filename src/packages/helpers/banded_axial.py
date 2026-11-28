@@ -56,8 +56,14 @@ def compose_banded_axial_body(
     bounds: rect_t,
     *,
     body_aspect_ratio: float = _DEFAULT_BODY_ASPECT_RATIO,
+    leads: bool = True,
+    body_width_fraction: float | None = None,
 ) -> tuple[primitive_t, ...]:
-    """Compose one leaded axial body inside immutable device-space bounds."""
+    """Compose one axial body inside immutable device-space bounds.
+
+    ``leads=False`` draws the lead-less identification body used by the
+    legacy generic resistor layout.
+    """
     if body_aspect_ratio <= 0.0:
         raise ValueError("body aspect ratio must be positive")
 
@@ -65,7 +71,10 @@ def compose_banded_axial_body(
     body = _fit_centred_body(
         bounds,
         aspect_ratio=body_aspect_ratio,
-        maximum_width=bounds.width * _BODY_WIDTH_FRACTION,
+        maximum_width=bounds.width
+        * (
+            _BODY_WIDTH_FRACTION if body_width_fraction is None else body_width_fraction
+        ),
         maximum_height=bounds.height * _BODY_HEIGHT_FRACTION,
     )
 
@@ -106,12 +115,19 @@ def compose_banded_axial_body(
     outline_body = _inset_rect(body, outline_inset)
     outline_radius = max(0.0, body_radius - outline_inset)
 
+    lead: tuple[primitive_t, ...] = (
+        (
+            line_t(
+                point_t(bounds.left, centre_y),
+                point_t(bounds.right, centre_y),
+                appearance.lead_stroke,
+            ),
+        )
+        if leads
+        else ()
+    )
     return (
-        line_t(
-            point_t(bounds.left, centre_y),
-            point_t(bounds.right, centre_y),
-            appearance.lead_stroke,
-        ),
+        *lead,
         clip_group_t(
             rounded_rectangle_clip_t(body, body_radius),
             tuple(body_layers),

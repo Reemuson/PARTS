@@ -16,16 +16,47 @@ class text_position_t(Enum):
 class text_segment_t:
     text: str
     position: text_position_t = text_position_t.BASELINE
+    # White-on-black knockout tag (legacy capacitor dielectric/tolerance).
+    knockout: bool = False
 
     def __post_init__(self) -> None:
         if not self.text:
             raise ValueError("text segment cannot be empty")
 
 
+KNOCKOUT_OPEN = "[["
+KNOCKOUT_CLOSE = "]]"
+
+
+def knockout(text: str) -> str:
+    """Return ``text`` marked as one knockout tag."""
+    return f"{KNOCKOUT_OPEN}{text}{KNOCKOUT_CLOSE}"
+
+
 def parse_text_markup(text: str) -> tuple[text_segment_t, ...]:
-    """Parse `_token`, `^token`, and braced forms into immutable segments."""
+    """Parse `_token`, `^token`, braced forms and `[[tag]]` knockouts."""
     if not text:
         raise ValueError("marked-up text cannot be empty")
+    segments: list[text_segment_t] = []
+    rest = text
+    while KNOCKOUT_OPEN in rest:
+        start = rest.index(KNOCKOUT_OPEN)
+        stop = rest.find(KNOCKOUT_CLOSE, start + len(KNOCKOUT_OPEN))
+        if stop < 0:
+            break
+        if start:
+            segments.extend(_parse_scripts(rest[:start]))
+        tag = rest[start + len(KNOCKOUT_OPEN) : stop]
+        if not tag:
+            raise ValueError("knockout tag cannot be empty")
+        segments.append(text_segment_t(tag, knockout=True))
+        rest = rest[stop + len(KNOCKOUT_CLOSE) :]
+    if rest:
+        segments.extend(_parse_scripts(rest))
+    return tuple(segments)
+
+
+def _parse_scripts(text: str) -> tuple[text_segment_t, ...]:
     segments: list[text_segment_t] = []
     plain: list[str] = []
     index = 0
