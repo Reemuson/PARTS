@@ -14,7 +14,8 @@ fits) or a **fit constraint** (the bounded mechanism applied only when content
 would otherwise overflow).
 
 Implementation stages: 1 audit (done) · 2 circuit symbols (provisionally
-accepted, refinements done) · 3 package geometry and pin annotations · 4 component
+accepted, refinements done) · 3 package geometry and pin annotations (done,
+awaiting owner approval) · 3 package geometry and pin annotations · 4 component
 appearance and label composition · 5 regression and baseline acceptance.
 
 ## 1. Layout scale
@@ -186,6 +187,41 @@ preserves proportions.
 
 Multilayer construction does not determine physical geometry.
 
+**Stage 3 implementation record.**
+
+* *Inline leaded packages* (`helpers/leaded_side_view.py`): TO-92, TO-225,
+  TO-220 (AB and AC slots), TO-218, TO-247, TO-264 and TO-243 share one
+  horizontal construction. View: standard front view (marked face to the
+  viewer, leads down) rotated 90° anticlockwise, so front-view left-to-right
+  becomes bottom-to-top and **terminal 1 is the lowest lead**. Tab (0.82 grey)
+  with white hole on the left for tabbed outlines; TO-220 uses the JEDEC
+  nominal Ø3.8 mm hole. TO-92 leads are drawn up to twice the body length;
+  tabbed outlines up to the body length (visual profile).
+* *Pin captions*: one left-aligned column 0.8 pt right of the lead ends.
+  Captions stay on their leads when the pitch clears the measured caption
+  heights plus 0.5 pt; otherwise all spread symmetrically about the centre
+  line to that minimum pitch, so an odd centre caption stays on the centre
+  lead. Leader lines are removed from every caption helper. Captions are
+  prepared once (`families/captions.py`) at 3.5 pt.
+* *Metal cans* (`helpers/metal_can.py`): TO-204 restores the legacy flange
+  (centre arc r, tangent sides, filleted tips) from the catalogue's existing
+  corner and arc radii; nickel fill with rim, white holes, blue glass-seal
+  rings (outer 3 × core), captions radially outside each pin and the case
+  caption on the flange. TO-205/TO-206 use the same can material, dark seal
+  rings (outer 2 × core) on every pin, and radial captions.
+* *SMD diodes*: epoxy 0.12 body with 0.3 pt outline (0.2 grey), 0.80
+  terminations, 0.60 grey cathode stripe inside the body flush with the
+  cathode end, 15 % of body length. Chip resistors and MLCCs are unchanged.
+* *Dipped ceramics* (`helpers/dipped_radial.py`): disc and rectangular
+  monolithic THT (`CAP-BEAD`, length × width face) share one construction:
+  1 pt ink rim, leads leaving the body bottom (disc ±0.28 r, block ±0.55
+  half-length), a 45° form to the lead pitch, straight leads below, and an
+  ink coating sleeve over the upper half of each form. Tan bodies use the
+  legacy ink `#c27f49`; other bodies a 70 % darkened body colour.
+* *Scale*: transistor, diode and dipped-ceramic packages use
+  `LEGACY_PACKAGE_PROFILE` (2.0 pt/mm, never enlarged, reduced to fit).
+  Radial cans, boxes, axial capacitors and chips keep their profiles.
+
 ## 7. Markings and tags
 
 * Capacitor dielectric and tolerance use knockout tags: white on black, pad
@@ -198,6 +234,11 @@ Multilayer construction does not determine physical geometry.
   is clearly a reference, never as a confirmed manufacturer marking.
 * Marking spelling follows the verified current rules (for example `1p0C`),
   not legacy.
+* *Stage 3 implementation:* dipped ceramics draw an actual marking on the body
+  (contrast ink from the family) when it stays at least 3.0 pt after fitting
+  the legacy marking box; otherwise it is drawn below the leads at its
+  prepared size. Calculated reference codes remain in the separate reference
+  row; showing them on the body needs an owner-approved reference style.
 
 ## 8. Visual acceptance criteria
 
