@@ -2,6 +2,7 @@
 
 from decimal import Decimal
 
+from src.packages.materials import TIN_LEAD
 from src.config.models import resistor_label_t
 from src.drawing.styles import colour_t, fill_t, text_style_t
 from src.families.api import family_label_t, family_layout_t, text_mode_t
@@ -32,7 +33,7 @@ from src.symbols.composers.registry import SYMBOL_COMPOSERS
 from src.symbols.models import approved_no_symbol_t, supported_symbol_request_t
 
 BLACK = colour_t(0.0, 0.0, 0.0)
-SILVER = colour_t(0.75, 0.75, 0.75)
+SILVER = TIN_LEAD
 SMD_MARKING_GREY = colour_t(0.85, 0.85, 0.85)
 BODY_COLOURS = {
     "black": BLACK,

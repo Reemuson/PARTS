@@ -2,6 +2,7 @@
 
 from decimal import Decimal
 
+from src.packages.materials import SOLDER_TERMINAL, TIN_LEAD, EPOXY as MATERIAL_EPOXY
 from src.config.models import diode_label_t
 from src.drawing.styles import colour_t
 from src.families.captions import PIN_CAPTION_SIZE, prepare_pin_caption
@@ -38,12 +39,12 @@ from src.presentation.models import drawable_package_instance, label_content_t
 from src.symbols.composers.registry import SYMBOL_COMPOSERS
 from src.symbols.models import approved_no_symbol_t, supported_symbol_request_t
 
-BLACK, SILVER = colour_t(0, 0, 0), colour_t(0.75, 0.75, 0.75)
+BLACK, SILVER = colour_t(0, 0, 0), TIN_LEAD
 BLUE, WHITE = colour_t(0.12, 0.25, 0.75), colour_t(0.95, 0.95, 0.95)
 _DARK_MARK = colour_t(0.25, 0.28, 0.3)
 # Legacy moulded-body materials (docs/visual-design.md §6).
-EPOXY = colour_t(0.12, 0.12, 0.12)
-SMD_TERMINATION = colour_t(0.80, 0.80, 0.80)
+EPOXY = MATERIAL_EPOXY
+SMD_TERMINATION = SOLDER_TERMINAL
 SMD_OUTLINE = colour_t(0.20, 0.20, 0.20)
 SMD_STRIPE = colour_t(0.60, 0.60, 0.60)
 _PHOTODIODE_BODY = colour_t(0.86, 0.93, 0.96)

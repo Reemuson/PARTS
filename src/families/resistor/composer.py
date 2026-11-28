@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, replace
 
+from src.packages.materials import TIN_LEAD
 from src.drawing.primitives import (
     primitive_t,
     text_run_t,
@@ -42,7 +43,7 @@ from src.planning.geometry import point_t, rect_t
 from src.planning.models import package_primitive_plan_t
 
 BLACK = colour_t(0.0, 0.0, 0.0)
-LEAD = stroke_t(colour_t(0.45, 0.45, 0.45), 1.2)
+LEAD = stroke_t(TIN_LEAD, 1.2)
 OUTLINE = stroke_t(colour_t(0.18, 0.18, 0.18, 0.55), 0.45)
 BAND_OUTLINE = stroke_t(colour_t(0.2, 0.2, 0.2, 0.5), 0.3)
 BAND_WIDTH_BODY_FRACTION = 0.07
@@ -146,7 +147,7 @@ def compose_axial_resistor_illustration(
             instance,
             axial_appearance_t(
                 _body_colour(body),
-                colour_t(0.75, 0.75, 0.75),
+                TIN_LEAD,
                 surface_finish_t(instance.finish.value),
                 instance.material,
             ),

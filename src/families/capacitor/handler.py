@@ -17,6 +17,7 @@ from __future__ import annotations
 from dataclasses import replace
 from decimal import Decimal
 
+from src.packages.materials import CERAMIC, CERAMIC_INK, TIN_LEAD
 from src.config.models import capacitor_label_t
 from src.drawing.primitives import text_run_t
 from src.drawing.styles import colour_t, fill_t, text_style_t
@@ -66,7 +67,7 @@ from src.symbols.composers.registry import SYMBOL_COMPOSERS
 from src.symbols.models import approved_no_symbol_t, supported_symbol_request_t
 
 BLACK = colour_t(0.0, 0.0, 0.0)
-SILVER = colour_t(0.75, 0.75, 0.75)
+SILVER = TIN_LEAD
 LIGHT_STRIPE = colour_t(0.82, 0.82, 0.85)
 TANTALUM_BAND = colour_t(0.40, 0.22, 0.08)
 # Calculated reference code: specification size (docs/visual-design.md §2).
@@ -77,14 +78,14 @@ GAP = 2.0
 REFERENCE_TEXT = "REF."
 # Body colours per package default colour, chosen per technology below.
 _BODY_COLOURS = {
-    "tan": colour_t(0.886, 0.678, 0.345),  # established ceramic disc colour
+    "tan": CERAMIC,  # established ceramic disc colour
     "black": colour_t(0.16, 0.16, 0.19),  # electrolytic sleeve
     "blue": colour_t(0.18, 0.33, 0.68),  # film box / axial sleeve
     "natural": colour_t(0.93, 0.93, 0.90),
     "metallic": SILVER,
 }
 # Legacy dipped-ceramic ink (#c27f49) for the established tan body (#e2ad58).
-_CERAMIC_INK = colour_t(0.761, 0.498, 0.286)
+_CERAMIC_INK = CERAMIC_INK
 _DIPPED_COMPOSERS = frozenset({"capacitor-disc", "capacitor-bead"})
 # Documented small-package enlargement for dipped ceramics so on-body codes
 # stay legible (docs/visual-design.md §6).

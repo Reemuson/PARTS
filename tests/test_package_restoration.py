@@ -434,3 +434,32 @@ def test_reference_code_falls_back_outside_beside_its_ref_label():
 def test_reference_label_requires_a_reference_marking():
     with pytest.raises(ValueError):
         package_annotation_t(reference_label=text("REF."))
+
+
+# -- shared physical materials (WP-04d refinement) ---------------------------
+
+
+def test_axial_diode_leads_are_metallic_tin_not_black():
+    from src.config.config_loader import load_job_config
+    from src.families.diode.handler import DIODE_FAMILY
+    from src.packages.materials import TIN_LEAD
+    from src.planning.text_metrics import reportlab_font_metrics_t
+
+    label = next(
+        item
+        for item in load_job_config("config/workshop/diodes.json").labels
+        if item is not None and item.part_number == "1N4007"
+    )
+    package = DIODE_FAMILY.compose_illustrations(
+        label, rect_t(0, 0, 40, 50), "Helvetica", reportlab_font_metrics_t()
+    )[-1]
+    leads = [item for item in package.primitives if isinstance(item, line_t)]
+    assert leads
+    assert all(item.stroke.colour == TIN_LEAD for item in leads)
+    assert all(item.stroke.width >= 0.7 for item in leads)
+
+
+def test_shared_lead_material_is_the_recovered_legacy_grey():
+    from src.packages.materials import TIN_LEAD
+
+    assert (TIN_LEAD.red, TIN_LEAD.green, TIN_LEAD.blue) == (0.75, 0.75, 0.75)

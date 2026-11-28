@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from math import acos, atan2, cos, hypot, pi, sin
 
+from src.packages.materials import CAN_NICKEL, HOLE, CAN_RIM as MATERIAL_CAN_RIM
 from src.drawing.primitives import (
     circle_t,
     close_path_t,
@@ -24,10 +25,10 @@ from src.packages.annotations import prepared_text_t
 from src.packages.helpers.placement import centred_prepared_text
 from src.planning.geometry import point_t
 
-CAN_FILL = colour_t(0.78, 0.77, 0.76)
-CAN_RIM = colour_t(0.68, 0.67, 0.66)
+CAN_FILL = CAN_NICKEL
+CAN_RIM = MATERIAL_CAN_RIM
 CAN_RIM_STROKE = stroke_t(CAN_RIM, 1.0)
-HOLE_FILL = colour_t(1.0, 1.0, 1.0)
+HOLE_FILL = HOLE
 PIN_CORE = colour_t(0.92, 0.92, 0.92)
 # Glass-seal rings: TO-204 legacy blue; small cans legacy dark brown.
 TO204_SEAL = colour_t(0.10, 0.35, 0.90)

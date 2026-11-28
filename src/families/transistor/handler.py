@@ -1,5 +1,6 @@
 """Transistor-family package and symbol planning policy."""
 
+from src.packages.materials import TIN_LEAD, EPOXY as MATERIAL_EPOXY
 from src.config.models import transistor_label_t
 from src.drawing.styles import colour_t
 from src.families.api import (
@@ -28,8 +29,8 @@ from src.symbols.models import approved_no_symbol_t, supported_symbol_request_t
 
 BLACK = colour_t(0, 0, 0)
 # Legacy moulded-epoxy body and tinned-lead greys (docs/visual-design.md §6).
-EPOXY = colour_t(0.12, 0.12, 0.12)
-SILVER = colour_t(0.75, 0.75, 0.75)
+EPOXY = MATERIAL_EPOXY
+SILVER = TIN_LEAD
 BODY_COLOURS = {"black": EPOXY, "metallic": SILVER}
 
 

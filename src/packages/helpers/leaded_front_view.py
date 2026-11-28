@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 from enum import Enum
 
+from src.packages.materials import TAB_METAL
 from src.drawing.primitives import (
     circle_t,
     ellipse_t,
@@ -35,7 +36,7 @@ from src.planning.geometry import point_t, rect_t
 from src.planning.models import package_primitive_plan_t
 
 HOLE_FILL = colour_t(1.0, 1.0, 1.0)
-TAB_COLOUR = colour_t(0.72, 0.72, 0.72)
+TAB_COLOUR = TAB_METAL
 _OUTLINE = stroke_t(colour_t(0.25, 0.25, 0.25), 0.3)
 _LEAD_WIDTH_PITCH_FRACTION = 0.3
 _MINIMUM_LEAD_WIDTH = 0.6

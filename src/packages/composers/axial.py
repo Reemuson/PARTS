@@ -36,8 +36,7 @@ from src.planning.geometry import point_t, rect_t
 from src.planning.models import package_primitive_plan_t
 
 
-_BLACK = colour_t(0.0, 0.0, 0.0)
-_LEAD_STROKE = stroke_t(_BLACK, 1.0)
+_MINIMUM_LEAD_WIDTH = 0.7
 _BAND_OUTLINE = stroke_t(colour_t(0.2, 0.2, 0.2, 0.5), 0.3)
 
 _BAND_WIDTH_BODY_FRACTION = 0.16
@@ -74,10 +73,18 @@ def compose_axial_cylindrical(
     body = rect_t(fitted.left + lead_length, fitted.bottom, body_width, body_height)
     lead_y = fitted.bottom + body_height / 2.0
     primitives: list[primitive_t] = [
+        # Tin-plated lead in the shared metallic material, at the profile's
+        # physical lead-to-body ratio (black leads were a WP-04d defect).
         line_t(
             point_t(fitted.left, lead_y),
             point_t(fitted.right, lead_y),
-            _LEAD_STROKE,
+            stroke_t(
+                appearance.lead_colour,
+                max(
+                    _MINIMUM_LEAD_WIDTH,
+                    body_height * float(visual_profile.lead_width_body_ratio),
+                ),
+            ),
         ),
         compose_cylindrical_body_gradient(
             body,
@@ -153,8 +160,7 @@ def _caption_centre_y(
     if prepared_text.height > bounds.height:
         raise ValueError("terminal caption height exceeds package bounds")
     desired_baseline = (
-        lead_y
-        + prepared_text.style.font_size * _CAPTION_BASELINE_FONT_FRACTION
+        lead_y + prepared_text.style.font_size * _CAPTION_BASELINE_FONT_FRACTION
     )
     desired_centre = desired_baseline + prepared_text.height / 2.0
     return min(desired_centre, bounds.top - prepared_text.height / 2.0)

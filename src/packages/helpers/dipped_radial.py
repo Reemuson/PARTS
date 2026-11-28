@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from enum import Enum
 from math import hypot
 
+from src.packages.materials import TIN_LEAD
 from src.drawing.primitives import (
     circle_t,
     line_t,
@@ -50,7 +51,7 @@ from src.packages.visual_profiles import package_visual_profile_t
 from src.planning.geometry import point_t, rect_t
 from src.planning.models import package_primitive_plan_t
 
-LEAD_COLOUR = colour_t(0.80, 0.80, 0.80)
+LEAD_COLOUR = TIN_LEAD
 RIM_WIDTH = 1.0
 MIN_MARKING_SIZE = 3.0
 MARKING_GAP = 1.0
