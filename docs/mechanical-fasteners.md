@@ -639,3 +639,151 @@ correction, but this is not confirmed and the changed content has not been
 seen. No change is made to the registered dimensional profile or the
 AS 1420-2008 equivalence. Re-check both against a primary copy when one is
 available. Preferred lengths are not encoded as limits.
+
+## 13. WP-05c metric screw and bolt expansion (current)
+
+Baseline `fdb80db`. This package adds five product standards, generic forms
+and the M2–M12 thread catalogue. It does not add set screws, nuts, washers or
+imperial threads.
+
+### 13.1 Component forms
+
+A component form (`src/mechanical/forms.py`) describes what the part is,
+independently of any standard. A form records the subtype, designation, head
+shape, drive, length convention, thread-coverage rule, the applicable
+`spec.dimensions` overrides, and drawing-only proportions. A product
+standard selects a form and supplies rows. A generic part (no `standard`)
+uses the form alone, with illustrative proportions for anything not given.
+
+| Subtype | Designation | Head | Drive | Length l | Coverage rule |
+|---|---|---|---|---|---|
+| `socket_cap_screw` | Socket Head Cap Screw | cylindrical | hexagon socket | under head | any |
+| `button_head_screw` | Button Head Socket Screw | button (dome) | hexagon socket | under head | any |
+| `flanged_button_head_screw` | Flanged Button Head Socket Screw | dome on collar | hexagon socket | under head | any |
+| `countersunk_screw` | Countersunk Head Socket Screw | countersunk | hexagon socket | **overall** | any |
+| `hex_bolt` | Hex Head Bolt | external hexagon | none | under head | partial |
+| `hex_screw` | Hex Head Screw | external hexagon | none | under head | full |
+
+- **Length.** The nominal l of a countersunk screw includes the head
+  (top of head to tip). The under-head shank is l − k, and the thread length
+  is bounded by l − k. The drawing's overall length is l for a countersunk
+  screw and l + k for the other forms. A countersunk head must be shorter
+  than l. A printable k ≥ l is rejected, and an illustrative k yields.
+- **Coverage.** In ISO usage a hexagon head *bolt* (ISO 4014) is partially
+  threaded and a hexagon head *screw* (ISO 4017) is threaded to the head.
+  For those two subtypes the form supplies coverage when it is unspecified.
+  An explicit contradiction is rejected with the other subtype named. The
+  other forms accept any coverage. No length-dependent full-thread rule is
+  encoded, because none is corroborated.
+- **Thread length.** The actual thread length is explicit, or calculated for
+  full coverage. A reference b only seeds an illustrative drawing guess, and
+  is printed only when explicit.
+- **Overrides.** `head_diameter`, `head_height`, `socket_size`,
+  `socket_depth`, `flange_diameter`, `flange_thickness` and `across_flats`
+  each apply only to forms that have that feature. Any other use is
+  rejected.
+
+### 13.2 Resolved geometry
+
+`screw_geometry_t` (replacing `socket_cap_geometry_t`) is resolved once at
+decode. It holds the form, thread, the selected standard, the thread
+dimensions, l with its convention, a `head_geometry_t` and an optional
+`drive_geometry_t`. A head carries only its own features:
+
+- dk for cylindrical, button and countersunk heads;
+- dc and c for the flanged collar;
+- across flats s and across corners e for an external hexagon.
+
+e is calculated as 2s/√3 from s, so it is printable when s is. The tabulated
+grade A e is a minimum: it is recorded with that meaning and is not used to
+draw. Fit rules follow §12.1. Two printable values that contradict are
+rejected, and an illustrative value yields:
+
+- the socket corner diameter must be less than dk;
+- the socket depth must be less than k;
+- the collar must be wider than the dome and thinner than k;
+- across flats must exceed d.
+
+Standard maxima and minima still reject contradicting explicit values. An
+explicit `across_flats: 17 mm` on a generic M10 bolt (DIN size) is
+legitimate; under ISO 4017 it exceeds the maximum of 16 and is rejected.
+
+### 13.3 Geometry foundations
+
+`src/mechanical/heads.py` holds one side-profile head and one end view per
+head shape. The button and flanged button forms share the dome. The bolt and
+screw share the hexagon, which is drawn across corners (height e, face edges
+at ±e/4) with a corners-up hexagon end view. Every hexagon-socket head shares
+the socket recess. The cylindrical head and its end view were moved there
+unchanged. `side_profile.py` keeps the threaded and plain shank, chamfered
+point, scale, reduction and end-view placement. It now takes the envelope
+diameter and overall length from the resolved geometry.
+
+Thread runout is not drawn. At 1:2 the incomplete thread (≈ 2P) is under
+1 mm drawn and no form needs it. The thread end and point use the existing
+chamfer. All socket-cap plans are byte-identical to `fdb80db`.
+
+### 13.4 Catalogue and evidence
+
+The threads are ISO 261 coarse pitches and listed fine pitches for M2, M2.5,
+M3, M4, M5, M6, M8, M10 and M12. Fine pitches are catalogue entries
+independent of product standards. All registered standards are coarse only.
+
+| Standard | Edition | Rows | Encoded | Not encoded |
+|---|---|---|---|---|
+| ISO 4762 / AS 1420 | 2004 / 2008 | M2–M12 | dk, k max; s; t min; b ref | length ranges, full-thread limits |
+| ISO 7380-1 | 2022 | M3–M12 | dk, k max; s; t min; b ref | full-thread length rule |
+| ISO 7380-2 | 2022 | M3–M12 | dk, dc, c, k max; s; t min | b (single source) |
+| ISO 10642 | 2004 | M3–M12 | dk theoretical max, k max; s; t min | b (single source); 2019/2026 tables |
+| ISO 4014 / AS 1110.1 | 2011 / 2015 | M3–M12 | s max, k nominal, e min (A) | b (single source); M2, M2.5 |
+| ISO 4017 / AS 1110.2 | 2014 / 2015 | M2–M12 | s max, k nominal, e min (A) | 2022 tables |
+
+- A standard rejects a diameter outside its registered rows. The same
+  diameter as a generic part is accepted.
+- Preferred lengths are never constraints.
+- Later editions exist: ISO 4014:2022, ISO 4017:2022, and ISO 10642:2019 and
+  :2026. Their tables were not seen, so the registered editions are the ones
+  whose tables are corroborated. Re-check against primary copies.
+- The ISO 7380 2022 editions specify reduced loadability, marked with a
+  leading zero (08.8, 010.9). Labels print the class as written in the job.
+- **Property classes.** A class is rejected only where a corroborated list
+  excludes it: ISO 7380-2:2022 (steel only) and ISO 10642:2004 (8.8, 10.9,
+  12.9). The other lists conflict between sources and are not checked.
+  Material is never inferred from geometry, and a standard does not check
+  material without a class.
+- Sources and limitations are listed in `data-validation.md`.
+
+### 13.5 Presentation and examples
+
+The secondary designation is standard-prefixed (`ISO 4014 Hex Head Bolt`,
+`AS 1110.1 Hex Head Bolt`). Without a standard it is the component
+designation alone. MPN/SPN precedence and specification formatting are
+unchanged. Long designations on L7144 use the existing role-wise reduction
+and `W_TEXT_REDUCED` warnings.
+
+`config/examples/fasteners_metric.json` holds 17 labels across every form.
+They cover M2–M12, fine pitch, all finishes, explicit and standard-derived
+dimensions, full, partial and explicit thread lengths, and both AS adoptions.
+`out/review/fasteners.pdf` shows both fastener jobs on all four layouts.
+
+### 13.6 Regression manifest
+
+`python -m tools.plan_digests` (see `development.md`) explains the 40/64
+discrepancy. WP-04e compared the ten shipped electrical `config/` jobs on
+four layouts (40 plans). The WP-05b v0.2.0 comparison also included the six
+frozen `tests/fixtures/jobs` (64 plans). Both sets are retained. At this
+package:
+
+- all 64 electrical plans equal v0.2.0;
+- all 68 `fdb80db` plans (adding the ISO 4762 example) are unchanged;
+- the 4 metric-example plans are new.
+
+### 13.7 Open for owner review
+
+- Visual acceptance of the button dome, collar, countersunk cone and
+  hexagon heads (screen-reviewed, including L7144). Physical print
+  commissioning remains outstanding.
+- Primary copies for the editions in §13.4, ISO 4014/7380/10642 b,
+  full-thread length rules and property-class clauses.
+- Whether hex-bolt/hex-screw coverage defaults should print
+  ("Partially threaded" / "Fully threaded"); they currently do.

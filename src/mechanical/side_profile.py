@@ -1,7 +1,7 @@
-"""Socket cap screw side profile on the right-hand tip datum (§6–§7).
+"""Screw and bolt side profile on the right-hand tip datum (§6–§7, §13).
 
-Pure composition from reusable foundations: head profile, threaded and plain
-shank, chamfered point, optional hex-socket end view. The whole assembly is
+Pure composition from reusable foundations: head profile and head end view
+(``heads.py``), threaded and plain shank, chamfered point. The whole assembly is
 drawn at one uniform physical scale: nominal 1:2, reduced uniformly when the
 envelope does not fit, with a compact percentage mark (D2, D3). The end view
 sits immediately left of the head and is drawn only where the whole
@@ -15,20 +15,20 @@ from dataclasses import dataclass
 
 from src.drawing.primitives import (
     close_path_t,
-    circle_t,
     line_t,
     line_to_t,
     move_to_t,
     path_t,
     primitive_t,
     rectangle_t,
-    rounded_rectangle_t,
     text_run_t,
     validate_primitive_bounds,
 )
 from src.drawing.styles import colour_t, fill_t, line_join_t, stroke_t, text_style_t
 from src.mechanical.appearance import appearance_t
-from src.mechanical.resolution import socket_cap_geometry_t
+from src.mechanical.heads import end_view as _head_end_view
+from src.mechanical.heads import side_head
+from src.mechanical.resolution import screw_geometry_t
 from src.planning.geometry import point_t, rect_t
 from src.planning.text_metrics import font_metrics_t
 
@@ -43,7 +43,6 @@ _DATUM_CLEARANCE = 0.5  # pt at layout scale 1
 _PROFILE_PITCH = 1.2
 _MINIMUM_CREST_SPACING = 1.0
 _CHAMFER_PITCHES = 1.0
-_HEAD_EDGE_RADIUS = 0.08  # fraction of head height
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,18 +52,16 @@ class side_profile_t:
     end_view: bool
 
 
-def compose_socket_cap(
-    geometry: socket_cap_geometry_t,
+def compose_screw(
+    geometry: screw_geometry_t,
     appearance: appearance_t,
     bounds: rect_t,
     font_name: str,
     metrics: font_metrics_t,
     layout_scale: float = 1.0,
 ) -> side_profile_t:
-    length = geometry.length.value_mm
-    dk = geometry.head_diameter.value_mm
-    k = geometry.head_height.value_mm
-    overall = length + k
+    overall = geometry.overall_length_mm
+    dk = geometry.head.envelope_diameter_mm
     clearance = _DATUM_CLEARANCE * layout_scale
     gap = _GAP * layout_scale
     stroke_allowance = EDGE_WIDTH * layout_scale
@@ -101,10 +98,10 @@ def compose_socket_cap(
     )
     if end_view:
         primitives.extend(
-            _end_view(geometry, appearance, edge, end_box.left, axis, scale)
+            _head_end_view(geometry, appearance, edge, end_box.left, axis, scale)
         )
     primitives.extend(_shank(geometry, appearance, edge, datum, axis, scale))
-    primitives.extend(_head(geometry, appearance, edge, profile_left, axis, scale))
+    primitives.extend(side_head(geometry, appearance, edge, profile_left, axis, scale))
     if mark is not None:
         primitives.append(mark)
     result = tuple(primitives)
@@ -143,17 +140,8 @@ def _scale_mark(text, bounds, font, size, metrics, appearance) -> text_run_t:
     )
 
 
-def _head(geometry, appearance, edge, left, axis, scale) -> list[primitive_t]:
-    dk = geometry.head_diameter.value_mm * scale
-    k = geometry.head_height.value_mm * scale
-    body = rect_t(left, axis - dk / 2.0, k, dk)
-    radius = min(_HEAD_EDGE_RADIUS * k * 4.0, k / 2.0, dk / 2.0) * 0.5
-    head = rounded_rectangle_t(body, radius, stroke=edge, fill=fill_t(appearance.body))
-    return [head]
-
-
 def _shank(geometry, appearance, edge, datum, axis, scale) -> list[primitive_t]:
-    length = geometry.length.value_mm * scale
+    length = geometry.shank_length_mm * scale
     r = geometry.major_diameter.value_mm * scale / 2.0
     r_minor = geometry.external_minor_diameter.value_mm * scale / 2.0
     pitch = geometry.pitch.value_mm * scale
@@ -221,24 +209,3 @@ def _edge(left, right, r, r_minor, pitch, profile) -> list[tuple[float, float]]:
     if right - x > 1e-9:
         points.append((right, r))
     return points
-
-
-def _end_view(geometry, appearance, edge, left, axis, scale) -> list[primitive_t]:
-    radius = geometry.head_diameter.value_mm * scale / 2.0
-    centre = point_t(left + radius, axis)
-    circumradius = geometry.socket_size.value_mm * scale / math.sqrt(3.0)
-    commands: list = []
-    for index in range(6):
-        angle = math.pi / 6.0 + index * math.pi / 3.0
-        point = point_t(
-            centre.x + circumradius * math.cos(angle),
-            centre.y + circumradius * math.sin(angle),
-        )
-        commands.append(move_to_t(point) if index == 0 else line_to_t(point))
-    commands.append(close_path_t())
-    return [
-        circle_t(
-            centre, radius - edge.width / 2.0, stroke=edge, fill=fill_t(appearance.body)
-        ),
-        path_t(tuple(commands), stroke=edge, fill=fill_t(appearance.recess)),
-    ]

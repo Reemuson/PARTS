@@ -16,13 +16,21 @@ thread series) are rejected. Nominal and reference values are not limits.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from decimal import Decimal
 from enum import Enum
+from typing import Callable
 
 from src.mechanical.sources import dimension_meaning_t, dimensional_source_t
-from src.mechanical.standards import (
+from src.mechanical.forms import (
+    component_form_t,
+    coverage_rule_t,
+    drive_t,
+    head_shape_t,
     length_convention_t,
+)
+from src.mechanical.standards import (
+    dimension_row_t,
     product_standard_t,
     standard_dimension_t,
 )
@@ -94,32 +102,84 @@ def calculated_dimension(
 
 
 @dataclass(frozen=True, slots=True)
-class socket_cap_overrides_t:
+class dimension_overrides_t:
+    """Explicit job dimensions; each applies only to forms that have it."""
+
     head_diameter: Decimal | None = None
     head_height: Decimal | None = None
     socket_size: Decimal | None = None
     socket_depth: Decimal | None = None
+    flange_diameter: Decimal | None = None
+    flange_thickness: Decimal | None = None
+    across_flats: Decimal | None = None
+
+    def given(self) -> tuple[str, ...]:
+        return tuple(
+            item.name for item in fields(self) if getattr(self, item.name) is not None
+        )
 
 
 @dataclass(frozen=True, slots=True)
-class socket_cap_request_t:
+class screw_request_t:
+    form: component_form_t
     thread: thread_designation_t
     length: Decimal
     standard: product_standard_t | None = None
     coverage: thread_coverage_t = thread_coverage_t.UNSPECIFIED
     thread_length: Decimal | None = None
-    overrides: socket_cap_overrides_t = socket_cap_overrides_t()
+    overrides: dimension_overrides_t = dimension_overrides_t()
 
 
 @dataclass(frozen=True, slots=True)
-class socket_cap_geometry_t:
-    """The single resolved geometry of one decoded socket cap screw.
+class head_geometry_t:
+    """Resolved head. Fields a head shape does not have are ``None``.
+
+    ``diameter`` is dk (cylindrical and button diameter, countersunk top
+    diameter). A hexagon head has ``across_flats`` s and the calculated
+    regular-hexagon ``across_corners`` 2s/sqrt(3) instead.
+    """
+
+    shape: head_shape_t
+    height: resolved_dimension_t  # k
+    diameter: resolved_dimension_t | None = None
+    flange_diameter: resolved_dimension_t | None = None  # dc
+    flange_thickness: resolved_dimension_t | None = None  # c
+    across_flats: resolved_dimension_t | None = None
+    across_corners: resolved_dimension_t | None = None
+
+    @property
+    def envelope_diameter_mm(self) -> float:
+        """Largest diameter across the axis: the side-profile height."""
+        return max(
+            item.value_mm
+            for item in (self.diameter, self.flange_diameter, self.across_corners)
+            if item is not None
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class drive_geometry_t:
+    kind: drive_t
+    size: resolved_dimension_t  # s, across flats
+    depth: resolved_dimension_t  # t
+
+    @property
+    def corner_diameter_mm(self) -> float:
+        return hexagon_corner_diameter(self.size.value_mm)
+
+
+@dataclass(frozen=True, slots=True)
+class screw_geometry_t:
+    """The single resolved geometry of one decoded screw or bolt.
 
     ``standard`` is the one authoritative selected identity (with its
     equivalence record); ``profile_id`` names the geometry profile it
-    resolved to, which equivalent standards share.
+    resolved to, which equivalent standards share. ``length`` is the nominal
+    length l under ``length_convention``; ``shank_length_mm`` is always the
+    under-head part (l, or l - k for a countersunk head).
     """
 
+    form: component_form_t
     thread: thread_designation_t
     standard: product_standard_t | None
     major_diameter: resolved_dimension_t
@@ -127,10 +187,8 @@ class socket_cap_geometry_t:
     pitch: resolved_dimension_t
     length: resolved_dimension_t
     length_convention: length_convention_t
-    head_diameter: resolved_dimension_t
-    head_height: resolved_dimension_t
-    socket_size: resolved_dimension_t
-    socket_depth: resolved_dimension_t
+    head: head_geometry_t
+    drive: drive_geometry_t | None
     threaded_length: resolved_dimension_t
     coverage: thread_coverage_t
 
@@ -139,19 +197,26 @@ class socket_cap_geometry_t:
         return None if self.standard is None else self.standard.profile.profile_id
 
     @property
-    def socket_corner_diameter_mm(self) -> float:
-        return hexagon_corner_diameter(self.socket_size.value_mm)
+    def shank_length_mm(self) -> float:
+        length = self.length.value_mm
+        if self.length_convention is length_convention_t.OVERALL:
+            return length - self.head.height.value_mm
+        return length
+
+    @property
+    def overall_length_mm(self) -> float:
+        """Drawn length from the top of the head to the tip."""
+        return self.shank_length_mm + self.head.height.value_mm
 
 
-# Illustrative proportions of nominal diameter d (drawing only, never printed).
-_ILLUSTRATIVE_HEAD_DIAMETER = 1.5
-_ILLUSTRATIVE_HEAD_HEIGHT = 1.0
-_ILLUSTRATIVE_SOCKET_SIZE = 0.8
-_ILLUSTRATIVE_SOCKET_DEPTH = 0.5
+# Drawing-only fit ratios (never printed).
 _ILLUSTRATIVE_PARTIAL_THREAD = 0.6
 _ILLUSTRATIVE_SOCKET_FIT = 0.6  # across flats / head diameter, when yielding
 _ILLUSTRATIVE_CORNER_WALL = 0.7  # corner diameter / head diameter, when growing
 _ILLUSTRATIVE_DEPTH_WALL = 0.5  # socket depth / head height
+_ILLUSTRATIVE_FLANGE_RIM = 1.15  # flange diameter / head diameter, when growing
+_ILLUSTRATIVE_FLANGE_SHARE = 0.4  # flange thickness / head height, at most
+_ILLUSTRATIVE_COUNTERSUNK_SHARE = 0.5  # head height / overall length, at most
 
 
 def hexagon_corner_diameter(across_flats: float) -> float:
@@ -159,16 +224,19 @@ def hexagon_corner_diameter(across_flats: float) -> float:
     return 2.0 * across_flats / math.sqrt(3.0)
 
 
-def resolve_socket_cap(request: socket_cap_request_t) -> socket_cap_geometry_t:
+def resolve_screw(request: screw_request_t) -> screw_geometry_t:
     thread = thread_geometry(request.thread)
     d = thread.major_diameter_mm
     length = float(request.length)
     if length <= 0.0:
         raise ValueError("length must be positive")
-    row = None
+    form = request.form
     standard = request.standard
+    row: dimension_row_t | None = None
     if standard is not None:
         name = standard.identity.designation
+        if standard.profile.form is not form:
+            raise ValueError(f"{name} does not cover {form.subtype}")
         if request.thread.series not in standard.profile.thread_series:
             raise ValueError(
                 f"{name} specifies coarse-pitch threads; {request.thread.text} is "
@@ -177,34 +245,19 @@ def resolve_socket_cap(request: socket_cap_request_t) -> socket_cap_geometry_t:
         row = standard.profile.rows.get(request.thread.nominal_size)
         if row is None:
             raise ValueError(f"{name} has no registered row for {request.thread.text}")
-    overrides = request.overrides
-    head_diameter = _resolve(
-        overrides.head_diameter,
-        None if row is None else row.head_diameter,
-        _ILLUSTRATIVE_HEAD_DIAMETER * d,
-        "head_diameter",
-    )
-    head_height = _resolve(
-        overrides.head_height,
-        None if row is None else row.head_height,
-        _ILLUSTRATIVE_HEAD_HEIGHT * d,
-        "head_height",
-    )
-    socket_size = _resolve(
-        overrides.socket_size,
-        None if row is None else row.socket_size,
-        _ILLUSTRATIVE_SOCKET_SIZE * d,
-        "socket_size",
-    )
-    socket_depth = _resolve(
-        overrides.socket_depth,
-        None if row is None else row.socket_depth,
-        _ILLUSTRATIVE_SOCKET_DEPTH * d,
-        "socket_depth",
-    )
-    head_diameter, head_height, socket_size, socket_depth = _fit_socket(
-        d, head_diameter, head_height, socket_size, socket_depth
-    )
+    for given in request.overrides.given():
+        if given not in form.overrides:
+            raise ValueError(f"{given} does not apply to a {form.designation}")
+
+    def dimension(name: str) -> resolved_dimension_t:
+        return _resolve(
+            getattr(request.overrides, name),
+            None if row is None else getattr(row, name),
+            form.illustrative[name] * d,
+            name,
+        )
+
+    head, drive = _resolve_head(form, d, length, dimension)
     major = resolved_dimension_t(
         d, provenance_t.EXPLICIT, dimension_meaning_t.NOMINAL, (THREAD_SOURCE,)
     )
@@ -217,7 +270,9 @@ def resolve_socket_cap(request: socket_cap_request_t) -> socket_cap_geometry_t:
     explicit_length = resolved_dimension_t(
         length, provenance_t.EXPLICIT, dimension_meaning_t.NOMINAL
     )
-    return socket_cap_geometry_t(
+    coverage = _coverage(form, request.coverage)
+    return screw_geometry_t(
+        form=form,
         thread=request.thread,
         standard=standard,
         major_diameter=major,
@@ -230,18 +285,124 @@ def resolve_socket_cap(request: socket_cap_request_t) -> socket_cap_geometry_t:
         ),
         pitch=pitch,
         length=explicit_length,
-        length_convention=(
-            length_convention_t.UNDER_HEAD
-            if standard is None
-            else standard.profile.length_convention
+        length_convention=form.length_convention,
+        head=head,
+        drive=drive,
+        threaded_length=_threaded_length(
+            request, coverage, explicit_length, head.height, row
         ),
-        head_diameter=head_diameter,
-        head_height=head_height,
-        socket_size=socket_size,
-        socket_depth=socket_depth,
-        threaded_length=_threaded_length(request, explicit_length, row),
-        coverage=request.coverage,
+        coverage=coverage,
     )
+
+
+def _resolve_head(
+    form: component_form_t,
+    d: float,
+    length: float,
+    dimension: Callable[[str], resolved_dimension_t],
+) -> tuple[head_geometry_t, drive_geometry_t | None]:
+    """Resolve the head and drive of ``form`` and fit them to each other."""
+    shape = form.head
+    height = dimension("head_height")
+    if shape is head_shape_t.HEXAGON:
+        across_flats = dimension("across_flats")
+        if across_flats.value_mm <= d:
+            if across_flats.printable:
+                raise ValueError("across_flats must exceed the thread major diameter")
+            across_flats = _illustrative(
+                form.illustrative["across_flats"] * d, across_flats
+            )
+        across_corners = calculated_dimension(
+            hexagon_corner_diameter(across_flats.value_mm),
+            dimension_meaning_t.REFERENCE,
+            "regular hexagon e = 2 s / sqrt(3)",
+            across_flats,
+        )
+        head = head_geometry_t(
+            shape, height, across_flats=across_flats, across_corners=across_corners
+        )
+        return head, None
+    diameter = dimension("head_diameter")
+    if shape is head_shape_t.COUNTERSUNK:
+        height = _fit_countersunk(length, height)
+    diameter, height, size, depth = _fit_socket(
+        d, diameter, height, dimension("socket_size"), dimension("socket_depth")
+    )
+    flange_diameter = flange_thickness = None
+    if shape is head_shape_t.FLANGED_BUTTON:
+        flange_diameter, flange_thickness = _fit_flange(
+            diameter,
+            height,
+            dimension("flange_diameter"),
+            dimension("flange_thickness"),
+        )
+    head = head_geometry_t(
+        shape,
+        height,
+        diameter=diameter,
+        flange_diameter=flange_diameter,
+        flange_thickness=flange_thickness,
+    )
+    return head, drive_geometry_t(form.drive, size, depth)
+
+
+def _fit_countersunk(
+    length: float, height: resolved_dimension_t
+) -> resolved_dimension_t:
+    """The overall nominal length l includes the head, so k < l."""
+    if height.value_mm < length:
+        return height
+    if height.printable:
+        raise ValueError(
+            f"head_height {height.value_mm:g} mm must be smaller than the "
+            f"overall length {length:g} mm, which includes the countersunk head"
+        )
+    return _illustrative(length * _ILLUSTRATIVE_COUNTERSUNK_SHARE, height)
+
+
+def _fit_flange(
+    head_diameter: resolved_dimension_t,
+    head_height: resolved_dimension_t,
+    flange_diameter: resolved_dimension_t,
+    flange_thickness: resolved_dimension_t,
+) -> tuple[resolved_dimension_t, resolved_dimension_t]:
+    """The flange must be wider than the dome and thinner than the head.
+
+    Two printable values that contradict are rejected; an illustrative value
+    yields, as for the socket.
+    """
+    if flange_diameter.value_mm <= head_diameter.value_mm:
+        if flange_diameter.printable and head_diameter.printable:
+            raise ValueError("flange_diameter must exceed head_diameter")
+        flange_diameter = _illustrative(
+            head_diameter.value_mm * _ILLUSTRATIVE_FLANGE_RIM, flange_diameter
+        )
+    if flange_thickness.value_mm >= head_height.value_mm:
+        if flange_thickness.printable and head_height.printable:
+            raise ValueError("flange_thickness must be smaller than head_height")
+        flange_thickness = _illustrative(
+            head_height.value_mm * _ILLUSTRATIVE_FLANGE_SHARE, flange_thickness
+        )
+    return flange_diameter, flange_thickness
+
+
+def _coverage(
+    form: component_form_t, requested: thread_coverage_t
+) -> thread_coverage_t:
+    """Apply the form's own coverage definition (hexagon bolt versus screw)."""
+    if form.coverage is coverage_rule_t.ANY:
+        return requested
+    full = form.coverage is coverage_rule_t.FULL
+    required = thread_coverage_t.FULL if full else thread_coverage_t.PARTIAL
+    if requested is thread_coverage_t.UNSPECIFIED:
+        return required
+    if requested is not required:
+        other = "hex_bolt" if full else "hex_screw"
+        raise ValueError(
+            f"a {form.designation} is {required.value}y threaded by definition; "
+            f"use subtype {other} for a {requested.value}y threaded part"
+        )
+    return requested
 
 
 def _fit_socket(
@@ -336,42 +497,63 @@ def _resolve(
 
 
 def _threaded_length(
-    request: socket_cap_request_t, length: resolved_dimension_t, row
+    request: screw_request_t,
+    coverage: thread_coverage_t,
+    length: resolved_dimension_t,
+    head_height: resolved_dimension_t,
+    row: dimension_row_t | None,
 ) -> resolved_dimension_t:
-    """Actual threaded length; a standard's reference b is never actual."""
-    coverage = request.coverage
-    total = length.value_mm
+    """Actual threaded length; a standard's reference b is never actual.
+
+    The thread is bounded by the under-head shank, which for a countersunk
+    head is the overall nominal length less the head height.
+    """
+    overall = request.form.length_convention is length_convention_t.OVERALL
+    shank = length
+    if overall:
+        shank = calculated_dimension(
+            length.value_mm - head_height.value_mm,
+            None,
+            "under-head length l - k (l includes the countersunk head)",
+            length,
+            head_height,
+        )
+    total = shank.value_mm
+    bound = "the under-head length l - k" if overall else "length"
     if request.thread_length is not None:
         value = float(request.thread_length)
         if not 0.0 < value <= total:
-            raise ValueError("thread_length must be positive and not exceed length")
+            raise ValueError(f"thread_length must be positive and not exceed {bound}")
         if coverage is thread_coverage_t.FULL and value != total:
-            raise ValueError("a fully threaded screw has thread_length equal to length")
+            raise ValueError(
+                f"a fully threaded screw has thread_length equal to {bound}"
+            )
         if coverage is thread_coverage_t.PARTIAL and value == total:
-            raise ValueError("a partially threaded screw needs thread_length < length")
+            raise ValueError(
+                f"a partially threaded screw needs thread_length < {bound}"
+            )
         return resolved_dimension_t(value, provenance_t.EXPLICIT)
     if coverage is thread_coverage_t.FULL:
-        return calculated_dimension(
-            total, None, "fully threaded: thread length equals length", length
+        basis = "fully threaded: thread length equals " + (
+            "l - k" if overall else "length"
         )
-    reference = None if row is None else float(row.thread_length.value_mm)
-    sources = () if row is None else (row.thread_length.source,)
+        return calculated_dimension(total, None, basis, shank)
+    reference = None
+    sources: tuple[dimensional_source_t, ...] = ()
+    if row is not None and row.thread_length is not None:
+        reference = float(row.thread_length.value_mm)
+        sources = (row.thread_length.source,)
+    guess_basis = "drawing guess seeded from reference b" if sources else None
     if coverage is thread_coverage_t.PARTIAL:
         guess = _ILLUSTRATIVE_PARTIAL_THREAD * total
         if reference is not None and reference < total:
             guess = reference
         return resolved_dimension_t(
-            guess,
-            provenance_t.ILLUSTRATIVE,
-            sources=sources,
-            basis="drawing guess seeded from reference b" if sources else None,
+            guess, provenance_t.ILLUSTRATIVE, sources=sources, basis=guess_basis
         )
     value = total if reference is None else min(total, reference)
     return resolved_dimension_t(
-        value,
-        provenance_t.ILLUSTRATIVE,
-        sources=sources,
-        basis="drawing guess seeded from reference b" if sources else None,
+        value, provenance_t.ILLUSTRATIVE, sources=sources, basis=guess_basis
     )
 
 
@@ -381,12 +563,14 @@ def _mm(value: Decimal) -> str:
 
 __all__ = (
     "calculated_dimension",
+    "dimension_overrides_t",
+    "drive_geometry_t",
+    "head_geometry_t",
     "hexagon_corner_diameter",
     "provenance_t",
-    "resolve_socket_cap",
+    "resolve_screw",
     "resolved_dimension_t",
-    "socket_cap_geometry_t",
-    "socket_cap_overrides_t",
-    "socket_cap_request_t",
+    "screw_geometry_t",
+    "screw_request_t",
     "thread_coverage_t",
 )

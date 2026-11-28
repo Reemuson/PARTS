@@ -6,7 +6,7 @@ from src.families.api import family_label_t, family_layout_t
 from src.families.fastener.models import fastener_spec_t
 from src.families.fastener.presentation import present_fastener
 from src.mechanical.appearance import appearance_for
-from src.mechanical.side_profile import compose_socket_cap
+from src.mechanical.side_profile import compose_screw
 from src.planning.geometry import rect_t
 from src.planning.models import illustration_plan_t, package_primitive_plan_t
 from src.planning.text_metrics import font_metrics_t
@@ -45,7 +45,7 @@ class fastener_family_handler_t:
         layout_scale: float = 1.0,
     ) -> tuple[illustration_plan_t, ...]:
         spec = _spec(label)
-        profile = compose_socket_cap(
+        profile = compose_screw(
             spec.geometry,
             appearance_for(spec.material, spec.finish),
             bounds,

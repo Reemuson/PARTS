@@ -35,6 +35,27 @@ explicit, unused `--basetemp`. Pytest can replace the directory passed to that
 option. Windows sandbox identities may need normal user permissions to reopen
 Python's private temporary directories.
 
+## Plan regression manifest
+
+`python -m tools.plan_digests [--source-root DIR] [--output FILE]` prints one
+SHA-256 per job and layout, computed over `repr` of the immutable
+`job_plan_t`. The manifest is discovered, not listed: every
+`config/**/*.json` job (`shipped`) and every `tests/fixtures/jobs/*.json`
+(`fixtures`), each on every supported layout, sorted. `--source-root`
+plans with another checkout's `src`, for example a detached worktree under
+`.tmp/scratch/`:
+
+```sh
+git worktree add --detach .tmp/scratch/wt-v020 v0.2.0
+python -m tools.plan_digests --source-root .tmp/scratch/wt-v020 --output .tmp/scratch/v020.tsv
+python -m tools.plan_digests --output .tmp/scratch/head.tsv
+```
+
+At v0.2.0 the manifest has 64 plans: the ten shipped electrical jobs (the
+40 plans WP-04e compared) and the six fixtures. Fastener examples add four
+plans each. Digests depend on the interpreter's float formatting; compare
+them within one environment and keep them out of Git.
+
 ## Reproduce historical output
 
 Use the config files, lock, and bundled fonts from the revision being rendered.

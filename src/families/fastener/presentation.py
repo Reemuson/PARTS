@@ -83,7 +83,7 @@ def _thread_line(spec: fastener_spec_t) -> str | None:
     threaded = geometry.threaded_length
     if geometry.coverage is thread_coverage_t.FULL:
         return "Fully threaded"
-    if threaded.printable and threaded.value_mm < geometry.length.value_mm:
+    if threaded.printable and threaded.value_mm < geometry.shank_length_mm:
         return f"Thread Length = {_number(Decimal(repr(threaded.value_mm)))} mm"
     if geometry.coverage is thread_coverage_t.PARTIAL:
         return "Partially threaded"

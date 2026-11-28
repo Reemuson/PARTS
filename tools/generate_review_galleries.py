@@ -7,8 +7,9 @@ Writes four PDFs (default ``out/review/``):
 - ``packages.pdf``: one label per package definition in the typed catalogue,
   each drawn by a component family that accepts it, with neutral captions.
 - ``symbols.pdf``: every registered schematic symbol.
-- ``fasteners.pdf``: ``config/examples/fasteners_iso4762.json`` on every
-  supported paper layout, one page per layout.
+- ``fasteners.pdf``: ``config/examples/fasteners_iso4762.json`` and
+  ``config/examples/fasteners_metric.json`` on every supported paper layout,
+  one page per job and layout, so each form compares across layouts.
 
 Every gallery is planned by the same preflight and replay code as a real job,
 so what is reviewed is what prints.
@@ -33,7 +34,10 @@ from tools.generate_symbol_gallery import build_gallery as build_symbol_gallery
 
 ROOT = Path(__file__).resolve().parents[1]
 COVERAGE_JOB = ROOT / "config" / "examples" / "electrical_coverage.json"
-FASTENER_JOB = ROOT / "config" / "examples" / "fasteners_iso4762.json"
+FASTENER_JOBS = (
+    ROOT / "config" / "examples" / "fasteners_iso4762.json",
+    ROOT / "config" / "examples" / "fasteners_metric.json",
+)
 _LEADED_TRANSISTOR_COMPOSERS = frozenset(
     {
         "three-terminal-smd",
@@ -137,14 +141,15 @@ def _package_label(definition: package_definition_t) -> dict[str, Any]:
 
 
 def fastener_gallery_plan() -> job_plan_t:
-    """The fastener example planned on every supported layout."""
-    raw = load_job_config(FASTENER_JOB)
+    """The fastener examples planned on every supported layout."""
+    jobs = tuple(load_job_config(path) for path in FASTENER_JOBS)
     pages: list[page_plan_t] = []
     warnings: list[str] = []
     for layout in get_paper_layouts():
-        plan = preflight_job(replace(raw, layout=layout))
-        pages.extend(plan.pages)
-        warnings.extend(f"{layout} {warning}" for warning in plan.warnings)
+        for raw in jobs:
+            plan = preflight_job(replace(raw, layout=layout))
+            pages.extend(plan.pages)
+            warnings.extend(f"{layout} {warning}" for warning in plan.warnings)
     return job_plan_t("Fastener gallery", tuple(pages), tuple(warnings))
 
 

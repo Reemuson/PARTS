@@ -23,10 +23,10 @@ from src.mechanical.appearance import (
 )
 from src.mechanical.resolution import (
     provenance_t,
-    socket_cap_geometry_t,
+    screw_geometry_t,
     thread_coverage_t,
 )
-from src.mechanical.side_profile import NOMINAL_SCALE, compose_socket_cap
+from src.mechanical.side_profile import NOMINAL_SCALE, compose_screw
 from src.mechanical.standards import dimension_meaning_t, resolve_standard
 from src.mechanical.threads import parse_thread, thread_series_t
 from src.planning.geometry import rect_t
@@ -76,7 +76,7 @@ def test_iso_metric_designations(text, pitch, series, display):
     assert thread.text == display
 
 
-@pytest.mark.parametrize("text", ["M4x0.6", "M8", "1/4-20 UNC", "4"])
+@pytest.mark.parametrize("text", ["M4x0.6", "M16", "M8x1.5", "1/4-20 UNC", "4"])
 def test_unregistered_threads_are_rejected(text):
     with pytest.raises(ValueError):
         parse_thread(text)
@@ -108,8 +108,8 @@ def test_standard_dimensions_keep_meaning_and_source():
 def test_standard_derived_geometry_and_provenance():
     spec = _decode(standard={"id": "ISO 4762"}).spec
     geometry = spec.geometry
-    assert geometry.head_diameter.value_mm == 7.0
-    assert geometry.head_diameter.provenance is provenance_t.STANDARD_DERIVED
+    assert geometry.head.diameter.value_mm == 7.0
+    assert geometry.head.diameter.provenance is provenance_t.STANDARD_DERIVED
     assert geometry.external_minor_diameter.provenance is provenance_t.CALCULATED
     # Reference b is not an actual thread length: drawing only.
     assert geometry.threaded_length.provenance is provenance_t.ILLUSTRATIVE
@@ -118,8 +118,8 @@ def test_standard_derived_geometry_and_provenance():
 
 def test_no_standard_uses_illustrative_proportions():
     geometry = _decode().spec.geometry
-    assert geometry.head_diameter.provenance is provenance_t.ILLUSTRATIVE
-    assert not geometry.head_diameter.printable
+    assert geometry.head.diameter.provenance is provenance_t.ILLUSTRATIVE
+    assert not geometry.head.diameter.printable
 
 
 def test_explicit_override_within_limits_is_explicit():
@@ -127,8 +127,8 @@ def test_explicit_override_within_limits_is_explicit():
         standard={"id": "ISO 4762"}, dimensions={"head_diameter": "6.9 mm"}
     ).spec
     geometry = spec.geometry
-    assert geometry.head_diameter.value_mm == pytest.approx(6.9)
-    assert geometry.head_diameter.provenance is provenance_t.EXPLICIT
+    assert geometry.head.diameter.value_mm == pytest.approx(6.9)
+    assert geometry.head.diameter.provenance is provenance_t.EXPLICIT
 
 
 @pytest.mark.parametrize(
@@ -257,7 +257,7 @@ def test_stacked_layout_validation():
 
 def _profile(length: str, bounds: rect_t):
     spec = _decode(standard={"id": "ISO 4762"}, thread="M6", length=length).spec
-    return compose_socket_cap(
+    return compose_screw(
         spec.geometry,
         UNSPECIFIED,
         bounds,
@@ -300,7 +300,7 @@ def test_handler_is_registered():
 
     assert FAMILY_HANDLERS.resolve(_decode()) is FASTENER_FAMILY
     assert _decode().spec.geometry.coverage is thread_coverage_t.UNSPECIFIED
-    assert isinstance(_decode().spec.geometry, socket_cap_geometry_t)
+    assert isinstance(_decode().spec.geometry, screw_geometry_t)
 
 
 def test_explicit_dimension_is_not_rejected_by_illustrative_value():
@@ -308,8 +308,8 @@ def test_explicit_dimension_is_not_rejected_by_illustrative_value():
     # (0.5 d = 3 mm) yields instead of rejecting the explicit head height.
     spec = _decode(thread="M6", dimensions={"head_height": "3 mm"}).spec
     geometry = spec.geometry
-    assert geometry.socket_depth.provenance is provenance_t.ILLUSTRATIVE
-    assert geometry.socket_depth.value_mm < geometry.head_height.value_mm
+    assert geometry.drive.depth.provenance is provenance_t.ILLUSTRATIVE
+    assert geometry.drive.depth.value_mm < geometry.head.height.value_mm
 
 
 def test_explicit_contradiction_between_printable_values_is_rejected():

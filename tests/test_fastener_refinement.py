@@ -29,7 +29,7 @@ from src.mechanical.resolution import (
 from src.mechanical.side_profile import (
     NOMINAL_SCALE,
     POINTS_PER_MM,
-    compose_socket_cap,
+    compose_screw,
     uses_detailed_thread,
 )
 from src.mechanical.sources import dimension_meaning_t
@@ -104,13 +104,14 @@ def test_screw_illustration_uses_the_external_design_minor():
 
 def test_standard_derived_dimensions_keep_meaning_and_source():
     geometry = _decode(standard={"id": "ISO 4762"}).spec.geometry
-    for name, meaning in (
-        ("head_diameter", dimension_meaning_t.MAXIMUM),
-        ("head_height", dimension_meaning_t.MAXIMUM),
-        ("socket_size", dimension_meaning_t.NOMINAL),
-        ("socket_depth", dimension_meaning_t.MINIMUM),
+    assert geometry.drive is not None
+    for item, meaning in (
+        (geometry.head.diameter, dimension_meaning_t.MAXIMUM),
+        (geometry.head.height, dimension_meaning_t.MAXIMUM),
+        (geometry.drive.size, dimension_meaning_t.NOMINAL),
+        (geometry.drive.depth, dimension_meaning_t.MINIMUM),
     ):
-        item = getattr(geometry, name)
+        assert item is not None
         assert item.provenance is provenance_t.STANDARD_DERIVED
         assert item.meaning is meaning
         assert item.sources and item.sources[0].source_id == "iso4762-2004-catalogues"
@@ -194,8 +195,8 @@ def test_explicit_socket_corner_just_inside_the_head_is_accepted():
     geometry = _decode(
         dimensions={"head_diameter": "5.8 mm", "socket_size": "5 mm"}
     ).spec.geometry
-    assert geometry.socket_corner_diameter_mm == pytest.approx(2 * 5 / math.sqrt(3))
-    assert geometry.socket_corner_diameter_mm < geometry.head_diameter.value_mm
+    assert geometry.drive.corner_diameter_mm == pytest.approx(2 * 5 / math.sqrt(3))
+    assert geometry.drive.corner_diameter_mm < geometry.head.diameter.value_mm
 
 
 def test_corner_diameter_marginally_above_the_head_is_rejected():
@@ -207,30 +208,30 @@ def test_corner_diameter_marginally_above_the_head_is_rejected():
 
 def test_illustrative_head_grows_for_an_explicit_socket_without_rejecting():
     geometry = _decode(thread="M4", dimensions={"socket_size": "6 mm"}).spec.geometry
-    assert geometry.head_diameter.provenance is provenance_t.ILLUSTRATIVE
-    assert geometry.socket_corner_diameter_mm < geometry.head_diameter.value_mm
-    assert geometry.socket_size.value_mm == 6.0
+    assert geometry.head.diameter.provenance is provenance_t.ILLUSTRATIVE
+    assert geometry.drive.corner_diameter_mm < geometry.head.diameter.value_mm
+    assert geometry.drive.size.value_mm == 6.0
 
 
 def test_illustrative_socket_yields_to_an_explicit_small_head():
     geometry = _decode(
         thread="M6", dimensions={"head_diameter": "6.5 mm"}
     ).spec.geometry
-    assert geometry.socket_size.provenance is provenance_t.ILLUSTRATIVE
-    assert geometry.socket_corner_diameter_mm < 6.5
+    assert geometry.drive.size.provenance is provenance_t.ILLUSTRATIVE
+    assert geometry.drive.corner_diameter_mm < 6.5
 
 
 def test_illustrative_depth_never_rejects_an_explicit_thin_head():
     geometry = _decode(thread="M6", dimensions={"head_height": "2 mm"}).spec.geometry
-    assert geometry.socket_depth.value_mm < 2.0
-    assert geometry.socket_depth.provenance is provenance_t.ILLUSTRATIVE
+    assert geometry.drive.depth.value_mm < 2.0
+    assert geometry.drive.depth.provenance is provenance_t.ILLUSTRATIVE
 
 
 def test_registered_standard_rows_have_sockets_inside_their_heads():
     for size in ("M3", "M4", "M5", "M6"):
         geometry = _decode(thread=size, standard={"id": "ISO 4762"}).spec.geometry
-        assert geometry.socket_corner_diameter_mm < geometry.head_diameter.value_mm
-        assert geometry.socket_depth.value_mm < geometry.head_height.value_mm
+        assert geometry.drive.corner_diameter_mm < geometry.head.diameter.value_mm
+        assert geometry.drive.depth.value_mm < geometry.head.height.value_mm
 
 
 # M04 / M05 identity and single resolution -----------------------------------
@@ -250,7 +251,7 @@ def test_selected_standard_is_held_once_and_profile_identity_separately():
 
 def test_geometry_is_resolved_once_per_decoded_component(monkeypatch):
     calls = 0
-    real = resolution.resolve_socket_cap
+    real = resolution.resolve_screw
 
     def counting(request):
         nonlocal calls
@@ -259,12 +260,12 @@ def test_geometry_is_resolved_once_per_decoded_component(monkeypatch):
 
     import src.families.fastener.decode as decode_module
 
-    monkeypatch.setattr(decode_module, "resolve_socket_cap", counting)
+    monkeypatch.setattr(decode_module, "resolve_screw", counting)
     job = decode_schema_v1(_job(_screw(standard={"id": "ISO 4762"})))
     assert calls == 1
     monkeypatch.setattr(
         resolution,
-        "resolve_socket_cap",
+        "resolve_screw",
         lambda request: pytest.fail("geometry resolved again after decode"),
     )
     preflight_job(job)
@@ -372,7 +373,7 @@ def _profile(length: str, bounds: rect_t, thread="M6", layout_scale=1.0, **spec)
     geometry = _decode(
         standard={"id": "ISO 4762"}, thread=thread, length=length, **spec
     ).spec.geometry
-    return compose_socket_cap(
+    return compose_screw(
         geometry,
         UNSPECIFIED,
         bounds,
@@ -516,7 +517,7 @@ def test_rendering_follows_the_physical_drawn_pitch_not_the_designation():
 def test_fine_pitch_is_drawn_from_its_own_physical_pitch():
     coarse = _profile("10 mm", rect_t(0.0, 0.0, 120.0, 20.0), thread="M6")
     label = _decode(thread="M6x0.75", length="10 mm")
-    fine = compose_socket_cap(
+    fine = compose_screw(
         label.spec.geometry,
         UNSPECIFIED,
         rect_t(0.0, 0.0, 120.0, 20.0),
@@ -557,7 +558,7 @@ def test_uniform_scale_applies_to_the_whole_assembly():
     # within edge-width tolerance; the head height is drawn at that scale too.
     geometry = _decode(standard={"id": "ISO 4762"}, thread="M6", length="60 mm").spec
     expected = (
-        (60.0 + geometry.geometry.head_height.value_mm) * profile.scale * POINTS_PER_MM
+        (60.0 + geometry.geometry.head.height.value_mm) * profile.scale * POINTS_PER_MM
     )
     shank_head = [
         b

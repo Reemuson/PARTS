@@ -6,7 +6,7 @@ ISO metric threads the major diameter equals the nominal size, which is not
 true of other families (pipe threads), so geometry is always looked up.
 
 Sources (corroborated, docs/data-validation.md "Mechanical fasteners"):
-ISO 261 coarse and first-choice fine pitches; ISO 724 basic profile
+ISO 261 coarse and listed fine pitches; ISO 724 basic profile
 (H = 0.866025 P). Internal and external threads have different reference minor
 diameters, so they are separate values and never interchanged:
 
@@ -42,25 +42,38 @@ class thread_series_t(Enum):
     FINE = "fine"
 
 
-# ISO 261, M3–M6 only (WP-05b scope). Fine: first-choice fine pitch.
+# ISO 261 coarse pitch and listed fine pitches, M2-M12 (series 1 versus
+# series 2 status of each fine pitch is not corroborated).
+# Fine pitches are thread catalogue entries, independent of whether any
+# product standard admits them.
 _ISO_METRIC_COARSE: dict[Decimal, Decimal] = {
+    Decimal("2"): Decimal("0.4"),
+    Decimal("2.5"): Decimal("0.45"),
     Decimal("3"): Decimal("0.5"),
     Decimal("4"): Decimal("0.7"),
     Decimal("5"): Decimal("0.8"),
     Decimal("6"): Decimal("1"),
+    Decimal("8"): Decimal("1.25"),
+    Decimal("10"): Decimal("1.5"),
+    Decimal("12"): Decimal("1.75"),
 }
 _ISO_METRIC_FINE: dict[Decimal, tuple[Decimal, ...]] = {
+    Decimal("2"): (Decimal("0.25"),),
+    Decimal("2.5"): (Decimal("0.35"),),
     Decimal("3"): (Decimal("0.35"),),
     Decimal("4"): (Decimal("0.5"),),
     Decimal("5"): (Decimal("0.5"),),
     Decimal("6"): (Decimal("0.75"),),
+    Decimal("8"): (Decimal("1"), Decimal("0.75")),
+    Decimal("10"): (Decimal("1.25"), Decimal("1"), Decimal("0.75")),
+    Decimal("12"): (Decimal("1.5"), Decimal("1.25"), Decimal("1")),
 }
 # ISO 724: D1 = D - 1.082532 P (internal), d3 = d - 1.226869 P (external).
 _INTERNAL_MINOR_FACTOR = Decimal("1.082532")
 _EXTERNAL_MINOR_FACTOR = Decimal("1.226869")
 THREAD_SOURCE = dimensional_source_t(
     "iso-261-724-metric-thread",
-    "ISO 261 coarse and first-choice fine pitches; ISO 724 basic profile "
+    "ISO 261 coarse and listed fine pitches; ISO 724 basic profile "
     "(D1 = D - 1.082532 P, d3 = d - 1.226869 P).",
     "Reference geometry, not a measured or toleranced manufacturing dimension; "
     "ISO 724 formulae corroborated, no owner-held copy consulted.",
@@ -114,7 +127,7 @@ class thread_geometry_t:
 
 
 def parse_thread(text: str) -> thread_designation_t:
-    """Parse an ISO metric designation registered for M3–M6."""
+    """Parse an ISO metric designation registered for M2–M12."""
     match = _METRIC.match(text.strip())
     if match is None:
         raise ValueError(

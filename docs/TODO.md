@@ -134,8 +134,14 @@ Depends on: WP-04.
 - [ ] `WP-05b.1` Mechanical refinement and correctness (M01–M07) implemented
   (mechanical-fasteners.md §12); awaiting owner acceptance. Physical print
   commissioning remains outstanding.
-- [ ] `WP-05c+` Nuts, washers, set screws, further heads, inch threads,
-  standoffs and inserts.
+- [ ] `WP-05c` Metric screw and bolt expansion implemented
+  (mechanical-fasteners.md §13): ISO 7380-1, ISO 7380-2, ISO 10642,
+  ISO 4014 / AS 1110.1, ISO 4017 / AS 1110.2, generic forms, M2–M12 threads
+  and ISO 4762 rows, and the plan regression manifest (`tools/plan_digests`).
+  Awaiting owner review. Primary standards copies and physical print
+  commissioning remain outstanding.
+- [ ] `WP-05d+` Nuts, washers, set screws, inch threads, standoffs and
+  inserts.
 
 ## WP-06 Expanded passives
 

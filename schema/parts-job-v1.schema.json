@@ -203,7 +203,12 @@
           "required": ["id"],
           "additionalProperties": false,
           "properties": {
-            "id": {"enum": ["ISO 4762", "AS 1420"]},
+            "id": {
+              "enum": [
+                "ISO 4762", "AS 1420", "ISO 7380-1", "ISO 7380-2", "ISO 10642",
+                "ISO 4014", "ISO 4017", "AS 1110.1", "AS 1110.2"
+              ]
+            },
             "edition": {"$ref": "#/$defs/non_empty_string"}
           }
         },
@@ -220,7 +225,10 @@
             "head_diameter": {"$ref": "#/$defs/length_mm"},
             "head_height": {"$ref": "#/$defs/length_mm"},
             "socket_size": {"$ref": "#/$defs/length_mm"},
-            "socket_depth": {"$ref": "#/$defs/length_mm"}
+            "socket_depth": {"$ref": "#/$defs/length_mm"},
+            "flange_diameter": {"$ref": "#/$defs/length_mm"},
+            "flange_thickness": {"$ref": "#/$defs/length_mm"},
+            "across_flats": {"$ref": "#/$defs/length_mm"}
           }
         },
         "manufacturer": {"$ref": "#/$defs/non_empty_string"},
@@ -246,7 +254,12 @@
           "additionalProperties": false,
           "properties": {
             "kind": {"const": "fastener"},
-            "subtype": {"enum": ["socket_cap_screw"]},
+            "subtype": {
+              "enum": [
+                "socket_cap_screw", "button_head_screw", "flanged_button_head_screw",
+                "countersunk_screw", "hex_bolt", "hex_screw"
+              ]
+            },
             "part_number": {"$ref": "#/$defs/non_empty_string"},
             "spec": {"$ref": "#/$defs/fastener_spec"},
             "metadata": {"type": "object"}

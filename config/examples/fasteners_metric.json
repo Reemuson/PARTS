@@ -1,0 +1,238 @@
+{
+	"$schema": "../../schema/parts-job-v1.schema.json",
+	"schema_version": 1,
+	"title": "Metric Screws and Bolts",
+	"layout": "AVERY_L7144",
+	"options": {
+		"draw_outlines": true
+	},
+	"metadata": {
+		"purpose": "WP-05c: ISO 7380-1, ISO 7380-2, ISO 10642, ISO 4014, ISO 4017 (and AS 1110.1/.2 adoptions), generic forms, M2-M12, finishes, coverage, explicit and standard-derived dimensions.",
+		"data_status": "Part numbers, manufacturer and supplier names are placeholders."
+	},
+	"labels": [
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "8 mm",
+				"standard": {
+					"id": "ISO 7380-1"
+				},
+				"property_class": "A2-70"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "12 mm",
+				"standard": {
+					"id": "ISO 7380-1"
+				},
+				"property_class": "10.9",
+				"finish": "black_oxide"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M6x0.75",
+				"length": "16 mm",
+				"material": "brass",
+				"dimensions": {
+					"head_diameter": "11 mm",
+					"head_height": "3.5 mm"
+				}
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "flanged_button_head_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "10 mm",
+				"standard": {
+					"id": "ISO 7380-2"
+				},
+				"property_class": "10.9",
+				"finish": "zinc_clear"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "flanged_button_head_screw",
+			"spec": {
+				"thread": "M8",
+				"length": "20 mm",
+				"standard": {
+					"id": "ISO 7380-2"
+				},
+				"property_class": "10.9",
+				"finish": "black_oxide",
+				"thread_coverage": "full"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "12 mm",
+				"standard": {
+					"id": "ISO 10642"
+				},
+				"property_class": "10.9",
+				"finish": "black_oxide",
+				"thread_coverage": "full"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M6",
+				"length": "30 mm",
+				"standard": {
+					"id": "ISO 10642"
+				},
+				"property_class": "8.8",
+				"finish": "zinc_clear",
+				"thread_length": "18 mm"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "10 mm",
+				"material": "stainless_a2",
+				"property_class": "A2-70"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_bolt",
+			"spec": {
+				"thread": "M8",
+				"length": "50 mm",
+				"standard": {
+					"id": "ISO 4014"
+				},
+				"property_class": "8.8",
+				"finish": "zinc_yellow",
+				"thread_length": "22 mm"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_bolt",
+			"spec": {
+				"thread": "M12",
+				"length": "60 mm",
+				"standard": {
+					"id": "AS 1110.1"
+				},
+				"property_class": "8.8",
+				"material": "steel",
+				"finish": "plain"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_bolt",
+			"part_number": "EX-HB1080",
+			"spec": {
+				"thread": "M10",
+				"length": "80 mm",
+				"material": "steel",
+				"property_class": "8.8",
+				"finish": "zinc_clear",
+				"dimensions": {
+					"across_flats": "17 mm"
+				},
+				"supplier": "Example",
+				"supplier_part_number": "HB-M10-80"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_screw",
+			"spec": {
+				"thread": "M2",
+				"length": "6 mm",
+				"standard": {
+					"id": "ISO 4017"
+				},
+				"property_class": "A2-70"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_screw",
+			"spec": {
+				"thread": "M6",
+				"length": "20 mm",
+				"standard": {
+					"id": "ISO 4017"
+				},
+				"property_class": "8.8",
+				"finish": "zinc_clear"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_screw",
+			"spec": {
+				"thread": "M10",
+				"length": "30 mm",
+				"standard": {
+					"id": "AS 1110.2"
+				},
+				"property_class": "8.8",
+				"finish": "zinc_yellow"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_screw",
+			"spec": {
+				"thread": "M8x1",
+				"length": "25 mm",
+				"material": "stainless_a4",
+				"property_class": "A4-70"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M2.5",
+				"length": "8 mm",
+				"standard": {
+					"id": "ISO 4762"
+				},
+				"property_class": "12.9",
+				"finish": "black_oxide"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M12",
+				"length": "40 mm",
+				"standard": {
+					"id": "ISO 4762"
+				},
+				"property_class": "12.9",
+				"finish": "black_oxide",
+				"thread_coverage": "partial"
+			}
+		}
+	]
+}

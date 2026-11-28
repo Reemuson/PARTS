@@ -1,31 +1,37 @@
-"""Product standard identities and dimensional tables (mechanical-fasteners §5.2).
+"""Product standard identities and dimensional tables (mechanical-fasteners §5.2, §13).
 
 Each dimension keeps its meaning (nominal, basic, minimum, maximum or
-reference) and its source. A geometry profile is shared by standards only
-through an evidence-backed equivalence record; the selected standard identity
-and edition are always retained.
+reference) and its source. A geometry profile selects a component form
+(``forms.py``) and supplies rows keyed by nominal diameter. A profile is
+shared by standards only through an evidence-backed equivalence record; the
+selected standard identity and edition are always retained.
 
-ISO 4762:2004 rows are corroborated from independent technical catalogues
-(docs/data-validation.md "Mechanical fasteners"); no owner-held copy of the
-standard has been consulted. Nominal length ranges and the fully threaded
-length limits are *not* corroborated and are therefore not encoded.
+All rows are corroborated from independent public technical catalogues
+(docs/data-validation.md "Mechanical fasteners"); no owner-held copy of any
+standard has been consulted. A row exists only for a diameter the standard's
+scope covers *and* the catalogue supports; standard scope beyond M2-M12 is not
+encoded. Nominal length ranges, preferred lengths and fully threaded length
+limits are not corroborated and are therefore not encoded.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from decimal import Decimal
-from enum import Enum
 from types import MappingProxyType
 from typing import Mapping
 
+from src.mechanical.forms import (
+    BUTTON_HEAD_SCREW,
+    COUNTERSUNK_SCREW,
+    FLANGED_BUTTON_HEAD_SCREW,
+    HEX_BOLT,
+    HEX_SCREW,
+    SOCKET_CAP_SCREW,
+    component_form_t,
+)
 from src.mechanical.sources import dimension_meaning_t, dimensional_source_t
 from src.mechanical.threads import thread_series_t
-
-
-class length_convention_t(Enum):
-    UNDER_HEAD = "under_head"
-    OVERALL = "overall"
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,24 +54,38 @@ class standard_identity_t:
 
 
 @dataclass(frozen=True, slots=True)
-class socket_cap_row_t:
-    head_diameter: standard_dimension_t  # dk, plain head
+class dimension_row_t:
+    """One diameter's tabulated dimensions; a form uses only its own fields.
+
+    ``across_corners`` (e) is recorded for provenance only: the drawing uses
+    the regular-hexagon value calculated from s, which a minimum e does not
+    constrain upward.
+    """
+
     head_height: standard_dimension_t  # k
-    socket_size: standard_dimension_t  # s
-    socket_depth: standard_dimension_t  # t
-    thread_length: standard_dimension_t  # b
+    head_diameter: standard_dimension_t | None = None  # dk
+    socket_size: standard_dimension_t | None = None  # s, hexagon socket
+    socket_depth: standard_dimension_t | None = None  # t
+    thread_length: standard_dimension_t | None = None  # b, reference
+    flange_diameter: standard_dimension_t | None = None  # dc
+    flange_thickness: standard_dimension_t | None = None  # c
+    across_flats: standard_dimension_t | None = None  # s, external hexagon
+    across_corners: standard_dimension_t | None = None  # e
 
 
 @dataclass(frozen=True, slots=True)
 class geometry_profile_t:
     profile_id: str
-    subtype: str
-    head: str
-    drive: str
-    point: str
-    length_convention: length_convention_t
+    form: component_form_t
     thread_series: frozenset[thread_series_t]
-    rows: Mapping[Decimal, socket_cap_row_t]
+    rows: Mapping[Decimal, dimension_row_t]
+    # Property classes the standard's mechanical-properties clause lists, or
+    # None when that list is not corroborated (then nothing is checked).
+    property_classes: frozenset[str] | None = None
+
+    @property
+    def subtype(self) -> str:
+        return self.form.subtype
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,52 +102,258 @@ class product_standard_t:
     equivalence: standard_equivalence_t | None = None
 
 
-_CATALOGUES = dimensional_source_t(
+_M = dimension_meaning_t
+_COARSE = frozenset({thread_series_t.COARSE})
+
+
+def _table(
+    source: dimensional_source_t,
+    columns: tuple[tuple[str, dimension_meaning_t], ...],
+    rows: Mapping[str, tuple[str, ...]],
+) -> Mapping[Decimal, dimension_row_t]:
+    """Build rows from a declarative column list and per-diameter values."""
+    names = {item.name for item in fields(dimension_row_t)}
+    table: dict[Decimal, dimension_row_t] = {}
+    for diameter, values in rows.items():
+        if len(values) != len(columns):
+            raise ValueError(f"row M{diameter} does not match its columns")
+        record = {}
+        for (name, meaning), value in zip(columns, values, strict=True):
+            if name not in names:
+                raise ValueError(f"unknown dimension {name!r}")
+            record[name] = standard_dimension_t(Decimal(value), meaning, source)
+        table[Decimal(diameter)] = dimension_row_t(**record)
+    return MappingProxyType(table)
+
+
+# --- ISO 4762:2004 socket head cap screw -----------------------------------
+
+_ISO_4762_SOURCE = dimensional_source_t(
     "iso4762-2004-catalogues",
     "ISO 4762:2004 tables as republished by fasten.it (DIN EN ISO 4762, "
     "06-2004), torqbolt.com and whole-spec.com; values agree.",
     "Secondary sources; not checked against an owner-held ISO 4762 copy.",
 )
-
-
-def _d(value: str, meaning: dimension_meaning_t) -> standard_dimension_t:
-    return standard_dimension_t(Decimal(value), meaning, _CATALOGUES)
-
-
-def _row(dk: str, k: str, s: str, t: str, b: str) -> socket_cap_row_t:
-    return socket_cap_row_t(
-        _d(dk, dimension_meaning_t.MAXIMUM),
-        _d(k, dimension_meaning_t.MAXIMUM),
-        _d(s, dimension_meaning_t.NOMINAL),
-        _d(t, dimension_meaning_t.MINIMUM),
-        _d(b, dimension_meaning_t.REFERENCE),
-    )
-
-
 ISO_4762_2004 = standard_identity_t("ISO", "4762", "2004")
 AS_1420_2008 = standard_identity_t("AS", "1420", "2008")
-
 ISO_4762_PROFILE = geometry_profile_t(
     "iso-4762-2004",
-    "socket_cap_screw",
-    head="socket_cap",
-    drive="hex_socket",
-    point="chamfered",
-    length_convention=length_convention_t.UNDER_HEAD,
-    thread_series=frozenset({thread_series_t.COARSE}),
-    rows=MappingProxyType(
+    SOCKET_CAP_SCREW,
+    _COARSE,
+    _table(
+        _ISO_4762_SOURCE,
+        (
+            ("head_diameter", _M.MAXIMUM),
+            ("head_height", _M.MAXIMUM),
+            ("socket_size", _M.NOMINAL),
+            ("socket_depth", _M.MINIMUM),
+            ("thread_length", _M.REFERENCE),
+        ),
         {
-            Decimal("3"): _row("5.5", "3", "2.5", "1.3", "18"),
-            Decimal("4"): _row("7", "4", "3", "2", "20"),
-            Decimal("5"): _row("8.5", "5", "4", "2.5", "22"),
-            Decimal("6"): _row("10", "6", "5", "3", "24"),
-        }
+            "2": ("3.8", "2", "1.5", "1", "16"),
+            "2.5": ("4.5", "2.5", "2", "1.1", "17"),
+            "3": ("5.5", "3", "2.5", "1.3", "18"),
+            "4": ("7", "4", "3", "2", "20"),
+            "5": ("8.5", "5", "4", "2.5", "22"),
+            "6": ("10", "6", "5", "3", "24"),
+            "8": ("13", "8", "6", "4", "28"),
+            "10": ("16", "10", "8", "5", "32"),
+            "12": ("18", "12", "10", "6", "36"),
+        },
     ),
 )
 
+# --- ISO 7380-1:2011 / ISO 7380-2:2011 button head --------------------------
+
+_ISO_7380_SOURCE = dimensional_source_t(
+    "iso7380-2022-catalogues",
+    "ISO 7380-1:2022 and ISO 7380-2:2022 Table 1 (ISO preview text) and "
+    "independent technical catalogues (docs/data-validation.md); values agree.",
+    "Public preview and secondary sources; no owner-held ISO 7380 copy. The "
+    "2022 editions specify reduced loadability (class marked 08.8, 010.9).",
+)
+ISO_7380_1_2022 = standard_identity_t("ISO", "7380-1", "2022")
+ISO_7380_2_2022 = standard_identity_t("ISO", "7380-2", "2022")
+# k max, s nominal, t min: shared by both parts. dk differs between parts.
+_BUTTON_ROWS = {
+    "3": ("1.65", "2", "1.04"),
+    "4": ("2.2", "2.5", "1.3"),
+    "5": ("2.75", "3", "1.56"),
+    "6": ("3.3", "4", "2.08"),
+    "8": ("4.4", "5", "2.6"),
+    "10": ("5.5", "6", "3.12"),
+    "12": ("6.6", "8", "4.16"),
+}
+# ISO 7380-1 dk max and b reference (b unchanged for M3-M12 in 2022).
+_BUTTON_1 = {
+    "3": ("5.7", "18"),
+    "4": ("7.6", "20"),
+    "5": ("9.5", "22"),
+    "6": ("10.5", "24"),
+    "8": ("14", "28"),
+    "10": ("17.5", "32"),
+    "12": ("21", "36"),
+}
+_BUTTON_COLUMNS = (
+    ("head_height", _M.MAXIMUM),
+    ("socket_size", _M.NOMINAL),
+    ("socket_depth", _M.MINIMUM),
+)
+ISO_7380_1_PROFILE = geometry_profile_t(
+    "iso-7380-1-2011",
+    BUTTON_HEAD_SCREW,
+    _COARSE,
+    _table(
+        _ISO_7380_SOURCE,
+        _BUTTON_COLUMNS
+        + (("head_diameter", _M.MAXIMUM), ("thread_length", _M.REFERENCE)),
+        {size: _BUTTON_ROWS[size] + _BUTTON_1[size] for size in _BUTTON_1},
+    ),
+)
+# ISO 7380-2 dk max, dc max, c max. No b: only one source tabulates it.
+_FLANGE = {
+    "3": ("5.2", "6.9", "0.7"),
+    "4": ("7.2", "9.4", "0.8"),
+    "5": ("8.8", "11.8", "1"),
+    "6": ("10", "13.6", "1.2"),
+    "8": ("13.2", "17.8", "1.5"),
+    "10": ("16.5", "21.9", "2"),
+    "12": ("19.4", "26", "2.4"),
+}
+ISO_7380_2_PROFILE = geometry_profile_t(
+    "iso-7380-2-2011",
+    FLANGED_BUTTON_HEAD_SCREW,
+    _COARSE,
+    _table(
+        _ISO_7380_SOURCE,
+        _BUTTON_COLUMNS
+        + (
+            ("head_diameter", _M.MAXIMUM),
+            ("flange_diameter", _M.MAXIMUM),
+            ("flange_thickness", _M.MAXIMUM),
+        ),
+        {size: _BUTTON_ROWS[size] + _FLANGE[size] for size in _FLANGE},
+    ),
+    # ISO 7380-2:2022 scope is steel only (preview text).
+    property_classes=frozenset({"8.8", "10.9", "12.9"}),
+)
+
+# --- ISO 10642:2004 countersunk head socket screw ---------------------------
+
+_ISO_10642_SOURCE = dimensional_source_t(
+    "iso10642-2004-catalogues",
+    "ISO 10642:2004 tables as republished by Engineers Edge (BS EN ISO "
+    "10642:2004), Fuller and normtorial (docs/data-validation.md); values agree.",
+    "Secondary sources; not checked against an owner-held ISO 10642 copy. "
+    "dk is the theoretical maximum (sharp edge). Superseded by the 2019 "
+    "and 2026 editions, whose tables have not been seen.",
+)
+ISO_10642_2004 = standard_identity_t("ISO", "10642", "2004")
+ISO_10642_PROFILE = geometry_profile_t(
+    "iso-10642-2004",
+    COUNTERSUNK_SCREW,
+    _COARSE,
+    _table(
+        _ISO_10642_SOURCE,
+        (
+            ("head_diameter", _M.MAXIMUM),
+            ("head_height", _M.MAXIMUM),
+            ("socket_size", _M.NOMINAL),
+            ("socket_depth", _M.MINIMUM),
+        ),
+        {
+            "3": ("6.72", "1.86", "2", "1.1"),
+            "4": ("8.96", "2.48", "2.5", "1.5"),
+            "5": ("11.2", "3.1", "3", "1.9"),
+            "6": ("13.44", "3.72", "4", "2.2"),
+            "8": ("17.92", "4.96", "5", "3"),
+            "10": ("22.4", "6.2", "6", "3.6"),
+            "12": ("26.88", "7.44", "8", "4.3"),
+        },
+    ),
+    # ISO 10642:2004 scope: steel 8.8, 10.9, 12.9 (Fuller, fasteners.eu).
+    property_classes=frozenset({"8.8", "10.9", "12.9"}),
+)
+
+# --- ISO 4014:2011 / ISO 4017:2014 hexagon head -----------------------------
+
+_ISO_HEX_SOURCE = dimensional_source_t(
+    "iso4014-4017-catalogues",
+    "ISO 4017 tables as republished by lz-engineering and fasteners.eu, "
+    "and the ISO 4014 head row at fasteners.eu (docs/data-validation.md).",
+    "Secondary sources; no owner-held copies. e is the product grade A "
+    "minimum. ISO across-flats differ from DIN 931/933 at M10 and M12. "
+    "Superseded by the 2022 editions, whose tables have not been seen.",
+)
+ISO_4014_2011 = standard_identity_t("ISO", "4014", "2011")
+ISO_4017_2014 = standard_identity_t("ISO", "4017", "2014")
+# Identical adoptions (Intertek Inform, ANSI webstore, Accuris, codehub
+# listings); both superseded by AS/NZS 1110.x:2026, not registered here.
+AS_1110_1_2015 = standard_identity_t("AS", "1110.1", "2015")
+AS_1110_2_2015 = standard_identity_t("AS", "1110.2", "2015")
+_HEX_COLUMNS = (
+    ("across_flats", _M.MAXIMUM),
+    ("head_height", _M.NOMINAL),
+    ("across_corners", _M.MINIMUM),
+)
+_HEX_ROWS = {
+    "2": ("4", "1.4", "4.32"),
+    "2.5": ("5", "1.7", "5.45"),
+    "3": ("5.5", "2", "6.01"),
+    "4": ("7", "2.8", "7.66"),
+    "5": ("8", "3.5", "8.79"),
+    "6": ("10", "4", "11.05"),
+    "8": ("13", "5.3", "14.38"),
+    "10": ("16", "6.4", "17.77"),
+    "12": ("18", "7.5", "20.03"),
+}
+ISO_4014_PROFILE = geometry_profile_t(
+    "iso-4014-2011",
+    HEX_BOLT,
+    _COARSE,
+    # M2 and M2.5 rows and b are not corroborated for ISO 4014.
+    _table(
+        _ISO_HEX_SOURCE,
+        _HEX_COLUMNS,
+        {size: row for size, row in _HEX_ROWS.items() if size not in {"2", "2.5"}},
+    ),
+)
+ISO_4017_PROFILE = geometry_profile_t(
+    "iso-4017-2014",
+    HEX_SCREW,
+    _COARSE,
+    _table(_ISO_HEX_SOURCE, _HEX_COLUMNS, _HEX_ROWS),
+)
+
+
+def _only(
+    identity: standard_identity_t, profile: geometry_profile_t
+) -> tuple[product_standard_t, ...]:
+    return (product_standard_t(identity, profile),)
+
+
+def _adopted(
+    identity: standard_identity_t,
+    profile: geometry_profile_t,
+    adopts: standard_identity_t,
+) -> tuple[product_standard_t, ...]:
+    evidence = (
+        f"{identity.designation}:{identity.edition} listed as identical (IDT) "
+        f"adoption of {adopts.designation}:{adopts.edition} "
+        "(Intertek Inform, ANSI webstore; docs/data-validation.md)",
+    )
+    return (
+        product_standard_t(
+            identity,
+            profile,
+            standard_equivalence_t(adopts, "identical adoption", evidence),
+        ),
+    )
+
+
 PRODUCT_STANDARDS: Mapping[str, tuple[product_standard_t, ...]] = MappingProxyType(
     {
-        "ISO 4762": (product_standard_t(ISO_4762_2004, ISO_4762_PROFILE),),
+        "ISO 4762": _only(ISO_4762_2004, ISO_4762_PROFILE),
         "AS 1420": (
             product_standard_t(
                 AS_1420_2008,
@@ -142,6 +368,13 @@ PRODUCT_STANDARDS: Mapping[str, tuple[product_standard_t, ...]] = MappingProxyTy
                 ),
             ),
         ),
+        "ISO 7380-1": _only(ISO_7380_1_2022, ISO_7380_1_PROFILE),
+        "ISO 7380-2": _only(ISO_7380_2_2022, ISO_7380_2_PROFILE),
+        "ISO 10642": _only(ISO_10642_2004, ISO_10642_PROFILE),
+        "ISO 4014": _only(ISO_4014_2011, ISO_4014_PROFILE),
+        "ISO 4017": _only(ISO_4017_2014, ISO_4017_PROFILE),
+        "AS 1110.1": _adopted(AS_1110_1_2015, ISO_4014_PROFILE, ISO_4014_2011),
+        "AS 1110.2": _adopted(AS_1110_2_2015, ISO_4017_PROFILE, ISO_4017_2014),
     }
 )
 

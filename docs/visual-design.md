@@ -417,3 +417,15 @@ thread profile at or above 1.2 pt drawn pitch and a simplified thread below.
 There is no socket-depth hint line. The head end view, when it fits without
 reducing the profile or touching the scale mark, sits immediately left of the
 head at a 2 pt × k gap. Material and finish colours are unchanged.
+
+WP-05c heads (`mechanical-fasteners.md` §13.3), screen-reviewed on all four
+layouts including L7144:
+
+- Button: a half-ellipse dome from the bearing face. The flanged form adds a
+  collar of dc × c under the dome and an inner dk ring in the end view.
+- Countersunk: a cone from dk at the top of the head to d at the bearing
+  plane. The drawn length is the overall nominal length.
+- Hexagon: across-corners side view (height e, face edges at ±e/4), and a
+  corners-up hexagon end view. The bolt and the screw share it.
+- Socket heads share the hexagon recess end view. The envelope height is the
+  largest of dk, dc and e.

@@ -6,19 +6,26 @@ from dataclasses import dataclass
 from enum import Enum
 
 from src.mechanical.appearance import finish_t, material_t
-from src.mechanical.resolution import socket_cap_geometry_t
+from src.mechanical.forms import FORMS, component_form_t
+from src.mechanical.resolution import screw_geometry_t
 from src.mechanical.standards import product_standard_t
 
 
 class fastener_subtype_t(Enum):
     SOCKET_CAP_SCREW = "socket_cap_screw"
+    BUTTON_HEAD_SCREW = "button_head_screw"
+    FLANGED_BUTTON_HEAD_SCREW = "flanged_button_head_screw"
+    COUNTERSUNK_SCREW = "countersunk_screw"
+    HEX_BOLT = "hex_bolt"
+    HEX_SCREW = "hex_screw"
+
+    @property
+    def form(self) -> component_form_t:
+        return FORMS[self.value]
 
     @property
     def designation(self) -> str:
-        return _DESIGNATIONS[self]
-
-
-_DESIGNATIONS = {fastener_subtype_t.SOCKET_CAP_SCREW: "Socket Head Cap Screw"}
+        return self.form.designation
 
 
 class property_class_t(Enum):
@@ -61,7 +68,7 @@ class fastener_spec_t:
     """``geometry`` is resolved once at decode and reused (immutable)."""
 
     subtype: fastener_subtype_t
-    geometry: socket_cap_geometry_t
+    geometry: screw_geometry_t
     property_class: property_class_t | None = None
     material: material_t | None = None
     material_inferred: bool = False

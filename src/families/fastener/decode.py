@@ -15,9 +15,9 @@ from src.families.fastener.models import (
 )
 from src.mechanical.appearance import finish_t, material_t
 from src.mechanical.resolution import (
-    resolve_socket_cap,
-    socket_cap_overrides_t,
-    socket_cap_request_t,
+    dimension_overrides_t,
+    resolve_screw,
+    screw_request_t,
     thread_coverage_t,
 )
 from src.mechanical.standards import resolve_standard
@@ -43,7 +43,7 @@ def decode_fastener_spec(
             standard = resolve_standard(raw_standard["id"], raw_standard.get("edition"))
         except ValueError as error:
             raise ValueError(f"{path}.standard: {error}") from error
-        if standard.profile.subtype != kind.value:
+        if standard.profile.form is not kind.form:
             raise ValueError(
                 f"{path}.standard: {raw_standard['id']} does not cover {subtype}"
             )
@@ -62,14 +62,23 @@ def decode_fastener_spec(
                 f"{path}.property_class: {property_class.value} does not apply to "
                 f"material {material.value}"
             )
+    if standard is not None and property_class is not None:
+        permitted = standard.profile.property_classes
+        if permitted is not None and property_class.value not in permitted:
+            listed = ", ".join(sorted(permitted))
+            raise ValueError(
+                f"{path}.property_class: {standard.identity.designation} lists "
+                f"{listed}; {property_class.value} is not listed"
+            )
     dimensions = spec.get("dimensions", {})
-    overrides = socket_cap_overrides_t(
+    overrides = dimension_overrides_t(
         **{
             name: _millimetres(value, f"{path}.dimensions.{name}")
             for name, value in dimensions.items()
         }
     )
-    request = socket_cap_request_t(
+    request = screw_request_t(
+        form=kind.form,
         thread=thread,
         length=length,
         standard=standard,
@@ -82,7 +91,7 @@ def decode_fastener_spec(
         overrides=overrides,
     )
     try:
-        geometry = resolve_socket_cap(request)
+        geometry = resolve_screw(request)
     except ValueError as error:
         raise ValueError(f"{path}: {error}") from error
     return fastener_spec_t(
