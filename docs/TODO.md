@@ -100,7 +100,7 @@ Depends on: WP-03.
 
 - [ ] `WP-04d` Visual design restoration (see
   [docs/visual-design.md](visual-design.md)). Stage 1 audit approved. Stage 2
-  circuit symbols implemented, awaiting owner visual approval. Stages 3–5
+  circuit symbols provisionally accepted with refinements complete. Stages 3–5
   (package geometry and pin captions, component appearance and label
   composition, baseline acceptance) not started. Establish no new visual
   baseline before owner approval.

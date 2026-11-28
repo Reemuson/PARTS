@@ -13,8 +13,8 @@ Each parameter is either a **nominal design value** (what a label uses when it
 fits) or a **fit constraint** (the bounded mechanism applied only when content
 would otherwise overflow).
 
-Implementation stages: 1 audit (done) · 2 circuit symbols (done, awaiting
-visual approval) · 3 package geometry and pin annotations · 4 component
+Implementation stages: 1 audit (done) · 2 circuit symbols (provisionally
+accepted, refinements done) · 3 package geometry and pin annotations · 4 component
 appearance and label composition · 5 regression and baseline acceptance.
 
 ## 1. Layout scale
@@ -86,7 +86,7 @@ centre, so the footprint along the conductor is identical.
 | Device | Anchor | Length |
 |---|---|---|
 | BJT, Darlington, IGBT emitter | 0.56 of the emitter diagonal run | 0.22 r |
-| Multi-emitter BJT | 0.25/0.75 (two) or 0.20/0.50/0.80 (three) | 0.12 r |
+| Multi-emitter BJT | 0.66/0.42 (two) or 0.70/0.56/0.32 (three), outermost first | 0.18 r |
 | MOSFET body | midpoint between channel and terminal lines | 0.19 r |
 | JFET gate | x = −0.55 r on the gate conductor | 0.19 r |
 
@@ -101,7 +101,29 @@ take-off ±0.30 r, knee (0.45 r, ±0.90 r); Darlington driver offset −0.30 r.
 MOSFET: gate plate −0.55 r, channel −0.30 r, terminals 0.45 r, half-height
 0.70 r, enhancement sections ±(0.367–0.70) r and ±0.167 r, drain/source at
 ±0.533 r. JFET channel −0.25 r. IGBT: insulated gate −0.55 r, channel −0.30 r,
-bipolar output as BJT. Diodes: half-height 0.42 of the half-frame, Zener
+bipolar output as BJT.
+
+**Gate connection (legacy source offset).** A single insulated gate (MOSFET
+enhancement and depletion, IGBT) is one mitred L: the lead enters at the
+source/emitter end of the gate plate (−0.70 r) and the plate rises to +0.70 r.
+The insulation gap to the channel is unchanged. Multiple independent gate
+sections keep one centred lead per section.
+
+**Multiple collectors or emitters.** Branches fan from distinct base-plate
+take-offs (|y| = 0.15/0.62 r for two; 0.05/0.37/0.69 r for three) to distinct
+knees on a 0.92 r arc (x = 0.70/0.30 r; 0.80/0.52/0.24 r) and drop to separate
+terminals. The take-off nearest the centre feeds the outermost knee, so
+branches never cross; conductors stay at least 0.2 r apart and knees stay inside
+the enclosure. Each emitter carries its own full-size arrow at a staggered
+anchor. A single branch keeps the legacy reference geometry.
+
+**Darlington.** PARTS draws a compact Darlington: one base plate, the output
+stage running continuously to the shared collector, and a parallel driver
+stage joining that collector conductor. IEC 60617 defines no separate
+Darlington glyph; established references draw two nested transistors in one
+envelope or a BJT symbol with a note. The compact form is retained as a PARTS
+identification convention for small labels. It shows the shared collector and
+two stages but not the internal driver-emitter-to-output-base connection. Diodes: half-height 0.42 of the half-frame, Zener
 wings 0.5 s back and 0.3 s out, Schottky/tunnel hooks 0.6 s. Capacitor: plate
 half-gap 0.12 r, plate half-height 0.55 r; polarised plates 0.16 r thick
 (hollow +, solid −, IEC 60617 S00568).
@@ -115,6 +137,13 @@ bar) and three topologies with a centre tap on the shared node: series
 (A1 → K2, tap K1/A2), common cathode (tap K), common anode (tap A). A typed
 `junction` (`pn` or `schottky`) selects the bar. Subtypes `dual_series`,
 `dual_common_cathode`, `dual_common_anode`; `junction` is rejected elsewhere.
+Plain duals: element half-height 0.28 r, shared-node half-gap 0.22 r. Schottky
+duals keep the legacy 0.6 s hooks on 0.20 r elements; the shared node widens by
+the hook plus 0.06 r so the tap stays distinct from both inner hooks, and the
+outermost hook stays inside the frame.
+
+**Polarised capacitor.** The hollow positive plate, solid negative plate and
+explicit + marker are retained (owner decision).
 
 ## 6. Package illustration (Stage 3–4)
 
@@ -175,8 +204,9 @@ Multilayer construction does not determine physical geometry.
 1. **Symbol connectivity:** every conductor reaches its terminal; connected
    runs are continuous mitred paths; gaps exist only where electrically
    meaningful; gate, tap and base junctions touch their conductor.
-2. **Complementary geometry:** complementary pairs are identical except for
-   arrow direction; arrow centres and footprints coincide.
+2. **Complementary geometry and arrow direction:** complementary pairs are
+   identical except for arrow direction; arrow centres and footprints coincide;
+   every arrow points in its absolute electrical direction (section 4).
 3. **Terminal correspondence:** captions name the verified terminal functions
    in physical order and orientation; rotation never reorders pins.
 4. **Caption legibility:** captions at nominal size or the documented fit
