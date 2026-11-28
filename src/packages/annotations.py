@@ -28,6 +28,8 @@ class axial_appearance_t:
 class body_termination_appearance_t:
     body_colour: colour_t
     termination_colour: colour_t
+    # Moulded bodies (SMD diodes) carry a thin darker outline; chips do not.
+    body_outline: colour_t | None = None
 
 
 @dataclass(frozen=True, slots=True)

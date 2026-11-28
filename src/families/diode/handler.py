@@ -36,6 +36,11 @@ from src.symbols.models import approved_no_symbol_t, supported_symbol_request_t
 BLACK, SILVER = colour_t(0, 0, 0), colour_t(0.75, 0.75, 0.75)
 BLUE, WHITE = colour_t(0.12, 0.25, 0.75), colour_t(0.95, 0.95, 0.95)
 _DARK_MARK = colour_t(0.25, 0.28, 0.3)
+# Legacy moulded-body materials (docs/visual-design.md §6).
+EPOXY = colour_t(0.12, 0.12, 0.12)
+SMD_TERMINATION = colour_t(0.80, 0.80, 0.80)
+SMD_OUTLINE = colour_t(0.20, 0.20, 0.20)
+SMD_STRIPE = colour_t(0.60, 0.60, 0.60)
 _PHOTODIODE_BODY = colour_t(0.86, 0.93, 0.96)
 TAN = colour_t(0.7, 0.5, 0.3)
 SUPPORTED_COMPOSERS = frozenset(
@@ -132,7 +137,7 @@ def _compose_package(
             if not cathodes
             else polarity_band_t(
                 cathodes[0],
-                _DARK_MARK if instance.composer_id.value == "bpw34" else WHITE,
+                _band_colour(instance),
             )
         ),
     )
@@ -214,14 +219,25 @@ def _appearance(label: diode_label_t, instance: resolved_package_instance_t):
     if instance.composer_id.value == "melf":
         return cylindrical_appearance_t(body, SILVER, instance.material)
     if instance.composer_id.value == "two-terminal-smd":
-        return body_termination_appearance_t(body, SILVER)
+        # Legacy moulded SMD diode: epoxy body, outline, light terminations.
+        return body_termination_appearance_t(
+            EPOXY if body == BLACK else body, SMD_TERMINATION, SMD_OUTLINE
+        )
     if instance.composer_id.value == "round-can":
         return round_can_appearance_t(body, SILVER, BLACK)
     if instance.composer_id.value == "led-round":
         return round_lens_appearance_t(led_lens_colour(label), SILVER)
     if instance.composer_id.value == "bpw34":
         return body_lead_appearance_t(_PHOTODIODE_BODY, SILVER)
-    return body_lead_appearance_t(body, SILVER)
+    return body_lead_appearance_t(EPOXY if body == BLACK else body, SILVER)
 
 
 DIODE_FAMILY = diode_family_handler_t()
+
+
+def _band_colour(instance: resolved_package_instance_t) -> colour_t:
+    if instance.composer_id.value == "bpw34":
+        return _DARK_MARK
+    if instance.composer_id.value == "two-terminal-smd":
+        return SMD_STRIPE
+    return WHITE

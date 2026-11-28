@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-from src.drawing.primitives import primitive_t, validate_primitive_bounds
+from src.drawing.primitives import (
+    primitive_t,
+    rectangle_t,
+    validate_primitive_bounds,
+)
+from src.drawing.styles import fill_t, stroke_t
 from src.packages.annotations import (
     package_annotation_t,
     package_appearance_t,
@@ -26,6 +31,8 @@ from src.planning.models import package_primitive_plan_t
 _CAPTION_GAP = 1.0
 _MARKING_WIDTH_FRACTION = 0.85
 _MARKING_HEIGHT_FRACTION = 0.8
+_BAND_WIDTH_FRACTION = 0.15
+_OUTLINE_WIDTH = 0.3
 
 
 def compose_two_terminal_smd(
@@ -75,17 +82,19 @@ def compose_two_terminal_smd(
     primitives: list[primitive_t] = [
         filled_rect(left_pad, appearance.termination_colour),
         filled_rect(right_pad, appearance.termination_colour),
-        filled_rect(body, appearance.body_colour),
+        _body(body, appearance),
     ]
     if annotation.polarity_band is not None:
         ids = tuple(item.terminal_id for item in instance.topology.terminals)
         if annotation.polarity_band.terminal_id not in ids:
             raise ValueError("polarity band terminal is not in package topology")
+        # Legacy cathode stripe: inside the body, flush with the marked end.
         index = ids.index(annotation.polarity_band.terminal_id)
-        band_left = body.left + body.width * (0.08 if index == 0 else 0.82)
+        band_width = body.width * _BAND_WIDTH_FRACTION
+        band_left = body.left if index == 0 else body.right - band_width
         primitives.append(
             filled_rect(
-                rect_t(band_left, body.bottom, body.width * 0.10, body.height),
+                rect_t(band_left, body.bottom, band_width, body.height),
                 annotation.polarity_band.colour,
             )
         )
@@ -116,3 +125,13 @@ def compose_two_terminal_smd(
     result = package_primitive_plan_t(tuple(primitives))
     validate_primitive_bounds(result.primitives, bounds)
     return result
+
+
+def _body(body: rect_t, appearance: body_termination_appearance_t) -> primitive_t:
+    if appearance.body_outline is None:
+        return filled_rect(body, appearance.body_colour)
+    return rectangle_t(
+        body,
+        stroke=stroke_t(appearance.body_outline, _OUTLINE_WIDTH),
+        fill=fill_t(appearance.body_colour),
+    )
