@@ -73,7 +73,14 @@ def test_presenters_have_no_measurement_layout_or_drawing_dependencies():
         "src.render_engine",
         "reportlab",
     )
-    for path in Path("src/presentation").glob("*.py"):
+    # Pure text markup (knockout tags) has no measurement or drawing state.
+    allowed = {"src.planning.text_markup"}
+    paths = [
+        *Path("src/presentation").glob("*.py"),
+        *Path("src/families").glob("*/presentation.py"),
+    ]
+    assert Path("src/families/capacitor/presentation.py") in paths
+    for path in paths:
         source = path.read_text(encoding="utf-8")
         tree = ast.parse(source)
         imports = {
@@ -83,9 +90,9 @@ def test_presenters_have_no_measurement_layout_or_drawing_dependencies():
         }
         assert not any(
             module == prefix or module.startswith(f"{prefix}.")
-            for module in imports
+            for module in imports - allowed
             for prefix in forbidden
-        )
+        ), path
         assert "stringWidth" not in source
         assert "pdfmetrics" not in source
 
