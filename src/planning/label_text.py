@@ -52,6 +52,7 @@ _VALUE_CAP_CENTRE = 0.35
 class text_block_t:
     primitives: tuple[primitive_t, ...]
     reductions: tuple[str, ...]
+    ink_bottom: float | None = None  # lowest ink edge of a top-aligned block
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,8 +71,14 @@ def compose_detailed_text(
     scale: float,
     font: str,
     metrics: font_metrics_t,
+    top_aligned: bool = False,
 ) -> text_block_t:
-    """Title, designation, divider and specification lines, block-centred."""
+    """Title, designation, divider and specification lines.
+
+    Block-centred by default (legacy). ``top_aligned`` instead places the ink
+    top one clearance below the column top and reports ``ink_bottom``, so a
+    stacked layout can give the remaining height to its illustration.
+    """
     rows = [_row_t(title, "title", "[[" in title)]
     if designation:
         rows.append(_row_t(designation, "secondary", True))
@@ -109,8 +116,11 @@ def compose_detailed_text(
             size < FONT_ROLE_MINIMUM_SIZES[role] - 1e-6
         ):
             raise ValueError(f"required {role} text does not fit at a readable size")
+    primitives, ink_bottom = _place_rows(
+        rows, sizes, column, font, metrics, scale, clearance if top_aligned else None
+    )
     return text_block_t(
-        tuple(_place_rows(rows, sizes, column, font, metrics, scale)), reductions
+        tuple(primitives), reductions, ink_bottom if top_aligned else None
     )
 
 
@@ -227,7 +237,9 @@ def _legacy_total(rows, sizes) -> float:
     return total + count * _CENTRE_SPECIFICATION * sizes["specification"]
 
 
-def _place_rows(rows, sizes, column, font, metrics, scale) -> list[primitive_t]:
+def _place_rows(
+    rows, sizes, column, font, metrics, scale, top_clearance=None
+) -> tuple[list[primitive_t], float]:
     _, baselines, divider = _baselines(rows, sizes)
     # Legacy centring: the block top sits half the legacy total above centre.
     top = column.bottom + (column.height + _legacy_total(rows, sizes)) / 2.0
@@ -237,7 +249,9 @@ def _place_rows(rows, sizes, column, font, metrics, scale) -> list[primitive_t]:
     # Keep the real ink extent inside the column (legacy could overflow).
     ink_top = top + baselines[0] + ascent_title
     ink_bottom = top + baselines[-1] + last_descent
-    if ink_top > column.top:
+    if top_clearance is not None:
+        top -= ink_top - (column.top - top_clearance)
+    elif ink_top > column.top:
         top -= ink_top - column.top
     elif ink_bottom < column.bottom:
         top += column.bottom - ink_bottom
@@ -262,7 +276,7 @@ def _place_rows(rows, sizes, column, font, metrics, scale) -> list[primitive_t]:
                 row, sizes[row.role], column.left, top + baseline, font, metrics
             )
         )
-    return result
+    return result, top + baselines[-1] + last_descent
 
 
 def _row_primitives(row, size, left, baseline, font, metrics) -> list[primitive_t]:

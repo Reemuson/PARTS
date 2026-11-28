@@ -23,8 +23,7 @@ from src.mechanical.appearance import (
 )
 from src.mechanical.resolution import (
     provenance_t,
-    resolve_socket_cap,
-    socket_cap_request_t,
+    socket_cap_geometry_t,
     thread_coverage_t,
 )
 from src.mechanical.side_profile import NOMINAL_SCALE, compose_socket_cap
@@ -108,17 +107,17 @@ def test_standard_dimensions_keep_meaning_and_source():
 
 def test_standard_derived_geometry_and_provenance():
     spec = _decode(standard={"id": "ISO 4762"}).spec
-    geometry = resolve_socket_cap(spec.geometry)
+    geometry = spec.geometry
     assert geometry.head_diameter.value_mm == 7.0
     assert geometry.head_diameter.provenance is provenance_t.STANDARD_DERIVED
-    assert geometry.minor_diameter.provenance is provenance_t.CALCULATED
+    assert geometry.external_minor_diameter.provenance is provenance_t.CALCULATED
     # Reference b is not an actual thread length: drawing only.
     assert geometry.threaded_length.provenance is provenance_t.ILLUSTRATIVE
     assert not geometry.threaded_length.printable
 
 
 def test_no_standard_uses_illustrative_proportions():
-    geometry = resolve_socket_cap(_decode().spec.geometry)
+    geometry = _decode().spec.geometry
     assert geometry.head_diameter.provenance is provenance_t.ILLUSTRATIVE
     assert not geometry.head_diameter.printable
 
@@ -127,7 +126,7 @@ def test_explicit_override_within_limits_is_explicit():
     spec = _decode(
         standard={"id": "ISO 4762"}, dimensions={"head_diameter": "6.9 mm"}
     ).spec
-    geometry = resolve_socket_cap(spec.geometry)
+    geometry = spec.geometry
     assert geometry.head_diameter.value_mm == pytest.approx(6.9)
     assert geometry.head_diameter.provenance is provenance_t.EXPLICIT
 
@@ -210,7 +209,7 @@ def test_intrinsic_title_and_standard_prefixed_designation():
     content = present_fastener(label.part_number, label.spec)
     assert content.title == "M4 × 12"
     assert content.secondary_text == "AS 1420 Socket Head Cap Screw"
-    assert content.specification_lines[0] == "P 0.7 mm · 8.8"
+    assert content.specification_lines[0] == "P = 0.7 mm · 8.8"
     assert not any("1420" in line for line in content.specification_lines)
     assert not any(
         "2008" in line
@@ -227,7 +226,7 @@ def test_mpn_then_spn_precedence_and_both_identifiers():
     both = _decode(part_number="MPN-1", supplier="Sup", supplier_part_number="SPN-1")
     content = present_fastener(both.part_number, both.spec)
     assert content.title == "MPN-1"
-    assert content.specification_lines[0].startswith("M4 × 12 · P 0.7 mm")
+    assert content.specification_lines[0].startswith("M4 × 12 · P = 0.7 mm")
     assert content.specification_lines[-1] == "Sup SPN-1"
     spn = _decode(supplier_part_number="SPN-1")
     assert present_fastener(None, spn.spec).title == "SPN-1"
@@ -236,9 +235,12 @@ def test_mpn_then_spn_precedence_and_both_identifiers():
 def test_illustrative_thread_length_is_never_printed():
     label = _decode(standard={"id": "ISO 4762"}, length="40 mm")
     lines = present_fastener(None, label.spec).specification_lines
-    assert not any(line.startswith("Thread") for line in lines)
+    assert not any(line.startswith("Thread Length") for line in lines)
     explicit = _decode(thread_coverage="partial", thread_length="8 mm")
-    assert "Thread 8 mm" in present_fastener(None, explicit.spec).specification_lines
+    assert (
+        "Thread Length = 8 mm"
+        in present_fastener(None, explicit.spec).specification_lines
+    )
 
 
 # Layout and illustration ---------------------------------------------------
@@ -246,9 +248,9 @@ def test_illustrative_thread_length_is_never_printed():
 
 def test_stacked_layout_validation():
     with pytest.raises(ValueError):
-        family_layout_t(0.67, text_height_fraction=0.6)
+        family_layout_t(0.67, stacked_illustration_floor=0.3)
     with pytest.raises(ValueError):
-        family_layout_t(1.0, text_height_fraction=1.0)
+        family_layout_t(1.0, stacked_illustration_floor=1.0)
     with pytest.raises(ValueError):
         family_layout_t(1.0)
 
@@ -256,7 +258,7 @@ def test_stacked_layout_validation():
 def _profile(length: str, bounds: rect_t):
     spec = _decode(standard={"id": "ISO 4762"}, thread="M6", length=length).spec
     return compose_socket_cap(
-        resolve_socket_cap(spec.geometry),
+        spec.geometry,
         UNSPECIFIED,
         bounds,
         load_font_family(),
@@ -276,7 +278,7 @@ def test_reduced_scale_shows_percentage_and_drops_end_view():
     profile = _profile("60 mm", rect_t(0.0, 0.0, 80.0, 20.0))
     assert profile.scale < NOMINAL_SCALE
     marks = [item for item in profile.primitives if isinstance(item, text_run_t)]
-    assert len(marks) == 1 and marks[0].text.endswith(" %")
+    assert len(marks) == 1 and marks[0].text.endswith("%")
     assert not profile.end_view
 
 
@@ -298,14 +300,14 @@ def test_handler_is_registered():
 
     assert FAMILY_HANDLERS.resolve(_decode()) is FASTENER_FAMILY
     assert _decode().spec.geometry.coverage is thread_coverage_t.UNSPECIFIED
-    assert isinstance(_decode().spec.geometry, socket_cap_request_t)
+    assert isinstance(_decode().spec.geometry, socket_cap_geometry_t)
 
 
 def test_explicit_dimension_is_not_rejected_by_illustrative_value():
     # Thin explicit head without a standard: the illustrative socket depth
     # (0.5 d = 3 mm) yields instead of rejecting the explicit head height.
     spec = _decode(thread="M6", dimensions={"head_height": "3 mm"}).spec
-    geometry = resolve_socket_cap(spec.geometry)
+    geometry = spec.geometry
     assert geometry.socket_depth.provenance is provenance_t.ILLUSTRATIVE
     assert geometry.socket_depth.value_mm < geometry.head_height.value_mm
 

@@ -13,7 +13,7 @@ from decimal import Decimal
 
 from src.families.fastener.models import fastener_spec_t
 from src.mechanical.appearance import finish_t, material_t
-from src.mechanical.resolution import resolve_socket_cap, thread_coverage_t
+from src.mechanical.resolution import thread_coverage_t
 from src.presentation.models import label_content_t
 
 _MATERIALS = {
@@ -34,7 +34,8 @@ SEPARATOR = " · "
 
 
 def intrinsic_identity(spec: fastener_spec_t) -> str:
-    return f"{spec.geometry.thread.text} × {_number(spec.geometry.length)}"
+    length = _number(Decimal(repr(spec.geometry.length.value_mm)))
+    return f"{spec.geometry.thread.identity_text} × {length}"
 
 
 def present_fastener(part_number: str | None, spec: fastener_spec_t) -> label_content_t:
@@ -78,12 +79,12 @@ def present_fastener(part_number: str | None, spec: fastener_spec_t) -> label_co
 
 
 def _thread_line(spec: fastener_spec_t) -> str | None:
-    geometry = resolve_socket_cap(spec.geometry)
+    geometry = spec.geometry
     threaded = geometry.threaded_length
     if geometry.coverage is thread_coverage_t.FULL:
         return "Fully threaded"
     if threaded.printable and threaded.value_mm < geometry.length.value_mm:
-        return f"Thread {_number(Decimal(str(threaded.value_mm)))} mm"
+        return f"Thread Length = {_number(Decimal(repr(threaded.value_mm)))} mm"
     if geometry.coverage is thread_coverage_t.PARTIAL:
         return "Partially threaded"
     return None

@@ -82,13 +82,12 @@ def decode_fastener_spec(
         overrides=overrides,
     )
     try:
-        resolve_socket_cap(request)
+        geometry = resolve_socket_cap(request)
     except ValueError as error:
         raise ValueError(f"{path}: {error}") from error
     return fastener_spec_t(
         subtype=kind,
-        geometry=request,
-        standard=standard,
+        geometry=geometry,
         property_class=property_class,
         material=material,
         material_inferred=inferred,

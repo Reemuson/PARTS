@@ -1,7 +1,8 @@
 # PARTS Mechanical Fastener Architecture (WP-05a)
 
 Status: architecture accepted with amendments (§10); WP-05b proof slice
-implemented for owner visual and architectural review (§11).
+accepted; WP-05b.1 refinement implemented for owner acceptance (§12). Where
+§2–§11 differ from §12, §12 is the current contract.
 
 Revised: 28 November 2026
 
@@ -10,7 +11,7 @@ Baseline: v0.2.0 at `bebfafe` (686 tests, eight CI jobs green).
 This document is the mechanical fastener specification. §1 records the
 agreed requirements, §2–§9 the architecture proposed in WP-05a, §10 the owner
 decisions and amendments, which take precedence over §2–§9, and §11 the WP-05b
-implementation record. `SPEC.md` §2 and `ARCHITECTURE.md` §5 refer here.
+implementation record, and §12 the WP-05b.1 refinement contract. `SPEC.md` §2 and `ARCHITECTURE.md` §5 refer here.
 
 **Data status.** The dimensional data in use is recorded in §11.3 and
 `docs/data-validation.md`. Other numbers in §2–§9 are layout estimates
@@ -56,10 +57,10 @@ derived from PARTS geometry.
 ### 1.4 Label and illustration
 
 - Existing typography, visual language and drawing infrastructure.
-- Upper text region. Full-width lower illustration region holding a
-  horizontal side profile. Elongated parts share a right-hand tip datum. An
-  optional head/end view appears where space allows, and the side profile takes
-  precedence.
+- Top-aligned text block at its content height. The full-width region below
+  it holds a horizontal side profile. Elongated parts share a right-hand tip
+  datum. An optional head/end view sits immediately left of the profile where
+  the whole composition fits, and the side profile takes precedence.
 - All four layouts, with Avery L7144 as the governing case. Typical lengths
   are 4–70 mm.
 - Consistent nominal physical scale with proportional length, diameter and
@@ -303,7 +304,8 @@ Policy:
 
 ### 6.1 Regions
 
-`family_layout_t.arrangement = STACKED(text_height_fraction)`:
+`family_layout_t(1.0, stacked_illustration_floor=…)` (§12.2; the original
+fixed `text_height_fraction` is superseded):
 
 ```text
 +-------------------------------------------+
@@ -320,9 +322,8 @@ Policy:
   `ILLUSTRATION_CLEARANCE × k` margins.
 - The tip datum is the right edge of the illustration region minus a fixed
   clearance. Every elongated part's tip (the thread end) lies on it.
-- The end view sits at the left of the illustration region. It is drawn only
-  if the side profile at the chosen scale leaves at least the end-view width
-  plus a gap. The side profile always takes precedence.
+- The end view sits immediately left of the side profile (§12.3). The side
+  profile always takes precedence.
 
 ### 6.2 L7144 budget (derived from PARTS geometry, not sourced)
 
@@ -351,7 +352,7 @@ row count for STACKED.
   end view, so proportions are preserved.
 - When `s < s_nom`, a small scale mark is drawn in the illustration region,
   at specification-line colour and size × 0.8. The proposed form is `1:2`,
-  showing the rounded ratio of actual size to the drawing (D3).
+  showing the percentage of actual size, e.g. `40%` (D3, §12.3).
 - Proposed `s_nom` for L7144 is 1:2 (0.5). M6×70 with an ISO 4762 head is
   about 76 mm overall, so it would reduce to about 0.44 and show the mark.
   M3×10 at 0.5 is about 6.5 × 2.75 mm, which stays legible. *Head dimensions
@@ -463,7 +464,7 @@ These take precedence over §2–§9 wherever they differ.
 |---|---|
 | D1 | One `fastener` kind with typed subtypes |
 | D2 | One nominal physical scale, 1:2, on every layout; it is **not** multiplied by `k`. Reduce uniformly to fit. Subject to visual acceptance |
-| D3 | When reduced below nominal, show a compact percentage of actual size (`40 %`) |
+| D3 | When reduced below nominal, show a compact percentage of actual size (`40%`) |
 | D4 | Target three specification lines on L7144. There is no hard limit, and supplied identification is never omitted; the established fitting and legibility rules apply |
 | D5 | Use an owner-held standard if available; otherwise use corroborated reliable technical catalogues. Record the source, edition, meaning of each dimension and its limitations |
 | D6 | AS 1420-2008 resolves through the ISO 4762:2004 geometry profile on the evidence of identical adoption (AS 1420-2008 preface) |
@@ -500,7 +501,8 @@ Additional amendments:
 ### 11.1 Delivered
 
 - `src/mechanical/threads.py`: ISO metric M3–M6 coarse and first-choice fine
-  pitches; designation and geometry are separate; basic minor diameter.
+  pitches; designation and geometry are separate; internal D1 and external
+  d3 reference minor diameters (§12.1).
 - `src/mechanical/standards.py`: standard identities with editions, the
   ISO 4762:2004 geometry profile (coarse only, under-head length), dimension
   meanings and sources, and an AS 1420-2008 equivalence record.
@@ -513,8 +515,8 @@ Additional amendments:
   crest lines), chamfered point, tip datum, uniform 1:2 scale, reduction and
   percentage mark.
 - `src/families/fastener/`: typed spec, decoding, presentation and handler.
-- Planner: `family_layout_t.text_height_fraction` selects the stacked
-  arrangement. The default column arrangement is unchanged, and all 64
+- Planner: `family_layout_t.stacked_illustration_floor` selects the stacked
+  arrangement (§12.2). The default column arrangement is unchanged and the
   shipped electrical job/layout plans are identical to v0.2.0.
 - Schema: a closed `fastener` label branch with no `package`, `pinout`,
   `symbol` or electrical spec fields.
@@ -523,15 +525,16 @@ Additional amendments:
 
 ### 11.2 Layout result
 
-- The stacked text region is 0.71 of the cell height. On L7144 up to three
+- (Superseded by §12.2: the text region is content-dependent.) The stacked
+  text region was 0.71 of the cell height. On L7144 up to three
   specification lines fit at nominal size. A wider line, such as a long
   manufacturer and supplier line, reduces the specification role only
   (5.4 → 5.0 pt in the example) with a `W_TEXT_REDUCED` warning. Larger
   layouts need no reduction.
 - At 1:2, screws up to about 66 mm overall fit L7144. The M6×70
   non-standard example reduces to `40 %`.
-- The end view appears on every unreduced example and is dropped when
-  reduced.
+- (Superseded by §12.3.) The end view appeared on every unreduced example
+  and was dropped when reduced.
 
 ### 11.3 Dimensional data in use
 
@@ -560,11 +563,79 @@ corroborated by several thread charts.
 
 ### 11.4 Open for owner review
 
-- Visual acceptance of the 1:2 nominal scale. It reads well on L7144; on the
-  larger layouts the drawings are proportionally smaller (D2).
-- The stacked text fraction (0.71), which leaves about 5.6 mm of illustration
-  height on L7144.
-- Thread rendering, the socket-depth hint line and the finish colours at
-  print scale.
+- Visual acceptance of the 1:2 nominal scale (accepted; on the larger
+  layouts the drawings are proportionally smaller, D2).
+- Thread rendering and the finish colours at print scale (physical print
+  commissioning remains outstanding).
 - Whether to source the ISO 4762 length range and full-thread limits from an
   owner-held standard so they can be validated.
+
+## 12. WP-05b.1 refinement contract (current)
+
+Baseline `f55d968`. Bounded corrections; nothing here adds a fastener form or
+widens the diameter catalogue.
+
+### 12.1 Geometry, provenance and identity
+
+- **Thread geometry (M01).** ISO 724 basic profile, H = 0.866025 P. The
+  internal basic minor diameter D1 = D − 1.082532 P (nuts, tapped holes) and
+  the external design-profile minor diameter d3 = d − 1.226869 P (screws) are
+  separate values (`thread_geometry_t`, selected by `thread_role_t`). Screw
+  illustration uses d3. Both are reference geometry, not measured or
+  toleranced dimensions. The earlier single D1 = D − 1.0825 P was an internal
+  value wrongly used for screws.
+- **Provenance (M02).** `resolved_dimension_t` carries `provenance`,
+  `meaning`, `sources` and `basis`. Standard-derived values keep the
+  standard meaning and source. `calculated_dimension` takes the weakest
+  input provenance and the union of input sources, so an illustrative input
+  never produces a printable value. A drawing guess seeded from reference b
+  stays illustrative and keeps its source.
+- **Socket (M03).** The hexagonal socket is validated against the head
+  envelope: corner diameter 2s/√3 must be smaller than the head diameter and
+  the depth smaller than the head height. Two printable values that
+  contradict are rejected. An illustrative value always yields (a socket
+  shrinks, or an illustrative head grows) and never causes a rejection.
+- **Identity and resolution (M04, M05).** The selected standard is held once
+  (`socket_cap_geometry_t.standard`, exposed as `fastener_spec_t.standard`);
+  the resolved profile identity is `geometry.profile_id` and may be shared by
+  equivalent standards. Geometry is resolved once at decode into the immutable
+  `socket_cap_geometry_t` held by `fastener_spec_t.geometry`; presentation and
+  illustration reuse it. No cache is involved.
+
+### 12.2 Stacked layout (M07)
+
+- The text block is top-aligned (title ink top one text clearance below the
+  cell top, identical across labels) and sized to its content using the
+  existing `compose_detailed_text` fitting, with unchanged typography,
+  reduction rules and `W_TEXT_REDUCED` warnings.
+- The illustration region takes all remaining height, less a 1 pt gap below
+  the text ink. `stacked_illustration_floor` (0.29 for fasteners) reserves
+  the minimum illustration share of the cell: text is reduced rather than
+  encroach on it, which reproduces the former 71 % worst case.
+- Column layouts, and so every electrical plan, are unchanged.
+
+### 12.3 Illustration and presentation
+
+- Unchanged: 1:2 nominal scale, uniform fit reduction, common right-hand tip
+  datum, automatic detailed/simplified thread by physical drawn pitch
+  (detailed at or above 1.2 pt), material and finish colours.
+- The socket-depth hint line is removed from the side profile.
+- The end view is placed immediately left of the head at one gap (2 pt × k).
+  It is included only if it fits within the region without any reduction of
+  the primary view, does not come within one gap of the scale mark and keeps
+  the region clearances. A reduced or marked profile does not by itself
+  exclude it.
+- Formatting: `P = 0.7 mm`, `Thread Length = 22 mm`, `M5 × 0.5 × 20` (fine
+  pitch is written, coarse is implied), scale mark `40%`. The designation keeps
+  its standard prefix, e.g. `ISO 4762 Socket Head Cap Screw`. Overlong lines
+  are handled by the existing role-wise reduction and warning, not truncated.
+
+### 12.4 Standards
+
+ISO lists a corrected version of ISO 4762:2004 dated 2024-08 (edition 4,
+confirmed 2023; the EN adoption is titled "ISO 4762:2004, Corrected version
+2024-08"). The listing marks it "(fr)", which suggests a French-text
+correction, but this is not confirmed and the changed content has not been
+seen. No change is made to the registered dimensional profile or the
+AS 1420-2008 equivalence. Re-check both against a primary copy when one is
+available. Preferred lengths are not encoded as limits.

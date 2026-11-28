@@ -4,7 +4,8 @@ Pure composition from reusable foundations: head profile, threaded and plain
 shank, chamfered point, optional hex-socket end view. The whole assembly is
 drawn at one uniform physical scale: nominal 1:2, reduced uniformly when the
 envelope does not fit, with a compact percentage mark (D2, D3). The end view
-is drawn only where it fits without reducing the side profile (D10).
+sits immediately left of the head and is drawn only where the whole
+composition fits without reducing the side profile (D10).
 """
 
 from __future__ import annotations
@@ -74,13 +75,13 @@ def compose_socket_cap(
     mark: text_run_t | None = None
     if scale < nominal - 1e-9:
         mark_size = SCALE_MARK_SIZE * layout_scale
-        text = f"{_percent(scale)} %"
+        text = f"{_percent(scale)}%"
         mark_width = metrics.text_width(text, font_name, mark_size)
         scale = min(width / overall, height / dk)
         scale = min(scale, (width - mark_width - gap) / overall)
         if scale <= 0.0:
             raise ValueError("fastener illustration does not fit its region")
-        text = f"{_percent(scale)} %"
+        text = f"{_percent(scale)}%"
         mark = _scale_mark(text, bounds, font_name, mark_size, metrics, appearance)
     datum = bounds.right - clearance
     axis = bounds.bottom + bounds.height / 2.0
@@ -89,13 +90,18 @@ def compose_socket_cap(
     )
     primitives: list[primitive_t] = []
     profile_left = datum - overall * scale
-    end_view = (
-        mark is None
-        and profile_left - bounds.left >= dk * scale + gap + stroke_allowance
+    # The end view sits immediately left of the head at one consistent gap and
+    # is added only when the whole composition already fits: the primary view
+    # is never reduced for it, and the scale mark and clearances are kept.
+    end_box = rect_t(
+        profile_left - gap - dk * scale, axis - dk * scale / 2.0, dk * scale, dk * scale
+    )
+    end_view = end_box.left >= bounds.left + stroke_allowance / 2.0 and (
+        mark is None or not _overlaps(end_box, mark.bounds, gap)
     )
     if end_view:
         primitives.extend(
-            _end_view(geometry, appearance, edge, bounds.left, axis, scale)
+            _end_view(geometry, appearance, edge, end_box.left, axis, scale)
         )
     primitives.extend(_shank(geometry, appearance, edge, datum, axis, scale))
     primitives.extend(_head(geometry, appearance, edge, profile_left, axis, scale))
@@ -104,6 +110,21 @@ def compose_socket_cap(
     result = tuple(primitives)
     validate_primitive_bounds(result, bounds)
     return side_profile_t(result, scale / POINTS_PER_MM, end_view)
+
+
+def _overlaps(box: rect_t, other: rect_t, margin: float) -> bool:
+    """Whether the boxes come within ``margin`` of each other."""
+    return not (
+        box.right + margin <= other.left
+        or other.right + margin <= box.left
+        or box.top + margin <= other.bottom
+        or other.top + margin <= box.bottom
+    )
+
+
+def uses_detailed_thread(drawn_pitch_pt: float) -> bool:
+    """V thread profile at or above the legible drawn pitch, else simplified."""
+    return drawn_pitch_pt >= _PROFILE_PITCH
 
 
 def _percent(scale: float) -> int:
@@ -128,22 +149,13 @@ def _head(geometry, appearance, edge, left, axis, scale) -> list[primitive_t]:
     body = rect_t(left, axis - dk / 2.0, k, dk)
     radius = min(_HEAD_EDGE_RADIUS * k * 4.0, k / 2.0, dk / 2.0) * 0.5
     head = rounded_rectangle_t(body, radius, stroke=edge, fill=fill_t(appearance.body))
-    # Socket depth hint: hidden recess outline from the head top face.
-    s = geometry.socket_size.value_mm * scale
-    t = geometry.socket_depth.value_mm * scale
-    hint = stroke_t(appearance.edge, edge.width * 0.6)
-    recess = (
-        line_t(
-            point_t(left + t, axis - s / 2.0), point_t(left + t, axis + s / 2.0), hint
-        ),
-    )
-    return [head, *recess]
+    return [head]
 
 
 def _shank(geometry, appearance, edge, datum, axis, scale) -> list[primitive_t]:
     length = geometry.length.value_mm * scale
     r = geometry.major_diameter.value_mm * scale / 2.0
-    r_minor = geometry.minor_diameter.value_mm * scale / 2.0
+    r_minor = geometry.external_minor_diameter.value_mm * scale / 2.0
     pitch = geometry.pitch.value_mm * scale
     threaded = min(geometry.threaded_length.value_mm * scale, length)
     start = datum - length
@@ -159,7 +171,7 @@ def _shank(geometry, appearance, edge, datum, axis, scale) -> list[primitive_t]:
         )
     chamfer = min(_CHAMFER_PITCHES * pitch, threaded / 2.0)
     crest_end = datum - chamfer
-    profile = pitch >= _PROFILE_PITCH
+    profile = uses_detailed_thread(pitch)
     top = _edge(thread_start, crest_end, r, r_minor, pitch, profile)
     commands: list = [move_to_t(point_t(thread_start, axis + r))]
     commands.extend(line_to_t(point_t(x, axis + y)) for x, y in top[1:])

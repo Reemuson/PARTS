@@ -123,8 +123,10 @@ in the identity row (capacitors show `Ceramic  C0G`) without the generic
 planner dispatching on component kind.
 
 Mechanical fasteners (`src/families/fastener`) use the same handler boundary
-with a stacked arrangement (`family_layout_t.text_height_fraction`: upper
-text, full-width lower illustration). Their standards data, dimensional
+with a stacked arrangement (`family_layout_t.stacked_illustration_floor`:
+top-aligned content-height text, full-width illustration below taking the
+remaining height; see `docs/mechanical-fasteners.md` §12). Geometry is
+resolved once at decode into an immutable record. Their standards data, dimensional
 resolution with provenance, appearance and side-profile composition live in
 `src/mechanical`, which depends only on drawing primitives and geometry. It
 does not use the electrical package subsystem. See

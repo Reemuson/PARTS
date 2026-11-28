@@ -129,7 +129,11 @@ Depends on: WP-04.
 - [x] `WP-05a` accepted with amendments (mechanical-fasteners.md §10).
 - [ ] `WP-05b` ISO 4762 / AS 1420 socket head cap screws M3–M6 implemented
   (mechanical-fasteners.md §11); awaiting owner visual and architectural
-  review of `out/review/fasteners.pdf`.
+  review of `out/review/fasteners.pdf`. Functional slice and visual direction
+  accepted.
+- [ ] `WP-05b.1` Mechanical refinement and correctness (M01–M07) implemented
+  (mechanical-fasteners.md §12); awaiting owner acceptance. Physical print
+  commissioning remains outstanding.
 - [ ] `WP-05c+` Nuts, washers, set screws, further heads, inch threads,
   standoffs and inserts.
 

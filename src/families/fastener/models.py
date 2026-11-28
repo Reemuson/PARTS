@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from src.mechanical.appearance import finish_t, material_t
-from src.mechanical.resolution import socket_cap_request_t
+from src.mechanical.resolution import socket_cap_geometry_t
 from src.mechanical.standards import product_standard_t
 
 
@@ -58,9 +58,10 @@ INFERRED_MATERIAL: dict[property_class_t, material_t] = {
 
 @dataclass(frozen=True, slots=True)
 class fastener_spec_t:
+    """``geometry`` is resolved once at decode and reused (immutable)."""
+
     subtype: fastener_subtype_t
-    geometry: socket_cap_request_t
-    standard: product_standard_t | None = None
+    geometry: socket_cap_geometry_t
     property_class: property_class_t | None = None
     material: material_t | None = None
     material_inferred: bool = False
@@ -68,3 +69,8 @@ class fastener_spec_t:
     manufacturer: str | None = None
     supplier: str | None = None
     supplier_part_number: str | None = None
+
+    @property
+    def standard(self) -> product_standard_t | None:
+        """The one selected standard; held by the resolved geometry."""
+        return self.geometry.standard

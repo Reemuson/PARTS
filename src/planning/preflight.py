@@ -129,6 +129,8 @@ MAXIMUM_LAYOUT_SCALE = 1.35
 HORIZONTAL_INSET = 3.6
 TEXT_CLEARANCE = 1.5
 ILLUSTRATION_CLEARANCE = 2.0
+# Gap between a stacked label's text ink and its illustration region.
+STACKED_TEXT_GAP = 1.0
 
 
 def layout_scale(layout: paper_config_t) -> float:
@@ -151,7 +153,8 @@ def _plan_label(
         cell.left + inset, cell.bottom, cell.width - 2.0 * inset, cell.height
     )
     clearance = ILLUSTRATION_CLEARANCE * scale
-    if family_layout.text_height_fraction is None:
+    floor = family_layout.stacked_illustration_floor
+    if floor is None:
         text_width = usable.width * family_layout.text_width_fraction
         text_column = rect_t(usable.left, usable.bottom, text_width, usable.height)
         drawing = rect_t(
@@ -161,17 +164,14 @@ def _plan_label(
             cell.height - 2.0 * clearance,
         )
     else:
-        # Stacked: upper text region, full-width lower illustration region.
-        text_height = cell.height * family_layout.text_height_fraction
+        # Stacked: top-aligned text in at most the cell height less the
+        # illustration floor; the illustration takes what the composed text
+        # leaves below it (set after the text is composed).
+        text_height = cell.height * (1.0 - floor)
         text_column = rect_t(
             usable.left, cell.top - text_height, usable.width, text_height
         )
-        drawing = rect_t(
-            usable.left,
-            cell.bottom + clearance,
-            usable.width,
-            cell.height - text_height - clearance,
-        )
+        drawing = text_column
     if family_layout.text_mode is text_mode_t.VALUE:
         block = compose_value_text(
             content.title,
@@ -191,6 +191,17 @@ def _plan_label(
             scale,
             font,
             metrics,
+            top_aligned=floor is not None,
+        )
+    if floor is not None:
+        if block.ink_bottom is None:
+            raise ValueError("stacked layouts require top-aligned detailed text")
+        top = block.ink_bottom - STACKED_TEXT_GAP * scale
+        drawing = rect_t(
+            usable.left,
+            cell.bottom + clearance,
+            usable.width,
+            top - (cell.bottom + clearance),
         )
     illustrations = handler.compose_illustrations(label, drawing, font, metrics, scale)
     return label_plan_t(cell, cell, block.primitives, illustrations), block.reductions

@@ -406,3 +406,14 @@ close-out that preceded axial consolidation. For the historical LED crops,
 the review used an overlay drawn by the original side-view helper because
 the historical CLI left that package region empty. See
 [development](development.md) for historical recovery.
+
+## 10. Mechanical fastener labels
+
+Stacked arrangement (see `mechanical-fasteners.md` §12): text uses the legacy
+typography, is top-aligned at its content height, and the illustration takes
+the remaining height. The side profile is drawn at 1:2 (reduced uniformly with
+a `NN%` mark when it does not fit) on a common right-hand tip datum, with a V
+thread profile at or above 1.2 pt drawn pitch and a simplified thread below.
+There is no socket-depth hint line. The head end view, when it fits without
+reducing the profile or touching the scale mark, sits immediately left of the
+head at a 2 pt × k gap. Material and finish colours are unchanged.

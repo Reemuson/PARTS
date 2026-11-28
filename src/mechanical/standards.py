@@ -19,27 +19,13 @@ from enum import Enum
 from types import MappingProxyType
 from typing import Mapping
 
+from src.mechanical.sources import dimension_meaning_t, dimensional_source_t
 from src.mechanical.threads import thread_series_t
-
-
-class dimension_meaning_t(Enum):
-    NOMINAL = "nominal"
-    BASIC = "basic"
-    MINIMUM = "minimum"
-    MAXIMUM = "maximum"
-    REFERENCE = "reference"
 
 
 class length_convention_t(Enum):
     UNDER_HEAD = "under_head"
     OVERALL = "overall"
-
-
-@dataclass(frozen=True, slots=True)
-class dimensional_source_t:
-    source_id: str
-    citation: str
-    limitation: str
 
 
 @dataclass(frozen=True, slots=True)

@@ -6,8 +6,16 @@ ISO metric threads the major diameter equals the nominal size, which is not
 true of other families (pipe threads), so geometry is always looked up.
 
 Sources (corroborated, docs/data-validation.md "Mechanical fasteners"):
-ISO 261 coarse and first-choice fine pitches; ISO 68-1 basic minor diameter
-D1 = D - 1.0825 P (5/8 H, H = 0.866025 P).
+ISO 261 coarse and first-choice fine pitches; ISO 724 basic profile
+(H = 0.866025 P). Internal and external threads have different reference minor
+diameters, so they are separate values and never interchanged:
+
+- internal basic minor diameter D1 = D - 5/4 H = D - 1.082532 P (nuts);
+- external design-profile minor diameter d3 = d - 17/12 H = d - 1.226869 P
+  (screws, the root of the design profile before any tolerance or rounding).
+
+Both are reference geometry for illustration, not measured or toleranced
+manufacturing dimensions.
 """
 
 from __future__ import annotations
@@ -17,9 +25,16 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import Enum
 
+from src.mechanical.sources import dimensional_source_t
+
 
 class thread_family_t(Enum):
     ISO_METRIC = "iso_metric"
+
+
+class thread_role_t(Enum):
+    EXTERNAL = "external"
+    INTERNAL = "internal"
 
 
 class thread_series_t(Enum):
@@ -40,7 +55,16 @@ _ISO_METRIC_FINE: dict[Decimal, tuple[Decimal, ...]] = {
     Decimal("5"): (Decimal("0.5"),),
     Decimal("6"): (Decimal("0.75"),),
 }
-_BASIC_MINOR_FACTOR = Decimal("1.0825")
+# ISO 724: D1 = D - 1.082532 P (internal), d3 = d - 1.226869 P (external).
+_INTERNAL_MINOR_FACTOR = Decimal("1.082532")
+_EXTERNAL_MINOR_FACTOR = Decimal("1.226869")
+THREAD_SOURCE = dimensional_source_t(
+    "iso-261-724-metric-thread",
+    "ISO 261 coarse and first-choice fine pitches; ISO 724 basic profile "
+    "(D1 = D - 1.082532 P, d3 = d - 1.226869 P).",
+    "Reference geometry, not a measured or toleranced manufacturing dimension; "
+    "ISO 724 formulae corroborated, no owner-held copy consulted.",
+)
 _METRIC = re.compile(
     r"^M(?P<size>\d+(?:\.\d+)?)(?:\s*[x×]\s*(?P<pitch>\d+(?:\.\d+)?))?$"
 )
@@ -63,14 +87,30 @@ class thread_designation_t:
 
     @property
     def pitch_text(self) -> str:
-        return f"P {_plain(self.pitch_mm)} mm"
+        return f"P = {_plain(self.pitch_mm)} mm"
+
+    @property
+    def identity_text(self) -> str:
+        """Size, explicit pitch for fine series, e.g. ``M5 × 0.5``."""
+        size = f"M{_plain(self.nominal_size)}"
+        if self.series is thread_series_t.COARSE:
+            return size
+        return f"{size} × {_plain(self.pitch_mm)}"
 
 
 @dataclass(frozen=True, slots=True)
 class thread_geometry_t:
+    """Reference geometry. Select the minor diameter by thread role."""
+
     major_diameter_mm: float
     pitch_mm: float
-    minor_diameter_mm: float
+    internal_minor_diameter_mm: float  # D1, basic (nut, tapped hole)
+    external_minor_diameter_mm: float  # d3, design profile (screw, stud)
+
+    def minor_diameter_mm(self, role: thread_role_t) -> float:
+        if role is thread_role_t.INTERNAL:
+            return self.internal_minor_diameter_mm
+        return self.external_minor_diameter_mm
 
 
 def parse_thread(text: str) -> thread_designation_t:
@@ -104,8 +144,13 @@ def parse_thread(text: str) -> thread_designation_t:
 
 def thread_geometry(designation: thread_designation_t) -> thread_geometry_t:
     major = designation.nominal_size
-    minor = major - _BASIC_MINOR_FACTOR * designation.pitch_mm
-    return thread_geometry_t(float(major), float(designation.pitch_mm), float(minor))
+    pitch = designation.pitch_mm
+    return thread_geometry_t(
+        float(major),
+        float(pitch),
+        float(major - _INTERNAL_MINOR_FACTOR * pitch),
+        float(major - _EXTERNAL_MINOR_FACTOR * pitch),
+    )
 
 
 def _plain(value: Decimal) -> str:
