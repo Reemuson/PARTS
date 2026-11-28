@@ -39,8 +39,10 @@ def decode_package_reference(
         allowed.add("material")
     if policy.allow_finish:
         allowed.add("finish")
+    allowed_geometry: set[str] = set()
     if policy.allow_geometry:
-        allowed.update(_geometry_field_names(definition.geometry_kind))
+        allowed_geometry = _geometry_field_names(definition.geometry_kind)
+        allowed.update(allowed_geometry)
     unknown = set(raw).difference(allowed)
     if unknown:
         raise ValueError(f"undeclared package refinement: {sorted(unknown)[0]}")
@@ -48,8 +50,14 @@ def decode_package_reference(
     geometry = _decode_geometry(definition, raw) if policy.allow_geometry else None
     material, body_colour, selector_finish = _decode_body_style(raw.get("material"))
     finish = _decode_finish(raw["finish"]) if "finish" in raw else selector_finish
+    specified = (
+        frozenset(allowed_geometry.intersection(raw))
+        if policy.allow_geometry
+        else frozenset()
+    )
     return package_reference_t(
-        selected_id, package_refinement_t(geometry, material, body_colour, finish)
+        selected_id,
+        package_refinement_t(geometry, material, body_colour, finish, specified),
     )
 
 
@@ -80,6 +88,7 @@ def resolve_package_reference(
         definition.topology,
         definition.composer_id,
         refinement.body_colour,
+        refinement.specified_dimensions,
     )
 
 

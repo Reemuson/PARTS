@@ -254,7 +254,6 @@ def test_capacitor_fixed_format_classification_badge_and_package_separation():
     assert content.specification_lines == (
         "V_R = 50 V",
         "T_op = −40…+85 °C",
-        "Pitch = 5 mm",
     )
     assert "DISC" not in content.component_classification
 
@@ -309,6 +308,70 @@ def test_radial_can_spec_line_shows_pitch_diameter_and_height():
         )
     )
     assert content.specification_lines == ("P = 2.5 mm; Ø6.3 × 11 mm",)
+
+
+def _capacitor(package_id, **package):
+    return decode(
+        {
+            "kind": "capacitor",
+            "subtype": "electrolytic" if package_id == "CAP-RADIAL" else "ceramic",
+            "package": {"id": package_id, **package},
+            "spec": {"capacitance": "100 nF"},
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    ("package_id", "package", "expected"),
+    (
+        # Explicit values equal to the catalogue default are still specified.
+        ("CAP-DISC", {"lead_pitch_mm": 5}, ("Pitch = 5 mm",)),
+        ("CAP-BEAD", {"lead_pitch_mm": 5}, ("Pitch = 5 mm",)),
+        ("CAP-BOX", {"lead_pitch_mm": 5}, ("Pitch = 5 mm",)),
+        (
+            "CAP-RADIAL",
+            {"body_diameter_mm": 5, "body_height_mm": 11, "lead_pitch_mm": 2},
+            ("P = 2 mm; Ø5 × 11 mm",),
+        ),
+        # Catalogue defaults alone are never printed.
+        ("CAP-DISC", {}, ()),
+        ("CAP-BEAD", {"body_length_mm": 4.5}, ()),
+        ("CAP-RADIAL", {}, ()),
+        # Partial radial-can knowledge prints exactly the known parts.
+        ("CAP-RADIAL", {"lead_pitch_mm": 3.5}, ("P = 3.5 mm",)),
+        ("CAP-RADIAL", {"body_diameter_mm": 8}, ("Ø8 mm",)),
+        ("CAP-RADIAL", {"body_height_mm": 12}, ("H = 12 mm",)),
+        (
+            "CAP-RADIAL",
+            {"body_diameter_mm": 8, "body_height_mm": 12},
+            ("Ø8 × 12 mm",),
+        ),
+        (
+            "CAP-RADIAL",
+            {"body_diameter_mm": 8, "lead_pitch_mm": 3.5},
+            ("P = 3.5 mm; Ø8 mm",),
+        ),
+    ),
+)
+def test_capacitor_dimensions_print_only_job_specified_fields(
+    package_id, package, expected
+):
+    assert present(_capacitor(package_id, **package)).specification_lines == expected
+
+
+def test_specified_dimensions_record_values_equal_to_defaults():
+    explicit = _capacitor("CAP-RADIAL", body_diameter_mm=5, lead_pitch_mm=3)
+    assert explicit.package_instance.specified_dimensions == {
+        "body_diameter_mm",
+        "lead_pitch_mm",
+    }
+    absent = _capacitor("CAP-RADIAL").package_instance
+    assert absent.specified_dimensions == frozenset()
+    # Provenance does not change the resolved geometry.
+    assert absent.geometry == absent.definition.geometry
+    default_value = _capacitor("CAP-RADIAL", body_diameter_mm=5).package_instance
+    assert default_value.geometry == absent.geometry
+    assert default_value.specified_dimensions == {"body_diameter_mm"}
 
 
 @pytest.mark.parametrize(

@@ -355,9 +355,10 @@ accepted semiconductor outlines depict package recognition features.
   A generic fixed capacitor places its tolerance beside the capacitance in the
   title at a reduced size; a part-numbered capacitor places it beside the `C =`
   value at specification size.
-* *Leaded capacitor dimensions*: through-hole radial packages show lead pitch.
-  Radial cans show pitch and body diameter × height together on one specification
-  line.
+* *Leaded capacitor dimensions*: through-hole radial packages show lead pitch
+  only when the job specifies it. Radial cans show the specified parts of pitch
+  and body diameter × height on one specification line. Catalogue default sizes
+  are never printed.
 * *Outline*: 0.1 pt black at 50 % alpha, still controlled by `draw_outlines`.
 
 **Fit exceptions on the shipped workshop jobs** (all four layouts verified):

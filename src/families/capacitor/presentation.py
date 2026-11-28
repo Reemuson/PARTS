@@ -128,16 +128,30 @@ def _package_line(label: capacitor_label_t) -> str | None:
     if instance is None:
         return None
     geometry = instance.geometry
+    # Catalogue defaults are typical sizes, so only job-specified fields print.
+    specified = instance.specified_dimensions
     if isinstance(geometry, radial_can_geometry_t):
-        pitch = format_mm(geometry.lead_pitch_mm)
-        diameter = format_mm(geometry.body_diameter_mm)
-        height = format_mm(geometry.body_height_mm)
-        return f"P = {pitch} mm; Ø{diameter} × {height} mm"
+        parts: list[str] = []
+        if "lead_pitch_mm" in specified:
+            parts.append(f"P = {format_mm(geometry.lead_pitch_mm)} mm")
+        diameter = "body_diameter_mm" in specified
+        height = "body_height_mm" in specified
+        if diameter and height:
+            parts.append(
+                f"Ø{format_mm(geometry.body_diameter_mm)} × "
+                f"{format_mm(geometry.body_height_mm)} mm"
+            )
+        elif diameter:
+            parts.append(f"Ø{format_mm(geometry.body_diameter_mm)} mm")
+        elif height:
+            parts.append(f"H = {format_mm(geometry.body_height_mm)} mm")
+        return "; ".join(parts) or None
     if isinstance(
         geometry,
         (radial_disc_geometry_t, radial_bead_geometry_t, box_geometry_t),
     ):
-        return f"Pitch = {format_mm(geometry.lead_pitch_mm)} mm"
+        if "lead_pitch_mm" in specified:
+            return f"Pitch = {format_mm(geometry.lead_pitch_mm)} mm"
     return None
 
 

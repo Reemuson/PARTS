@@ -104,7 +104,7 @@ def test_secondary_row_shows_classification_and_dielectric():
     # WP-04d legacy knockout (white-on-black) dielectric and tolerance tags.
     assert content.secondary_text == "Ceramic  [[X7R]]"
     assert content.title == "100 nF [[±10 %]]"
-    assert content.specification_lines == ("V_R = 50 V", "Pitch = 5 mm")
+    assert content.specification_lines == ("V_R = 50 V",)
 
 
 def _texts(label):

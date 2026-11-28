@@ -482,9 +482,14 @@ qualifies. AC/DC voltage qualification and endurance conditions are preserved.
 Temperature ranges share one unit when possible and show a positive upper
 limit explicitly, for example `−55…+125 °C`.
 
-Leaded radial capacitor labels show lead pitch. Radial-can labels show pitch,
-body diameter and body height together on one specification line. These dimensions
-come from the resolved typed package geometry.
+Leaded radial capacitor labels show lead pitch. Radial-can labels show pitch
+and body diameter × height on one specification line. Only dimensions the job
+explicitly specifies are printed, including values equal to the catalogue
+default. Catalogue defaults are typical sizes, not claims about a specific part,
+so a dimension the job omits is never printed. A radial can with partial
+knowledge prints exactly the known parts: `P = …`, `Ø… × … mm`, `Ø… mm` (diameter
+only) or `H = … mm` (height only), joined by `; `. Printed values come from the
+resolved typed package geometry; the decoder records the specified field names.
 
 Visible family policies are:
 

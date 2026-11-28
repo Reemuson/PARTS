@@ -578,6 +578,8 @@ class package_refinement_t:
     material: package_material_t | None = None
     body_colour: package_body_colour_t | None = None
     finish: package_finish_t | None = None
+    # Geometry fields explicitly present in the job, even when equal to defaults.
+    specified_dimensions: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True, slots=True)
@@ -599,6 +601,7 @@ class resolved_package_instance_t:
     topology: terminal_topology_t
     composer_id: package_composer_id_t
     body_colour_override: package_body_colour_t | None = None
+    specified_dimensions: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True, slots=True)
