@@ -1,10 +1,13 @@
 """Pure combined resistor illustration composition from prepared typed content."""
 
+from collections.abc import Callable
 from dataclasses import dataclass, replace
+from functools import partial
 
 from src.packages.materials import TIN_LEAD
 from src.drawing.primitives import (
     primitive_t,
+    primitive_bounds,
     text_run_t,
     validate_primitive_bounds,
 )
@@ -45,10 +48,12 @@ from src.planning.geometry import point_t, rect_t
 from src.planning.models import package_primitive_plan_t
 
 BLACK = colour_t(0.0, 0.0, 0.0)
-LEAD = stroke_t(TIN_LEAD, 1.2)
+LEAD = stroke_t(TIN_LEAD, 1.35)
 OUTLINE = stroke_t(colour_t(0.18, 0.18, 0.18, 0.55), 0.45)
 BAND_OUTLINE = stroke_t(colour_t(0.2, 0.2, 0.2, 0.5), 0.3)
-BAND_WIDTH_BODY_FRACTION = 0.085
+BAND_WIDTH_BODY_FRACTION = 0.09
+_REFERENCE_GAP = 3.0
+_CHIP_MARKING_GAP = 1.5
 
 FOUR_BAND_BODY_TOP = colour_t(1.0, 1.0, 251.0 / 255.0)
 FOUR_BAND_BODY_BOTTOM = colour_t(242.0 / 255.0, 239.0 / 255.0, 163.0 / 255.0)
@@ -154,24 +159,28 @@ def compose_axial_resistor_illustration(
 def compose_resistor_illustration(
     prepared: prepared_resistor_illustration_t, bounds: rect_t
 ) -> package_primitive_plan_t:
-    code_height = max((item.height for item in prepared.codes), default=0.0)
-    reserve = code_height + 4.0 if prepared.codes else 0.0
-    body_bounds = rect_t(
-        bounds.left, bounds.bottom + reserve, bounds.width, bounds.height - reserve
+    plans = compose_resistor_group(
+        partial(_compose_generic_bodies, prepared.content.bodies),
+        prepared.codes,
+        bounds,
     )
+    return package_primitive_plan_t(
+        tuple(item for plan in plans for item in plan.primitives)
+    )
+
+
+def _compose_generic_bodies(
+    bodies: tuple[band_encoding_t, ...], bounds: rect_t
+) -> package_primitive_plan_t:
     primitives: list[primitive_t] = []
-    rows = (
-        _body_rows(prepared.content.bodies, body_bounds)
-        if prepared.content.bodies
-        else ()
+    if not bodies:
+        return package_primitive_plan_t(())
+    height = min(bounds.height, 4.0 + len(bodies) * bounds.width * 0.30)
+    compact = replace(
+        bounds, height=height, bottom=bounds.bottom + (bounds.height - height) / 2
     )
-    for body, row in rows:
+    for body, row in _body_rows(bodies, compact):
         primitives.extend(compose_banded_axial_body(_banded_appearance(body), row))
-    primitives.extend(
-        _code_row_primitives(
-            prepared.codes, bounds.left, bounds.width, bounds.bottom + 2.0
-        )
-    )
     result = package_primitive_plan_t(tuple(primitives))
     validate_primitive_bounds(result.primitives, bounds)
     return result
@@ -248,7 +257,7 @@ def compose_smd_resistor_illustration(
         bounds.width - 4.0,
         marking.height,
     )
-    reserve = outside.height + 4.0
+    reserve = outside.height + _CHIP_MARKING_GAP
     package = compose_two_terminal_smd(
         instance,
         appearance,
@@ -256,24 +265,49 @@ def compose_smd_resistor_illustration(
         rect_t(bounds.left, bounds.bottom, bounds.width, bounds.height - reserve),
         visual_profile,
     )
+    top = max(primitive_bounds(item).top for item in package.primitives)
     caption = centred_prepared_text(
-        outside, point_t(bounds.left + bounds.width / 2, bounds.top - reserve / 2)
+        outside,
+        point_t(
+            bounds.left + bounds.width / 2,
+            top + _CHIP_MARKING_GAP + outside.height / 2,
+        ),
     )
     result = package_primitive_plan_t((*package.primitives, caption))
     validate_primitive_bounds(result.primitives, bounds)
     return result
 
 
-def compose_smd_code_row(
+def compose_resistor_group(
+    compose_package: Callable[[rect_t], package_primitive_plan_t],
     codes: tuple[prepared_smd_code_t, ...],
     bounds: rect_t,
-) -> package_primitive_plan_t:
-    """Centre prepared reference codes on one row inside ``bounds``."""
-    result = package_primitive_plan_t(
-        _code_row_primitives(codes, bounds.left, bounds.width, bounds.bottom + 2.0)
+) -> tuple[package_primitive_plan_t, ...]:
+    """Centre the visible package and any reference codes as one group."""
+    code_height = max((item.height for item in codes), default=0.0)
+    reserve = code_height + _REFERENCE_GAP if codes else 0.0
+    package_bounds = replace(
+        bounds,
+        bottom=bounds.bottom + reserve,
+        height=bounds.height - reserve,
     )
-    validate_primitive_bounds(result.primitives, bounds)
-    return result
+    package = compose_package(package_bounds)
+    code_bottom = bounds.bottom + (bounds.height - code_height) / 2.0
+    if package.primitives:
+        extents = tuple(primitive_bounds(item) for item in package.primitives)
+        bottom = min(item.bottom for item in extents) - reserve
+        top = max(item.top for item in extents)
+        code_bottom = bounds.bottom + (bounds.height - (top - bottom)) / 2.0
+        offset = code_bottom - bottom
+        package = compose_package(
+            replace(package_bounds, bottom=package_bounds.bottom + offset)
+        )
+        validate_primitive_bounds(package.primitives, bounds)
+    if not codes:
+        return (package,)
+    row = _code_row_primitives(codes, bounds.left, bounds.width, code_bottom)
+    validate_primitive_bounds(row, bounds)
+    return package, package_primitive_plan_t(row)
 
 
 def _code_row_primitives(
@@ -351,9 +385,9 @@ def resistor_body_bands(
         encoding.tolerance_colour,
     )
     positions = (
-        (0.15, 0.30, 0.45, 0.60, 0.84)
+        (0.14, 0.29, 0.44, 0.59, 0.84)
         if len(colours) == 5
-        else (0.16, 0.35, 0.55, 0.83)
+        else (0.15, 0.34, 0.53, 0.83)
     )
     return tuple(
         _body_band(position, colour)

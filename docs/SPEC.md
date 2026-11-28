@@ -265,6 +265,8 @@ Both encodings use one shared colour mapping.
 
 The generic resistor label centres the value alongside vertically stacked axial
 illustrations. It shows both banded bodies when both representations are valid.
+The bodies and reference codes form one centred group. The zero-ohm group
+uses one body. `RES-AXIAL` identifies the parametric axial resistor package.
 Detailed labels use the resistance as the title when there is no part number
 and show any tolerance on its own specification line.
 
@@ -326,7 +328,8 @@ standard scheme recognises (for example a manufacturer-specific marking) is kept
 exactly as printed, shown on the body and never decoded.
 
 A physical marking is scaled to fit the chip. Below 3 pt on the body it moves
-above the chip, with the calculated code row still below the illustration.
+immediately above the chip. The reference row omits an exact duplicate of a
+physical marking.
 
 All specification lines on one label use the same font size, the smallest size
 at which every line fits.
@@ -369,6 +372,8 @@ The presenter must combine a varactor range into one line.
   green <570, yellow <590, orange <610, red <760, infrared above that. A
   diffused lens takes the emission colour, a water-clear lens a light tint of
   it, and a lens with no wavelength stays neutral. Every lens has a thin rim.
+- Round LED terminal captions and polarity-specific leadframe details require
+  an explicit A/K assignment. A missing assignment leaves two equal leads.
 
 Shipped diode identities corrected against datasheets: SM4004 and SM5819 are
 MELF DO-213-AB (Diotec); SM4004 is a standard-recovery rectifier. BY229 and
@@ -465,6 +470,8 @@ to six specification lines and from printable package designation.
 Fixed capacitance uses `C = <value> <tolerance>`. Variable and trimmer capacitance
 uses `C = <minimum>â€“<maximum>`. A test frequency remains attached to the value it
 qualifies. AC/DC voltage qualification and endurance conditions are preserved.
+Temperature ranges share one unit when possible and show a positive upper
+limit explicitly, for example `−55…+125 °C`.
 
 Visible family policies are:
 
@@ -506,6 +513,8 @@ deterministically; no presenter truncates.
   calculated code when the marking is unspecified. Explicitly unmarked
   bodies stay blank. Calculated codes that lack a body placement appear
   below the illustration. Marking provenance stays in the typed model.
+  The marking row has fixed space so changes to the marking preserve the
+  component illustration scale.
 - Polarised two-terminal capacitors default to terminal 1 = `+` and
   terminal 2 = `-`.
 

@@ -1,6 +1,6 @@
 # PARTS Visual Design Specification (WP-04d)
 
-Status: **implementation ready for owner visual review**.
+Status: **provisionally accepted at `72c8326`, close-out awaiting final owner review**.
 Physical readability remains subject to WP-04b print commissioning.
 
 Legacy values are recovered from the historical renderer `9aa1b63`, which
@@ -257,7 +257,22 @@ choices where the catalogue does not record a sourced dimension.
 | TO-264 | 20 × 26 mm face, 5.45 mm pitch and Ø3.3 mm hole from the representative [Renesas TO-264A drawing](https://www.renesas.com/en/document/psc/package-drawing-264-3pin-prss0003zn). Hole offset and shoulder geometry are nominal. The [onsemi MJL21194 Case 340G](https://www.onsemi.com/pdf/datasheet/mjl21193-d.pdf) has a taller face. |
 | TO-243 / SOT-89 | 4.5 × 2.5 mm moulded face and 1.5 mm lead pitch from the [Vishay SOT-89 outline](https://www.vishay.com/docs/72710/72710.pdf) and [Nexperia BCX56](https://assets.nexperia.com/documents/data-sheet/BCX56_SER.pdf). The tab is associated with pin 2. |
 | TO-204, TO-205, TO-206 | The enlarged region holds the flange, ringed pins and radial captions. The TO-205/TO-206 lead circles follow [TT Electronics 2N3053](https://www.ttelectronics.com/TTElectronics/media/ProductFiles/Datasheet/2N3053.pdf) and [onsemi Case 206AA](https://www.onsemi.com/download/package-drawing/pdf/206aa.pdf). The TO-204 flange and seals retain the legacy appearance. |
-| Round LED | Dome left and parallel tin leads right, with a 5 mm body, 8.6 mm length and 2.54 mm lead pitch, comparable to the [Kingbright catalogue](https://www.kingbrightusa.com/webimages/2021/catalog/Through-Hole%20LED.pdf). Diffused lenses use wavelength colour and clear lenses add a soft illustrative glow. With an explicit A/K pinout, the cathode carries the anvil and shorter lead and the anode carries the post and longer lead. With unspecified polarity, lead lengths are equal and the internal electrodes are omitted. |
+| Round LED | Dome left and parallel tin leads right. The 5 mm lens, 8.6 mm body length, 2.54 mm pitch and roughly 5.9 mm flange follow the representative [Kingbright WP7113 drawing](https://www.kingbrightusa.com/images/catalog/spec/wp7113id5v.pdf). Displayed leads extend up to one body length. The flange depth and leadframe profile are illustrative. |
+
+**LED material and polarity.** A clear lens reveals the internal metal and
+uses a soft wavelength glow in the dome. A diffused lens uses a denser tint.
+An explicit A/K assignment shows the shorter cathode and anvil, the longer
+anode and post, and the captions in terminal order. Without an assignment
+the leadframe has two equal shanks and the lead ends are uncaptioned. The 24
+workshop LED records lack terminal assignments. The listed supplier part
+number, wavelength and lens style do not establish the numbered terminal
+mapping for the stock. For example, see the [Jaycar ZD0152 listing](https://www.jaycar.com.au/red-5mm-led-1200mcd-round-clear/p/ZD0152).
+
+**Manufacturer-specific limitations.** The TO-225 hole surround, TO-218
+chamfers and recesses, and TO-247 recess profiles depict representative
+mouldings. TO-264 mounting-hole offsets and shoulder transitions vary by
+manufacturer. Draft angles, seams and ejector marks are omitted. The
+accepted semiconductor outlines depict package recognition features.
 
 ## 7. Markings and tags
 
@@ -265,8 +280,10 @@ choices where the catalogue does not record a sourced dimension.
   x 0.22 × size, y 0.14 × size, optical lift 0.07 × size.
 * A supplied physical marking takes precedence over the calculated code.
   A marking that fits below 3 pt on a capacitor body moves below the leads.
-  The external row reduces the room available for the package, most visibly
-  on tall radial cans on L7144.
+  A fixed external row uses 10 % of the illustration height. A marking's
+  presence, length and placement leave the package scale and position fixed.
+  On marked radial cans, body text fits in the area clear of the polarity
+  stripe.
   Explicitly unmarked capacitor bodies stay blank, with any calculated code
   in the external row. Other unspecified capacitor packages also use the
   external code row. The external nominal size is 5.4 × k pt bold.
@@ -284,8 +301,9 @@ choices where the catalogue does not record a sourced dimension.
   `package_annotation_t.calculated_body_marking`. Calculated body ink is
   dark grey. The label uses no printed `REF.` annotation.
 * SMD resistor markings stay on the body when they fit at 3 pt or larger.
-  Otherwise the actual marking appears above the chip. Calculated
-  resistance-code references appear below the illustration.
+  Otherwise the actual marking sits 1.5 pt above the chip. Calculated
+  resistance-code references sit below the illustration, with any reference
+  that exactly matches the actual marking omitted.
 
 ## 8. Stage 4 implementation record
 
@@ -301,13 +319,24 @@ choices where the catalogue does not record a sourced dimension.
 * *Allocation*: horizontal inset 3.6 × k pt; text column 67 % of the usable
   width; illustration column with 2 × k pt vertical clearance, symbol in its
   top 60 %, package in its bottom 32 % at 90 % width (`families/api`).
+  Capacitors use 52 % for the symbol and retain 32 % for the package, with
+  the independent marking row below it. The radial can uses a full-width
+  40 % package region and 44 % for the symbol. The taller region provides
+  clearance for the can, leads and polarity captions.
+* *Capacitor temperature*: use one unit for the range and an explicit sign
+  on a positive upper limit, for example `T_op = −55…+125 °C`.
 * *Generic resistor* (fixed, no package or additional specifications):
   one 13.5 × k pt value centred vertically in a 50 % column. The adjacent
-  column stacks four-band above five-band with metallic leads, 3:1 bodies,
-  8.5 % band widths and a wider gap before the tolerance position.
-  The SMD references sit below. An unknown tolerance leaves its band slot
-  empty. Other resistors use the detailed layout, with the resistance shown
-  once and the tolerance on its own line when the title already gives the value.
+  column stacks four-band above five-band with 1.35 pt metallic leads,
+  2.75:1 bodies, 9 % band widths and a wider gap before the tolerance
+  position. The bodies and SMD references are centred as one group.
+  Zero ohms centres one body with its reference codes. An unknown tolerance
+  leaves its band slot empty.
+* *Package-specific resistor*: the detailed layout centres the physical
+  package and reference codes together. `RES-AXIAL` supplies the parametric
+  resistor outline. The visible designation is `Axial`, including for
+  legacy resistor inputs using a diode outline as a geometry reference.
+  The shorter exposed leads and thicker stroke are visual proportions.
 * *Knockout tags*: `[[…]]` markup, white text on a black box (legacy padding);
   used for capacitor dielectric/material badges and the capacitance tolerance.
 * *Outline*: 0.1 pt black at 50 % alpha, still controlled by `draw_outlines`.
@@ -349,9 +378,9 @@ is reduced. EJ_RANGE_24 needs no reduction.
 Criteria 1, 2 and the symbol part of 7 are enforced by
 `tests/test_symbol_geometry.py`. Regression tests cover package captions,
 formed leads, markings and all shipped jobs on all supported layouts.
-The local comparison PDF is at `.docs/wp04d/final/WP-04d-comparisons.pdf`.
-It compares the historical renderer `9aa1b63`, the interrupted baseline
-`a3985a7`, and the proposed output. The historical LED label crops include an
+The close-out comparison PDF is at `.docs/wp04d/closeout/WP-04d-closeout.pdf`.
+It compares the historical renderer `9aa1b63`, the provisionally accepted
+`72c8326`, and the close-out proposal. The historical LED label crops include an
 overlay rendered by the original side-view helper because the historical CLI
 left the package region empty. The production PDFs under
-`.docs/wp04d/final/production/` are available for review at actual size.
+`.docs/wp04d/closeout/production/` are available for review at actual size.

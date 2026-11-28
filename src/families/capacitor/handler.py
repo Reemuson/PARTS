@@ -19,7 +19,7 @@ from decimal import Decimal
 
 from src.packages.materials import CERAMIC, CERAMIC_INK, TIN_LEAD
 from src.config.models import capacitor_label_t
-from src.drawing.primitives import text_run_t, validate_primitive_bounds
+from src.drawing.primitives import text_run_t
 from src.drawing.styles import colour_t, fill_t, text_style_t
 from src.core.fonts import load_regular_font
 from src.families.captions import PIN_CAPTION_SIZE, prepare_pin_caption
@@ -27,6 +27,7 @@ from src.planning.text_markup import knockout
 from src.families.api import (
     DETAILED_LAYOUT,
     illustration_regions,
+    illustration_split_t,
     scale_strokes,
 )
 from src.families.api import family_label_t, family_layout_t
@@ -75,7 +76,9 @@ TANTALUM_BAND = colour_t(0.40, 0.22, 0.08)
 # Calculated reference code: specification size (docs/visual-design.md §2).
 CODE_SIZE = 5.4
 MARKING_SIZE = 6.0
-GAP = 2.0
+_MARKING_LANE_FRACTION = 0.10
+_CAPACITOR_SPLIT = illustration_split_t(0.52, 0.32, 0.90)
+_RADIAL_CAN_SPLIT = illustration_split_t(0.44, 0.40, 1.0)
 # Body colours per package default colour, chosen per technology below.
 _BODY_COLOURS = {
     "tan": CERAMIC,  # established ceramic disc colour
@@ -131,7 +134,13 @@ class capacitor_family_handler_t:
     ) -> tuple[illustration_plan_t, ...]:
         if not isinstance(label, capacitor_label_t):
             raise TypeError("capacitor handler requires a capacitor label")
-        symbol_bounds, package_bounds = illustration_regions(bounds)
+        instance = drawable_package_instance(label)
+        split = (
+            _RADIAL_CAN_SPLIT
+            if instance is not None and instance.composer_id.value == "radial-can"
+            else _CAPACITOR_SPLIT
+        )
+        symbol_bounds, package_bounds = illustration_regions(bounds, split)
         plans: list[illustration_plan_t] = []
         if isinstance(label.symbol, supported_symbol_request_t):
             plans.append(
@@ -145,7 +154,6 @@ class capacitor_family_handler_t:
             )
         elif not isinstance(label.symbol, approved_no_symbol_t):
             raise TypeError("unresolved capacitor symbol result")
-        instance = drawable_package_instance(label)
         marking = label.spec.marking
         generic_ceramic = (
             marking is None
@@ -169,39 +177,37 @@ class capacitor_family_handler_t:
                 compact_pf=generic_ceramic,
             )
         )
-        if code is not None and not generic_ceramic:
-            row_height = code.height + GAP
-            plans.append(
-                package_primitive_plan_t(
-                    (
-                        centred_prepared_text(
-                            code,
-                            point_t(
-                                package_bounds.left + package_bounds.width / 2.0,
-                                package_bounds.bottom + row_height / 2.0,
-                            ),
-                        ),
-                    )
-                )
-            )
-            package_bounds = rect_t(
-                package_bounds.left,
-                package_bounds.bottom + row_height,
-                package_bounds.width,
-                package_bounds.height - row_height,
-            )
+        lane_height = bounds.height * _MARKING_LANE_FRACTION
+        outside = None if generic_ceramic else code
+        package = None
         if instance is not None:
-            plans.append(
-                _compose_package(
-                    label,
-                    instance,
-                    package_bounds,
-                    font_name,
-                    metrics,
-                    code if generic_ceramic else None,
-                    layout_scale,
-                )
+            package, fallback = _compose_package(
+                label,
+                instance,
+                replace(package_bounds, bottom=package_bounds.bottom + lane_height),
+                font_name,
+                metrics,
+                code if generic_ceramic else None,
+                layout_scale,
             )
+            if fallback is not None:
+                outside = fallback
+        if outside is not None:
+            outside = scaled_to_fit(
+                replace(outside, style=replace(outside.style, fill=fill_t(BLACK))),
+                package_bounds.width - 2.0,
+                lane_height - 0.5,
+            )
+            run = centred_prepared_text(
+                outside,
+                point_t(
+                    package_bounds.left + package_bounds.width / 2.0,
+                    package_bounds.bottom + lane_height / 2.0,
+                ),
+            )
+            plans.append(package_primitive_plan_t((run,)))
+        if package is not None:
+            plans.append(package)
         return tuple(plans)
 
 
@@ -259,7 +265,7 @@ def _compose_package(
     metrics: font_metrics_t,
     calculated_marking: prepared_text_t | None = None,
     layout_scale: float = 1.0,
-) -> illustration_plan_t:
+) -> tuple[package_primitive_plan_t, prepared_text_t | None]:
     composer_id = instance.composer_id.value
     if composer_id not in _SUPPORTED_COMPOSERS:
         raise ValueError("package is incompatible with capacitor-family semantics")
@@ -289,40 +295,26 @@ def _compose_package(
     appearance = _appearance(instance, technology)
     plan = composer(instance, appearance, annotation, bounds, profile)
     marking = annotation.body_marking
-    if (
-        marking is None
-        or composer_id in _DIPPED_COMPOSERS
-        or any(
-            isinstance(run, text_run_t)
-            and run.text == marking.text
-            and run.style.fill == marking.style.fill
-            and run.style.font_size >= MIN_BODY_MARKING_SIZE
-            for run in plan.primitives
+    if marking is None:
+        return plan, None
+    runs = tuple(
+        item
+        for item in plan.primitives
+        if isinstance(item, text_run_t)
+        and item.text == marking.text
+        and (
+            annotation.calculated_body_marking or item.style.fill == marking.style.fill
         )
-    ):
-        return plan
-
-    outside = scaled_to_fit(
-        replace(marking, style=replace(marking.style, fill=fill_t(BLACK))),
-        bounds.width - GAP,
-        marking.height,
+        and item.style.font_size < MIN_BODY_MARKING_SIZE
     )
-    reserve = outside.height + GAP
-    package = composer(
-        instance,
-        appearance,
-        replace(annotation, body_marking=None),
-        rect_t(
-            bounds.left, bounds.bottom + reserve, bounds.width, bounds.height - reserve
+    if not runs:
+        return plan, None
+    return (
+        package_primitive_plan_t(
+            tuple(item for item in plan.primitives if item not in runs)
         ),
-        profile,
+        marking,
     )
-    caption = centred_prepared_text(
-        outside, point_t(bounds.left + bounds.width / 2, bounds.bottom + reserve / 2)
-    )
-    result = package_primitive_plan_t((*package.primitives, caption))
-    validate_primitive_bounds(result.primitives, bounds)
-    return result
 
 
 def _body_colour(

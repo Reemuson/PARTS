@@ -250,7 +250,10 @@ def _appearance(label: diode_label_t, instance: resolved_package_instance_t):
         return round_can_appearance_t(body, SILVER, BLACK)
     if instance.composer_id.value == "led-round":
         return round_lens_appearance_t(
-            led_lens_colour(label), SILVER, _water_clear_emission(label)
+            led_lens_colour(label),
+            SILVER,
+            _water_clear_emission(label),
+            water_clear=label.spec.values.get("lens") == "waterclear",
         )
     if instance.composer_id.value == "bpw34":
         return body_lead_appearance_t(_PHOTODIODE_BODY, SILVER)

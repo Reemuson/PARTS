@@ -1,6 +1,8 @@
 """Resistor-family planning policy and specialised illustration ownership."""
 
+from dataclasses import replace
 from decimal import Decimal
+from functools import partial
 
 from src.packages.materials import TIN_LEAD
 from src.config.models import resistor_label_t
@@ -10,7 +12,7 @@ from src.families.resistor.composer import (
     compose_axial_resistor_illustration,
     compose_melf_resistor_illustration,
     compose_resistor_illustration,
-    compose_smd_code_row,
+    compose_resistor_group,
     compose_smd_resistor_illustration,
     prepared_resistor_illustration_t,
     prepared_smd_code_t,
@@ -26,7 +28,7 @@ from src.packages.visual_profiles import (
     package_visual_profile_t,
 )
 from src.planning.geometry import rect_t
-from src.planning.models import illustration_plan_t
+from src.planning.models import illustration_plan_t, package_primitive_plan_t
 from src.planning.text_metrics import font_metrics_t
 from src.presentation.models import drawable_package_instance, label_content_t
 from src.symbols.composers.registry import SYMBOL_COMPOSERS
@@ -154,6 +156,14 @@ def _prepare_fixed_illustration(
     tolerance = None if label.spec.tolerance is None else label.spec.tolerance.magnitude
     encodings = calculate_resistor_encodings(resistance_ohms(label), tolerance)
     content = build_resistor_illustration_content(encodings)
+    marking = label.spec.marking
+    if isinstance(marking, printed_marking_t):
+        content = replace(
+            content,
+            smd_codes=tuple(
+                code for code in content.smd_codes if code.text != marking.code.text
+            ),
+        )
     texts = tuple(code.text for code in content.smd_codes)
     font_size = _fitted_code_font_size(
         texts, font_name, metrics, available_width, nominal
@@ -213,42 +223,23 @@ def _compose_fixed_package(
     instance = drawable_package_instance(label)
     if instance is None:
         return (compose_resistor_illustration(prepared, bounds),)
-    package_bounds, code_plan = _split_code_row(prepared, bounds)
     composer_id = instance.composer_id.value
     if composer_id == "axial-cylindrical":
-        package = _compose_axial(prepared, instance, package_bounds)
+        composer = partial(_compose_axial, prepared, instance)
     elif composer_id == "melf":
-        package = _compose_melf(prepared, instance, package_bounds)
+        composer = partial(_compose_melf, prepared, instance)
     elif composer_id == "two-terminal-smd":
-        package = _compose_chip(label, instance, package_bounds, font_name, metrics)
+        composer = partial(_compose_chip, label, instance, font_name, metrics)
     else:
         raise ValueError("package is incompatible with resistor-family semantics")
-    return (package,) if code_plan is None else (package, code_plan)
-
-
-def _split_code_row(
-    prepared: prepared_resistor_illustration_t,
-    bounds: rect_t,
-) -> tuple[rect_t, illustration_plan_t | None]:
-    """Reserve one bottom row for reference codes below a physical package."""
-    if not prepared.codes:
-        return bounds, None
-    row_height = max(item.height for item in prepared.codes) + 2 * CODE_GAP
-    row = rect_t(bounds.left, bounds.bottom, bounds.width, row_height)
-    package = rect_t(
-        bounds.left,
-        bounds.bottom + row_height,
-        bounds.width,
-        bounds.height - row_height,
-    )
-    return package, compose_smd_code_row(prepared.codes, row)
+    return compose_resistor_group(composer, prepared.codes, bounds)
 
 
 def _compose_axial(
     prepared: prepared_resistor_illustration_t,
     instance: resolved_package_instance_t,
     bounds: rect_t,
-) -> illustration_plan_t:
+) -> package_primitive_plan_t:
     return compose_axial_resistor_illustration(
         prepared,
         instance,
@@ -259,8 +250,8 @@ def _compose_axial(
                 Decimal("4"),
                 Decimal("2"),
             ),
-            Decimal("0.65"),
-            Decimal("0.12"),
+            Decimal("0.45"),
+            Decimal("0.20"),
         ),
     )
 
@@ -269,7 +260,7 @@ def _compose_melf(
     prepared: prepared_resistor_illustration_t,
     instance: resolved_package_instance_t,
     bounds: rect_t,
-) -> illustration_plan_t:
+) -> package_primitive_plan_t:
     material = (
         package_material_t.CERAMIC
         if instance.material is package_material_t.UNSPECIFIED
@@ -295,10 +286,10 @@ def _compose_melf(
 def _compose_chip(
     label: resistor_label_t,
     instance: resolved_package_instance_t,
-    bounds: rect_t,
     font_name: str,
     metrics: font_metrics_t,
-) -> illustration_plan_t:
+    bounds: rect_t,
+) -> package_primitive_plan_t:
     """Draw a chip carrying only its actual printed marking.
 
     Unmarked and unspecified markings both leave the body blank; calculated

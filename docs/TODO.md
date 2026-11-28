@@ -100,8 +100,8 @@ Depends on: WP-03.
 
 - [ ] `WP-04d` Visual design restoration (see
   [docs/visual-design.md](visual-design.md)). Stages 1–3 accepted
-  (provisionally for 2–3). Stage 4 and final refinements are implemented.
-  Stage 5 regression checks and comparisons are complete. Owner visual
+  (provisionally for 2–3). The owner provisionally accepted `72c8326` and the
+  requested close-out refinements are implemented. Final owner visual
   acceptance is pending. Establish the visual baseline after owner approval.
 
 - [ ] `WP-04e` Repository consolidation and hygiene, after WP-04d owner

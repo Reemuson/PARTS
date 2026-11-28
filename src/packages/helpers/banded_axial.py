@@ -19,7 +19,7 @@ from src.planning.geometry import point_t, rect_t
 
 _BODY_WIDTH_FRACTION = 0.64
 _BODY_HEIGHT_FRACTION = 2.0 / 3.0
-_DEFAULT_BODY_ASPECT_RATIO = 3.0
+_DEFAULT_BODY_ASPECT_RATIO = 2.75
 
 
 @dataclass(frozen=True, slots=True)

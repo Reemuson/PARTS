@@ -183,7 +183,7 @@ def test_capacitor_fixed_format_classification_badge_and_package_separation():
     assert content.specification_lines == (
         "C = 1 nF \u00b15 %",
         "V_R = 50 V",
-        "T_op = -40 \u00b0C\u201385 \u00b0C",
+        "T_op = −40…+85 °C",
     )
     assert "DISC" not in content.component_classification
 
@@ -300,7 +300,7 @@ def test_every_shipped_label_presents_with_at_most_six_nonblank_lines():
             (
                 "C = 1 pF \u00b10.25 pF",
                 "V_R = 50 V",
-                "T_op = -55 \u00b0C\u2013125 \u00b0C",
+                "T_op = −55…+125 °C",
             ),
         ),
         ("capacitor", "monolithic"): (
@@ -311,7 +311,7 @@ def test_every_shipped_label_presents_with_at_most_six_nonblank_lines():
             (
                 "C = 10 nF \u00b110 %",
                 "V_R = 50 V",
-                "T_op = -55 \u00b0C\u2013125 \u00b0C",
+                "T_op = −55…+125 °C",
             ),
         ),
         ("diode", "fast_recovery"): (

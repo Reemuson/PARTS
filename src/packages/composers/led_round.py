@@ -3,13 +3,15 @@
 Lens body with a domed emitting end on the left, leads running right. When
 the verified pinout names an anode (``A``) and cathode (``K``), the anode
 lead is drawn longer and the internal anode post and cathode anvil are shown;
-without that data the leads stay equal and no internal identity is implied.
-A diffused lens takes the emission colour; a
-water-clear lens is pale with a soft emission glow in the dome.
+without that data the leadframe is symmetric. A diffused lens softens the
+metal beneath its tint; a water-clear lens exposes more of the leadframe.
 
 Viewing orientation: side view, dome left, leads right; terminal order runs
 bottom-to-top like the other horizontal leaded packages.
 """
+
+from dataclasses import replace
+from math import cos, pi, sin
 
 from src.drawing.primitives import (
     circle_t,
@@ -40,14 +42,14 @@ from src.packages.visual_profiles import (
 from src.planning.geometry import point_t, rect_t
 from src.planning.models import package_primitive_plan_t
 
-from math import cos, pi, sin
-
 # A thin rim keeps pale and water-clear lenses visible on white stock.
 _LENS_OUTLINE = stroke_t(colour_t(0.35, 0.35, 0.35), 0.3)
 _ANVIL = colour_t(0.45, 0.45, 0.45)
 _POST = colour_t(0.60, 0.60, 0.60)
-# Visual profile: leads drawn to at most twice the body length.
-_LEAD_BODY_RATIO = 2.0
+# Shorten displayed leads to give the lens more of the illustration width.
+_LEAD_BODY_RATIO = 1.0
+_FLANGE_DIAMETER_RATIO = 1.18
+_FLANGE_DEPTH_RATIO = 0.18
 _CATHODE_LEAD_FRACTION = 0.75
 _GLOW_LAYERS = 6
 _ARC_STEPS = 16
@@ -82,7 +84,7 @@ def compose_led_round(
     fitted, scale = fit_physical_rect(
         rect_t(bounds.left, bounds.bottom, bounds.width - column, bounds.height),
         body_length + lead_length,
-        diameter,
+        diameter * _FLANGE_DIAMETER_RATIO,
         visual_profile,
     )
     cy = fitted.bottom + fitted.height / 2.0
@@ -112,10 +114,28 @@ def compose_led_round(
                 appearance.lead_colour,
             )
         )
-    primitives.append(_lens(body, radius, cy, appearance.lens_colour))
     if known:
         for role, y in zip(roles, lead_ys, strict=True):
             primitives.extend(_internal(role, body, y, cy, lead_width))
+    else:
+        shank_length = body.width * 0.56
+        primitives.extend(
+            filled_rect(
+                rect_t(
+                    body.right - shank_length,
+                    y - lead_width / 2.0,
+                    shank_length,
+                    lead_width,
+                ),
+                _POST,
+            )
+            for y in lead_ys
+        )
+    lens_colour = replace(
+        appearance.lens_colour,
+        alpha=0.45 if appearance.water_clear else 0.90,
+    )
+    primitives.append(_lens(body, radius, cy, lens_colour))
     if appearance.emission_colour is not None:
         primitives.extend(
             _glow(point_t(body.left, cy), radius, appearance.emission_colour)
@@ -140,8 +160,15 @@ def compose_led_round(
 
 
 def _lens(body: rect_t, radius: float, cy: float, colour: colour_t) -> path_t:
-    """Cylindrical lens body with a hemispherical dome on its left end."""
-    points = [point_t(body.right, body.top), point_t(body.left, body.top)]
+    """Domed lens and widened moulded flange at the lead end."""
+    shoulder_x = body.right - body.height * _FLANGE_DEPTH_RATIO
+    half_flange = radius * _FLANGE_DIAMETER_RATIO
+    points = [
+        point_t(body.right, cy + half_flange),
+        point_t(shoulder_x, cy + half_flange),
+        point_t(shoulder_x, body.top),
+        point_t(body.left, body.top),
+    ]
     points.extend(
         point_t(
             body.left - radius * sin(pi * step / _ARC_STEPS),
@@ -149,7 +176,14 @@ def _lens(body: rect_t, radius: float, cy: float, colour: colour_t) -> path_t:
         )
         for step in range(1, _ARC_STEPS)
     )
-    points.extend((point_t(body.left, body.bottom), point_t(body.right, body.bottom)))
+    points.extend(
+        (
+            point_t(body.left, body.bottom),
+            point_t(shoulder_x, body.bottom),
+            point_t(shoulder_x, cy - half_flange),
+            point_t(body.right, cy - half_flange),
+        )
+    )
     return path_t(
         (
             move_to_t(points[0]),
@@ -187,7 +221,20 @@ def _internal(
         ]
     if role == "A":
         height = lead_width * 1.2
-        return [filled_rect(rect_t(left, y - height / 2.0, width, height), _POST)]
+        inward = 1.0 if y < centre_y else -1.0
+        inner_edge = y + inward * height / 2.0
+        return [
+            filled_rect(rect_t(left, y - height / 2.0, width, height), _POST),
+            path_t(
+                (
+                    move_to_t(point_t(body.right, inner_edge)),
+                    line_to_t(point_t(body.right, inner_edge + inward * height / 2)),
+                    line_to_t(point_t(left + width / 2, inner_edge)),
+                    close_path_t(),
+                ),
+                fill=fill_t(_POST),
+            ),
+        ]
     return []
 
 

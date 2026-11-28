@@ -15,6 +15,7 @@ from src.drawing.primitives import (
     circle_t,
     ellipse_t,
     primitive_t,
+    rectangle_t,
     rounded_rectangle_t,
 )
 from src.drawing.styles import colour_t, fill_t, stroke_t
@@ -153,16 +154,27 @@ def compose_leaded_front_view(
         primitives.append(filled_rect(tab, TAB_COLOUR))
         hole_centre_y = tab.bottom + tab.height / 2.0
     primitives.append(_body(view.shape, body, appearance))
+    marking_left, marking_right = body.left, body.right
     if annotation.polarity_band is not None:
-        primitives.append(_polarity_stripe(instance, annotation, body, view.shape))
+        stripe = _polarity_stripe(instance, annotation, body, view.shape)
+        primitives.append(stripe)
+        if stripe.bounds.right <= cx:
+            marking_left = stripe.bounds.right
+        else:
+            marking_right = stripe.bounds.left
     if annotation.body_marking is not None:
         marking = scaled_to_fit(
             annotation.body_marking,
-            body.width * _MARKING_WIDTH_FRACTION,
+            (marking_right - marking_left) * _MARKING_WIDTH_FRACTION,
             body.height * _MARKING_HEIGHT_FRACTION,
         )
         primitives.append(
-            centred_prepared_text(marking, point_t(cx, body.bottom + body.height / 2.0))
+            centred_prepared_text(
+                marking,
+                point_t(
+                    (marking_left + marking_right) / 2, body.bottom + body.height / 2
+                ),
+            )
         )
     if view.hole_diameter_mm:
         primitives.append(
@@ -205,7 +217,7 @@ def _polarity_stripe(
     annotation: package_annotation_t,
     body: rect_t,
     shape: body_shape_t,
-) -> primitive_t:
+) -> rectangle_t:
     """A vertical stripe on the body side nearest the marked terminal."""
     band = annotation.polarity_band
     assert band is not None

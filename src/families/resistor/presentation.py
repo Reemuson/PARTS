@@ -29,8 +29,11 @@ def present_resistor(label: resistor_label_t) -> label_content_t:
         minimum, maximum = label.spec.temperature_range
         lines.append(f"T_op = {format_quantity(minimum)}–{format_quantity(maximum)}")
     instance = drawable_package_instance(label)
+    designation = printable_package_designation(label)
     annotation = None
     if instance is not None:
+        if instance.composer_id.value == "axial-cylindrical":
+            designation = "Axial"
         annotation = presented_package_annotation_t(
             tuple((item.terminal, item.function) for item in label.pinout), None
         )
@@ -38,7 +41,7 @@ def present_resistor(label: resistor_label_t) -> label_content_t:
         label.part_number or resistance,
         _classification(label.subtype),
         (),
-        printable_package_designation(label),
+        designation,
         tuple(lines),
         label.symbol,
         instance,

@@ -127,7 +127,15 @@ def present_capacitor(label: capacitor_label_t) -> label_content_t:
         capacitance_line += f" @ {_format_value(test_frequency)}"
     lines.append(capacitance_line)
     _add(lines, "V_R", values.get("rated_voltage"))
-    _add(lines, "T_op", values.get("temperature_range"))
+    temperatures = values.get("temperature_range")
+    if isinstance(temperatures, tuple):
+        minimum, maximum = temperatures
+        lower = format(minimum.magnitude, "f").replace("-", "−")
+        upper = format(maximum.magnitude, "+f" if maximum.magnitude > 0 else "f")
+        upper = upper.replace("-", "−")
+        if minimum.unit != maximum.unit:
+            lower = f"{lower} {minimum.unit}"
+        lines.append(f"T_op = {lower}…{upper} {maximum.unit}")
     if identity.technology is capacitor_technology_t.ALUMINIUM_ELECTROLYTIC:
         _add(lines, "ESR", values.get("esr"))
         _add(lines, "I_ripple", values.get("ripple_current"))

@@ -337,7 +337,7 @@ def test_dipped_ceramics_have_formed_leads_rim_and_sleeves(package_id):
         assert body.bounds.width > body.bounds.height
 
 
-def test_actual_marking_is_on_body_when_legible_else_below():
+def test_dipped_composer_fits_body_markings_without_resizing_the_disc():
     instance = resolved("CAP-DISC")
     appearance = body_lead_appearance_t(TAN, SILVER, INK)
     marked = compose(
@@ -357,12 +357,13 @@ def test_actual_marking_is_on_body_when_legible_else_below():
         instance,
         appearance,
         package_annotation_t(body_marking=text("1000pF/50V", 5.0)),
-        rect_t(0, 0, 40, 30),
+        rect_t(0, 0, 40, 40),
     )
-    disc = next(item for item in crowded.primitives if isinstance(item, circle_t))
+    assert (
+        next(item for item in crowded.primitives if isinstance(item, circle_t)) == disc
+    )
     (run,) = runs(crowded)
-    assert run.bounds.top < disc.centre.y - disc.radius
-    assert run.style.font_size == 5.0
+    assert run.style.font_size < MIN_BODY_MARKING_SIZE
 
 
 def test_package_profile_is_the_approved_legacy_scale():
@@ -456,7 +457,7 @@ def test_2n3053_terminal_functions_follow_their_physical_pins():
     assert by_text[right][0] > body.centre.x + body.radius * 0.5
 
 
-def test_calculated_code_falls_back_outside_when_it_is_too_small_on_body():
+def test_calculated_code_has_distinct_ink_on_the_body():
     instance = resolved("CAP-DISC")
     plan = compose(
         instance,
@@ -466,10 +467,9 @@ def test_calculated_code_falls_back_outside_when_it_is_too_small_on_body():
         ),
         rect_t(0, 0, 40, 30),
     )
-    disc = next(item for item in plan.primitives if isinstance(item, circle_t))
     (marking,) = runs(plan)
     assert marking.text == "1000pF/50V"
-    assert marking.bounds.top < disc.centre.y - disc.radius
+    assert marking.style.fill.colour == colour_t(0.25, 0.25, 0.25)
 
 
 def test_calculated_marking_requires_marking_text():
@@ -509,18 +509,18 @@ def test_shared_lead_material_is_the_recovered_legacy_grey():
 # -- LED side view -------------------------------------------------------------
 
 
-def _led_plan(pinout):
+def _led_plan(pinout, *, water_clear=False):
     from src.packages.annotations import round_lens_appearance_t
 
     instance = resolved("5MM ROUND T/H")
     annotation = (
-        package_annotation_t()
-        if pinout is None
-        else captions_for(instance, pinout)
+        package_annotation_t() if pinout is None else captions_for(instance, pinout)
     )
     return compose(
         instance,
-        round_lens_appearance_t(colour_t(0.9, 0.1, 0.1), SILVER),
+        round_lens_appearance_t(
+            colour_t(0.9, 0.1, 0.1), SILVER, water_clear=water_clear
+        ),
         annotation,
         rect_t(0, 0, 40, 20),
     )
@@ -531,26 +531,46 @@ def test_led_side_view_shows_a_longer_anode_only_when_the_pinout_is_known():
     assert len(known) == 2
     cathode, anode = known[0][-1], known[1][-1]
     assert anode.bounds.width > cathode.bounds.width
-    unknown = lead_lines(_led_plan(None))
+    missing = _led_plan(None)
+    unknown = lead_lines(missing)
     assert unknown[0][-1].bounds.width == unknown[1][-1].bounds.width
+    assert [run.text for run in runs(_led_plan(["K", "A"]))] == ["K", "A"]
+    assert not runs(missing)
 
 
-def test_led_lens_is_a_domed_body_left_of_the_leads():
+def test_led_lens_has_a_dome_and_wider_flange_left_of_the_leads():
     plan = _led_plan(None)
     lens = next(
         item for item in plan.primitives if isinstance(item, path_t) and item.fill
     )
     lead = lead_lines(plan)[0][-1]
     assert max(p.x for p in _points(lens)) <= lead.bounds.left + 1e-6
+    points = _points(lens)
+    top = max(p.y for p in points)
+    assert len([p for p in points if p.y == top]) == 2
+    assert len({p.y for p in points if p.x < points[1].x}) > 10
+    clear = next(
+        item
+        for item in _led_plan(None, water_clear=True).primitives
+        if isinstance(item, path_t)
+    )
+    assert clear.fill.colour.alpha < lens.fill.colour.alpha
 
 
 def test_led_anvil_faces_inward_for_either_pin_order():
     lower, upper = (_led_plan(pinout) for pinout in (["K", "A"], ["A", "K"]))
     lower_flag, upper_flag = (
-        tuple(item for item in plan.primitives if isinstance(item, path_t))[-1]
+        next(
+            item
+            for item in plan.primitives
+            if isinstance(item, path_t)
+            and item.fill == fill_t(colour_t(0.45, 0.45, 0.45))
+        )
         for plan in (lower, upper)
     )
-    lens = next(item for item in lower.primitives if isinstance(item, path_t))
+    lens = next(
+        item for item in lower.primitives if isinstance(item, path_t) and item.stroke
+    )
     vertical_sum = min(p.y for p in _points(lens)) + max(p.y for p in _points(lens))
     assert [p.y for p in _points(upper_flag)] == pytest.approx(
         [vertical_sum - p.y for p in _points(lower_flag)]

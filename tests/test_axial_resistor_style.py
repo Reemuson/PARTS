@@ -12,6 +12,7 @@ from src.drawing.primitives import (
     rounded_rectangle_clip_t,
     rounded_rectangle_t,
     text_run_t,
+    primitive_bounds,
 )
 from src.drawing.styles import colour_t, stroke_t
 from src.drawing.replay import render_pdf
@@ -162,9 +163,9 @@ def test_smd_marking_uses_body_or_legible_external_placement(chip, marking, on_b
         label, rect_t(0, 0, 66, 55), "Helvetica", reportlab_font_metrics_t()
     )
     markings = [run for run in package.primitives if isinstance(run, text_run_t)]
-    assert any(
-        isinstance(run, text_run_t) and run.text == "472" for run in codes.primitives
-    )
+    references = {run.text for run in codes.primitives if isinstance(run, text_run_t)}
+    assert "4701" in references
+    assert ("472" in references) == (marking.get("text") != "472")
     if on_body is None:
         assert not markings
         return
@@ -175,7 +176,59 @@ def test_smd_marking_uses_body_or_legible_external_placement(chip, marking, on_b
     if on_body:
         assert body.bounds.contains(run.bounds)
     else:
-        assert run.bounds.bottom > body.bounds.top
+        assert run.bounds.bottom - body.bounds.top == pytest.approx(1.5)
+
+
+@pytest.mark.parametrize("resistance, body_count", [("0 Ω", 1), ("4.7 kΩ", 2)])
+def test_generic_resistor_centres_the_bodies_and_reference_codes(
+    resistance, body_count
+):
+    job = decode_schema_v1(
+        {
+            "schema_version": 1,
+            "title": "Resistor",
+            "layout": "AVERY_L7144",
+            "labels": [
+                {
+                    "kind": "resistor",
+                    "subtype": "fixed",
+                    "spec": {"resistance": resistance},
+                }
+            ],
+        }
+    )
+    label = job.labels[0]
+    assert label is not None
+    (plan,) = RESISTOR_FAMILY.compose_illustrations(
+        label, rect_t(0, 0, 50, 56), "Helvetica", reportlab_font_metrics_t()
+    )
+    assert sum(isinstance(item, clip_group_t) for item in plan.primitives) == body_count
+    extents = [primitive_bounds(item) for item in plan.primitives]
+    assert min(item.bottom for item in extents) + max(
+        item.top for item in extents
+    ) == pytest.approx(56)
+
+
+@pytest.mark.parametrize("package", ["RES-AXIAL", "DO-204-AL"])
+def test_axial_resistor_uses_a_resistor_designation(package):
+    job = decode_schema_v1(
+        {
+            "schema_version": 1,
+            "title": "Resistor",
+            "layout": "AVERY_L7144",
+            "labels": [
+                {
+                    "kind": "resistor",
+                    "subtype": "fixed",
+                    "package": {"id": package},
+                    "spec": {"resistance": "4.7 kΩ", "tolerance": "5 %"},
+                }
+            ],
+        }
+    )
+    label = job.labels[0]
+    assert label is not None
+    assert RESISTOR_FAMILY.present(label).printable_package_designation == "Axial"
 
 
 def test_rounded_clip_rejects_a_radius_larger_than_the_body() -> None:

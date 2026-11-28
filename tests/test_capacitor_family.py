@@ -1,16 +1,17 @@
 """WP-02a capacitor family tests: presentation, reference code, marking."""
 
 from decimal import Decimal
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from src.config.config_loader import load_job_config
 from src.config.models import decode_schema_v1
-from src.drawing.primitives import circle_t, primitive_bounds, text_run_t
+from src.drawing.primitives import circle_t, primitive_bounds, rectangle_t, text_run_t
 from src.families.capacitor.encodings import capacitance_code
-from src.families.capacitor.handler import CAPACITOR_FAMILY
-from src.families.models import quantity_t
+from src.families.capacitor.handler import CAPACITOR_FAMILY, LIGHT_STRIPE
+from src.families.models import printed_text_marking_t, quantity_t, unmarked_marking_t
 from src.families.registry import FAMILY_HANDLERS
 from src.planning.geometry import rect_t
 from src.planning.paper_layouts import get_paper_layouts
@@ -180,6 +181,46 @@ def test_long_actual_radial_marking_remains_legible_outside_the_can():
         run.bounds.bottom for run in runs if run.text in {"+", "−", "-"}
     )
     assert {run.text for run in runs} <= {"1000µF 16V", "+", "−", "-"}
+
+
+def test_radial_can_geometry_is_independent_of_marking_state():
+    path = ROOT / "config" / "examples" / "capacitor_packages.json"
+    label = load_job_config(path).labels[4]
+    from src.config.models import capacitor_label_t
+
+    assert isinstance(label, capacitor_label_t)
+    physical = []
+    for marking in (
+        None,
+        unmarked_marking_t(),
+        printed_text_marking_t("A"),
+        label.spec.marking,
+    ):
+        part = replace(label, spec=replace(label.spec, marking=marking))
+        plans = CAPACITOR_FAMILY.compose_illustrations(
+            part, BOUNDS, "Helvetica", METRICS
+        )
+        package = plans[-1]
+        if isinstance(marking, printed_text_marking_t) and marking.text == "A":
+            stripe = next(
+                item
+                for item in package.primitives
+                if isinstance(item, rectangle_t)
+                and item.fill is not None
+                and item.fill.colour == LIGHT_STRIPE
+            )
+            run = next(
+                item
+                for item in package.primitives
+                if isinstance(item, text_run_t) and item.text == "A"
+            )
+            assert run.bounds.right < stripe.bounds.left
+        physical.append(
+            tuple(
+                item for item in package.primitives if not isinstance(item, text_run_t)
+            )
+        )
+    assert all(primitives == physical[0] for primitives in physical)
 
 
 def test_workshop_capacitor_job_renders_within_bounds():

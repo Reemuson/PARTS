@@ -7,9 +7,8 @@ THT ceramic (``BLOCK``, catalogue ``CAP-BEAD``). Front view, leads down:
 * each lead leaves the body bottom near the centre, bends 45 degrees out (or
   in) to the lead pitch, then runs straight down; the upper half of each bend
   carries a coating sleeve in the ink colour;
-* a body marking (ink chosen by the family for contrast) is centred on the
-  body when it stays legible at ``MIN_BODY_MARKING_SIZE``; otherwise it moves
-  below the leads at its prepared size;
+* a body marking is fitted to the centre of the body. The family owns
+  external placement for markings that become too small.
 * a calculated reference code follows the same placement rules.
 
 See docs/visual-design.md §6–7. This is a physical package form, not a
@@ -34,7 +33,6 @@ from src.drawing.primitives import (
 )
 from src.drawing.styles import colour_t, fill_t, line_cap_t, stroke_t
 from src.packages.annotations import (
-    MIN_BODY_MARKING_SIZE,
     body_lead_appearance_t,
     package_annotation_t,
     prepared_text_t,
@@ -52,7 +50,6 @@ from src.planning.models import package_primitive_plan_t
 
 LEAD_COLOUR = TIN_LEAD
 RIM_WIDTH = 1.0
-MARKING_GAP = 1.0
 _PADDING = 0.6
 # Lead strokes end at the bottom; leave room for their half-width.
 _BOTTOM_PADDING = 1.4
@@ -96,22 +93,6 @@ def compose_dipped_radial(
         body_height_mm,
         lead_pitch_mm,
     )
-    marking = annotation.body_marking
-    fitted_marking = (
-        None if marking is None else _on_body_marking(marking, layout.body, body)
-    )
-    on_body = (
-        fitted_marking is not None
-        and fitted_marking.style.font_size >= MIN_BODY_MARKING_SIZE
-    )
-    if marking is not None and not on_body:
-        fitted_marking = scaled_to_fit(
-            marking, bounds.width - 2 * _PADDING, marking.height
-        )
-        reserve = base + fitted_marking.height + MARKING_GAP
-        layout = _layout(
-            bounds, reserve, profile, body, body_width_mm, body_height_mm, lead_pitch_mm
-        )
     scale = layout.scale
     lead_width = max(_MIN_LEAD_WIDTH, lead_diameter_mm * scale)
     primitives: list[primitive_t] = []
@@ -131,20 +112,13 @@ def compose_dipped_radial(
         )
         primitives.extend(_sleeve(exit_point, bend, lead_width, ink, overlap))
     primitives.append(_body(body, layout.body, appearance.body_colour, ink))
-    if fitted_marking is not None:
-        if on_body:
-            centre = layout.body_centre
-            if annotation.calculated_body_marking:
-                fitted_marking = replace(
-                    fitted_marking,
-                    style=replace(fitted_marking.style, fill=_CALCULATED_INK),
-                )
-        else:
-            centre = point_t(
-                layout.cx,
-                bounds.bottom + base + (MARKING_GAP + fitted_marking.height) / 2.0,
+    if annotation.body_marking is not None:
+        marking = _on_body_marking(annotation.body_marking, layout.body, body)
+        if annotation.calculated_body_marking:
+            marking = replace(
+                marking, style=replace(marking.style, fill=_CALCULATED_INK)
             )
-        primitives.append(centred_prepared_text(fitted_marking, centre))
+        primitives.append(centred_prepared_text(marking, layout.body_centre))
     append_lead_caption_row(
         primitives,
         instance,
