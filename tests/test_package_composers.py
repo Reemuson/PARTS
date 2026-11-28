@@ -1,3 +1,4 @@
+from math import hypot
 from dataclasses import FrozenInstanceError
 from decimal import Decimal
 
@@ -150,12 +151,23 @@ def test_round_can_uses_definition_geometry_and_exact_prepared_captions(package_
     plan = compose_round_can_underside(
         instance, appearance, package_annotation_t(captions), BOUNDS, PROFILE
     )
-    assert len([item for item in plan.primitives if isinstance(item, circle_t)]) == 4
-    assert [item.text for item in plan.primitives if isinstance(item, text_run_t)] == [
-        "1",
-        "2",
-        "3",
-    ]
+    circles = [item for item in plan.primitives if isinstance(item, circle_t)]
+    # Can body plus a seal ring and a core per pin (WP-04d legacy pins).
+    assert len(circles) == 1 + 2 * 3
+    runs = [item for item in plan.primitives if isinstance(item, text_run_t)]
+    assert [item.text for item in runs] == ["1", "2", "3"]
+    # Each caption sits radially outside its own pin, on the pin's bearing.
+    body = circles[0]
+    cores = [item for item in circles[1:] if item.fill is not None]
+    for run, core in zip(runs, cores, strict=True):
+        cx = run.bounds.left + run.bounds.width / 2.0
+        cy = run.bounds.bottom + run.bounds.height / 2.0
+        pin_d = hypot(core.centre.x - body.centre.x, core.centre.y - body.centre.y)
+        cap_d = hypot(cx - body.centre.x, cy - body.centre.y)
+        assert cap_d > pin_d
+        assert hypot(cx - core.centre.x, cy - core.centre.y) == pytest.approx(
+            cap_d - pin_d, rel=1e-6
+        )
     validate_primitive_bounds(plan.primitives, BOUNDS)
 
 

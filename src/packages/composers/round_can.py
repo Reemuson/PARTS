@@ -9,8 +9,15 @@ from src.packages.annotations import (
     package_appearance_t,
     round_can_appearance_t,
 )
+from src.packages.helpers.metal_can import (
+    CAN_FILL,
+    CAN_RIM,
+    CAN_RIM_STROKE,
+    SMALL_CAN_SEAL,
+    radial_caption,
+    ringed_pin,
+)
 from src.packages.helpers.placement import (
-    centred_prepared_text,
     circular_positions,
     filled_rect,
     fit_physical_rect,
@@ -22,6 +29,9 @@ from src.packages.visual_profiles import (
 )
 from src.planning.geometry import point_t, rect_t
 from src.planning.models import package_primitive_plan_t
+
+# Legacy small-can seal ring: outer diameter 2 x the pin core.
+_PIN_RING_SCALE = 2.0
 
 
 def compose_round_can_underside(
@@ -58,31 +68,39 @@ def compose_round_can_underside(
                 tab_width,
                 tab_height,
             ),
-            appearance.index_tab_colour,
+            CAN_RIM,
         ),
-        circle_t(centre, body_radius, fill=fill_t(appearance.body_colour)),
+        circle_t(centre, body_radius, stroke=CAN_RIM_STROKE, fill=fill_t(CAN_FILL)),
     ]
     terminal_positions = circular_positions(
         centre, float(geometry.pin_ring_radius_mm) * scale, count
     )
-    terminal_radius = float(geometry.pin_diameter_mm) * scale / 2.0
+    terminal_radius = max(0.4, float(geometry.pin_diameter_mm) * scale / 2.0)
     for position in terminal_positions:
-        primitives.append(
-            circle_t(position, terminal_radius, fill=fill_t(appearance.terminal_colour))
+        # No typed case-connection data: every pin shows its glass seal.
+        primitives.extend(
+            ringed_pin(position, terminal_radius, _PIN_RING_SCALE, SMALL_CAN_SEAL)
         )
     captions = {
         caption.terminal_id: caption for caption in annotation.terminal_captions
     }
+    if set(captions).difference(
+        item.terminal_id for item in instance.topology.terminals
+    ):
+        raise ValueError("terminal caption is not in package topology")
     for terminal, position in zip(
         instance.topology.terminals, terminal_positions, strict=True
     ):
         caption = captions.get(terminal.terminal_id)
         if caption is not None:
-            primitives.append(centred_prepared_text(caption.prepared_text, position))
-    if set(captions).difference(
-        item.terminal_id for item in instance.topology.terminals
-    ):
-        raise ValueError("terminal caption is not in package topology")
+            primitives.append(
+                radial_caption(
+                    caption.prepared_text,
+                    centre,
+                    position,
+                    terminal_radius * _PIN_RING_SCALE,
+                )
+            )
     result = package_primitive_plan_t(tuple(primitives))
     validate_primitive_bounds(result.primitives, bounds)
     return result

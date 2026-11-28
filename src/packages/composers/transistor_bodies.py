@@ -5,8 +5,8 @@ from __future__ import annotations
 from math import cos, radians, sin
 from typing import TypeVar
 
-from src.drawing.primitives import circle_t, ellipse_t, primitive_t
-from src.drawing.styles import colour_t, fill_t, stroke_t
+from src.drawing.primitives import circle_t, primitive_t
+from src.drawing.styles import fill_t
 from src.packages.annotations import (
     body_lead_appearance_t,
     package_annotation_t,
@@ -16,6 +16,14 @@ from src.packages.helpers.annotations import package_plan
 from src.packages.helpers.leaded_side_view import (
     compose_leaded_side_view,
     side_view_t,
+)
+from src.packages.helpers.metal_can import (
+    CAN_RIM_STROKE,
+    HOLE_FILL,
+    TO204_SEAL,
+    radial_caption,
+    ringed_pin,
+    to3_outline,
 )
 from src.packages.helpers.placement import centred_prepared_text, fit_physical_rect
 from src.packages.models import (
@@ -35,9 +43,8 @@ from src.planning.models import package_primitive_plan_t
 
 # JEDEC TO-204AA: the two pins are 10.92 mm apart.
 _TO204_PIN_SPACING_MM = 10.92
-_OUTLINE = stroke_t(colour_t(0.25, 0.25, 0.25), 0.4)
-_HOLE = colour_t(1.0, 1.0, 1.0)
-_PIN = colour_t(0.35, 0.35, 0.35)
+# Legacy seal ring: outer diameter 3 x the pin core.
+_PIN_RING_SCALE = 3.0
 
 
 _G = TypeVar("_G")
@@ -193,7 +200,8 @@ def compose_to204(
     bounds: rect_t,
     visual_profile: composer_visual_profile_t,
 ) -> package_primitive_plan_t:
-    """TO-204 (TO-3) underside: metal can, two mounting holes, two pins.
+    """TO-204 (TO-3) underside: legacy flange outline, two mounting holes and
+    two glass-sealed pins with radial captions.
 
     Pins ``1`` and ``2`` are drawn at +65 and -65 degrees (the approved
     underside geometry); the terminal whose conductive group is ``case`` is
@@ -215,7 +223,12 @@ def compose_to204(
     )
     centre = point_t(fitted.left + fitted.width / 2, fitted.bottom + fitted.height / 2)
     primitives: list[primitive_t] = [
-        ellipse_t(fitted, stroke=_OUTLINE, fill=fill_t(body_appearance.body_colour))
+        to3_outline(
+            centre,
+            float(g.body_tip_to_tip_mm) * scale / 2.0,
+            float(g.body_centre_arc_radius_mm) * scale,
+            float(g.body_corner_radius_mm) * scale,
+        )
     ]
     hole_radius = float(g.mount_hole_diameter_mm) * scale / 2.0
     half_pitch = float(g.mount_hole_pitch_mm) * scale / 2.0
@@ -224,12 +237,12 @@ def compose_to204(
             circle_t(
                 point_t(centre.x + side * half_pitch, centre.y),
                 hole_radius,
-                stroke=_OUTLINE,
-                fill=fill_t(_HOLE),
+                stroke=CAN_RIM_STROKE,
+                fill=fill_t(HOLE_FILL),
             )
         )
     ring = _TO204_PIN_SPACING_MM / 2.0 / sin(radians(65.0)) * scale
-    pin_radius = max(0.5, float(g.lead_diameter_mm) * scale / 2.0)
+    pin_radius = max(0.4, float(g.lead_diameter_mm) * scale / 2.0)
     pins = tuple(
         point_t(
             centre.x + ring * cos(radians(float(angle))),
@@ -238,7 +251,7 @@ def compose_to204(
         for angle in (g.pin_arc_start_degrees, g.pin_arc_stop_degrees)
     )
     for pin in pins:
-        primitives.append(circle_t(pin, pin_radius, fill=fill_t(_PIN)))
+        primitives.extend(ringed_pin(pin, pin_radius, _PIN_RING_SCALE, TO204_SEAL))
     captions = {
         item.terminal_id: item.prepared_text for item in annotation.terminal_captions
     }
@@ -246,16 +259,17 @@ def compose_to204(
         raise ValueError("terminal caption is not in package topology")
     case_text = captions.get(case[0].terminal_id)
     if case_text is not None:
+        # The case terminal is the can itself: caption on the flange, between
+        # the pins and the left mounting hole.
         primitives.append(
-            centred_prepared_text(case_text, point_t(centre.x - ring, centre.y))
+            centred_prepared_text(
+                case_text, point_t(centre.x - half_pitch / 2.0, centre.y)
+            )
         )
     for terminal, pin in zip(numbered, pins, strict=True):
         text = captions.get(terminal.terminal_id)
         if text is not None:
             primitives.append(
-                centred_prepared_text(
-                    text,
-                    point_t(pin.x + pin_radius + 0.6 + text.width / 2.0, pin.y),
-                )
+                radial_caption(text, centre, pin, pin_radius * _PIN_RING_SCALE)
             )
     return package_plan(primitives, bounds)
