@@ -76,6 +76,16 @@ def runs(plan) -> list[text_run_t]:
     return [item for item in plan.primitives if isinstance(item, text_run_t)]
 
 
+def lead_lines(plan) -> list[list[rectangle_t]]:
+    """Lead rectangles grouped by centre line, bottom to top (shoulder+tip)."""
+    groups: dict[float, list[rectangle_t]] = {}
+    for item in plan.primitives:
+        if isinstance(item, rectangle_t) and item.fill == fill_t(SILVER):
+            y = round(item.bounds.bottom + item.bounds.height / 2.0, 6)
+            groups.setdefault(y, []).append(item)
+    return [sorted(groups[y], key=lambda r: r.bounds.left) for y in sorted(groups)]
+
+
 def centre_of(run: text_run_t) -> tuple[float, float]:
     return (
         run.bounds.left + run.bounds.width / 2.0,
@@ -103,15 +113,18 @@ def test_inline_packages_are_horizontal_with_terminal_one_lowest(package_id):
     plan = compose(
         instance, body_lead_appearance_t(BLACK, SILVER), captions_for(instance, names)
     )
-    leads = [
-        item
-        for item in plan.primitives
-        if isinstance(item, rectangle_t) and item.fill == fill_t(SILVER)
-    ]
-    assert len(leads) == len(names)
+    lines = lead_lines(plan)
+    assert len(lines) == len(names)
+    leads = [line[-1] for line in lines]
     # Leads run horizontally (wider than tall) and share one right-hand end.
     assert all(item.bounds.width > item.bounds.height for item in leads)
     assert len({round(item.bounds.right, 6) for item in leads}) == 1
+    # Where the package defines a shoulder, it is wider than the tip.
+    for line in lines:
+        if len(line) == 2:
+            shoulder, tip = line
+            assert shoulder.bounds.height > tip.bounds.height
+            assert isclose(shoulder.bounds.right, tip.bounds.left)
     # Captions: one column right of the lead ends, terminal 1 lowest.
     captions = runs(plan)
     assert [item.text for item in sorted(captions, key=lambda r: r.bounds.bottom)] == (
@@ -133,14 +146,7 @@ def test_inline_centre_caption_stays_on_the_centre_lead(package_id):
         body_lead_appearance_t(BLACK, SILVER),
         captions_for(instance, ["E", "B", "C"]),
     )
-    leads = sorted(
-        (
-            item
-            for item in plan.primitives
-            if isinstance(item, rectangle_t) and item.fill == fill_t(SILVER)
-        ),
-        key=lambda item: item.bounds.bottom,
-    )
+    leads = [line[-1] for line in lead_lines(plan)]
     centre_lead_y = leads[1].bounds.bottom + leads[1].bounds.height / 2.0
     ordered = sorted(runs(plan), key=lambda r: r.bounds.bottom)
     assert isclose(centre_of(ordered[1])[1], centre_lead_y, abs_tol=1e-9)
@@ -164,26 +170,56 @@ def test_caption_centres_stay_on_leads_when_clear_and_spread_symmetrically():
     assert spread[1] - spread[0] >= 3.0 + 0.5 - 1e-9
 
 
-def test_to220ac_keeps_outer_lead_slots():
+def test_to220ac_keeps_outer_lead_slots_and_a_cut_centre_stub():
     instance = resolved("TO-220-AC")
     plan = compose(
         instance,
         body_lead_appearance_t(BLACK, SILVER),
         captions_for(instance, ["K", "A"]),
     )
-    leads = sorted(
-        (
-            item.bounds
-            for item in plan.primitives
-            if isinstance(item, rectangle_t) and item.fill == fill_t(SILVER)
-        ),
-        key=lambda item: item.bottom,
-    )
-    assert len(leads) == 2
+    lines = lead_lines(plan)
+    # Two full leads plus the cut centre lead (shoulder stub, no caption).
+    assert len(lines) == 3
+    full = [line for line in lines if line[-1].bounds.right > lines[1][-1].bounds.right]
+    assert len(full) == 2 and lines[1] not in full
+    assert len(runs(plan)) == 2
     tab_hole = next(item for item in plan.primitives if isinstance(item, circle_t))
-    # The two leads straddle the (empty) centre slot symmetrically.
-    mid = (leads[0].bottom + leads[1].top) / 2.0
-    assert isclose(mid, tab_hole.centre.y, abs_tol=1e-6)
+    assert isclose(
+        lines[1][0].bounds.bottom + lines[1][0].bounds.height / 2.0,
+        tab_hole.centre.y,
+        abs_tol=1e-6,
+    )
+
+
+def test_package_dimension_corrections_follow_manufacturer_outlines():
+    from decimal import Decimal as D
+
+    to247 = resolved("TO-247").geometry
+    assert (to247.body_width_mm, to247.body_height_mm) == (D("15.9"), D("20.9"))
+    assert to247.lead_pitch_mm == D("5.44")
+    assert resolved("TO-264").geometry.lead_pitch_mm == D("5.45")
+    assert resolved("TO-218-AA").geometry.lead_pitch_mm == D("5.45")
+    assert resolved("TO-225-AA").geometry.lead_pitch_mm == D("2.28")
+    to220 = resolved("TO-220-AB").geometry
+    assert (to220.hole_diameter_mm, to220.hole_offset_mm) == (D("3.8"), D("2.8"))
+
+
+def test_to220_hole_sits_at_its_offset_from_the_tab_top():
+    instance = resolved("TO-220-AB")
+    plan = compose(
+        instance,
+        body_lead_appearance_t(BLACK, SILVER),
+        captions_for(instance, ["B", "C", "E"]),
+        rect_t(0, 0, 80, 40),
+    )
+    tab = next(
+        item
+        for item in plan.primitives
+        if isinstance(item, rectangle_t) and item.fill.colour.red == 0.82
+    )
+    hole = next(item for item in plan.primitives if isinstance(item, circle_t))
+    scale = tab.bounds.width / 6.5
+    assert isclose(hole.centre.x - tab.bounds.left, 2.8 * scale, rel_tol=1e-6)
 
 
 # -- metal cans ---------------------------------------------------------------

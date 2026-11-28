@@ -7,6 +7,7 @@ from src.packages.annotations import (
 )
 from src.packages.helpers.leaded_side_view import (
     compose_leaded_side_view,
+    side_lead,
     side_view_t,
 )
 from src.packages.models import resolved_package_instance_t, to220_geometry_t
@@ -17,10 +18,10 @@ from src.packages.visual_profiles import (
 from src.planning.geometry import rect_t
 from src.planning.models import package_primitive_plan_t
 
-# Lead slots on the 2.54 mm grid: TO-220AB uses all three, TO-220AC the outer two.
+# Lead slots on the 2.54 mm grid: TO-220AB uses all three, TO-220AC the outer
+# two; the AC centre lead is cut back to a stub at the body (no terminal).
 _LEAD_POSITIONS = {3: (0, 1, 2), 2: (0, 2)}
-# JEDEC TO-220AB mounting hole, nominal diameter (3.54-3.96 mm).
-_HOLE_DIAMETER_MM = 3.8
+_STUB_POSITIONS = {3: (), 2: (1,)}
 _TAB_WIDTH_RATIO = 0.76
 
 
@@ -55,8 +56,13 @@ def compose_to220(
             # Visual profile: leads no longer than the body.
             min(float(g.lead_length_mm), body_length),
             float(g.lead_pitch_mm),
-            _HOLE_DIAMETER_MM,
+            None if g.hole_diameter_mm is None else float(g.hole_diameter_mm),
             tab_width_mm=float(g.body_width_mm) * _TAB_WIDTH_RATIO,
             lead_slots=positions,
+            hole_offset_mm=None
+            if g.hole_offset_mm is None
+            else float(g.hole_offset_mm),
+            lead=side_lead(g.lead_form),
+            stub_slots=_STUB_POSITIONS[len(instance.topology.terminals)],
         ),
     )

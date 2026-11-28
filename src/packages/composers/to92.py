@@ -8,6 +8,7 @@ from src.packages.annotations import (
 from src.packages.helpers.leaded_side_view import (
     compose_leaded_side_view,
     side_body_t,
+    side_lead,
     side_view_t,
 )
 from src.packages.models import inline_geometry_t, resolved_package_instance_t
@@ -51,5 +52,6 @@ def compose_to92(
             min(float(g.lead_length_mm), body_length * _LEAD_BODY_RATIO),
             float(g.lead_pitch_mm),
             body=side_body_t.ROUNDED_FACE,
+            lead=side_lead(g.lead_form),
         ),
     )

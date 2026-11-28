@@ -9,6 +9,7 @@ from src.packages.models import (
     axial_cylindrical_geometry_t,
     inline_geometry_t,
     large_tabbed_geometry_t,
+    lead_form_t,
     led_round_geometry_t,
     package_alias_t,
     package_body_colour_t,
@@ -46,9 +47,7 @@ NO_REFINEMENTS = package_refinement_policy_t()
 AXIAL_REFINEMENTS = package_refinement_policy_t(
     allow_geometry=True, allow_material=True, allow_finish=True
 )
-MELF_REFINEMENTS = package_refinement_policy_t(
-    allow_material=True, allow_finish=True
-)
+MELF_REFINEMENTS = package_refinement_policy_t(allow_material=True, allow_finish=True)
 PARAMETRIC_REFINEMENTS = package_refinement_policy_t(allow_geometry=True)
 
 
@@ -234,9 +233,7 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
                 policy=MELF_REFINEMENTS,
                 material=package_material_t.CERAMIC,
                 body_colour=package_body_colour_t.TAN,
-                provenance=(
-                    "Vishay MMU/MMA/MMB MELF dimensions, document 28718"
-                ),
+                provenance=("Vishay MMU/MMA/MMB MELF dimensions, document 28718"),
             )
             for package_id, length, diameter in (
                 ("MELF-0102", "2.2", "1.1"),
@@ -432,15 +429,33 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
         _definition(
             "TO-92",
             package_geometry_kind_t.INLINE,
-            inline_geometry_t(D("4.8"), D("4.8"), D("11"), D("1.27")),
+            inline_geometry_t(
+                D("4.8"),
+                D("4.8"),
+                D("11"),
+                D("1.27"),
+                lead_form=lead_form_t(D("0.45")),
+            ),
             3,
             "to92",
         ),
         _definition(
             "TO-218-AA",
             package_geometry_kind_t.TABBED_INLINE,
+            # onsemi CASE 340D / ST SOT-93 TO-218 outlines: pitch 5.40-5.45,
+            # hole 4.04-4.14 at 4.5-4.7 from the tab top, leads 1.1-1.3.
             tabbed_inline_geometry_t(
-                *map(D, ("8", "12.5", "11.9", "15", "4", "4.5", "8", "5.75"))
+                D("8"),
+                D("12.5"),
+                D("11.9"),
+                D("15"),
+                D("4.1"),
+                D("4.5"),
+                D("8"),
+                D("5.45"),
+                hole_offset_mm=D("4.6"),
+                tab_chamfer_mm=D("1.5"),
+                lead_form=lead_form_t(D("1.2"), D("2.0"), D("3.0")),
             ),
             3,
             "to218",
@@ -448,14 +463,34 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
         _definition(
             "TO-220-AB",
             package_geometry_kind_t.TO220,
-            to220_geometry_t(D("6.5"), D("9.5"), D("11"), D("10"), D("2.54")),
+            # JEDEC TO-220AB: hole 3.54-3.96, centre 2.54-3.0 below the tab
+            # top; leads b 0.7-0.9 with b1 shoulders 1.14-1.40.
+            to220_geometry_t(
+                D("6.5"),
+                D("9.5"),
+                D("11"),
+                D("10"),
+                D("2.54"),
+                D("3.8"),
+                D("2.8"),
+                lead_form_t(D("0.81"), D("1.27"), D("3.0")),
+            ),
             3,
             "to220",
         ),
         _definition(
             "TO-220-AC",
             package_geometry_kind_t.TO220,
-            to220_geometry_t(D("6.5"), D("9.5"), D("11"), D("10"), D("2.54")),
+            to220_geometry_t(
+                D("6.5"),
+                D("9.5"),
+                D("11"),
+                D("10"),
+                D("2.54"),
+                D("3.8"),
+                D("2.8"),
+                lead_form_t(D("0.81"), D("1.27"), D("3.0")),
+            ),
             2,
             "to220",
             provenance=(
@@ -467,7 +502,17 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
         _definition(
             "TO-225-AA",
             package_geometry_kind_t.INLINE,
-            inline_geometry_t(D("8"), D("11"), D("16"), D("2.54"), D("3.2")),
+            # Diodes Inc. TO126 / Philips SOT32 (BD139): pitch 2.28, body
+            # 7.4-7.8 x 10.5-11, hole 3.0-3.2 at 3.6-3.9 from the top, b 0.76.
+            inline_geometry_t(
+                D("7.8"),
+                D("11"),
+                D("16"),
+                D("2.28"),
+                D("3.2"),
+                hole_offset_mm=D("3.75"),
+                lead_form=lead_form_t(D("0.76"), D("1.2"), D("1.6")),
+            ),
             3,
             "to225",
         ),
@@ -488,8 +533,19 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
         _definition(
             "TO-247",
             package_geometry_kind_t.LARGE_TABBED,
+            # Diodes Inc. TO247 Standard/Type WH, IR TO-247AC: E 15.75-16.25
+            # wide, D 20.8-21.1 tall, e 5.44, hole 3.55-3.65 at Q 5.5-6.0,
+            # b 1.07-1.33 with b2 shoulders about 2.0.
             large_tabbed_geometry_t(
-                *map(D, ("20", "15.6", "20", "3.6", "4", "2", "6.2", "5.44"))
+                D("15.9"),
+                D("20.9"),
+                D("20"),
+                D("3.6"),
+                D("4"),
+                D("2"),
+                D("5.7"),
+                D("5.44"),
+                lead_form=lead_form_t(D("1.2"), D("2.0"), D("4.0")),
             ),
             3,
             "to247",
@@ -497,8 +553,19 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
         _definition(
             "TO-264",
             package_geometry_kind_t.LARGE_TABBED,
+            # EESemi / Renesas PRSS0003ZN-A: 20 x 26 mm, pitch 5.45. Hole and
+            # recess dimensions are unverified, so recesses are not drawn.
             large_tabbed_geometry_t(
-                *map(D, ("20", "26", "20", "3.81", "6.35", "6.35", "6", "5.75"))
+                D("20"),
+                D("26"),
+                D("20"),
+                D("3.81"),
+                D("6.35"),
+                D("6.35"),
+                D("6"),
+                D("5.45"),
+                edge_notches=False,
+                lead_form=lead_form_t(D("1.2"), D("2.0"), D("4.0")),
             ),
             3,
             "to264",

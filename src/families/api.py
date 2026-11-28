@@ -44,18 +44,33 @@ PACKAGE_WIDTH_FRACTION = 0.90
 PACKAGE_BOTTOM_FRACTION = 0.05
 
 
-def illustration_regions(bounds: rect_t) -> tuple[rect_t, rect_t]:
+@dataclass(frozen=True, slots=True)
+class illustration_split_t:
+    symbol_height: float = SYMBOL_HEIGHT_FRACTION
+    package_height: float = PACKAGE_HEIGHT_FRACTION
+    package_width: float = PACKAGE_WIDTH_FRACTION
+
+
+DEFAULT_SPLIT = illustration_split_t()
+# Family-specific exception: compact round metal cans (TO-204/205/206) get a
+# taller, full-width package region so pins and radial captions stay legible.
+METAL_CAN_SPLIT = illustration_split_t(0.52, 0.42, 1.0)
+
+
+def illustration_regions(
+    bounds: rect_t, split: illustration_split_t = DEFAULT_SPLIT
+) -> tuple[rect_t, rect_t]:
     """Return the (symbol, package) rectangles of an illustration column."""
-    symbol_height = bounds.height * SYMBOL_HEIGHT_FRACTION
+    symbol_height = bounds.height * split.symbol_height
     symbol = rect_t(
         bounds.left, bounds.top - symbol_height, bounds.width, symbol_height
     )
-    package_width = bounds.width * PACKAGE_WIDTH_FRACTION
+    package_width = bounds.width * split.package_width
     package = rect_t(
         bounds.left + (bounds.width - package_width) / 2.0,
         bounds.bottom + bounds.height * PACKAGE_BOTTOM_FRACTION,
         package_width,
-        bounds.height * PACKAGE_HEIGHT_FRACTION,
+        bounds.height * split.package_height,
     )
     return symbol, package
 

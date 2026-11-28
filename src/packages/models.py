@@ -217,12 +217,45 @@ class round_can_geometry_t:
 
 
 @dataclass(frozen=True, slots=True)
+class lead_form_t:
+    """Physical lead outline of an inline leaded package (front-view terms).
+
+    ``tip_width_mm`` is the terminal width ``b``; a shoulder (``b1``/``b2``)
+    of ``shoulder_width_mm`` runs ``shoulder_length_mm`` from the body before
+    the lead narrows to its tip. A missing shoulder means a uniform lead.
+    """
+
+    tip_width_mm: Decimal
+    shoulder_width_mm: Decimal | None = None
+    shoulder_length_mm: Decimal | None = None
+
+    def __post_init__(self) -> None:
+        _positive_values(
+            (
+                ("lead tip width", self.tip_width_mm),
+                ("lead shoulder width", self.shoulder_width_mm),
+                ("lead shoulder length", self.shoulder_length_mm),
+            )
+        )
+        if (self.shoulder_width_mm is None) != (self.shoulder_length_mm is None):
+            raise ValueError("lead shoulder needs both width and length")
+        if (
+            self.shoulder_width_mm is not None
+            and self.shoulder_width_mm < self.tip_width_mm
+        ):
+            raise ValueError("lead shoulder cannot be narrower than its tip")
+
+
+@dataclass(frozen=True, slots=True)
 class inline_geometry_t:
     body_width_mm: Decimal
     body_height_mm: Decimal
     lead_length_mm: Decimal
     lead_pitch_mm: Decimal
     hole_diameter_mm: Decimal | None = None
+    # Hole centre from the top (lead-opposite) edge; ``None`` centres it.
+    hole_offset_mm: Decimal | None = None
+    lead_form: lead_form_t | None = None
 
     def __post_init__(self) -> None:
         _positive_values(
@@ -232,6 +265,7 @@ class inline_geometry_t:
                 ("lead length", self.lead_length_mm),
                 ("lead pitch", self.lead_pitch_mm),
                 ("hole diameter", self.hole_diameter_mm),
+                ("hole offset", self.hole_offset_mm),
             )
         )
 
@@ -246,8 +280,18 @@ class tabbed_inline_geometry_t:
     scallop_diameter_mm: Decimal
     scallop_offset_mm: Decimal
     lead_pitch_mm: Decimal
+    # Hole centre from the top of the tab; ``None`` centres it on the tab.
+    hole_offset_mm: Decimal | None = None
+    tab_chamfer_mm: Decimal | None = None
+    lead_form: lead_form_t | None = None
 
     def __post_init__(self) -> None:
+        _positive_values(
+            (
+                ("hole offset", self.hole_offset_mm),
+                ("tab chamfer", self.tab_chamfer_mm),
+            )
+        )
         _positive_values(
             (
                 ("tab length", self.tab_length_mm),
@@ -269,10 +313,16 @@ class to220_geometry_t:
     lead_length_mm: Decimal
     body_width_mm: Decimal
     lead_pitch_mm: Decimal
+    hole_diameter_mm: Decimal | None = None
+    # Hole centre from the top of the tab; ``None`` centres it on the tab.
+    hole_offset_mm: Decimal | None = None
+    lead_form: lead_form_t | None = None
 
     def __post_init__(self) -> None:
         _positive_values(
             (
+                ("hole diameter", self.hole_diameter_mm),
+                ("hole offset", self.hole_offset_mm),
                 ("tab length", self.tab_length_mm),
                 ("body length", self.body_length_mm),
                 ("lead length", self.lead_length_mm),
@@ -292,6 +342,9 @@ class large_tabbed_geometry_t:
     scallop_height_mm: Decimal
     scallop_offset_mm: Decimal
     lead_pitch_mm: Decimal
+    # Side notches at the hole station are a variant feature, not canonical.
+    edge_notches: bool = True
+    lead_form: lead_form_t | None = None
 
     def __post_init__(self) -> None:
         _positive_values(

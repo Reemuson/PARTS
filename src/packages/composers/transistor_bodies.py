@@ -15,6 +15,9 @@ from src.packages.annotations import (
 from src.packages.helpers.annotations import package_plan
 from src.packages.helpers.leaded_side_view import (
     compose_leaded_side_view,
+    edge_recess_t,
+    recess_shape_t,
+    side_lead,
     side_view_t,
 )
 from src.packages.helpers.metal_can import (
@@ -68,6 +71,10 @@ def _inputs(
     return geometry, appearance, profile
 
 
+def _mm(value) -> float | None:
+    return None if value is None else float(value)
+
+
 def _visual_lead(physical: float, body_height: float) -> float:
     """Visual profile: draw leads no longer than the body is tall."""
     return min(physical, body_height)
@@ -98,6 +105,10 @@ def compose_to225(
             _visual_lead(float(g.lead_length_mm), height),
             float(g.lead_pitch_mm),
             None if g.hole_diameter_mm is None else float(g.hole_diameter_mm),
+            hole_offset_mm=_mm(g.hole_offset_mm),
+            # Legacy reinforcement boss around the moulded-in hole.
+            hole_boss=True,
+            lead=side_lead(g.lead_form),
         ),
     )
 
@@ -127,6 +138,15 @@ def compose_to218(
             _visual_lead(float(g.lead_length_mm), height),
             float(g.lead_pitch_mm),
             float(g.hole_diameter_mm),
+            hole_offset_mm=_mm(g.hole_offset_mm),
+            tab_chamfer_mm=_mm(g.tab_chamfer_mm),
+            recess=edge_recess_t(
+                recess_shape_t.SCALLOP,
+                float(g.scallop_offset_mm),
+                float(g.scallop_diameter_mm),
+                float(g.scallop_diameter_mm) / 2.0,
+            ),
+            lead=side_lead(g.lead_form),
         ),
     )
 
@@ -156,6 +176,18 @@ def compose_large_tabbed(
             _visual_lead(float(g.lead_length_mm), height),
             float(g.lead_pitch_mm),
             float(g.hole_diameter_mm),
+            hole_offset_mm=float(g.scallop_offset_mm),
+            recess=(
+                edge_recess_t(
+                    recess_shape_t.NOTCH,
+                    float(g.scallop_offset_mm),
+                    float(g.scallop_width_mm),
+                    float(g.scallop_height_mm),
+                )
+                if g.edge_notches
+                else None
+            ),
+            lead=side_lead(g.lead_form),
         ),
     )
 

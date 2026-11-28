@@ -4,7 +4,9 @@ from src.packages.materials import TIN_LEAD, EPOXY as MATERIAL_EPOXY
 from src.config.models import transistor_label_t
 from src.drawing.styles import colour_t
 from src.families.api import (
+    DEFAULT_SPLIT,
     DETAILED_LAYOUT,
+    METAL_CAN_SPLIT,
     family_label_t,
     family_layout_t,
     illustration_regions,
@@ -31,6 +33,7 @@ BLACK = colour_t(0, 0, 0)
 # Legacy moulded-epoxy body and tinned-lead greys (docs/visual-design.md §6).
 EPOXY = MATERIAL_EPOXY
 SILVER = TIN_LEAD
+_METAL_CAN_COMPOSERS = frozenset({"round-can", "to204"})
 BODY_COLOURS = {"black": EPOXY, "metallic": SILVER}
 
 
@@ -56,7 +59,14 @@ class transistor_family_handler_t:
     ):
         if not isinstance(label, transistor_label_t):
             raise TypeError("transistor handler requires a transistor label")
-        symbol_bounds, package_bounds = illustration_regions(bounds)
+        instance = drawable_package_instance(label)
+        symbol_bounds, package_bounds = illustration_regions(
+            bounds,
+            METAL_CAN_SPLIT
+            if instance is not None
+            and instance.composer_id.value in _METAL_CAN_COMPOSERS
+            else DEFAULT_SPLIT,
+        )
         plans: list[illustration_plan_t] = []
         if isinstance(label.symbol, supported_symbol_request_t):
             plans.append(
@@ -70,7 +80,6 @@ class transistor_family_handler_t:
             )
         elif not isinstance(label.symbol, approved_no_symbol_t):
             raise TypeError("unresolved transistor symbol result")
-        instance = drawable_package_instance(label)
         if instance is not None:
             plans.append(
                 PACKAGE_COMPOSERS.resolve(instance.composer_id)(
