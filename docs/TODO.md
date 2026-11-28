@@ -123,8 +123,14 @@ needed and whether it belongs to the stock, printer, or driver.
 
 Depends on: WP-04.
 
-- [ ] Fastener family (screws, nuts, washers, standoffs): text presentation and
-  simple outline composers. No planner or replay change.
+- [x] `WP-05a` Architecture and feasibility proposal recorded for owner review:
+  [mechanical fasteners](mechanical-fasteners.md). One planner extension
+  (stacked text/illustration arrangement); no replay or electrical change.
+- [ ] `WP-05b` Proof slice: ISO 4762 socket head cap screws M3–M6 on all
+  layouts (plan in mechanical-fasteners.md §9). Blocked on owner decisions
+  D1–D10 and verified dimensional sources.
+- [ ] `WP-05c+` Nuts, washers, set screws, further heads, inch threads,
+  standoffs and inserts.
 
 ## WP-06 Expanded passives
 

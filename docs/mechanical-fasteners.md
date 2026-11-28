@@ -1,0 +1,472 @@
+# PARTS Mechanical Fastener Architecture (WP-05a)
+
+Status: proposal for owner review. Nothing here is implemented.
+
+Revised: 28 November 2026
+
+Baseline: v0.2.0 at `bebfafe` (686 tests, eight CI jobs green).
+
+This document records the agreed functional requirements for mechanical
+fasteners. It also sets out the proposed architectural extensions and the
+WP-05b proof slice. Once the owner accepts it, the accepted parts move into
+`SPEC.md` §2/§5/§6 and `ARCHITECTURE.md` §4–§5 and §13. Until then
+`SPEC.md`, `ARCHITECTURE.md` and `visual-design.md` remain authoritative.
+
+**Data status.** This document contains no verified dimensional data. Any
+number below is either a layout figure derived from PARTS geometry or is
+marked *unverified*. It must not be copied into a catalogue until it has been
+checked against a cited source (§8).
+
+## 1. Agreed functional requirements
+
+### 1.1 Scope
+
+- First: machine screws and bolts, set screws, nuts, washers.
+- Later: standoffs, heat-set and other threaded inserts, rivnuts, other
+  hardware.
+
+### 1.2 Identification
+
+- Title precedence: MPN, then SPN, then intrinsic identity (for example
+  `M4×12`, or `M4` for a nut).
+- When a part number occupies the title, the intrinsic identity appears in the
+  specification block.
+- Material, finish, property class, standard (with edition), manufacturer and
+  supplier are shown where known.
+- A washer's primary identity is its nominal compatible fastener size.
+- Threaded components always show pitch, in mm or as TPI to match the thread
+  family.
+
+### 1.3 Threads and standards
+
+- First: ISO metric coarse and fine. Extension path: UNC/UNF, then UNEF,
+  Whitworth, BSF, NPT, BSP and others.
+- The nominal designation is independent of physical geometry. A nominal pipe
+  size is never assumed to be the major diameter.
+- ISO and Australian standards first, then ASME and others.
+- A product standard, thread designation and nominal length resolve the
+  geometry. Explicit overrides and components with no known standard are
+  supported.
+- Every dimension records its provenance: explicit, standard-derived,
+  calculated, illustrative or unknown. Illustrative dimensions are never
+  printed as specifications.
+- An equivalence between standards is recorded only with evidence and does not
+  duplicate tables. The selected standard identity and edition are retained.
+  ISO, AS, DIN and other standards are never assumed interchangeable.
+
+### 1.4 Label and illustration
+
+- Existing typography, visual language and drawing infrastructure.
+- Upper text region. Full-width lower illustration region holding a
+  horizontal side profile. Elongated parts share a right-hand tip datum. An
+  optional head/end view appears where space allows, and the side profile takes
+  precedence.
+- All four layouts, with Avery L7144 as the governing case. Typical lengths
+  are 4–70 mm.
+- Consistent nominal physical scale with proportional length, diameter and
+  head geometry. Uniform reduction to fit, with an unobtrusive scale mark when
+  reduced. Standard-specific length conventions are kept, for example
+  countersunk heads (overall length) versus conventional heads (under-head
+  length). Thread detail is simplified at small sizes but stays recognisable.
+- Material and finish are independent. Shared restrained appearance profiles:
+  black oxide, clear zinc, yellow zinc, stainless, plain steel, brass, nylon.
+  Colour reinforces identification and the text remains authoritative.
+- Illustrations are composed from reusable foundations (heads, drives,
+  threaded and plain shanks, points, nut bodies, washer bodies). Standards
+  select and parameterise these foundations and own no drawing code.
+
+## 2. Architecture compatibility assessment
+
+| Area | Current state | Blocks mechanical? | Smallest extension |
+|---|---|---|---|
+| Schema (`parts-job-v1.schema.json`) | `kind` enum and per-kind spec defs; `label_common.package` is the electrical package reference | Yes, the kind is not admitted | Add a `fastener` kind with its own exact spec def. Schema v1 stays additive; no version bump is needed because existing jobs are unchanged |
+| Decode (`config/models.py`) | `_decode_label` hard-codes four kinds, applies electrical pinout defaults, and resolves symbols | Yes | Branch at the top of `_decode_label` to `families/fastener/decode.py` before any pinout or package work. `fastener_label_t(label_base_t)` leaves `package_instance`, `pinout` and `symbol` at their defaults (`None`, `()`, approved no-symbol) |
+| `label_base_t.part_number` | One field | No | Add `supplier_part_number` to the fastener spec rather than to the base (the base stays unchanged for electrical families) |
+| Registry (`families/registry.py`) | Dispatch on `kind` | No | Register `fastener` |
+| Family handler protocol | `present`, `layout_for`, `compose_illustrations` | No | Reused unchanged |
+| `label_content_t` | Title, secondary text, ≤6 specification lines; symbol and package are optional | No | Reused. `secondary_text` carries the identity row (`ISO 4762  12.9`) |
+| **Planner (`preflight._plan_label`)** | Always a left text column and a right illustration column (`text_width_fraction`) | **Yes, the only genuine planner blocker** | Add `arrangement` to `family_layout_t`: `COLUMNS` (default, existing) or `STACKED(text_height_fraction)`. `_plan_label` derives two rectangles from it. Electrical families are unaffected because the default reproduces the current rectangles exactly |
+| `label_text.compose_detailed_text` | Takes any rectangle; four-row minimum | No | Reused in the upper region. The four-row slot rule must be relaxed for `STACKED` (see §6.2) as a parameter, not a fork |
+| Primitives, plan, replay | Closed primitive union, bounds validation | No | Reused unchanged. Threads, chamfers and drive recesses use existing paths and polylines |
+| Packages subsystem | Electrical package definitions, topology, terminals | Not applicable | **Not reused** for fastener geometry: terminal topology is meaningless here. Fastener geometry gets its own narrow typed records under `src/mechanical` |
+| Materials (`packages/materials.py`) | Shared colour constants | No | Add finish colours alongside the existing ones. Appearance profiles live in the mechanical module |
+| Galleries and tests | `tools.generate_review_galleries`, full-job CLI tests over shipped jobs | No | Add a fastener section and coverage job; the CLI test picks shipped jobs up automatically |
+
+Conclusion: one planner extension (stacked arrangement) plus additive schema
+and decode branches. There is no replay, primitive, plan-model or electrical
+family change, and no parallel engine.
+
+## 3. Proposed module structure
+
+```text
+src/
+  mechanical/                  # standards data and geometry; no presentation
+    threads/
+      models.py                # thread_family_t, thread_designation_t, thread_geometry_t
+      catalogue.py             # ISO metric coarse/fine series (sourced data)
+      parse.py                 # "M4", "M4x0.5", later "1/4-20 UNC"
+    standards/
+      models.py                # standard_identity_t, product_standard_t, dimension rules
+      catalogue.py             # registered product standards and equivalences
+      iso_4762.py              # table data only, with source citations
+    resolution.py              # designation + standard + length -> resolved_fastener_geometry_t
+    provenance.py              # provenance_t enum, sourced_dimension_t
+    appearance.py              # material/finish -> appearance profile
+    composers/                 # pure geometry foundations
+      heads.py                 # socket cap, hex, pan, button, countersunk (profile + end view)
+      drives.py                # hex socket, Phillips, slot, Torx (end view and side hint)
+      shanks.py                # threaded and plain shank, simplified thread at small scale
+      points.py                # chamfered, flat, cone, dog, cup
+      nuts.py, washers.py      # WP-05c+
+      assembly.py              # side-profile assembly on the tip datum
+  families/
+    fastener/
+      models.py                # fastener_spec_t (typed, exact)
+      decode.py                # raw spec -> fastener_spec_t (configuration boundary)
+      handler.py               # FAMILY_HANDLERS entry; layout and illustration request
+      presentation.py          # title precedence and specification lines
+```
+
+Dependency direction matches `ARCHITECTURE.md` §3. `mechanical/` depends only
+on domain records, `drawing.primitives` and `planning.geometry`, never on
+families, presentation or canvas. `families/fastener` depends on
+`mechanical/` the way electrical families depend on `packages/`.
+
+## 4. Proposed configuration schema
+
+`kind: "fastener"`; `subtype` is one of `socket_cap_screw` (WP-05b),
+`hex_bolt`, `hex_screw`, `set_screw`, `pan_screw`, `button_screw`,
+`countersunk_screw`, `hex_nut`, `flat_washer`, `spring_washer` (later
+work packages). The spec is exact (`additionalProperties: false`).
+
+| Field | Required | Meaning |
+|---|---|---|
+| `thread` | yes (threaded) | Designation string, parsed once. `M4` = coarse; `M4x0.5` = fine |
+| `length` | yes (screws) | Nominal length quantity (`12 mm`) under the standard's convention |
+| `standard` | no | `{ "id": "ISO 4762", "edition": "2004" }`; edition optional, defaults to the catalogue's registered edition |
+| `property_class` | no | `8.8`, `10.9`, `12.9`, `A2-70`, `A4-80`; validated against the material |
+| `material` | no | `steel`, `alloy_steel`, `stainless_a2`, `stainless_a4`, `brass`, `nylon` |
+| `finish` | no | `plain`, `black_oxide`, `zinc_clear`, `zinc_yellow` |
+| `drive` | no | Defaults from the standard (`hex_socket` for ISO 4762) |
+| `dimensions` | no | Explicit overrides in mm: `head_diameter`, `head_height`, `drive_size`, `thread_length`, … |
+| `manufacturer` | no | Free text |
+| `supplier` | no | Free text |
+| `supplier_part_number` | no | SPN, used as the title when there is no MPN |
+
+`part_number` (existing common field) is the MPN.
+
+A nominal size with no thread uses a separate `nominal_size` field, for
+example on washers, where the primary identity is compatible fastener size:
+`"nominal_size": "M4"`.
+
+Representative examples:
+
+```json
+{
+  "kind": "fastener",
+  "subtype": "socket_cap_screw",
+  "spec": {
+    "thread": "M4",
+    "length": "12 mm",
+    "standard": {"id": "ISO 4762"},
+    "property_class": "12.9",
+    "material": "alloy_steel",
+    "finish": "black_oxide"
+  }
+}
+```
+
+```json
+{
+  "kind": "fastener",
+  "subtype": "socket_cap_screw",
+  "part_number": "91292A113",
+  "spec": {
+    "thread": "M3",
+    "length": "10 mm",
+    "standard": {"id": "ISO 4762"},
+    "property_class": "A2-70",
+    "material": "stainless_a2",
+    "manufacturer": "Example Mfr",
+    "supplier": "Example Supplier",
+    "supplier_part_number": "SCS-M3-10-A2"
+  }
+}
+```
+
+```json
+{
+  "kind": "fastener",
+  "subtype": "socket_cap_screw",
+  "spec": {
+    "thread": "M5x0.5",
+    "length": "60 mm",
+    "material": "steel",
+    "finish": "zinc_clear",
+    "dimensions": {"head_diameter": "8.5 mm", "head_height": "5 mm", "thread_length": "22 mm"}
+  }
+}
+```
+
+The third example has no standard, so every dimension it uses is either
+explicit or illustrative. Part numbers and names in the examples are
+placeholders.
+
+Validation (configuration boundary, before preflight):
+
+- Unknown subtype, material, finish, drive or standard fails.
+- The thread must parse and exist in its family series. A pitch must be
+  registered for that diameter.
+- `length` must lie within the standard's registered range for that diameter,
+  unless the standard is absent.
+- The property class must be compatible with the material (ISO 898-1 classes
+  with carbon/alloy steel; ISO 3506-1 classes with stainless).
+- Override dimensions must be positive. Geometric consistency checks include
+  head diameter greater than thread major diameter and thread length no
+  greater than length.
+- An override that contradicts a standard-derived value is allowed (with
+  explicit provenance), but the label does not then claim the standard
+  unqualified. See §5.3.
+
+## 5. Thread and standards catalogue
+
+### 5.1 Threads
+
+```text
+thread_family_t        id ("iso_metric"), pitch unit (mm | tpi), designation grammar,
+                       source (ISO 261 sizes/pitches, ISO 68-1 basic profile)
+thread_series_t        family, name ("coarse" | "fine"), {nominal_diameter -> pitches}
+thread_designation_t   family, nominal size token, pitch, series, as written
+thread_geometry_t      major diameter, pitch, basic profile parameters, provenance
+```
+
+The designation (`M4`, later `1/4-20 UNC`, `G 1/2`) and the geometry are
+separate records. For metric threads the major diameter is numerically the
+nominal size. For pipe threads (later) it is looked up, never inferred. TPI
+families store pitch as threads per inch, and pitch in mm is a calculated
+value.
+
+### 5.2 Product standards
+
+```text
+standard_identity_t    body ("ISO" | "AS" | "DIN" | "ASME"), number, part, edition, title
+product_standard_t     identity, subtype, thread families permitted, head/drive/point profile ids,
+                       length convention (under_head | overall), size range,
+                       dimension table ref, conditional rules, source citation
+dimension_table_t      rows keyed by nominal diameter: named dimensions -> sourced_dimension_t,
+                       with tolerance or min/max where the source gives them
+length_rule_t          preferred lengths per diameter; thread-length rule
+                       (e.g. fully threaded below a length limit, else a tabulated b)
+standard_equivalence_t (standard A, standard B, scope, evidence citation, verified_by, date)
+standard_alias_t       spelling -> one identity (e.g. "ISO4762" -> ISO 4762)
+```
+
+Conditional rules (for example, full thread when the length is below a
+tabulated limit) are typed records evaluated by `resolution.py`, not code
+inside the table.
+
+An equivalence lets AS 1420 *resolve through* ISO 4762 tables only when an
+evidence record exists. The label still shows the standard the job selected,
+with its edition. With no evidence record, AS 1420 needs its own table or
+fails as unsupported.
+
+### 5.3 Provenance
+
+```text
+provenance_t = explicit | standard_derived | calculated | illustrative | unknown
+sourced_dimension_t(value_mm, provenance, source_ref | None)
+```
+
+Resolution order for each named dimension:
+
+1. A job override gives `explicit`.
+2. A table value from the selected standard (or a verified equivalent) gives
+   `standard_derived`, with a source reference.
+3. A value derived from 1–2 by a documented formula (for example a thread
+   length from a rule) gives `calculated`.
+4. A drawing-only proportion from the geometry profile gives `illustrative`.
+5. Otherwise `unknown`. A required drawing dimension that is unknown makes
+   the illustration use illustrative proportions.
+
+Policy:
+
+- Presentation may print only `explicit`, `standard_derived` and `calculated`
+  values. It never prints `illustrative` or `unknown` values.
+- A label claims a standard only when the dimensions it draws are not
+  contradicted by explicit overrides. Otherwise the identity row shows the
+  standard as a reference (`ref. ISO 4762`). The owner decides the wording
+  (§10, D7).
+- Catalogue tests assert that every `standard_derived` value has a source
+  reference and that no table row is shared across standards without an
+  equivalence record.
+
+## 6. Mechanical layout and scaling contract
+
+### 6.1 Regions
+
+`family_layout_t.arrangement = STACKED(text_height_fraction)`:
+
+```text
++-------------------------------------------+
+| title                     (identity row)  |  upper text region
+| spec · spec                               |
+|-------------------------------------------|
+| [end view]   ====side profile=========>|  |  lower illustration region
++-------------------------------------------+       tip datum ^
+```
+
+- Text is in the upper region at the full usable width, using the existing
+  `compose_detailed_text` with nominal sizes and the role-wise reduction rules.
+- The illustration region spans the full usable width with
+  `ILLUSTRATION_CLEARANCE × k` margins.
+- The tip datum is the right edge of the illustration region minus a fixed
+  clearance. Every elongated part's tip (the thread end) lies on it.
+- The end view sits at the left of the illustration region. It is drawn only
+  if the side profile at the chosen scale leaves at least the end-view width
+  plus a gap. The side profile always takes precedence.
+
+### 6.2 L7144 budget (derived from PARTS geometry, not sourced)
+
+The cell is 38.1 × 21.2 mm (108 × 60.1 pt). The usable width is about
+100.8 pt (35.6 mm).
+
+At nominal sizes, title (9 pt, 1.2 advance) + identity row (5.4 pt, 1.5) +
+divider + two specification lines (5.4 pt, 1.25) need about 33 pt. That
+leaves about 24 pt (8.5 mm) of illustration height after clearances. Current
+electrical labels allow up to six specification lines; a stacked L7144 label
+cannot. The proposal: STACKED labels allow at most **three** specification
+lines on L7144, and more on larger layouts where `k` and the cell height
+permit. Lines that do not fit fail preflight, per the no-truncation rule.
+Specification lines may combine short fields (`12.9 · Black oxide`). The
+four-row minimum (`SPEC.md` §6) becomes a parameter that is set to the actual
+row count for STACKED.
+
+### 6.3 Scale
+
+- Each layout has one **nominal drawing scale** `s_nom` (mm on label per mm
+  of part), fixed per layout so that labels in a drawer compare visually.
+- Per label: `s = min(s_nom, fit_width, fit_height)`, where the fit terms
+  come from the full side-profile envelope (overall length including head,
+  and maximum head diameter) against the illustration region.
+- The whole assembly is scaled uniformly, including head, shank, drive and
+  end view, so proportions are preserved.
+- When `s < s_nom`, a small scale mark is drawn in the illustration region,
+  at specification-line colour and size × 0.8. The proposed form is `1:2`,
+  showing the rounded ratio of actual size to the drawing (D3).
+- Proposed `s_nom` for L7144 is 1:2 (0.5). M6×70 with an ISO 4762 head is
+  about 76 mm overall, so it would reduce to about 0.44 and show the mark.
+  M3×10 at 0.5 is about 6.5 × 2.75 mm, which stays legible. *Head dimensions
+  used in this estimate are unverified approximations.* Larger layouts use
+  `s_nom × k`. The owner chooses whether 1:1 is used where it fits (D2).
+- The nominal length follows the standard's length convention, which the
+  standard record declares. The illustration always draws true overall
+  geometry, so a countersunk and a cap screw of the same nominal length
+  correctly differ in drawn extent.
+- A minimum drawn feature size of about 0.25 mm (`k`-scaled) sets the thread
+  simplification level: full V-profile, then crest/root lines, then a
+  cross-hatched thread band. The choice is made by the shank composer from
+  the drawn pitch, never by the standard.
+
+## 7. Geometry composition strategy
+
+Each foundation is a pure function of a narrow typed record and an anchor,
+like the existing `packages/helpers` level, and returns primitives:
+
+| Foundation | Input record | Output |
+|---|---|---|
+| Head profile | `head_profile_t` (kind, diameter, height, chamfer/radius) | side-profile outline, optional end-view outline |
+| Drive | `drive_t` (kind, size, depth) | end-view recess; optional hidden-line hint in side view |
+| Threaded shank | major/minor diameter, pitch, thread length, simplification level | outline plus thread marks |
+| Plain shank | diameter, length | outline |
+| Point/end | `point_t` (chamfered, flat, cone, dog, cup) | tip outline at the datum |
+| Nut body | across-flats, height, chamfer | side and end views (later) |
+| Washer body | inner/outer diameter, thickness | side and end views (later) |
+
+`assembly.py` lays the shank and point back from the tip datum and puts the
+head at the left end. It applies the uniform scale and appearance, and
+validates bounds. A product standard contributes only parameter values and
+profile IDs. ISO 4762 is the record `(head=socket_cap, drive=hex_socket,
+point=chamfered, length=under_head, table=…)`; it owns no drawing code.
+
+Appearance profiles (`mechanical/appearance.py`) map `(material, finish)` to
+body fill, edge and highlight colours. Finish takes precedence over base
+material where it is opaque: black oxide and zinc on steel are finish
+colours, while stainless, brass and nylon show the material. New constants go
+into `packages/materials.py` so there is one shared palette. Gradients reuse
+the existing bounded linear gradient primitive. Profiles are restrained and
+desaturated, in line with `visual-design.md` §6.
+
+## 8. Standards data source assessment
+
+| Source | Content | Reuse limitation |
+|---|---|---|
+| ISO 4762 (current edition believed to be 2004; *verify*) | Normative socket head cap screw dimensions | Copyrighted. Individual dimensional facts may be recorded with citation; do not reproduce tables or figures verbatim. Needs an owner-held copy |
+| AS 1420 (ISO metric hexagon socket head cap screws; edition and current or withdrawn status *to verify*) | Australian equivalent | Standards Australia copyright. Equivalence to ISO 4762 must be confirmed from the AS text itself |
+| ISO 261 / ISO 262 / ISO 68-1 / ISO 965-1 | Metric sizes and pitches, basic profile, tolerances | Copyrighted. Coarse pitches for M3–M6 are widely republished but still need a cited check |
+| ISO 898-1, ISO 3506-1 | Property classes (steel, stainless) | Class names are identifiers, not dimensions, so low risk |
+| Manufacturer and distributor catalogues (for example Bossard, Würth, Fastenal, Unbrako technical pages) | Republished ISO 4762 tables | Secondary sources, which may round values or mix editions. Acceptable as provenance `standard_derived` only with the citation, page and the edition they state. Two independent agreeing sources are preferred where the primary standard is unavailable |
+| Supplier listings (for example Jaycar, Bunnings, McMaster-Carr) | Part numbers, material, finish | Identity and attributes only, not dimensions (consistent with `data-validation.md` practice) |
+| ASME B18.3 (later) | Inch socket screws | Copyrighted. Same policy |
+
+Recommendation: add `docs/data-validation.md` entries for each table row.
+Each entry gives the source, edition, page, the person who checked it and the
+date. CI checks only structural rules; the numeric values are verified by
+people.
+
+## 9. WP-05b proof-slice plan
+
+Goal: prove the architecture end to end with ISO 4762 socket head cap screws
+M3–M6 on all four layouts.
+
+1. **Planner extension.** Add `arrangement` to `family_layout_t` and the
+   stacked rectangles to `_plan_label`. Parameterise the row minimum. The
+   test is that every electrical shipped job produces a byte-identical plan
+   before and after (plan equality test over existing fixtures).
+2. **Schema and decode.** Add the `fastener` kind and the
+   `socket_cap_screw` spec def. Add `families/fastener/models.py` and
+   `decode.py`, with exact validation as in §4. Negative tests cover each
+   rule.
+3. **Threads.** Add the ISO metric coarse and fine series for M3–M6 only,
+   with citations, and a parser with tests (`M4`, `M4x0.5`, invalid pitch).
+4. **Standards and resolution.** Add the ISO 4762 identity and table rows
+   M3–M6 (dk, k, s, t, b, length range), filled only from verified sources
+   (§8). Add AS 1420 as an equivalence record only if verified; otherwise its
+   own entry is declared unsupported. Add `resolution.py` with provenance.
+   Tests cover precedence, overrides, out-of-range lengths and the
+   no-printing of illustrative values.
+5. **Foundations.** Add the socket-cap head, the hex-socket drive (end view),
+   the threaded and plain shank with three simplification levels, a
+   chamfered point and assembly on the tip datum. Bounds tests cover every
+   size, length and layout.
+6. **Appearance.** Add profiles for black oxide, clear and yellow zinc,
+   stainless, plain steel, brass and nylon, with a swatch gallery.
+7. **Presentation.** Implement the title precedence MPN → SPN → `M4×12`.
+   The identity row is `ISO 4762  12.9`; the specification lines carry
+   pitch, material/finish and manufacturer/supplier. Unit tests cover each
+   precedence case.
+8. **Jobs and gallery.** Add `config/examples/fasteners_iso4762.json`
+   covering M3/M4/M5/M6, lengths 6–70 mm (including reduced-scale cases),
+   each finish, 8.8/10.9/12.9/A2-70, explicit and standard-derived, with and
+   without MPN/SPN, and frozen fixtures for each layout. Add a fastener
+   section to `tools.generate_review_galleries`.
+9. **Verification.** Run the full suite, Ruff, mypy, `git diff --check` and
+   the CLI over all shipped jobs. Review the gallery enlarged and at print
+   scale on L7144 first, and then do owner visual acceptance.
+
+Out of scope for WP-05b: nuts, washers, set screws and other heads; inch
+threads; end view on L7144 if it does not fit; any electrical family change.
+
+## 10. Owner decisions required
+
+| ID | Decision | Proposal |
+|---|---|---|
+| D1 | Kind naming: one `fastener` kind with subtypes, or separate `screw`/`nut`/`washer` kinds | One `fastener` kind (later `mechanical` hardware such as standoffs may join it or become a sibling kind) |
+| D2 | Nominal scale per layout; whether 1:1 is used where it fits | 1:2 on L7144, `× k` on larger layouts; no 1:1 special case |
+| D3 | Scale-mark form | `1:n` when reduced, otherwise nothing |
+| D4 | Specification-line limit for STACKED on L7144 | Three lines; extra fields fail preflight unless combined |
+| D5 | Source of record for ISO 4762 / AS 1420 values: an owner-held standard, or two agreeing manufacturer catalogues | Owner-held standard if available |
+| D6 | AS 1420 status and its equivalence to ISO 4762 | Treat it as unsupported until it is verified from the AS text |
+| D7 | Label wording when overrides contradict the standard | `ref. ISO 4762` in the identity row |
+| D8 | Whether property class and material are both required to be compatible, or the material may be inferred from the class (for example A2-70 implies stainless A2) | Infer the material from a stainless class; require consistency otherwise |
+| D9 | Edition display: always, or only when the job states it | Store it always; print it only when the job states it |
+| D10 | End view on L7144 | Omit it on L7144 in WP-05b and revisit after the gallery review |
