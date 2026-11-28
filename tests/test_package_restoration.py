@@ -1,0 +1,327 @@
+"""WP-04d Stage 3 package geometry, caption and material regressions."""
+
+from decimal import Decimal
+from math import atan2, degrees, hypot, isclose
+
+import pytest
+
+from src.drawing.primitives import (
+    circle_t,
+    line_t,
+    path_t,
+    rectangle_t,
+    rounded_rectangle_t,
+    text_run_t,
+)
+from src.drawing.styles import colour_t, fill_t, text_style_t
+from src.families.captions import PIN_CAPTION_SIZE
+from src.packages.annotations import (
+    body_lead_appearance_t,
+    body_termination_appearance_t,
+    package_annotation_t,
+    polarity_band_t,
+    prepared_text_t,
+    terminal_caption_t,
+)
+from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
+from src.packages.composers.registry import PACKAGE_COMPOSERS
+from src.packages.helpers.dipped_radial import LEAD_COLOUR, MIN_MARKING_SIZE
+from src.packages.helpers.leaded_side_view import caption_centres
+from src.packages.helpers.metal_can import CAN_FILL, TO204_SEAL
+from src.packages.resolution import decode_package_reference, resolve_package_reference
+from src.packages.visual_profiles import LEGACY_PACKAGE_PROFILE
+from src.planning.geometry import rect_t
+
+BLACK = colour_t(0.12, 0.12, 0.12)
+SILVER = colour_t(0.75, 0.75, 0.75)
+TAN = colour_t(0.886, 0.678, 0.345)
+INK = colour_t(0.761, 0.498, 0.286)
+BOUNDS = rect_t(0.0, 0.0, 40.0, 30.0)
+
+
+def resolved(package_id: str):
+    return resolve_package_reference(
+        decode_package_reference({"id": package_id}, SHIPPED_PACKAGE_CATALOGUE),
+        SHIPPED_PACKAGE_CATALOGUE,
+    )
+
+
+def text(value: str, size: float = PIN_CAPTION_SIZE) -> prepared_text_t:
+    return prepared_text_t(
+        value,
+        size * 0.6 * len(value),
+        size,
+        text_style_t("Helvetica", size, fill_t(BLACK)),
+        size * 0.2,
+    )
+
+
+def captions_for(instance, names):
+    return package_annotation_t(
+        tuple(
+            terminal_caption_t(terminal.terminal_id, text(name))
+            for terminal, name in zip(instance.topology.terminals, names, strict=True)
+        )
+    )
+
+
+def compose(instance, appearance, annotation, bounds=BOUNDS):
+    return PACKAGE_COMPOSERS.resolve(instance.composer_id)(
+        instance, appearance, annotation, bounds, LEGACY_PACKAGE_PROFILE
+    )
+
+
+def runs(plan) -> list[text_run_t]:
+    return [item for item in plan.primitives if isinstance(item, text_run_t)]
+
+
+def centre_of(run: text_run_t) -> tuple[float, float]:
+    return (
+        run.bounds.left + run.bounds.width / 2.0,
+        run.bounds.bottom + run.bounds.height / 2.0,
+    )
+
+
+# -- horizontal inline packages ----------------------------------------------
+
+INLINE = [
+    "TO-92",
+    "TO-225-AA",
+    "TO-220-AB",
+    "TO-247",
+    "TO-264",
+    "TO-218-AA",
+    "TO-243-AA",
+]
+
+
+@pytest.mark.parametrize("package_id", INLINE)
+def test_inline_packages_are_horizontal_with_terminal_one_lowest(package_id):
+    instance = resolved(package_id)
+    names = ["P1", "P2", "P3"][: len(instance.topology.terminals)]
+    plan = compose(
+        instance, body_lead_appearance_t(BLACK, SILVER), captions_for(instance, names)
+    )
+    leads = [
+        item
+        for item in plan.primitives
+        if isinstance(item, rectangle_t) and item.fill == fill_t(SILVER)
+    ]
+    assert len(leads) == len(names)
+    # Leads run horizontally (wider than tall) and share one right-hand end.
+    assert all(item.bounds.width > item.bounds.height for item in leads)
+    assert len({round(item.bounds.right, 6) for item in leads}) == 1
+    # Captions: one column right of the lead ends, terminal 1 lowest.
+    captions = runs(plan)
+    assert [item.text for item in sorted(captions, key=lambda r: r.bounds.bottom)] == (
+        names
+    )
+    lead_end = leads[0].bounds.right
+    assert all(item.bounds.left > lead_end for item in captions)
+    # No leaders: the only lines would be leader strokes.
+    assert not [item for item in plan.primitives if isinstance(item, line_t)]
+
+
+@pytest.mark.parametrize("package_id", INLINE)
+def test_inline_centre_caption_stays_on_the_centre_lead(package_id):
+    instance = resolved(package_id)
+    if len(instance.topology.terminals) != 3:
+        pytest.skip("two-lead variant")
+    plan = compose(
+        instance,
+        body_lead_appearance_t(BLACK, SILVER),
+        captions_for(instance, ["E", "B", "C"]),
+    )
+    leads = sorted(
+        (
+            item
+            for item in plan.primitives
+            if isinstance(item, rectangle_t) and item.fill == fill_t(SILVER)
+        ),
+        key=lambda item: item.bounds.bottom,
+    )
+    centre_lead_y = leads[1].bounds.bottom + leads[1].bounds.height / 2.0
+    ordered = sorted(runs(plan), key=lambda r: r.bounds.bottom)
+    assert isclose(centre_of(ordered[1])[1], centre_lead_y, abs_tol=1e-9)
+    # Outer captions are symmetric about the centre caption.
+    below = centre_of(ordered[1])[1] - centre_of(ordered[0])[1]
+    above = centre_of(ordered[2])[1] - centre_of(ordered[1])[1]
+    assert isclose(below, above, abs_tol=1e-9)
+
+
+def test_caption_centres_stay_on_leads_when_clear_and_spread_symmetrically():
+    # Clear pitch: unchanged.
+    assert caption_centres((0.0, 10.0, 20.0), (3.0, 3.0, 3.0), 10.0) == (
+        0.0,
+        10.0,
+        20.0,
+    )
+    # Tight pitch: spread just enough, centre fixed, symmetric.
+    spread = caption_centres((9.0, 10.0, 11.0), (3.0, 3.0, 3.0), 10.0)
+    assert spread[1] == 10.0
+    assert isclose(spread[1] - spread[0], spread[2] - spread[1])
+    assert spread[1] - spread[0] >= 3.0 + 0.5 - 1e-9
+
+
+def test_to220ac_keeps_outer_lead_slots():
+    instance = resolved("TO-220-AC")
+    plan = compose(
+        instance,
+        body_lead_appearance_t(BLACK, SILVER),
+        captions_for(instance, ["K", "A"]),
+    )
+    leads = sorted(
+        (
+            item.bounds
+            for item in plan.primitives
+            if isinstance(item, rectangle_t) and item.fill == fill_t(SILVER)
+        ),
+        key=lambda item: item.bottom,
+    )
+    assert len(leads) == 2
+    tab_hole = next(item for item in plan.primitives if isinstance(item, circle_t))
+    # The two leads straddle the (empty) centre slot symmetrically.
+    mid = (leads[0].bottom + leads[1].top) / 2.0
+    assert isclose(mid, tab_hole.centre.y, abs_tol=1e-6)
+
+
+# -- metal cans ---------------------------------------------------------------
+
+
+def test_to204_uses_flange_outline_sealed_pins_and_radial_captions():
+    instance = resolved("TO-204-AA")
+    names = {"1": "B", "2": "E", "case": "C"}
+    annotation = package_annotation_t(
+        tuple(
+            terminal_caption_t(item.terminal_id, text(names[item.terminal_id.value]))
+            for item in instance.topology.terminals
+        )
+    )
+    plan = compose(
+        instance,
+        body_lead_appearance_t(SILVER, SILVER),
+        annotation,
+        rect_t(0, 0, 60, 40),
+    )
+    outline = plan.primitives[0]
+    assert isinstance(outline, path_t) and outline.fill == fill_t(CAN_FILL)
+    seals = [
+        item
+        for item in plan.primitives
+        if isinstance(item, circle_t)
+        and item.stroke is not None
+        and item.stroke.colour == TO204_SEAL
+    ]
+    assert len(seals) == 2
+    centre_x = sum(p.x for p in _points(outline)) / len(_points(outline))
+    for seal in seals:
+        caption = min(
+            runs(plan),
+            key=lambda r: hypot(
+                centre_of(r)[0] - seal.centre.x, centre_of(r)[1] - seal.centre.y
+            ),
+        )
+        assert caption.text in {"B", "E"}
+        # Radially outward on the pin's own bearing.
+        cx, cy = centre_of(caption)
+        pin_bearing = atan2(seal.centre.y - 20.0, seal.centre.x - centre_x)
+        cap_bearing = atan2(cy - 20.0, cx - centre_x)
+        assert abs(degrees(pin_bearing - cap_bearing)) < 15.0
+
+
+def _points(path: path_t):
+    return [item.point for item in path.commands if hasattr(item, "point")]
+
+
+# -- SMD diode ----------------------------------------------------------------
+
+
+def test_smd_diode_stripe_is_inside_the_body_at_the_cathode_end():
+    instance = resolved("DO-214-AC")
+    cathode = instance.topology.terminals[1].terminal_id
+    plan = compose(
+        instance,
+        body_termination_appearance_t(BLACK, SILVER, colour_t(0.2, 0.2, 0.2)),
+        package_annotation_t(
+            polarity_band=polarity_band_t(cathode, colour_t(0.6, 0.6, 0.6))
+        ),
+    )
+    body = next(
+        item
+        for item in plan.primitives
+        if isinstance(item, rectangle_t) and item.stroke is not None
+    )
+    stripe = plan.primitives[-1]
+    assert isinstance(stripe, rectangle_t)
+    assert isclose(stripe.bounds.right, body.bounds.right)
+    assert stripe.bounds.left > body.bounds.left
+    assert isclose(stripe.bounds.width, body.bounds.width * 0.15)
+
+
+# -- dipped ceramics -----------------------------------------------------------
+
+
+@pytest.mark.parametrize("package_id", ["CAP-DISC", "CAP-BEAD"])
+def test_dipped_ceramics_have_formed_leads_rim_and_sleeves(package_id):
+    instance = resolved(package_id)
+    plan = compose(
+        instance, body_lead_appearance_t(TAN, SILVER, INK), package_annotation_t()
+    )
+    leads = [
+        item
+        for item in plan.primitives
+        if isinstance(item, path_t)
+        and item.stroke is not None
+        and item.stroke.colour == LEAD_COLOUR
+    ]
+    assert len(leads) == 2
+    for lead in leads:
+        exit_point, bend, foot = _points(lead)
+        # 45-degree form, then straight down.
+        assert isclose(abs(bend.x - exit_point.x), abs(bend.y - exit_point.y))
+        assert isclose(bend.x, foot.x) and foot.y < bend.y
+    sleeves = [
+        item
+        for item in plan.primitives
+        if isinstance(item, line_t) and item.stroke.colour == INK
+    ]
+    assert len(sleeves) == 2
+    body = plan.primitives[-1]
+    assert isinstance(body, (circle_t, rounded_rectangle_t))
+    assert body.stroke is not None and body.stroke.colour == INK
+    if package_id == "CAP-BEAD":
+        assert isinstance(body, rounded_rectangle_t)
+        assert body.bounds.width > body.bounds.height
+
+
+def test_actual_marking_is_on_body_when_legible_else_below():
+    instance = resolved("CAP-DISC")
+    appearance = body_lead_appearance_t(TAN, SILVER, INK)
+    marked = compose(
+        instance,
+        appearance,
+        package_annotation_t(body_marking=text("104", 4.0)),
+        rect_t(0, 0, 40, 40),
+    )
+    disc = next(item for item in marked.primitives if isinstance(item, circle_t))
+    (run,) = runs(marked)
+    assert hypot(
+        centre_of(run)[0] - disc.centre.x, centre_of(run)[1] - disc.centre.y
+    ) < (1e-6)
+    assert run.style.font_size >= MIN_MARKING_SIZE
+    # A long marking that would shrink below the legible minimum moves below.
+    crowded = compose(
+        instance,
+        appearance,
+        package_annotation_t(body_marking=text("1000pF/50V", 5.0)),
+        rect_t(0, 0, 40, 30),
+    )
+    disc = next(item for item in crowded.primitives if isinstance(item, circle_t))
+    (run,) = runs(crowded)
+    assert run.bounds.top < disc.centre.y - disc.radius
+    assert run.style.font_size == 5.0
+
+
+def test_package_profile_is_the_approved_legacy_scale():
+    assert LEGACY_PACKAGE_PROFILE.nominal_points_per_mm == Decimal("2.0")
+    assert LEGACY_PACKAGE_PROFILE.maximum_fit_scale == Decimal("1")

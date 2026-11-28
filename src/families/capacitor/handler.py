@@ -41,6 +41,7 @@ from src.packages.models import (
     text_only_package_t,
 )
 from src.packages.visual_profiles import (
+    LEGACY_PACKAGE_PROFILE,
     axial_visual_profile_t,
     package_visual_profile_t,
 )
@@ -73,6 +74,9 @@ _BODY_COLOURS = {
     "natural": colour_t(0.93, 0.93, 0.90),
     "metallic": SILVER,
 }
+# Legacy dipped-ceramic ink (#c27f49) for the established tan body (#e2ad58).
+_CERAMIC_INK = colour_t(0.761, 0.498, 0.286)
+_DIPPED_COMPOSERS = frozenset({"capacitor-disc", "capacitor-bead"})
 _MLCC_BODY = colour_t(0.78, 0.63, 0.45)
 _TANTALUM_BODY = colour_t(0.93, 0.74, 0.22)
 _STRIPED_COMPOSERS = frozenset(
@@ -202,6 +206,8 @@ def _compose_package(
         # Chips use the same larger chip profile as SMD resistors.
         package_visual_profile_t("capacitor-chip", Decimal("8"), Decimal("2"))
         if composer_id == "two-terminal-smd"
+        else LEGACY_PACKAGE_PROFILE
+        if composer_id in _DIPPED_COMPOSERS
         else package_visual_profile_t(
             "package-miniature", Decimal("4.5"), Decimal("1")
         )
@@ -237,7 +243,16 @@ def _appearance(
         return axial_appearance_t(
             body, SILVER, surface_finish_t(instance.finish.value), instance.material
         )
+    if composer_id in _DIPPED_COMPOSERS:
+        return body_lead_appearance_t(body, SILVER, _dipped_ink(body))
     return body_lead_appearance_t(body, SILVER)
+
+
+def _dipped_ink(body: colour_t) -> colour_t:
+    """Rim and coating-sleeve colour of a dipped ceramic (legacy ink)."""
+    if body == _BODY_COLOURS["tan"]:
+        return _CERAMIC_INK
+    return colour_t(body.red * 0.7, body.green * 0.7, body.blue * 0.7)
 
 
 def _terminal_with(label: capacitor_label_t, function: str):

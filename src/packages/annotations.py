@@ -49,6 +49,8 @@ class round_lens_appearance_t:
 class body_lead_appearance_t:
     body_colour: colour_t
     lead_colour: colour_t
+    # Dipped ceramics carry a darker rim and coating-sleeve ("ink") colour.
+    outline_colour: colour_t | None = None
 
 
 @dataclass(frozen=True, slots=True)

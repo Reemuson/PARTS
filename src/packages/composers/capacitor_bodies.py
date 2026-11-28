@@ -19,6 +19,10 @@ from src.packages.helpers.leaded_front_view import (
     compose_leaded_front_view,
     front_view_t,
 )
+from src.packages.helpers.dipped_radial import (
+    compose_dipped_radial,
+    dipped_body_t,
+)
 from src.packages.models import (
     box_geometry_t,
     radial_bead_geometry_t,
@@ -71,21 +75,17 @@ def compose_capacitor_disc(
         instance, appearance, visual_profile, radial_disc_geometry_t, "disc"
     )
     diameter = float(g.body_diameter_mm)
-    return compose_leaded_front_view(
+    return compose_dipped_radial(
         instance,
         body,
         annotation,
         bounds,
         profile,
-        front_view_t(
-            diameter,
-            diameter,
-            0.0,
-            diameter * _LEAD_BODY_FRACTION,
-            float(g.lead_pitch_mm),
-            None,
-            shape=body_shape_t.DISC,
-        ),
+        body=dipped_body_t.DISC,
+        body_width_mm=diameter,
+        body_height_mm=diameter,
+        lead_pitch_mm=float(g.lead_pitch_mm),
+        lead_diameter_mm=float(g.lead_diameter_mm),
     )
 
 
@@ -96,26 +96,22 @@ def compose_capacitor_bead(
     bounds: rect_t,
     visual_profile: composer_visual_profile_t,
 ) -> package_primitive_plan_t:
+    """Rectangular dipped monolithic THT ceramic: body length by body width
+    (thickness direction seen edge-on as the face height), as legacy drew."""
     g, body, profile = _inputs(
         instance, appearance, visual_profile, radial_bead_geometry_t, "bead"
     )
-    width = float(g.body_length_mm)
-    height = width * _BEAD_FACE_ASPECT
-    return compose_leaded_front_view(
+    return compose_dipped_radial(
         instance,
         body,
         annotation,
         bounds,
         profile,
-        front_view_t(
-            width,
-            height,
-            0.0,
-            height * _LEAD_BODY_FRACTION,
-            float(g.lead_pitch_mm),
-            None,
-            shape=body_shape_t.BEAD,
-        ),
+        body=dipped_body_t.BLOCK,
+        body_width_mm=float(g.body_length_mm),
+        body_height_mm=float(g.body_width_mm),
+        lead_pitch_mm=float(g.lead_pitch_mm),
+        lead_diameter_mm=float(g.lead_diameter_mm),
     )
 
 
