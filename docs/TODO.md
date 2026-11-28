@@ -99,12 +99,10 @@ Depends on: WP-03.
   verify generation from a clean checkout.
 
 - [ ] `WP-04d` Visual design restoration (see
-  [docs/visual-design.md](visual-design.md)). Stage 1 audit approved. Stage 2
-  circuit symbols provisionally accepted with refinements complete. Stage 3
-  package geometry and pin annotations implemented, awaiting owner approval. Stages 4–5
-  (component appearance and label composition, baseline acceptance) not
-  started. Establish no new visual
-  baseline before owner approval.
+  [docs/visual-design.md](visual-design.md)). Stages 1–3 accepted
+  (provisionally for 2–3). Stage 4 typography and composition implemented,
+  awaiting owner review. Stage 5 visual baseline acceptance not started;
+  establish no new visual baseline before owner approval.
 
 See [docs/commissioning.md](commissioning.md) for calibration commands, print
 settings, measurement guidance, and the record template. No printer offsets are

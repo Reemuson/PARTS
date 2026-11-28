@@ -14,9 +14,9 @@ fits) or a **fit constraint** (the bounded mechanism applied only when content
 would otherwise overflow).
 
 Implementation stages: 1 audit (done) · 2 circuit symbols (provisionally
-accepted, refinements done) · 3 package geometry and pin annotations (done,
-awaiting owner approval) · 3 package geometry and pin annotations · 4 component
-appearance and label composition · 5 regression and baseline acceptance.
+accepted) · 3 package geometry and pin annotations (provisionally accepted) ·
+4 typography and composition (done, awaiting owner review) · 5 regression and
+visual baseline acceptance (not started).
 
 ## 1. Layout scale
 
@@ -28,9 +28,11 @@ k = min(cell_width / 38.1 mm, cell_height / 21.2 mm, 1.35)
 ```
 
 Extra space on larger labels may improve composition (spacing, illustration
-size) rather than only enlarging text. *Stage 2 note:* symbol stroke constants
-are defined at k = 1; applying k needs the layout scale to reach the symbol
-composers and lands with the Stage 4 allocation change.
+size) rather than only enlarging text. Implemented in Stage 4
+(`planning/preflight.layout_scale`): k scales typography, divider, margins,
+pin captions, reference codes, the package nominal (2.0 × k pt/mm) and every
+symbol stroke (`families/api.scale_strokes`). Resulting k: L7144 1.00, L7157
+1.146, EJ_RANGE_24 1.35 (capped), Avery 5260 computed from its cell.
 
 ## 2. Label composition (nominal at k = 1)
 
@@ -118,16 +120,18 @@ branches never cross; conductors stay at least 0.2 r apart and knees stay inside
 the enclosure. Each emitter carries its own full-size arrow at a staggered
 anchor. A single branch keeps the legacy reference geometry.
 
-**Darlington.** PARTS draws a compact Darlington: one base plate, the output
-stage running continuously to the shared collector, and a parallel driver
-stage joining that collector conductor. IEC 60617 defines no separate
-Darlington glyph; established references draw two nested transistors in one
-envelope or a BJT symbol with a note. The compact form is retained as a PARTS
-identification convention for small labels. It shows the shared collector and
-two stages but not the internal driver-emitter-to-output-base connection. Diodes: half-height 0.42 of the half-frame, Zener
-wings 0.5 s back and 0.3 s out, Schottky/tunnel hooks 0.6 s. Capacitor: plate
-half-gap 0.12 r, plate half-height 0.55 r; polarised plates 0.16 r thick
-(hollow +, solid −, IEC 60617 S00568).
+**Darlington.** The compact Darlington is the owner's preferred established
+drawing convention (owner decision, WP-04d), for NPN and PNP alike: one base
+plate, the output stage running continuously to the shared collector, and a
+parallel driver stage joining that collector conductor (double collector
+line). It keeps complementary arrow symmetry, the shared stroke weights and
+mitred joins. It is not replaced by a two-transistor schematic and carries no
+compensating text annotation.
+
+Diodes: half-height 0.42 of the half-frame, Zener wings 0.5 s back and 0.3 s
+out, Schottky/tunnel hooks 0.6 s. Capacitor: plate half-gap 0.12 r, plate
+half-height 0.55 r; polarised plates 0.16 r thick (hollow +, solid −, IEC 60617
+S00568).
 
 Electrically corrected content takes precedence over legacy: Darlington
 second stage, PNP direction, multi-emitter, SCR/TRIAC cathode-side gate,
@@ -153,6 +157,12 @@ TO-247, TO-218, TO-264, TO-243) are drawn horizontally, body left, leads right.
 Geometry and terminal positions rotate together, preserving verified physical
 pin identities. Each composer documents its viewing direction (front, top or
 bottom view).
+
+**Fonts.** Arimo Regular and Bold from one pinned upstream build (commit
+`4a6255f`, version 1.33), embedded, with explicit weights and no system-font
+use; provenance, licence and SHA-256 hashes in `assets/fonts/PROVENANCE.md`.
+Bold for label text, regular for pin captions and the `REF.` label. PDFs start
+on an embedded plan font, so no unembedded base-14 font is referenced.
 
 **Pin captions.** Nominal 3.5 pt regular weight at k = 1, scaled with
 typography. Caption at the lead end; centre caption on the centre-lead axis;
@@ -209,6 +219,13 @@ Multilayer construction does not determine physical geometry.
   rings (outer 3 × core), captions radially outside each pin and the case
   caption on the flange. TO-205/TO-206 use the same can material, dark seal
   rings (outer 2 × core) on every pin, and radial captions.
+* *TO-205-AD / TO-206-AA lead arrangement* (owner decision; onsemi 206AA,
+  TT Electronics 2N3053 p.3): underside view, leads on a 90° grid of the lead
+  circle (Ø5.08 mm TO-205-AD, Ø2.54 mm TO-206-AA): pin 1 left (180°), pin 2
+  above centre (90°), pin 3 right (0°); index tab at lower-left (225°).
+  Terminal functions stay device-specific (2N3053: 1 E, 2 B, 3 C). The can
+  is anchored low so the top caption shares the region height, and its scale
+  is capped so every radial caption stays inside the package bounds.
 * *SMD diodes*: epoxy 0.12 body with 0.3 pt outline (0.2 grey), 0.80
   terminations, 0.60 grey cathode stripe inside the body flush with the
   cathode end, 15 % of body length. Chip resistors and MLCCs are unchanged.
@@ -219,8 +236,10 @@ Multilayer construction does not determine physical geometry.
   ink coating sleeve over the upper half of each form. Tan bodies use the
   legacy ink `#c27f49`; other bodies a 70 % darkened body colour.
 * *Scale*: transistor, diode and dipped-ceramic packages use
-  `LEGACY_PACKAGE_PROFILE` (2.0 pt/mm, never enlarged, reduced to fit).
-  Radial cans, boxes, axial capacitors and chips keep their profiles.
+  `legacy_package_profile(k)` (2.0 × k pt/mm, reduced to fit). Documented
+  small-package enlargement: dipped ceramics may enlarge to 1.5 × nominal
+  when space allows so on-body codes stay legible. Radial cans, boxes, axial
+  capacitors and chips keep their profiles.
 
 ## 7. Markings and tags
 
@@ -234,13 +253,59 @@ Multilayer construction does not determine physical geometry.
   is clearly a reference, never as a confirmed manufacturer marking.
 * Marking spelling follows the verified current rules (for example `1p0C`),
   not legacy.
-* *Stage 3 implementation:* dipped ceramics draw an actual marking on the body
-  (contrast ink from the family) when it stays at least 3.0 pt after fitting
-  the legacy marking box; otherwise it is drawn below the leads at its
-  prepared size. Calculated reference codes remain in the separate reference
-  row; showing them on the body needs an owner-approved reference style.
+* *Marking provenance (owner decision, implemented):*
 
-## 8. Visual acceptance criteria
+  | State | Body | Outside |
+  |---|---|---|
+  | Actual printed marking | marking, if at least 3.0 pt after fitting | marking below the leads otherwise; no calculated code |
+  | Unspecified, dipped ceramic (disc, monolithic THT) | calculated code as generic identification, if legible | small `REF.` beside the body; `REF.` + code below if the code is not legible on the body |
+  | Unspecified, other bodies | blank | `REF.` + code row |
+  | Explicitly unmarked | blank | `REF.` + code row |
+
+  `package_annotation_t.reference_label` marks a body marking as calculated;
+  an unknown marking can never become a confirmed one. The `REF.` label is
+  3.5 × k pt regular; the external code is 5.4 × k pt bold.
+
+## 8. Stage 4 implementation record
+
+* *Text* (`planning/label_text.py`): title 9 × k, designation 5.4 × k,
+  specifications 5.4 × k pt, black; legacy advances (title 1.2, designation
+  1.5, divider-to-spec 1.2, spec 1.25 × size) and legacy block centring, then
+  nudged so the real ink extent stays inside the column (1.5 × k pt clearance).
+  Divider 0.6 × k pt black at 75 % of the text column. Rows share one row box.
+* *Fit*: a role shrinks only if one of its rows is wider than the column
+  (specifications shrink together); the block shrinks uniformly only if it is
+  taller than the column. Minimums 6.0 pt title, 4.5 pt others; below that
+  preflight fails. Every reduction is a `W_TEXT_REDUCED labels[i]` warning.
+* *Allocation*: horizontal inset 3.6 × k pt; text column 67 % of the usable
+  width; illustration column with 2 × k pt vertical clearance, symbol in its
+  top 60 %, package in its bottom 32 % at 90 % width (`families/api`).
+* *Generic resistor* (fixed, no package, specifications only repeating the
+  value): one 13.5 × k pt value centred in a 50 % column; two lead-less band
+  bodies side by side with the SMD codes beneath. Resistors with more data
+  keep the detailed layout, so nothing is dropped.
+* *Knockout tags*: `[[…]]` markup, white text on a black box (legacy padding);
+  used for capacitor dielectric/material badges and the capacitance tolerance.
+* *Outline*: 0.1 pt black at 50 % alpha, still controlled by `draw_outlines`.
+
+**Fit exceptions on the shipped workshop jobs** (all four layouts verified):
+the 12 six-line transistor labels reduce uniformly to 96 % of nominal on
+L7144, L7157 and Avery 5260 (title 8.65 pt on L7144); no other workshop label
+is reduced. EJ_RANGE_24 needs no reduction.
+
+**Deviations from legacy appearance (open for owner review)**
+
+* Metal cans are smaller than legacy: legacy drew them past their package
+  rectangle, which the bounds rules forbid (TO-205 about 12 pt vs 19 pt).
+* Discs are drawn to their real diameter (with the 1.5 × enlargement);
+  legacy used a 7 mm default diameter for every disc.
+* The round-lens LED package is still the front-view composer at physical
+  scale; legacy drew a larger side view. Not in the Stage 3 package scope.
+* On wide layouts (L7157, EJ_RANGE_24, 5260) the 67 % text column leaves
+  open space between text and illustrations; the approved 1.35 cap and
+  height-limited k keep text at legacy proportions rather than filling it.
+
+## 9. Visual acceptance criteria
 
 1. **Symbol connectivity:** every conductor reaches its terminal; connected
    runs are continuous mitred paths; gaps exist only where electrically
