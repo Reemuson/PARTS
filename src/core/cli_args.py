@@ -25,7 +25,7 @@ def build_argument_parser() -> argparse.ArgumentParser:
         "Examples:",
         "  python main.py ./config/workshop/leds.json",
         "  python main.py --config ./config/workshop/leds.json",
-        "  python main.py ./cfg.json --output ./out/labels.pdf",
+        "  python main.py ./cfg.json --output ./out/labels/example.pdf",
         "  python main.py ./cfg.json --json",
     ]
     parser = _argument_parser_t(
@@ -45,7 +45,7 @@ def build_argument_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--output",
         dest="output_path",
-        help="Output PDF path. Default: ./out/<timestamp>_<title>.pdf",
+        help="Output PDF path. Default: ./out/labels/<timestamp>_<title>.pdf",
     )
 
     output_group = parser.add_mutually_exclusive_group()

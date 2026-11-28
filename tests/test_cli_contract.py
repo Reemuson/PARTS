@@ -22,10 +22,12 @@ def _temporary_path(suffix: str) -> Path:
     return Path(tempfile.gettempdir()) / f"parts-cli-{uuid.uuid4().hex}{suffix}"
 
 
-def _run(*arguments: str) -> subprocess.CompletedProcess[str]:
+def _run(
+    *arguments: str, cwd: str | Path | None = None
+) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [PYTHON, str(ROOT / "main.py"), *arguments],
-        cwd=tempfile.gettempdir(),
+        cwd=cwd if cwd is not None else tempfile.gettempdir(),
         capture_output=True,
         text=True,
         check=False,
@@ -44,6 +46,14 @@ def test_success_human_output_and_missing_parent_directory():
     finally:
         nested_output.unlink(missing_ok=True)
         nested_output.parent.rmdir()
+
+
+def test_default_pdf_is_written_under_labels_directory(tmp_path: Path):
+    result = _run(str(CONFIG), "--json", cwd=tmp_path)
+    assert result.returncode == 0, result.stderr
+    output = Path(json.loads(result.stdout)["result"]["output_path"])
+    assert output.parent == Path("out/labels")
+    assert (tmp_path / output).read_bytes().startswith(b"%PDF-")
 
 
 def test_quiet_suppresses_success_but_not_warnings():

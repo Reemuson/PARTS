@@ -68,7 +68,7 @@ def _resolve_output_path(
     timestamp = datetime.now().strftime("%y%m%d_%H%M")
     title_stem = _slugify_filename(job_title)
 
-    return str(Path("out") / f"{timestamp}_{title_stem}.pdf")
+    return str(Path("out") / "labels" / f"{timestamp}_{title_stem}.pdf")
 
 
 def _render_atomically(plan: job_plan_t, output_path: str) -> None:
