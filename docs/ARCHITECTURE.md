@@ -143,7 +143,11 @@ package designation, symbol request, and typed package appearance/annotations.
 Stored catalogue data can remain searchable without being visible. Each family owns
 an explicit field policy; presenters do not enumerate generic specification maps.
 
-Capacitor identity is resolved before presentation into independent function,
+Each family owns its presenter (`src/families/<family>/presentation.py`) and is reached
+only through `FAMILY_HANDLERS`. `src/presentation/` holds generic content models and
+formatting helpers (`formatting.py`) only.
+
+Capacitor identity is resolved by the capacitor family (`resolve_identity`) before presentation into independent function,
 technology, construction, dielectric, polarisation, safety-class, and application
 axes. Package form remains in the resolved package. Multilayer ceramic display names
 can use typed package evidence but never part-number or legacy-subtype guessing.

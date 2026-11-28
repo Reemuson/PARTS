@@ -9,10 +9,10 @@ from src.config.models import decode_schema_v1
 from src.drawing.primitives import rectangle_t, text_run_t
 from src.drawing.styles import colour_t
 from src.families.diode.handler import DIODE_FAMILY, led_lens_colour
+from src.families.registry import FAMILY_HANDLERS
 from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
 from src.planning.geometry import rect_t
 from src.planning.text_metrics import reportlab_font_metrics_t
-from src.presentation.presenters import present_label
 
 ROOT = Path(__file__).resolve().parents[1]
 JOBS = ROOT / "tests" / "fixtures" / "jobs"
@@ -99,7 +99,10 @@ def test_bidirectional_tvs_has_no_cathode_marking_or_captions():
 def test_datasheet_package_identities(part_number, package_id):
     label = _shipped(part_number)
     assert label.package_instance.definition.package_id.value == package_id
-    assert present_label(label).printable_package_designation == package_id
+    assert (
+        FAMILY_HANDLERS.resolve(label).present(label).printable_package_designation
+        == package_id
+    )
 
 
 def test_to220ac_is_two_terminal_with_tab_cathode_pinout():

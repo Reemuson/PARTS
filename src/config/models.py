@@ -43,17 +43,6 @@ from src.symbols.models import approved_no_symbol_t, symbol_result_t
 
 
 @dataclass(frozen=True)
-class package_data_t:
-    id: str
-    lead_pitch_mm: Decimal | None = None
-    body_diameter_mm: Decimal | None = None
-    body_width_mm: Decimal | None = None
-    body_height_mm: Decimal | None = None
-    body_length_mm: Decimal | None = None
-    body_colour: str | None = None
-
-
-@dataclass(frozen=True)
 class label_base_t:
     kind: str
     subtype: str

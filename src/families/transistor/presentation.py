@@ -1,10 +1,9 @@
 """Visible transistor-label policy."""
 
-from src.config.models import transistor_label_t, quantity_t
+from src.config.models import transistor_label_t
+from src.presentation.formatting import add_line, checked_lines, format_value
 from src.presentation.models import (
     label_content_t,
-    presented_package_annotation_t,
-    format_quantity,
     printable_package_designation,
     drawable_package_instance,
 )
@@ -65,29 +64,20 @@ def present_transistor(label: transistor_label_t) -> label_content_t:
             ("Q_G", "gate_charge"),
         ),
     }
-    lines = []
-    fields = groups.get(label.subtype, ())
-    for caption, field in fields:
-        value = (
-            values.get(field)
-            if isinstance(field, str)
-            else tuple(values.get(item) for item in field)
-        )
-        if value is None or (
-            isinstance(value, tuple) and any(item is None for item in value)
-        ):
+    lines: list[str] = []
+    for caption, field in groups.get(label.subtype, ()):
+        if isinstance(field, str):
+            add_line(lines, caption, values.get(field))
             continue
-        lines.append(f"{caption} = {_format(value)}")
-    if len(lines) > 6:
-        raise ValueError("visible specification policy exceeds six lines")
+        minimum, maximum = (values.get(item) for item in field)
+        if minimum is None:
+            continue
+        # A lone minimum is a lower bound; a lone maximum is not shown.
+        if maximum is None:
+            lines.append(f"{caption} ≥ {format_value(minimum)}")
+        else:
+            lines.append(f"{caption} = {format_value(minimum)}–{format_value(maximum)}")
     instance = drawable_package_instance(label)
-    annotation = (
-        None
-        if instance is None
-        else presented_package_annotation_t(
-            tuple((item.terminal, item.function) for item in label.pinout), None
-        )
-    )
     classification = {
         "bjt": "BJT",
         "darlington": "Darlington Transistor",
@@ -102,16 +92,7 @@ def present_transistor(label: transistor_label_t) -> label_content_t:
         classification,
         (),
         printable_package_designation(label),
-        tuple(lines),
+        checked_lines(lines),
         label.symbol,
         instance,
-        annotation,
     )
-
-
-def _format(value: object) -> str:
-    if isinstance(value, quantity_t):
-        return format_quantity(value)
-    if isinstance(value, tuple):
-        return f"{_format(value[0])}–{_format(value[1])}"
-    return str(value)

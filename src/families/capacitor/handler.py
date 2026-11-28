@@ -23,7 +23,6 @@ from src.drawing.primitives import text_run_t
 from src.drawing.styles import colour_t, fill_t, text_style_t
 from src.core.fonts import load_regular_font
 from src.families.captions import PIN_CAPTION_SIZE, prepare_pin_caption
-from src.planning.text_markup import knockout
 from src.families.api import (
     DETAILED_LAYOUT,
     illustration_regions,
@@ -32,6 +31,9 @@ from src.families.api import (
 )
 from src.families.api import family_label_t, family_layout_t
 from src.families.capacitor.encodings import capacitance_code
+from src.families.capacitor.models import capacitor_identity_t, capacitor_technology_t
+from src.families.capacitor.presentation import present_capacitor
+from src.families.capacitor.semantics import resolve_identity
 from src.families.models import printed_text_marking_t, quantity_t
 from src.packages.annotations import (
     MIN_BODY_MARKING_SIZE,
@@ -46,11 +48,7 @@ from src.packages.annotations import (
 )
 from src.packages.composers.registry import PACKAGE_COMPOSERS
 from src.packages.helpers.placement import centred_prepared_text, scaled_to_fit
-from src.packages.models import (
-    package_definition_kind_t,
-    resolved_package_instance_t,
-    text_only_package_t,
-)
+from src.packages.models import resolved_package_instance_t
 from src.packages.visual_profiles import (
     nominal_package_profile,
     axial_visual_profile_t,
@@ -59,17 +57,13 @@ from src.packages.visual_profiles import (
 from src.planning.geometry import point_t, rect_t
 from src.planning.models import illustration_plan_t, package_primitive_plan_t
 from src.planning.text_metrics import font_metrics_t
-from src.presentation.models import (
-    capacitor_function_t,
-    capacitor_polarisation_t,
-    capacitor_technology_t,
-    drawable_package_instance,
-    format_quantity,
-    label_content_t,
-)
-from src.presentation.presenters import present_capacitor
+from src.presentation.models import drawable_package_instance, label_content_t
 from src.symbols.composers.registry import SYMBOL_COMPOSERS
-from src.symbols.models import approved_no_symbol_t, supported_symbol_request_t
+from src.symbols.models import (
+    approved_no_symbol_t,
+    capacitor_polarisation_t,
+    supported_symbol_request_t,
+)
 
 BLACK = colour_t(0.0, 0.0, 0.0)
 SILVER = TIN_LEAD
@@ -113,33 +107,15 @@ class capacitor_family_handler_t:
     family_id = "capacitor"
     layout = DETAILED_LAYOUT
 
-    def layout_for(self, label: family_label_t) -> family_layout_t:
+    def layout_for(
+        self, label: family_label_t, content: label_content_t
+    ) -> family_layout_t:
         return self.layout
 
     def present(self, label: family_label_t) -> label_content_t:
         if not isinstance(label, capacitor_label_t):
             raise TypeError("capacitor handler requires a capacitor label")
-        content = present_capacitor(label)
-        if (
-            label.part_number is None
-            and content.capacitor_identity is not None
-            and content.capacitor_identity.function is capacitor_function_t.FIXED
-        ):
-            tolerance = label.spec.values.get("tolerance")
-            title = content.title
-            if isinstance(tolerance, quantity_t):
-                tolerance_text = f"\u00b1{format_quantity(tolerance)}"
-                title = f"{title} {knockout(tolerance_text)}"
-            specification_lines = content.specification_lines
-        else:
-            title = content.title
-            specification_lines = _knockout_tolerance(content.specification_lines)
-        return replace(
-            content,
-            title=title,
-            secondary_text=_secondary_text(content, label),
-            specification_lines=specification_lines,
-        )
+        return present_capacitor(label)
 
     def compose_illustrations(
         self,
@@ -151,6 +127,7 @@ class capacitor_family_handler_t:
     ) -> tuple[illustration_plan_t, ...]:
         if not isinstance(label, capacitor_label_t):
             raise TypeError("capacitor handler requires a capacitor label")
+        identity = resolve_identity(label)
         instance = drawable_package_instance(label)
         split = (
             _RADIAL_CAN_SPLIT
@@ -176,7 +153,7 @@ class capacitor_family_handler_t:
             marking is None
             and instance is not None
             and instance.composer_id.value in _DIPPED_COMPOSERS
-            and _technology(label)
+            and identity.technology
             in {
                 capacitor_technology_t.CERAMIC,
                 capacitor_technology_t.CERAMIC_MULTILAYER,
@@ -200,6 +177,7 @@ class capacitor_family_handler_t:
         if instance is not None:
             package, fallback = _compose_package(
                 label,
+                identity,
                 instance,
                 replace(package_bounds, bottom=package_bounds.bottom + lane_height),
                 font_name,
@@ -228,54 +206,9 @@ class capacitor_family_handler_t:
         return tuple(plans)
 
 
-def _secondary_text(content: label_content_t, label: capacitor_label_t) -> str:
-    """Classification and badges, plus a fixed-size package designation.
-
-    Parametric bodies (disc, bead, radial can, box, axial) are drawn to their
-    dimensions, so their generic designation adds nothing.
-    """
-    # Legacy reversed (white-on-black) dielectric/class tags.
-    parts = [
-        content.component_classification or "",
-        *(knockout(badge) for badge in content.badges),
-    ]
-    record = label.package_instance
-    if isinstance(record, text_only_package_t):
-        parts.append(record.printable_designation.value)
-    instance = drawable_package_instance(label)
-    if (
-        instance is not None
-        and instance.definition.kind is not package_definition_kind_t.PARAMETRIC
-    ):
-        parts.append(instance.definition.printable_designation.value)
-    return "  ".join(part for part in parts if part)
-
-
-def _knockout_tolerance(lines: tuple[str, ...]) -> tuple[str, ...]:
-    """Show the capacitance tolerance as a legacy knockout tag."""
-    if not lines or not lines[0].startswith("C = "):
-        return lines
-    first = lines[0]
-    index = first.find(" ±")
-    if index < 0:
-        return lines
-    return (first[: index + 1] + knockout(first[index + 1 :]), *lines[1:])
-
-
-def _technology(label: capacitor_label_t) -> capacitor_technology_t:
-    identity = present_capacitor(label).capacitor_identity
-    assert identity is not None
-    return identity.technology
-
-
-def _is_polarised(label: capacitor_label_t) -> bool:
-    identity = present_capacitor(label).capacitor_identity
-    assert identity is not None
-    return identity.polarisation is capacitor_polarisation_t.POLARISED
-
-
 def _compose_package(
     label: capacitor_label_t,
+    identity: capacitor_identity_t,
     instance: resolved_package_instance_t,
     bounds: rect_t,
     font: str,
@@ -286,10 +219,10 @@ def _compose_package(
     composer_id = instance.composer_id.value
     if composer_id not in _SUPPORTED_COMPOSERS:
         raise ValueError("package is incompatible with capacitor-family semantics")
-    technology = _technology(label)
+    technology = identity.technology
     annotation = package_annotation_t(
-        _captions(label, instance, font, metrics, layout_scale),
-        polarity_band=_polarity_band(label, instance, technology),
+        _captions(label, identity, instance, font, metrics, layout_scale),
+        polarity_band=_polarity_band(label, identity, instance),
         body_marking=(
             _body_marking(label, instance, technology, font, metrics)
             if calculated_marking is None
@@ -384,10 +317,14 @@ def _terminal_with(label: capacitor_label_t, function: str):
 
 def _polarity_band(
     label: capacitor_label_t,
+    identity: capacitor_identity_t,
     instance: resolved_package_instance_t,
-    technology: capacitor_technology_t,
 ) -> polarity_band_t | None:
-    if not _is_polarised(label) or instance.composer_id.value not in _STRIPED_COMPOSERS:
+    technology = identity.technology
+    if (
+        identity.polarisation is not capacitor_polarisation_t.POLARISED
+        or instance.composer_id.value not in _STRIPED_COMPOSERS
+    ):
         return None
     if technology is capacitor_technology_t.TANTALUM:
         return polarity_band_t(_terminal_with(label, "+"), TANTALUM_BAND)
@@ -398,12 +335,13 @@ def _polarity_band(
 
 def _captions(
     label: capacitor_label_t,
+    identity: capacitor_identity_t,
     instance: resolved_package_instance_t,
     font: str,
     metrics: font_metrics_t,
     layout_scale: float = 1.0,
 ) -> tuple[terminal_caption_t, ...]:
-    if not _is_polarised(label):
+    if identity.polarisation is not capacitor_polarisation_t.POLARISED:
         return ()
     # Captions use the regular face; check the minus glyph there.
     minus = "−" if metrics.has_glyph("−", load_regular_font()) else "-"

@@ -5,19 +5,17 @@ from pathlib import Path
 import pytest
 
 from src.config.models import decode_schema_v1
-from src.families.capacitor.handler import CAPACITOR_FAMILY
-from src.presentation.models import (
+from src.families.capacitor.models import (
     capacitor_application_t,
     capacitor_safety_class_t,
     capacitor_technology_t,
 )
-from src.presentation.presenters import (
-    present_capacitor,
-    present_diode,
-    present_label,
-    present_resistor,
-    present_transistor,
-)
+from src.families.capacitor.semantics import resolve_identity
+from src.families.registry import FAMILY_HANDLERS
+
+
+def present(label):
+    return FAMILY_HANDLERS.resolve(label).present(label)
 
 
 def decode(label):
@@ -42,8 +40,8 @@ def test_resistor_presentation_is_compact_and_deterministic():
             },
         }
     )
-    first = present_resistor(label)
-    assert first == present_resistor(label)
+    first = present(label)
+    assert first == present(label)
     with pytest.raises(FrozenInstanceError):
         setattr(first, "title", "changed")
     assert first.title == "10 k\u03a9 [[\u00b11 %]]"
@@ -52,7 +50,7 @@ def test_resistor_presentation_is_compact_and_deterministic():
 
 
 def test_part_numbered_resistor_keeps_tolerance_with_resistance_line():
-    content = present_resistor(
+    content = present(
         decode(
             {
                 "kind": "resistor",
@@ -81,7 +79,7 @@ def test_part_numbered_resistor_keeps_tolerance_with_resistance_line():
     ),
 )
 def test_resistor_power_ratings_use_common_fractional_notation(rating, visible):
-    content = present_resistor(
+    content = present(
         decode(
             {
                 "kind": "resistor",
@@ -104,7 +102,7 @@ def test_resistor_power_ratings_use_common_fractional_notation(rating, visible):
     ),
 )
 def test_resistor_values_use_engineering_notation(source, visible):
-    content = present_resistor(
+    content = present(
         decode({"kind": "resistor", "subtype": "fixed", "spec": {"resistance": source}})
     )
     assert content.title == visible
@@ -112,7 +110,7 @@ def test_resistor_values_use_engineering_notation(source, visible):
 
 
 def test_diode_compact_order_omits_semantic_lens_selector():
-    content = present_diode(
+    content = present(
         decode(
             {
                 "kind": "diode",
@@ -132,7 +130,7 @@ def test_diode_compact_order_omits_semantic_lens_selector():
 
 
 def test_transistor_compact_policy_excludes_selectors():
-    content = present_transistor(
+    content = present(
         decode(
             {
                 "kind": "transistor",
@@ -152,7 +150,7 @@ def test_transistor_compact_policy_excludes_selectors():
 
 
 def test_bjt_gain_range_combination_fits_six_lines():
-    content = present_transistor(
+    content = present(
         decode(
             {
                 "kind": "transistor",
@@ -181,6 +179,35 @@ def test_bjt_gain_range_combination_fits_six_lines():
     )
 
 
+@pytest.mark.parametrize(
+    ("gain", "expected"),
+    (
+        (
+            {"dc_current_gain_min": "100", "dc_current_gain_max": "300"},
+            "h_FE = 100–300",
+        ),
+        ({"dc_current_gain_min": "100"}, "h_FE ≥ 100"),
+        ({"dc_current_gain_max": "300"}, None),
+    ),
+)
+def test_bjt_gain_presentation_by_available_bounds(gain, expected):
+    content = present(
+        decode(
+            {
+                "kind": "transistor",
+                "subtype": "bjt",
+                "part_number": "Q3",
+                "spec": {"polarity": "npn", "power_dissipation": "1 W", **gain},
+            }
+        )
+    )
+    lines = content.specification_lines
+    if expected is None:
+        assert lines == ("P_D = 1 W",)
+    else:
+        assert lines == ("P_D = 1 W", expected)
+
+
 def test_seven_required_visible_lines_fail_deterministically():
     label = decode(
         {
@@ -200,11 +227,11 @@ def test_seven_required_visible_lines_fail_deterministically():
         }
     )
     with pytest.raises(ValueError, match="exceeds six lines"):
-        present_transistor(label)
+        present(label)
 
 
 def test_capacitor_fixed_format_classification_badge_and_package_separation():
-    content = present_capacitor(
+    content = present(
         decode(
             {
                 "kind": "capacitor",
@@ -220,7 +247,7 @@ def test_capacitor_fixed_format_classification_badge_and_package_separation():
             }
         )
     )
-    assert content.title == "1 nF"
+    assert content.title == "1 nF [[±5 %]]"
     assert content.component_classification == "Ceramic"
     assert content.badges == ("C0G",)
     assert content.printable_package_designation == "CAP-DISC"
@@ -241,7 +268,7 @@ def test_generic_capacitor_title_carries_knockout_tolerance():
             "spec": {"capacitance": "1 µF", "tolerance": "10 %"},
         }
     )
-    content = CAPACITOR_FAMILY.present(label)
+    content = present(label)
     assert content.title == "1 µF [[±10 %]]"
     assert content.specification_lines == ()
 
@@ -260,13 +287,13 @@ def test_part_numbered_capacitor_keeps_tolerance_on_capacitance_line():
             },
         }
     )
-    content = CAPACITOR_FAMILY.present(label)
+    content = present(label)
     assert content.title == "RC5480"
     assert content.specification_lines == ("C = 10 nF [[±10 %]]", "Pitch = 5 mm")
 
 
 def test_radial_can_spec_line_shows_pitch_diameter_and_height():
-    content = present_capacitor(
+    content = present(
         decode(
             {
                 "kind": "capacitor",
@@ -289,40 +316,36 @@ def test_radial_can_spec_line_shows_pitch_diameter_and_height():
     (("DO-214-AA", "MLCC"), ("CAP-BEAD", "Monolithic Ceramic")),
 )
 def test_multilayer_ceramic_display_uses_package_evidence(package_id, classification):
-    content = present_capacitor(
-        decode(
-            {
-                "kind": "capacitor",
-                "subtype": "monolithic",
-                "package": {"id": package_id},
-                "spec": {"capacitance": "100 nF", "dielectric": "X7R"},
-            }
-        )
+    label = decode(
+        {
+            "kind": "capacitor",
+            "subtype": "monolithic",
+            "package": {"id": package_id},
+            "spec": {"capacitance": "100 nF", "dielectric": "X7R"},
+        }
     )
-    assert content.component_classification == classification
-    assert (
-        content.capacitor_identity.technology
-        is capacitor_technology_t.CERAMIC_MULTILAYER
+    assert present(label).component_classification == classification
+    assert resolve_identity(label).technology is (
+        capacitor_technology_t.CERAMIC_MULTILAYER
     )
 
 
 def test_safety_class_is_overlay_and_ac_voltage_is_preserved():
-    content = present_capacitor(
-        decode(
-            {
-                "kind": "capacitor",
-                "subtype": "film",
-                "spec": {
-                    "capacitance": "100 nF",
-                    "dielectric": "X2",
-                    "rated_voltage": "275 VAC",
-                },
-            }
-        )
+    label = decode(
+        {
+            "kind": "capacitor",
+            "subtype": "film",
+            "spec": {
+                "capacitance": "100 nF",
+                "dielectric": "X2",
+                "rated_voltage": "275 VAC",
+            },
+        }
     )
+    content = present(label)
     assert content.component_classification == "Film"
     assert content.badges == ("X2",)
-    assert content.capacitor_identity.safety_class is capacitor_safety_class_t.X2
+    assert resolve_identity(label).safety_class is capacitor_safety_class_t.X2
     assert content.specification_lines[0] == "V_R = 275 VAC"
 
 
@@ -330,13 +353,13 @@ def test_crossover_is_application_not_technology():
     base = decode(
         {"kind": "capacitor", "subtype": "film", "spec": {"capacitance": "1 uF"}}
     )
-    content = present_capacitor(replace(base, subtype="crossover"))
-    assert content.component_classification == "Film"
-    assert content.capacitor_identity.application is capacitor_application_t.CROSSOVER
+    label = replace(base, subtype="crossover")
+    assert present(label).component_classification == "Film"
+    assert resolve_identity(label).application is capacitor_application_t.CROSSOVER
 
 
 def test_variable_range_keeps_test_frequency_attached():
-    content = present_capacitor(
+    content = present(
         decode(
             {
                 "kind": "capacitor",
@@ -352,21 +375,6 @@ def test_variable_range_keeps_test_frequency_attached():
     assert content.specification_lines == ("C = 2 pF\u201320 pF @ 1 MHz",)
 
 
-def test_package_annotations_are_prepared_without_raw_data():
-    content = present_resistor(
-        decode(
-            {
-                "kind": "resistor",
-                "subtype": "fixed",
-                "package": {"id": "TO-220-AB"},
-                "pinout": {"3": "out", "1": "in"},
-                "spec": {"resistance": "1000 ohm"},
-            }
-        )
-    )
-    assert content.package_annotation.terminal_labels == (("1", "in"), ("3", "out"))
-
-
 def test_every_shipped_label_presents_with_at_most_six_nonblank_lines():
     seen: dict[tuple[str, str], tuple[object, ...]] = {}
     for path in Path("tests/fixtures/jobs").glob("*.json"):
@@ -374,7 +382,7 @@ def test_every_shipped_label_presents_with_at_most_six_nonblank_lines():
         for label in job.labels:
             if label is None:
                 continue
-            content = present_label(label)
+            content = present(label)
             seen.setdefault(
                 (label.kind, label.subtype),
                 (
@@ -394,7 +402,7 @@ def test_every_shipped_label_presents_with_at_most_six_nonblank_lines():
             ("C0G",),
             "CAP-DISC",
             (
-                "C = 1 pF \u00b10.25 pF",
+                "C = 1 pF [[\u00b10.25 pF]]",
                 "V_R = 50 V",
                 "T_op = −55…+125 °C",
                 "Pitch = 5 mm",
@@ -406,7 +414,7 @@ def test_every_shipped_label_presents_with_at_most_six_nonblank_lines():
             ("X7R",),
             "CAP-BEAD",
             (
-                "C = 10 nF \u00b110 %",
+                "C = 10 nF [[\u00b110 %]]",
                 "V_R = 50 V",
                 "T_op = −55…+125 °C",
                 "Pitch = 5 mm",
@@ -519,7 +527,7 @@ def test_every_shipped_label_presents_with_at_most_six_nonblank_lines():
             "Darlington Transistor",
             (),
             "TO-225-AA",
-            ("V_CEO = 100 V", "I_C = 4 A", "I_CM = 5 A", "P_D = 40 W", "h_FE = 750"),
+            ("V_CEO = 100 V", "I_C = 4 A", "I_CM = 5 A", "P_D = 40 W", "h_FE ≥ 750"),
         ),
         ("transistor", "igbt"): ("IRG4PC50U", "IGBT", (), "TO-247", ("V_CES = 600 V",)),
         ("transistor", "jfet"): ("J113", "JFET", (), "TO-92", ()),

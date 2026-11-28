@@ -41,7 +41,9 @@ class transistor_family_handler_t:
     family_id = "transistor"
     layout = DETAILED_LAYOUT
 
-    def layout_for(self, label: family_label_t) -> family_layout_t:
+    def layout_for(
+        self, label: family_label_t, content: label_content_t
+    ) -> family_layout_t:
         return self.layout
 
     def present(self, label: family_label_t) -> label_content_t:

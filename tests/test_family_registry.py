@@ -14,7 +14,6 @@ from src.families.registry import (
 from src.families.resistor.handler import RESISTOR_FAMILY
 from src.families.thyristor.handler import THYRISTOR_FAMILY
 from src.families.transistor.handler import TRANSISTOR_FAMILY
-from src.presentation.presenters import present_label
 
 ROOT = Path(__file__).resolve().parents[1]
 JOBS = ROOT / "tests" / "fixtures" / "jobs"
@@ -32,10 +31,16 @@ def test_registry_resolves_supported_families_without_planner_dispatch():
     assert FAMILY_HANDLERS.resolve(diode) is DIODE_FAMILY
 
 
-def test_family_presenters_preserve_authoritative_visible_content():
-    for filename in ("resistors_e12_config.json", "diodes_config.json"):
-        label = _first_label(filename)
-        assert FAMILY_HANDLERS.resolve(label).present(label) == present_label(label)
+def test_every_shipped_label_presents_via_family_handlers():
+    presented = 0
+    for path in JOBS.glob("*.json"):
+        for label in load_job_config(path).labels:
+            if label is None:
+                continue
+            content = FAMILY_HANDLERS.resolve(label).present(label)
+            assert content.title.strip()
+            presented += 1
+    assert presented > 0
 
 
 def test_transistors_and_thyristors_resolve_to_separate_families():

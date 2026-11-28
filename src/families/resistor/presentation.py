@@ -8,7 +8,6 @@ from src.presentation.models import (
     format_quantity,
     printable_package_designation,
     label_content_t,
-    presented_package_annotation_t,
     drawable_package_instance,
 )
 
@@ -38,13 +37,8 @@ def present_resistor(label: resistor_label_t) -> label_content_t:
         lines.append(f"T_op = {format_quantity(minimum)}–{format_quantity(maximum)}")
     instance = drawable_package_instance(label)
     designation = printable_package_designation(label)
-    annotation = None
-    if instance is not None:
-        if instance.composer_id.value == "axial-cylindrical":
-            designation = "Axial"
-        annotation = presented_package_annotation_t(
-            tuple((item.terminal, item.function) for item in label.pinout), None
-        )
+    if instance is not None and instance.composer_id.value == "axial-cylindrical":
+        designation = "Axial"
     return label_content_t(
         label.part_number or resistance,
         _classification(label.subtype),
@@ -53,7 +47,6 @@ def present_resistor(label: resistor_label_t) -> label_content_t:
         tuple(lines),
         label.symbol,
         instance,
-        annotation,
     )
 
 

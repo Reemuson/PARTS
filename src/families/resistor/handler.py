@@ -56,7 +56,9 @@ class resistor_family_handler_t:
     family_id = "resistor"
     layout = family_layout_t(0.34)
 
-    def layout_for(self, label: family_label_t) -> family_layout_t:
+    def layout_for(
+        self, label: family_label_t, content: label_content_t
+    ) -> family_layout_t:
         """Legacy generic identification layout for value-only resistors.
 
         A fixed resistor without a package or additional specification lines
@@ -64,7 +66,6 @@ class resistor_family_handler_t:
         """
         if not isinstance(label, resistor_label_t):
             raise TypeError("resistor handler requires a resistor label")
-        content = present_resistor(label)
         if (
             label.subtype == "fixed"
             and label.package_instance is None

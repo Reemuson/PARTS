@@ -145,7 +145,7 @@ def _plan_label(
 ) -> tuple[label_plan_t, tuple[str, ...]]:
     handler = FAMILY_HANDLERS.resolve(label)
     content = handler.present(label)
-    family_layout = handler.layout_for(label)
+    family_layout = handler.layout_for(label, content)
     inset = HORIZONTAL_INSET * scale
     usable = rect_t(
         cell.left + inset, cell.bottom, cell.width - 2.0 * inset, cell.height
