@@ -98,6 +98,13 @@ Depends on: WP-03.
   offsets only for repeatable measured error, complete the release record, and
   verify generation from a clean checkout.
 
+- [ ] `WP-04d` Visual design restoration (see
+  [docs/visual-design.md](visual-design.md)). Stage 1 audit approved. Stage 2
+  circuit symbols implemented, awaiting owner visual approval. Stages 3–5
+  (package geometry and pin captions, component appearance and label
+  composition, baseline acceptance) not started. Establish no new visual
+  baseline before owner approval.
+
 See [docs/commissioning.md](commissioning.md) for calibration commands, print
 settings, measurement guidance, and the record template. No printer offsets are
 currently configured.

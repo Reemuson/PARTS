@@ -1,137 +1,192 @@
-# PARTS Visual Design Specification (WP-04d, draft for owner approval)
+# PARTS Visual Design Specification (WP-04d)
 
-Status: **Stage 1 audit — proposed, not yet approved.** Nothing in the renderer
-has changed. Values marked *legacy* are recovered directly from the historical
-renderer (`9aa1b63`, which reproduces the owner reference sheets
-`260803_*`/`260804_*`). Values marked *new* are design decisions that need
-owner approval.
+Status: **approved design intent** (owner, Stage 1 acceptance with amendments).
+Physical readability remains subject to WP-04b print commissioning.
 
-Retain: typed architecture, verified electrical data, package identities,
-pinouts, polarity, quarantine behaviour. Restore: appearance only.
+Legacy values are recovered from the historical renderer `9aa1b63`, which
+reproduces the owner reference sheets (`260803_*`, `260804_*`,
+`example_output.pdf`). Retain the typed architecture, verified electrical data,
+package identities, pinouts, polarity and quarantine behaviour; restore
+appearance only. Do not restore legacy data, pin orders or architecture.
 
-## 1. Label composition (L7144 reference, 38.1 × 21.2 mm)
+Each parameter is either a **nominal design value** (what a label uses when it
+fits) or a **fit constraint** (the bounded mechanism applied only when content
+would otherwise overflow).
 
-| Parameter | Legacy (recover) | Current | Proposal |
-|---|---|---|---|
-| Horizontal inset | 3.6 pt (0.05 in) each side, no vertical inset | 4 pt all sides | legacy |
-| Text column | 67 % of usable width | 60 % (transistor/diode) | legacy |
-| Text block vertical placement | block centred vertically | rows spread over ≥4 equal slots | legacy: centred, natural leading |
-| Title | 9.0 pt fixed (0.125 in) | 12 pt shrink-to-fit, 6–12 pt per label | 9.0 pt; shrink only if width demands (min 6 pt) |
-| Package designation | 5.4 pt, black | 8 pt fitted, grey 0.38 | legacy |
-| Spec lines | 5.4 pt, pitch 1.25 × size | 8 pt fitted, pitch = slot height | legacy; shrink uniformly only when >5 lines don't fit |
-| Title→designation→divider spacing | title 1.2×, designation 1.5×, gap 1.2× | slot based | legacy |
-| Divider | 0.6 pt black, 75 % of text column | 0.45 pt grey 0.68, 100 % | legacy |
-| Subscripts | 0.72 scale (both) | same | keep |
-| Cell outline (draw_outlines) | 0.1 pt black @ 50 % alpha | 0.45 pt grey 0.48 | legacy |
-| Symbol area | right column, top 60 % of label height | top 45 % of drawing area | legacy |
-| Package area | right column, bottom 32 %, 90 % width | bottom 55 % | legacy |
+Implementation stages: 1 audit (done) · 2 circuit symbols (done, awaiting
+visual approval) · 3 package geometry and pin annotations · 4 component
+appearance and label composition · 5 regression and baseline acceptance.
 
-Fixed hierarchy is the single largest regression: current labels change title
-and spec sizes from label to label (e.g. BC327 title 6.6 pt vs BD139 ≈ 12 pt),
-so a sheet no longer reads as one system.
+## 1. Layout scale
 
-*New:* On larger layouts (L7157, EJ_RANGE_24, 5260) scale these sizes by
-`min(cell_h / 60.1 pt, 1.35)` so labels do not look sparse. Needs approval.
+L7144 (38.1 × 21.2 mm) is the reference cell. Every other layout scales nominal
+typography **and symbol stroke weights** by
 
-## 2. Strokes and joins
+```text
+k = min(cell_width / 38.1 mm, cell_height / 21.2 mm, 1.35)
+```
 
-| Element | Legacy | Current | Proposal |
-|---|---|---|---|
-| Symbol body / leads / circle | 1.2 pt | 1.2 pt (but symbol ~55 % of legacy size, so it reads heavy) | 1.2 pt at legacy symbol size |
-| BJT base bar | 2.0 pt | `DOUBLE_STROKE` 2.4 pt | 2.0 pt |
-| Diode / thyristor cathode bar | 1.6 pt (SCR/TRIAC 1.4) | 2.4 pt | 1.6 pt everywhere |
-| Capacitor plates | 1.2 pt | `TRIPLE_STROKE` 3.6 pt | 1.2 pt (recover thin symbol) |
-| Arrow shaft | 1.0 pt | 1.2 pt | 1.0 pt |
-| Package leads (axial) | 1.0 pt black | lead rectangles | legacy |
+Extra space on larger labels may improve composition (spacing, illustration
+size) rather than only enlarging text. *Stage 2 note:* symbol stroke constants
+are defined at k = 1; applying k needs the layout scale to reach the symbol
+composers and lands with the Stage 4 allocation change.
 
-Shared constants (one module, `symbols/composers/common.py`): `BODY = 1.2`,
-`BAR = 2.0`, `CATHODE = 1.6`, `ARROW_SHAFT = 1.0`, `THIN = 0.9`.
-*New:* every connected run (lead→knee→terminal, Zener/Schottky hooks, gate
-take-offs) is one polyline with **mitre** joins and **butt** caps; separate
-segments only where a gap is electrically meaningful (enhancement channel,
-capacitor plate gap).
+## 2. Label composition (nominal at k = 1)
 
-## 3. Arrowheads
+| Parameter | Nominal (legacy) |
+|---|---|
+| Horizontal inset | 3.6 pt (0.05 in) each side |
+| Text column | 67 % of usable width |
+| Text block | vertically centred, natural leading |
+| Title | 9.0 pt |
+| Classification / package designation | 5.4 pt, black |
+| Specification lines | 5.4 pt, line pitch 1.25 × size |
+| Spacing | title advance 1.2×, designation 1.5×, divider gap 1.2× |
+| Divider | 0.6 pt black, 75 % of text column |
+| Subscripts | 0.72 × size |
+| Cell outline (`draw_outlines`) | 0.1 pt black at 50 % alpha; stays configurable |
+| Symbol area (semiconductors, capacitors) | right column, top 60 % of height |
+| Package area | right column, bottom 32 % of height, 90 % width |
 
-Legacy head: length 0.2·s with half-angle 0.6 rad (≈34°), s = 0.7 r (BJT/IGBT),
-0.5 r (FET/JFET). Legacy complementary devices swap shaft endpoints, so head
-positions differ — not to be recovered. The current composer has the same flaw
-(`transistor.py` swaps `arrow()` endpoints; NPN tip at 0.74, PNP tip at 0.38 of
-the emitter run).
+Family-specific composition (for example resistors) is retained where it exists.
 
-*New (required by brief):* an arrow is defined by **head centre** and direction.
-Complementary pairs (NPN/PNP, N/P MOSFET, N/P JFET, N/P IGBT) share every
-coordinate; only direction flips about the same centre (emitter: 0.56 of the
-run). Head geometry: legacy length/angle.
+**Fit constraints.** Text reduction is an exceptional fit mechanism, not
+per-label optimisation: sizes stay nominal unless a line would overflow, and a
+reduced line shrinks uniformly with its role group. Never truncate electrical
+information or part numbers; fail preflight instead. Preserve content bounds and
+safe clearance from label edges.
 
-## 4. Symbol size and proportions
+## 3. Strokes and joins
 
-Legacy circle radius `r = 0.40 × min(symbol rect)` in a 33 %-width × 60 %-height
-rect → ~4.7 mm radius on L7144. Current ≈ 2.6 mm. Recover legacy rect and r.
-Legacy BJT geometry (bar at cx−0.25r, ±0.70r tall, C/E take-off ±0.30r, outer
-knee 0.45r/±0.90r) is directly reusable. Retain current electrically corrected
-content legacy got wrong or lacked: Darlington second stage (legacy drew a plain
-BJT for TIP122), PNP direction (legacy BC327 showed NPN arrow), multi-emitter,
-SCR/TRIAC gate topology, dual-diode topologies.
+Semantic shared constants (`src/symbols/composers/common.py`):
 
-## 5. Package illustration
+| Constant | Width | Use |
+|---|---|---|
+| `BODY` | 1.2 pt | circles, leads, conductors, gates, channels |
+| `BAR` | 2.0 pt | BJT base plate, JFET channel |
+| `CATHODE` | 1.6 pt | diode, thyristor and varactor cathode bars and their variants |
+| `CAPACITOR_PLATE` | 1.2 pt | capacitor plates (own constant although equal to `BODY`) |
+| `ARROW_SHAFT` | 1.0 pt | free-standing arrows (LED, photodiode, adjustment) |
+| `THIN` | 0.9 pt | polarised-plate outline, + sign |
 
-**Orientation (legacy):** inline leaded semiconductors (TO-92, TO-126/225,
-TO-220, TO-247, TO-218, TO-264, TO-243) drawn **horizontally**, body left, leads
-right. Current draws them upright with leader legs to a caption row; this costs
-illustration height and creates artificial leaders.
+All strokes use **butt caps and mitred joins**. Every connected run (lead → knee
+→ terminal, Zener/Schottky/tunnel bars, gate take-offs, MOSFET body to source)
+is one continuous path. Separate segments remain only where a gap or a
+junction is electrically meaningful: enhancement-channel gaps, capacitor plate
+gap, insulated-gate gap, and T junctions (base lead on base plate, Darlington
+driver on the shared collector, dual-diode tap).
 
-**Pin captions (legacy, already matches brief):** caption at the lead end,
-`x = lead_end + 0.5 fs`; centre caption on the centre-lead axis; outer captions
-displaced symmetrically outward by `0.5 fs` only. Generalise as one helper
-(`inline_terminal_captions(n, pitch, fs)`) for 2–N leads. Terminal order is
-taken from the verified current topology, never from legacy.
-Caption size: legacy `0.18–0.20 × package rect height`, min 0.10; Helvetica
-regular. *New:* fixed 3.5 pt regular weight on L7144 for consistency.
+## 4. Arrowheads
 
-**Materials (legacy palette, retained or recovered):**
+An arrowhead is a filled, unstroked triangle defined by its **longitudinal
+centre** (midpoint between tip and base), a direction and a length; half-angle
+0.6 rad (legacy). Complementary devices reverse direction about the same
+centre, so the footprint along the conductor is identical.
+
+| Device | Anchor | Length |
+|---|---|---|
+| BJT, Darlington, IGBT emitter | 0.56 of the emitter diagonal run | 0.22 r |
+| Multi-emitter BJT | 0.25/0.75 (two) or 0.20/0.50/0.80 (three) | 0.12 r |
+| MOSFET body | midpoint between channel and terminal lines | 0.19 r |
+| JFET gate | x = −0.55 r on the gate conductor | 0.19 r |
+
+Direction: NPN and N-channel IGBT outward; PNP and P-channel IGBT inward;
+N-channel MOSFET/JFET towards the channel; P-channel away from it.
+
+## 5. Symbol proportions (ratios of circle radius r)
+
+Circle `r = 0.80 ×` half the symbol frame (legacy `0.40 × min(rect)`); terminals
+at 1.2 r. BJT: base plate x −0.25 r, half-height 0.70 r; collector/emitter
+take-off ±0.30 r, knee (0.45 r, ±0.90 r); Darlington driver offset −0.30 r.
+MOSFET: gate plate −0.55 r, channel −0.30 r, terminals 0.45 r, half-height
+0.70 r, enhancement sections ±(0.367–0.70) r and ±0.167 r, drain/source at
+±0.533 r. JFET channel −0.25 r. IGBT: insulated gate −0.55 r, channel −0.30 r,
+bipolar output as BJT. Diodes: half-height 0.42 of the half-frame, Zener
+wings 0.5 s back and 0.3 s out, Schottky/tunnel hooks 0.6 s. Capacitor: plate
+half-gap 0.12 r, plate half-height 0.55 r; polarised plates 0.16 r thick
+(hollow +, solid −, IEC 60617 S00568).
+
+Electrically corrected content takes precedence over legacy: Darlington
+second stage, PNP direction, multi-emitter, SCR/TRIAC cathode-side gate,
+dual-diode topologies, polarised capacitor plates.
+
+**Dual diodes** share one reusable element (triangle plus junction-specific
+bar) and three topologies with a centre tap on the shared node: series
+(A1 → K2, tap K1/A2), common cathode (tap K), common anode (tap A). A typed
+`junction` (`pn` or `schottky`) selects the bar. Subtypes `dual_series`,
+`dual_common_cathode`, `dual_common_anode`; `junction` is rejected elsewhere.
+
+## 6. Package illustration (Stage 3–4)
+
+**Orientation.** Inline leaded semiconductors (TO-92, TO-126/225, TO-220,
+TO-247, TO-218, TO-264, TO-243) are drawn horizontally, body left, leads right.
+Geometry and terminal positions rotate together, preserving verified physical
+pin identities. Each composer documents its viewing direction (front, top or
+bottom view).
+
+**Pin captions.** Nominal 3.5 pt regular weight at k = 1, scaled with
+typography. Caption at the lead end; centre caption on the centre-lead axis;
+outer captions displaced symmetrically outward only as far as their measured
+bounds require. One shared helper for 2–N inline terminals. No leaders or extra
+legs. SOT and metal-can captions associate directly with their terminals.
+
+**Scale.** Nominal 2.0 pt/mm (legacy), constrained by available space,
+readability and caption fit; relative sizes within a family stay meaningful.
+Documented enlargement for very small packages (0805/0603 chips, SOD, SOT)
+preserves proportions.
+
+**Materials (legacy palette).**
 
 | Material | Colours |
 |---|---|
 | Epoxy body | 0.12 grey; SMD outline 0.2 |
-| Tin leads / SMD terminals | 0.75 grey (SMD diode legacy pads 0.80) |
+| Tin leads / SMD terminals | 0.75 grey (SMD diode terminals 0.80) |
 | Metal tab | 0.82 grey; mounting hole white |
 | TO-225 metal pad | 0.25 grey |
-| Metal can (TO-204/205) | fill 0.78/0.77/0.76, rim 0.68/0.67/0.66, 1.0 pt; pins as ringed cores (ring 0.1/0.35/0.9, core 0.92) for insulated pins |
-| Axial bodies | 3-stop split gradient top→mid→bottom (epoxy 0.45/0.30/0.06; glass orange; metallic; blue) — already retained |
-| SMD diode (SMA/SMB/SMC) | dark body 0.12 with 0.2 outline, pads 0.75, **cathode stripe inside body** 0.60 grey, 15 % width |
-| Ceramic disc / bead | body `#e2ad58`, rim/ink `#c27f49` (blue `#00afd5`/`#28638c`), formed splayed leads 0.80 grey |
+| Metal can (TO-204/205) | fill 0.78/0.77/0.76, rim 0.68/0.67/0.66 at 1.0 pt; insulated pins ringed (ring 0.1/0.35/0.9, core 0.92) |
+| Axial bodies | split gradient top → mid → bottom (already retained) |
+| SMD diode (SMA/SMB/SMC) | moulded body 0.12, 0.2 outline, terminals 0.75, cathode stripe inside the body (0.60 grey, 15 % width) |
+| Ceramic yellow / blue | body `#e2ad58` ink `#c27f49`; body `#00afd5` ink `#28638c`; formed leads 0.80 grey |
 
-Current SMD diodes place the cathode bar outside the body as a black line and
-lose the moulded-body look; current disc/MLCC lose rim, kinked leads and
-on-body marking, and the MLCC is drawn as a disc on wide pads instead of a
-rectangular dipped body.
+**Capacitor package forms are distinct** and never conflated:
 
-**Scaling:** legacy `2.0 pt/mm` nominal, clamped to fit, no upscale — equal
-physical scale within a family. Keep current per-composer profiles but set
-nominal 2.0 pt/mm for leaded semiconductors and SMD diodes; allow documented
-exaggeration for tiny parts (0805, SOD) to keep captions readable.
+* *ceramic disc* — round dipped body with rim, splayed formed leads;
+* *monolithic THT ceramic* — rectangular dipped body with formed leads
+  (multilayer construction, leaded package);
+* *SMD MLCC* — two-terminal chip with end terminations.
 
-## 6. Markings and knockout tags
+Multilayer construction does not determine physical geometry.
 
-* Capacitor dielectric and tolerance: legacy **knockout tags** (white on black;
-  pad x 0.22·size, y 0.14·size, optical lift 0.07·size). Recover.
-* Body markings: on-body when legible (disc: `min(0.75 r, 0.22 rect_h)`,
-  bead/MLCC `min(0.60 body_h, 0.15 rect_h)`, ink 0.3 grey); otherwise below.
-  Provenance (actual, calculated reference, unknown, unmarked) stays as
-  currently typed. Current EIA spelling `1p0C` vs legacy `1C` follows the
-  verified marking rules, not legacy.
+## 7. Markings and tags
 
-## 7. Where legacy is recovered vs where decisions are new
+* Capacitor dielectric and tolerance use knockout tags: white on black, pad
+  x 0.22 × size, y 0.14 × size, optical lift 0.07 × size.
+* Physical markings are drawn on the body when legible (disc
+  `min(0.75 r, 0.22 × rect_h)`, bead/monolithic `min(0.60 body_h, 0.15 rect_h)`,
+  ink 0.3 grey), otherwise outside.
+* Provenance stays typed: actual, calculated, unknown, explicitly unmarked. A
+  generic identification illustration may show a calculated code only when it
+  is clearly a reference, never as a confirmed manufacturer marking.
+* Marking spelling follows the verified current rules (for example `1p0C`),
+  not legacy.
 
-Recoverable exactly: text sizes/leading/divider, outline, area split, symbol r
-and stroke weights, BJT/FET proportions, horizontal leaded orientation, caption
-placement rule, material palette, knockout tags, disc/bead geometry.
+## 8. Visual acceptance criteria
 
-New decisions needed: complementary arrow centring, mitred continuous paths,
-larger-layout scale factor, caption size policy, SMD resistor marking-on-body
-fallback rule, dual-diode common-anode/cathode/series layout, small-part
-exaggeration limits.
+1. **Symbol connectivity:** every conductor reaches its terminal; connected
+   runs are continuous mitred paths; gaps exist only where electrically
+   meaningful; gate, tap and base junctions touch their conductor.
+2. **Complementary geometry:** complementary pairs are identical except for
+   arrow direction; arrow centres and footprints coincide.
+3. **Terminal correspondence:** captions name the verified terminal functions
+   in physical order and orientation; rotation never reorders pins.
+4. **Caption legibility:** captions at nominal size or the documented fit
+   minimum, no overlaps, centre alignment preserved.
+5. **Marking provenance:** actual, calculated, unknown and unmarked states stay
+   distinguishable; calculated codes never appear as confirmed markings.
+6. **Consistent typography:** one nominal hierarchy per sheet; any reduction is
+   an exception recorded by preflight.
+7. **Bounds:** all primitives inside their planned rectangles and the label
+   content area, with safe edge clearance.
 
-Not restored: legacy data (single hFE values, DO-214-AC for SM4004, glass
-colours), legacy pin orders, legacy architecture.
+Criteria 1, 2 and the symbol part of 7 are enforced by
+`tests/test_symbol_geometry.py`; the others are verified with Stages 3–5.
