@@ -103,6 +103,14 @@ Depends on: WP-03.
   See [visual design](visual-design.md).
 - [x] `WP-04e` Repository consolidation, local commits, and verified archival
   relocation complete. See the [consolidation report](wp04e-consolidation.md).
+- [ ] `WP-04f` Presentation consolidation on `feat-capacitors`, pending owner
+  review: families own visible presentation, minimum-only BJT gain shown as
+  `h_FE ≥ min`, and capacitor dimensions printed only when job-specified.
+  Follow-ups: move SCR/TRIAC text policy from the transistor presenter into the
+  thyristor family; resolve the unreachable `crossover` capacitor subtype
+  (accepted by identity, rejected by symbol resolution); confirm workshop
+  capacitor data for `RC5490` (X7R with −30…+85 °C) and the renumbered
+  `RC5499`.
 
 See [docs/commissioning.md](commissioning.md) for calibration commands, print
 settings, measurement guidance, and the record template. No printer offsets are
