@@ -193,7 +193,7 @@
     },
     "fastener_spec": {
       "type": "object",
-      "required": ["thread", "length"],
+      "required": ["thread"],
       "additionalProperties": false,
       "properties": {
         "thread": {"$ref": "#/$defs/non_empty_string"},
@@ -207,14 +207,17 @@
               "enum": [
                 "ISO 4762", "AS 1420", "ISO 7380-1", "ISO 7380-2", "ISO 10642",
                 "ISO 4014", "ISO 4017", "AS 1110.1", "AS 1110.2",
-                "ISO 4026", "ISO 4027", "ISO 4028", "ISO 4029"
+                "ISO 4026", "ISO 4027", "ISO 4028", "ISO 4029",
+                "ISO 4032", "AS 1112.1", "ISO 4033", "ISO 4035", "ISO 7040", "ISO 10511"
               ]
             },
             "edition": {"$ref": "#/$defs/non_empty_string"}
           }
         },
         "property_class": {"enum": ["8.8", "10.9", "12.9", "A2-70", "A2-80", "A4-70", "A4-80",
-          "45H", "A1-12H", "A2-21H", "A3-21H", "A4-21H", "A5-21H"]},
+          "45H", "A1-12H", "A2-21H", "A3-21H", "A4-21H", "A5-21H",
+          "5", "6", "8", "10", "12", "A2-50", "A4-50",
+          "04", "05", "A2-025", "A2-035", "A4-025", "A4-035", "A4-040"]},
         "material": {"enum": ["steel", "alloy_steel", "stainless_a2", "stainless_a4", "brass", "nylon"]},
         "finish": {"enum": ["plain", "black_oxide", "zinc_clear", "zinc_yellow"]},
         "thread_coverage": {"enum": ["full", "partial", "unspecified"]},
@@ -232,7 +235,9 @@
             "flange_thickness": {"$ref": "#/$defs/length_mm"},
             "across_flats": {"$ref": "#/$defs/length_mm"},
             "point_diameter": {"$ref": "#/$defs/length_mm"},
-            "point_length": {"$ref": "#/$defs/length_mm"}
+            "point_length": {"$ref": "#/$defs/length_mm"},
+            "nut_height": {"$ref": "#/$defs/length_mm"},
+            "insert_height": {"$ref": "#/$defs/length_mm"}
           }
         },
         "manufacturer": {"$ref": "#/$defs/non_empty_string"},
@@ -263,7 +268,9 @@
                 "socket_cap_screw", "button_head_screw", "flanged_button_head_screw",
                 "countersunk_screw", "hex_bolt", "hex_screw",
                 "flat_point_set_screw", "cone_point_set_screw",
-                "dog_point_set_screw", "cup_point_set_screw"
+                "dog_point_set_screw", "cup_point_set_screw",
+                "hex_nut", "high_hex_nut", "thin_hex_nut",
+                "nylon_insert_lock_nut", "thin_nylon_insert_lock_nut"
               ]
             },
             "part_number": {"$ref": "#/$defs/non_empty_string"},

@@ -65,7 +65,7 @@ def _rejects(subtype: str, match: str, **spec) -> None:
 
 
 def _compose(subtype: str, bounds: rect_t, **spec):
-    geometry = _decode(subtype, **spec).spec.geometry
+    geometry = _decode(subtype, **spec).spec.screw
     profile = compose_screw(
         geometry,
         UNSPECIFIED,

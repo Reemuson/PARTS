@@ -14,7 +14,12 @@ from src.core.fonts import load_font_family
 from src.drawing.primitives import curve_to_t, path_t, primitive_bounds
 from src.families.fastener.presentation import present_fastener
 from src.mechanical.appearance import UNSPECIFIED
-from src.mechanical.forms import FORMS, head_shape_t, length_convention_t
+from src.mechanical.forms import (
+    FORMS,
+    component_form_t,
+    head_shape_t,
+    length_convention_t,
+)
 from src.mechanical.resolution import hexagon_corner_diameter, provenance_t
 from src.mechanical.side_profile import NOMINAL_SCALE, POINTS_PER_MM, compose_screw
 from src.mechanical.sources import dimension_meaning_t
@@ -88,6 +93,12 @@ def test_fine_pitch_is_independent_of_product_standards():
 # Standards catalogue ---------------------------------------------------------
 
 
+# Screw and bolt forms; nuts are covered by tests/test_nuts.py.
+SCREW_FORMS = {
+    subtype: form
+    for subtype, form in FORMS.items()
+    if isinstance(form, component_form_t)
+}
 EXPECTED_COVERAGE = {
     "ISO 4762": WORKSHOP_DIAMETERS,
     "AS 1420": WORKSHOP_DIAMETERS,
@@ -102,6 +113,12 @@ EXPECTED_COVERAGE = {
     "ISO 4027": WORKSHOP_DIAMETERS,
     "ISO 4028": WORKSHOP_DIAMETERS,
     "ISO 4029": WORKSHOP_DIAMETERS,
+    "ISO 4032": WORKSHOP_DIAMETERS,
+    "AS 1112.1": WORKSHOP_DIAMETERS,
+    "ISO 4033": WORKSHOP_DIAMETERS[4:],
+    "ISO 4035": WORKSHOP_DIAMETERS,
+    "ISO 7040": WORKSHOP_DIAMETERS[2:],
+    "ISO 10511": WORKSHOP_DIAMETERS[2:],
 }
 
 
@@ -422,7 +439,7 @@ def test_secondary_designation_is_standard_prefixed(subtype, standard_id, design
 
 
 def test_without_a_standard_only_the_component_designation_prints():
-    for subtype, form in FORMS.items():
+    for subtype, form in SCREW_FORMS.items():
         spec = _decode(subtype).spec
         assert present_fastener(None, spec).secondary_text == form.designation
 
@@ -437,7 +454,7 @@ def test_part_number_precedence_is_unchanged_for_new_forms():
 
 
 def _compose(subtype: str, bounds: rect_t, **spec):
-    geometry = _decode(subtype, **spec).spec.geometry
+    geometry = _decode(subtype, **spec).spec.screw
     profile = compose_screw(
         geometry,
         UNSPECIFIED,
@@ -451,7 +468,7 @@ def _compose(subtype: str, bounds: rect_t, **spec):
 ROOMY = rect_t(0.0, 0.0, 400.0, 80.0)
 
 
-@pytest.mark.parametrize("subtype", sorted(FORMS))
+@pytest.mark.parametrize("subtype", sorted(SCREW_FORMS))
 def test_every_form_draws_at_nominal_scale_on_the_tip_datum(subtype):
     geometry, profile = _compose(subtype, ROOMY, thread="M5", length="16 mm")
     assert profile.scale == pytest.approx(NOMINAL_SCALE)
@@ -464,7 +481,7 @@ def test_every_form_draws_at_nominal_scale_on_the_tip_datum(subtype):
     assert height == pytest.approx(geometry.envelope_diameter_mm * scale, abs=0.5)
 
 
-@pytest.mark.parametrize("subtype", sorted(FORMS))
+@pytest.mark.parametrize("subtype", sorted(SCREW_FORMS))
 def test_drawn_side_profile_length_follows_the_length_convention(subtype):
     geometry, profile = _compose(subtype, ROOMY, thread="M6", length="30 mm")
     scale = NOMINAL_SCALE * POINTS_PER_MM
@@ -525,6 +542,7 @@ def test_fastener_gallery_covers_every_example_job():
         "fasteners_iso4762.json",
         "fasteners_metric.json",
         "fasteners_set_screws.json",
+        "fasteners_nuts.json",
     ]
 
 

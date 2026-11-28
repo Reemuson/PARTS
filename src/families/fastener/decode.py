@@ -7,17 +7,19 @@ from decimal import Decimal, InvalidOperation
 from typing import Any, Mapping
 
 from src.families.fastener.models import (
+    CLASSES,
     COMPATIBLE_MATERIALS,
-    HARDNESS_CLASSES,
     INFERRED_MATERIAL,
     fastener_spec_t,
     fastener_subtype_t,
     property_class_t,
 )
 from src.mechanical.appearance import finish_t, material_t
-from src.mechanical.forms import property_family_t
+from src.mechanical.forms import nut_form_t, property_family_t
+from src.mechanical.nuts import nut_geometry_t, nut_request_t, resolve_nut
 from src.mechanical.resolution import (
     dimension_overrides_t,
+    screw_geometry_t,
     resolve_screw,
     screw_request_t,
     thread_coverage_t,
@@ -25,6 +27,20 @@ from src.mechanical.resolution import (
 from src.mechanical.standards import resolve_standard
 from src.mechanical.threads import parse_thread
 
+# Fields that only describe a screw: a nut has no nominal length or coverage.
+_SCREW_ONLY = ("length", "thread_coverage", "thread_length")
+_SYSTEMS = {
+    property_family_t.TENSILE: "a headed-screw tensile class (ISO 898-1, ISO 3506-1)",
+    property_family_t.HARDNESS: "a set screw hardness class (ISO 898-5, ISO 3506-3)",
+    property_family_t.NUT: "a regular or high nut class (ISO 898-2, ISO 3506-2)",
+    property_family_t.THIN_NUT: "a thin nut class (ISO 898-2, ISO 3506-2)",
+}
+_EXAMPLES = {
+    property_family_t.TENSILE: "such as 8.8 or A2-70",
+    property_family_t.HARDNESS: "such as 45H or A2-21H; it is not under tensile stress",
+    property_family_t.NUT: "such as 8 or A2-70",
+    property_family_t.THIN_NUT: "such as 04 or A2-035",
+}
 _LENGTH = re.compile(r"^\s*(?P<value>\d+(?:\.\d+)?)\s*mm\s*$")
 
 
@@ -37,7 +53,15 @@ def decode_fastener_spec(
         thread = parse_thread(spec["thread"])
     except ValueError as error:
         raise ValueError(f"{path}.thread: {error}") from error
-    length = _millimetres(spec["length"], f"{path}.length")
+    if kind.is_nut:
+        for name in _SCREW_ONLY:
+            if name in spec:
+                raise ValueError(
+                    f"{path}.{name}: does not apply to a {kind.designation}; "
+                    "a nut is identified by its thread"
+                )
+    elif "length" not in spec:
+        raise ValueError(f"{path}.length: required for a {kind.designation}")
     standard = None
     raw_standard = spec.get("standard")
     if raw_standard is not None:
@@ -87,21 +111,15 @@ def decode_fastener_spec(
             for name, value in dimensions.items()
         }
     )
-    request = screw_request_t(
-        form=kind.form,
-        thread=thread,
-        length=length,
-        standard=standard,
-        coverage=thread_coverage_t(spec.get("thread_coverage", "unspecified")),
-        thread_length=(
-            None
-            if "thread_length" not in spec
-            else _millimetres(spec["thread_length"], f"{path}.thread_length")
-        ),
-        overrides=overrides,
-    )
+    form = kind.form
+    geometry: screw_geometry_t | nut_geometry_t
     try:
-        geometry = resolve_screw(request)
+        if isinstance(form, nut_form_t):
+            geometry = resolve_nut(nut_request_t(form, thread, standard, overrides))
+        else:
+            geometry = resolve_screw(
+                _screw_request(form, thread, standard, overrides, spec, path)
+            )
     except ValueError as error:
         raise ValueError(f"{path}: {error}") from error
     return fastener_spec_t(
@@ -117,23 +135,34 @@ def decode_fastener_spec(
     )
 
 
+def _screw_request(form, thread, standard, overrides, spec, path) -> screw_request_t:
+    return screw_request_t(
+        form=form,
+        thread=thread,
+        length=_millimetres(spec["length"], f"{path}.length"),
+        standard=standard,
+        coverage=thread_coverage_t(spec.get("thread_coverage", "unspecified")),
+        thread_length=(
+            None
+            if "thread_length" not in spec
+            else _millimetres(spec["thread_length"], f"{path}.thread_length")
+        ),
+        overrides=overrides,
+    )
+
+
 def _check_property_family(
     kind: fastener_subtype_t, property_class: property_class_t, path: str
 ) -> None:
-    """Tensile classes belong to headed screws, hardness classes to set screws."""
-    hardness = property_class in HARDNESS_CLASSES
-    expected = kind.form.property_family is property_family_t.HARDNESS
-    if hardness == expected:
+    """Each part type takes only its own property-class system."""
+    family = kind.form.property_family
+    if property_class in CLASSES[family]:
         return
-    if expected:
-        raise ValueError(
-            f"{path}.property_class: {property_class.value} is a tensile class; "
-            f"a {kind.designation} is not under tensile stress and takes a "
-            "hardness class (ISO 898-5: 45H; ISO 3506-3: A2-21H, A4-21H, ...)"
-        )
+    owners = [name for name, members in CLASSES.items() if property_class in members]
     raise ValueError(
-        f"{path}.property_class: {property_class.value} is a set screw hardness "
-        f"class and does not apply to a {kind.designation}"
+        f"{path}.property_class: {property_class.value} is "
+        f"{_SYSTEMS[owners[0]]} and does not apply to a {kind.designation}, "
+        f"which takes {_SYSTEMS[family]} {_EXAMPLES[family]}"
     )
 
 

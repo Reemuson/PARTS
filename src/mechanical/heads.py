@@ -105,22 +105,74 @@ def _dome(
 
 
 def _hexagon_side(geometry, appearance, edge, left, axis, scale) -> list[primitive_t]:
-    """External hexagon seen across corners: height e, face edges at ±e/4."""
+    """External hexagon head seen across corners (shared prism, no chamfer)."""
     head = geometry.head
     assert head.across_corners is not None
-    k = head.height.value_mm * scale
-    e = head.across_corners.value_mm * scale
-    mark = stroke_t(appearance.edge, edge.width * _MARK_WIDTH)
-    result: list[primitive_t] = [
-        rectangle_t(
-            rect_t(left, axis - e / 2.0, k, e),
-            stroke=edge,
-            fill=fill_t(appearance.body),
+    return hexagon_prism_side(
+        left,
+        head.height.value_mm * scale,
+        head.across_corners.value_mm * scale,
+        axis,
+        edge,
+        fill_t(appearance.body),
+        stroke_t(appearance.edge, edge.width * _MARK_WIDTH),
+    )
+
+
+def hexagon_prism_side(
+    left: float,
+    length: float,
+    across_corners: float,
+    axis: float,
+    edge: stroke_t,
+    body: fill_t,
+    mark: stroke_t,
+    chamfer: float = 0.0,
+    chamfer_left: bool = True,
+    chamfer_right: bool = True,
+) -> list[primitive_t]:
+    """Hexagon prism seen across corners: height e, face edges at ±e/4.
+
+    Reusable for hexagon heads and nut bodies. ``chamfer`` is the radial depth
+    of a 30° face chamfer at the corners (axial depth chamfer·tan 30°), drawn
+    as a simplified straight corner cut on the chosen faces; zero draws the
+    plain rectangle.
+    """
+    e = across_corners
+    if chamfer <= 0.0 or not (chamfer_left or chamfer_right):
+        outline: primitive_t = rectangle_t(
+            rect_t(left, axis - e / 2.0, length, e), stroke=edge, fill=body
         )
-    ]
+    else:
+        cut = min(chamfer * math.tan(math.radians(30.0)), length / 4.0)
+        right = left + length
+        top, bottom = axis + e / 2.0, axis - e / 2.0
+        a = cut if chamfer_left else 0.0
+        b = cut if chamfer_right else 0.0
+        ra = chamfer if chamfer_left else 0.0
+        rb = chamfer if chamfer_right else 0.0
+        vertices = (
+            (left + a, top),
+            (right - b, top),
+            (right, top - rb),
+            (right, bottom + rb),
+            (right - b, bottom),
+            (left + a, bottom),
+            (left, bottom + ra),
+            (left, top - ra),
+        )
+        commands: list[path_command_t] = [move_to_t(point_t(*vertices[0]))]
+        commands.extend(line_to_t(point_t(*vertex)) for vertex in vertices[1:])
+        commands.append(close_path_t())
+        outline = path_t(tuple(commands), stroke=edge, fill=body)
+    result: list[primitive_t] = [outline]
     for offset in (e / 4.0, -e / 4.0):
         result.append(
-            line_t(point_t(left, axis + offset), point_t(left + k, axis + offset), mark)
+            line_t(
+                point_t(left, axis + offset),
+                point_t(left + length, axis + offset),
+                mark,
+            )
         )
     return result
 
@@ -140,7 +192,7 @@ def end_view(
     body = fill_t(appearance.body)
     if head.shape is head_shape_t.HEXAGON:
         # Corners up and down, matching the across-corners side view.
-        hexagon = _hexagon(centre, radius - edge.width / 2.0, math.pi / 2.0)
+        hexagon = hexagon_path(centre, radius - edge.width / 2.0, math.pi / 2.0)
         return [path_t(hexagon, stroke=edge, fill=body)]
     result: list[primitive_t] = [
         circle_t(centre, radius - edge.width / 2.0, stroke=edge, fill=body)
@@ -159,7 +211,7 @@ def end_view(
         circumradius = drive.size.value_mm * scale / math.sqrt(3.0)
         result.append(
             path_t(
-                _hexagon(centre, circumradius, math.pi / 6.0),
+                hexagon_path(centre, circumradius, math.pi / 6.0),
                 stroke=edge,
                 fill=fill_t(appearance.recess),
             )
@@ -167,7 +219,7 @@ def end_view(
     return result
 
 
-def _hexagon(
+def hexagon_path(
     centre: point_t, circumradius: float, start: float
 ) -> tuple[path_command_t, ...]:
     commands: list[path_command_t] = []

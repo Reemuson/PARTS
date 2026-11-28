@@ -258,7 +258,7 @@ def test_stacked_layout_validation():
 def _profile(length: str, bounds: rect_t):
     spec = _decode(standard={"id": "ISO 4762"}, thread="M6", length=length).spec
     return compose_screw(
-        spec.geometry,
+        spec.screw,
         UNSPECIFIED,
         bounds,
         load_font_family(),

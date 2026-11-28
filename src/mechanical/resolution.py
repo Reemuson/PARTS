@@ -116,6 +116,8 @@ class dimension_overrides_t:
     across_flats: Decimal | None = None
     point_diameter: Decimal | None = None
     point_length: Decimal | None = None
+    nut_height: Decimal | None = None
+    insert_height: Decimal | None = None
 
     def given(self) -> tuple[str, ...]:
         return tuple(
@@ -282,7 +284,7 @@ def resolve_screw(request: screw_request_t) -> screw_geometry_t:
             raise ValueError(f"{given} does not apply to a {form.designation}")
 
     def dimension(name: str) -> resolved_dimension_t:
-        return _resolve(
+        return resolve_dimension(
             getattr(request.overrides, name),
             None if row is None else getattr(row, name),
             form.illustrative[name] * d,
@@ -355,7 +357,7 @@ def _resolve_head(
         if across_flats.value_mm <= d:
             if across_flats.printable:
                 raise ValueError("across_flats must exceed the thread major diameter")
-            across_flats = _illustrative(
+            across_flats = illustrative_dimension(
                 form.illustrative["across_flats"] * d, across_flats
             )
         across_corners = calculated_dimension(
@@ -411,14 +413,16 @@ def _fit_set_screw_socket(
                 f"{corner:.4g} mm (2s/√3), which must be smaller than the thread "
                 f"major diameter {d:g} mm"
             )
-        socket_size = _illustrative(d * _ILLUSTRATIVE_SOCKET_FIT, socket_size)
+        socket_size = illustrative_dimension(d * _ILLUSTRATIVE_SOCKET_FIT, socket_size)
     if socket_depth.value_mm >= length:
         if socket_depth.printable:
             raise ValueError(
                 f"socket_depth {socket_depth.value_mm:g} mm must be smaller than "
                 f"the length {length:g} mm"
             )
-        socket_depth = _illustrative(length * _ILLUSTRATIVE_DEPTH_WALL, socket_depth)
+        socket_depth = illustrative_dimension(
+            length * _ILLUSTRATIVE_DEPTH_WALL, socket_depth
+        )
     return socket_size, socket_depth
 
 
@@ -447,7 +451,7 @@ def _resolve_point(
             raise ValueError(
                 "point_diameter must be smaller than the thread major diameter"
             )
-        tip = _illustrative(d * 0.5, tip)
+        tip = illustrative_dimension(d * 0.5, tip)
     dog = None
     angle = points.CHAMFER_HALF_ANGLE * 2.0
     if shape is point_shape_t.DOG:
@@ -465,7 +469,7 @@ def _resolve_point(
         # An illustrative tip grows until the point fits in half the length.
         run = max(points.SHORT_POINT_SHARE * length - dog_mm, 0.0)
         tip_radius = radius - run * math.tan(math.radians(angle / 2.0))
-        tip = _illustrative(2.0 * tip_radius, tip)
+        tip = illustrative_dimension(2.0 * tip_radius, tip)
         extent = points.extent(shape, radius, tip_radius, dog_mm, angle)
     return point_geometry_t(
         shape, tip, dog, angle if shape is point_shape_t.CONE else None, extent
@@ -522,7 +526,7 @@ def _fit_countersunk(
             f"head_height {height.value_mm:g} mm must be smaller than the "
             f"overall length {length:g} mm, which includes the countersunk head"
         )
-    return _illustrative(length * _ILLUSTRATIVE_COUNTERSUNK_SHARE, height)
+    return illustrative_dimension(length * _ILLUSTRATIVE_COUNTERSUNK_SHARE, height)
 
 
 def _fit_flange(
@@ -539,13 +543,13 @@ def _fit_flange(
     if flange_diameter.value_mm <= head_diameter.value_mm:
         if flange_diameter.printable and head_diameter.printable:
             raise ValueError("flange_diameter must exceed head_diameter")
-        flange_diameter = _illustrative(
+        flange_diameter = illustrative_dimension(
             head_diameter.value_mm * _ILLUSTRATIVE_FLANGE_RIM, flange_diameter
         )
     if flange_thickness.value_mm >= head_height.value_mm:
         if flange_thickness.printable and head_height.printable:
             raise ValueError("flange_thickness must be smaller than head_height")
-        flange_thickness = _illustrative(
+        flange_thickness = illustrative_dimension(
             head_height.value_mm * _ILLUSTRATIVE_FLANGE_SHARE, flange_thickness
         )
     return flange_diameter, flange_thickness
@@ -609,29 +613,33 @@ def _fit_socket(
     if socket_depth.printable and head_height.printable and too_deep:
         raise ValueError("socket_depth must be smaller than head_height")
     if outside and socket_size.printable:
-        head_diameter = _illustrative(corner / _ILLUSTRATIVE_CORNER_WALL, head_diameter)
+        head_diameter = illustrative_dimension(
+            corner / _ILLUSTRATIVE_CORNER_WALL, head_diameter
+        )
     elif outside:
-        socket_size = _illustrative(
+        socket_size = illustrative_dimension(
             head_diameter.value_mm * _ILLUSTRATIVE_SOCKET_FIT, socket_size
         )
     if too_deep and socket_depth.printable:
-        head_height = _illustrative(
+        head_height = illustrative_dimension(
             socket_depth.value_mm / _ILLUSTRATIVE_DEPTH_WALL, head_height
         )
     elif too_deep:
-        socket_depth = _illustrative(
+        socket_depth = illustrative_dimension(
             head_height.value_mm * _ILLUSTRATIVE_DEPTH_WALL, socket_depth
         )
     return head_diameter, head_height, socket_size, socket_depth
 
 
-def _illustrative(value: float, replaced: resolved_dimension_t) -> resolved_dimension_t:
+def illustrative_dimension(
+    value: float, replaced: resolved_dimension_t
+) -> resolved_dimension_t:
     return resolved_dimension_t(
         value, provenance_t.ILLUSTRATIVE, sources=replaced.sources
     )
 
 
-def _resolve(
+def resolve_dimension(
     explicit: Decimal | None,
     standard: standard_dimension_t | None,
     illustrative: float,
@@ -737,8 +745,10 @@ __all__ = (
     "drive_geometry_t",
     "head_geometry_t",
     "hexagon_corner_diameter",
+    "illustrative_dimension",
     "point_geometry_t",
     "provenance_t",
+    "resolve_dimension",
     "resolve_screw",
     "resolved_dimension_t",
     "screw_geometry_t",

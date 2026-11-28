@@ -1,0 +1,194 @@
+{
+	"$schema": "../../schema/parts-job-v1.schema.json",
+	"schema_version": 1,
+	"title": "Metric Nuts",
+	"layout": "AVERY_L7144",
+	"options": {
+		"draw_outlines": true
+	},
+	"metadata": {
+		"purpose": "WP-05d.2: ISO 4032 (AS 1112.1), ISO 4033, ISO 4035, ISO 7040 and ISO 10511 hexagon nuts, generic variants, M2-M12, nut property classes, materials, finishes, dimensional overrides and part-number precedence.",
+		"data_status": "Part numbers, manufacturer and supplier names are placeholders."
+	},
+	"labels": [
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "M6",
+				"standard": {
+					"id": "ISO 4032"
+				},
+				"property_class": "8",
+				"finish": "zinc_clear"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "M2",
+				"standard": {
+					"id": "ISO 4032"
+				},
+				"material": "brass"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "M3",
+				"standard": {
+					"id": "ISO 4032"
+				},
+				"property_class": "A2-70"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "M5",
+				"standard": {
+					"id": "AS 1112.1"
+				},
+				"property_class": "8",
+				"finish": "zinc_yellow"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "M12",
+				"standard": {
+					"id": "ISO 4032"
+				},
+				"property_class": "A4-80"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "high_hex_nut",
+			"spec": {
+				"thread": "M8",
+				"standard": {
+					"id": "ISO 4033"
+				},
+				"property_class": "10",
+				"finish": "black_oxide"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "thin_hex_nut",
+			"spec": {
+				"thread": "M10",
+				"standard": {
+					"id": "ISO 4035"
+				},
+				"property_class": "04",
+				"finish": "zinc_clear"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "thin_hex_nut",
+			"spec": {
+				"thread": "M4",
+				"standard": {
+					"id": "ISO 4035"
+				},
+				"property_class": "A2-035"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "nylon_insert_lock_nut",
+			"spec": {
+				"thread": "M6",
+				"standard": {
+					"id": "ISO 7040"
+				},
+				"property_class": "8",
+				"finish": "zinc_clear"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "nylon_insert_lock_nut",
+			"spec": {
+				"thread": "M12",
+				"standard": {
+					"id": "ISO 7040"
+				},
+				"property_class": "10"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "thin_nylon_insert_lock_nut",
+			"spec": {
+				"thread": "M5",
+				"standard": {
+					"id": "ISO 10511"
+				},
+				"property_class": "05",
+				"finish": "zinc_clear"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "M8x1",
+				"property_class": "8",
+				"material": "steel",
+				"finish": "plain"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "nylon_insert_lock_nut",
+			"spec": {
+				"thread": "M4",
+				"material": "stainless_a2",
+				"dimensions": {
+					"across_flats": "7 mm",
+					"nut_height": "5 mm",
+					"insert_height": "1.5 mm"
+				},
+				"manufacturer": "Example Fasteners",
+				"supplier": "Example Supply",
+				"supplier_part_number": "NL-M4-A2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"part_number": "HN-M3-A2-100",
+			"spec": {
+				"thread": "M3",
+				"standard": {
+					"id": "ISO 4032"
+				},
+				"property_class": "A2-70",
+				"supplier": "Example Supply",
+				"supplier_part_number": "SKU-30412"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "thin_hex_nut",
+			"spec": {
+				"thread": "M2.5",
+				"dimensions": {
+					"across_flats": "5 mm",
+					"nut_height": "1.6 mm"
+				},
+				"material": "stainless_a4"
+			}
+		}
+	]
+}

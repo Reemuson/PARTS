@@ -6,7 +6,8 @@ from dataclasses import dataclass
 from enum import Enum
 
 from src.mechanical.appearance import finish_t, material_t
-from src.mechanical.forms import FORMS, component_form_t
+from src.mechanical.forms import FORMS, component_form_t, nut_form_t, property_family_t
+from src.mechanical.nuts import nut_geometry_t
 from src.mechanical.resolution import screw_geometry_t
 from src.mechanical.standards import product_standard_t
 
@@ -22,10 +23,19 @@ class fastener_subtype_t(Enum):
     CONE_POINT_SET_SCREW = "cone_point_set_screw"
     DOG_POINT_SET_SCREW = "dog_point_set_screw"
     CUP_POINT_SET_SCREW = "cup_point_set_screw"
+    HEX_NUT = "hex_nut"
+    HIGH_HEX_NUT = "high_hex_nut"
+    THIN_HEX_NUT = "thin_hex_nut"
+    NYLON_INSERT_LOCK_NUT = "nylon_insert_lock_nut"
+    THIN_NYLON_INSERT_LOCK_NUT = "thin_nylon_insert_lock_nut"
 
     @property
-    def form(self) -> component_form_t:
+    def form(self) -> component_form_t | nut_form_t:
         return FORMS[self.value]
+
+    @property
+    def is_nut(self) -> bool:
+        return isinstance(self.form, nut_form_t)
 
     @property
     def designation(self) -> str:
@@ -33,12 +43,15 @@ class fastener_subtype_t(Enum):
 
 
 class property_class_t(Enum):
-    """Property classes, in two systems (``property_family_t``).
+    """Property classes, in separate systems (``property_family_t``).
 
     Tensile classes (ISO 898-1 steel, ISO 3506-1 stainless) apply to headed
     screws and bolts. Hardness classes (ISO 898-5 steel, ISO 3506-3 stainless)
-    apply to set screws, which are not under tensile stress; the two systems
-    are never interchanged.
+    apply to set screws, which are not under tensile stress. Nut classes
+    (ISO 898-2 steel, ISO 3506-2 stainless) state proof-load stress; thin nuts
+    take the reduced-loadability classes (04, 05; A2-025 ...). The systems are
+    never interchanged; a designation such as A2-70 exists in both ISO 3506-1
+    and ISO 3506-2 and is accepted in each for its own part type.
     """
 
     C8_8 = "8.8"
@@ -54,6 +67,20 @@ class property_class_t(Enum):
     A3_21H = "A3-21H"
     A4_21H = "A4-21H"
     A5_21H = "A5-21H"
+    N5 = "5"
+    N6 = "6"
+    N8 = "8"
+    N10 = "10"
+    N12 = "12"
+    A2_50 = "A2-50"
+    A4_50 = "A4-50"
+    N04 = "04"
+    N05 = "05"
+    A2_025 = "A2-025"
+    A2_035 = "A2-035"
+    A4_025 = "A4-025"
+    A4_035 = "A4-035"
+    A4_040 = "A4-040"
 
 
 TENSILE_CLASSES = frozenset(
@@ -70,7 +97,26 @@ TENSILE_CLASSES = frozenset(
 # ISO 898-5 lists 14H, 22H, 33H and 45H, but not 14H-33H for hexagon socket
 # set screws; ISO 4026-4029 Table 2 lists 45H (steel) and these stainless
 # classes (ISO 3506-3). Groups A1, A3 and A5 are not in the material catalogue.
-HARDNESS_CLASSES = frozenset(set(property_class_t) - TENSILE_CLASSES)
+_C = property_class_t
+HARDNESS_CLASSES = frozenset(
+    {_C.H45, _C.A1_12H, _C.A2_21H, _C.A3_21H, _C.A4_21H, _C.A5_21H}
+)
+# ISO 898-2:2022 regular and high nut classes (9 deleted) and ISO 3506-2:2020
+# stainless 50/70/80; thin nuts 04/05 and 025/035/040 (leading zero: m < 0.8D).
+# Duplex grades D4/D6 are not modelled materials and are not accepted.
+NUT_CLASSES = frozenset(
+    {_C.N5, _C.N6, _C.N8, _C.N10, _C.N12, _C.A2_50, _C.A2_70, _C.A2_80}
+    | {_C.A4_50, _C.A4_70, _C.A4_80}
+)
+THIN_NUT_CLASSES = frozenset(
+    {_C.N04, _C.N05, _C.A2_025, _C.A2_035, _C.A4_025, _C.A4_035, _C.A4_040}
+)
+CLASSES: dict[property_family_t, frozenset[property_class_t]] = {
+    property_family_t.TENSILE: TENSILE_CLASSES,
+    property_family_t.HARDNESS: HARDNESS_CLASSES,
+    property_family_t.NUT: NUT_CLASSES,
+    property_family_t.THIN_NUT: THIN_NUT_CLASSES,
+}
 
 
 _STEEL = frozenset({material_t.STEEL, material_t.ALLOY_STEEL})
@@ -90,6 +136,16 @@ COMPATIBLE_MATERIALS: dict[property_class_t, frozenset[material_t]] = {
     property_class_t.A1_12H: frozenset(),
     property_class_t.A3_21H: frozenset(),
     property_class_t.A5_21H: frozenset(),
+    **{item: _STEEL for item in (_C.N5, _C.N6, _C.N8, _C.N10, _C.N12)},
+    **{item: _STEEL for item in (_C.N04, _C.N05)},
+    **{
+        item: frozenset({material_t.STAINLESS_A2})
+        for item in (_C.A2_50, _C.A2_025, _C.A2_035)
+    },
+    **{
+        item: frozenset({material_t.STAINLESS_A4})
+        for item in (_C.A4_50, _C.A4_025, _C.A4_035, _C.A4_040)
+    },
 }
 # Unambiguous inference only (D8): a stainless class names its steel group;
 # ISO 898-1 classes cover carbon and alloy steels, which infers only "steel".
@@ -104,15 +160,25 @@ INFERRED_MATERIAL: dict[property_class_t, material_t] = {
     property_class_t.H45: material_t.STEEL,
     property_class_t.A2_21H: material_t.STAINLESS_A2,
     property_class_t.A4_21H: material_t.STAINLESS_A4,
+    **{
+        item: material_t.STEEL
+        for item in (_C.N5, _C.N6, _C.N8, _C.N10, _C.N12, _C.N04, _C.N05)
+    },
+    **{item: material_t.STAINLESS_A2 for item in (_C.A2_50, _C.A2_025, _C.A2_035)},
+    **{
+        item: material_t.STAINLESS_A4
+        for item in (_C.A4_50, _C.A4_025, _C.A4_035, _C.A4_040)
+    },
 }
 
 
 @dataclass(frozen=True, slots=True)
 class fastener_spec_t:
-    """``geometry`` is resolved once at decode and reused (immutable)."""
+    """``geometry`` is resolved once at decode and reused (immutable): a
+    screw geometry, or a nut geometry for nut subtypes."""
 
     subtype: fastener_subtype_t
-    geometry: screw_geometry_t
+    geometry: screw_geometry_t | nut_geometry_t
     property_class: property_class_t | None = None
     material: material_t | None = None
     material_inferred: bool = False
@@ -120,6 +186,20 @@ class fastener_spec_t:
     manufacturer: str | None = None
     supplier: str | None = None
     supplier_part_number: str | None = None
+
+    @property
+    def screw(self) -> screw_geometry_t:
+        """The geometry of a screw subtype; ``TypeError`` for a nut."""
+        if not isinstance(self.geometry, screw_geometry_t):
+            raise TypeError(f"{self.subtype.value} is not a screw")
+        return self.geometry
+
+    @property
+    def nut(self) -> nut_geometry_t:
+        """The geometry of a nut subtype; ``TypeError`` for a screw."""
+        if not isinstance(self.geometry, nut_geometry_t):
+            raise TypeError(f"{self.subtype.value} is not a nut")
+        return self.geometry
 
     @property
     def standard(self) -> product_standard_t | None:

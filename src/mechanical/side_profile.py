@@ -42,8 +42,8 @@ EDGE_WIDTH = 0.3  # pt at layout scale 1
 SCALE_STEP_PERCENT = 5  # reductions are whole multiples of this many points
 MINIMUM_PERCENT = 10  # below this an illustration is rejected, not drawn
 SCALE_MARK_SIZE = 4.5  # pt at layout scale 1
-_GAP = 2.0  # pt at layout scale 1, between end view / mark and profile
-_DATUM_CLEARANCE = 0.5  # pt at layout scale 1
+GAP = 2.0  # pt at layout scale 1, between end view / mark and profile
+DATUM_CLEARANCE = 0.5  # pt at layout scale 1
 # Drawn pitch (pt) at or above which the V profile is drawn; below it the
 # thread is simplified to a band with crest lines at a legible spacing.
 _PROFILE_PITCH = 1.2
@@ -69,36 +69,11 @@ def compose_screw(
 ) -> side_profile_t:
     overall = geometry.overall_length_mm
     dk = geometry.envelope_diameter_mm
-    clearance = _DATUM_CLEARANCE * layout_scale
-    gap = _GAP * layout_scale
-    stroke_allowance = EDGE_WIDTH * layout_scale
-    width = bounds.width - clearance - stroke_allowance
-    height = bounds.height - stroke_allowance
-    nominal = NOMINAL_SCALE * POINTS_PER_MM
-    fit = min(width / overall, height / dk)
-    scale = nominal
-    mark: text_run_t | None = None
-    if fit < nominal - 1e-9:
-        mark_size = SCALE_MARK_SIZE * layout_scale
-
-        def mark_fits(percent: int) -> bool:
-            text = f"{percent}%"
-            mark_width = metrics.text_width(text, font_name, mark_size)
-            drawn = percent / 100.0 * POINTS_PER_MM
-            return drawn * overall <= width - mark_width - gap
-
-        percent = quantised_percent(fit)
-        while percent >= MINIMUM_PERCENT and not mark_fits(percent):
-            percent -= SCALE_STEP_PERCENT
-        if percent < MINIMUM_PERCENT:
-            raise ValueError(
-                "fastener illustration does not fit its region at the minimum "
-                f"legible scale of {MINIMUM_PERCENT}%"
-            )
-        scale = percent / 100.0 * POINTS_PER_MM
-        mark = _scale_mark(
-            f"{percent}%", bounds, font_name, mark_size, metrics, appearance
-        )
+    clearance = DATUM_CLEARANCE * layout_scale
+    gap = GAP * layout_scale
+    scale, mark = drawing_scale(
+        overall, dk, bounds, font_name, metrics, appearance, layout_scale
+    )
     datum = bounds.right - clearance
     axis = bounds.bottom + bounds.height / 2.0
     edge = stroke_t(
@@ -112,9 +87,7 @@ def compose_screw(
     end_box = rect_t(
         profile_left - gap - dk * scale, axis - dk * scale / 2.0, dk * scale, dk * scale
     )
-    end_view = end_box.left >= bounds.left + stroke_allowance / 2.0 and (
-        mark is None or not _overlaps(end_box, mark.bounds, gap)
-    )
+    end_view = secondary_view_fits(end_box, bounds, mark, layout_scale)
     if end_view:
         primitives.extend(
             _head_end_view(geometry, appearance, edge, end_box.left, axis, scale)
@@ -126,6 +99,65 @@ def compose_screw(
     result = tuple(primitives)
     validate_primitive_bounds(result, bounds)
     return side_profile_t(result, scale / POINTS_PER_MM, end_view)
+
+
+def drawing_scale(
+    extent_mm: float,
+    envelope_mm: float,
+    bounds: rect_t,
+    font_name: str,
+    metrics: font_metrics_t,
+    appearance: appearance_t,
+    layout_scale: float = 1.0,
+) -> tuple[float, text_run_t | None]:
+    """Uniform scale (pt per part mm) and optional mark for a primary view.
+
+    ``extent_mm`` is the primary view's width along the datum, ``envelope_mm``
+    its height. Nominal 1:2 when it fits; otherwise the largest 5-point
+    percentage not above the fit, reduced further until the ``NN%`` mark fits
+    beside the view at one gap (§14.1). Secondary views never enter the fit.
+    """
+    clearance = DATUM_CLEARANCE * layout_scale
+    gap = GAP * layout_scale
+    stroke_allowance = EDGE_WIDTH * layout_scale
+    width = bounds.width - clearance - stroke_allowance
+    height = bounds.height - stroke_allowance
+    nominal = NOMINAL_SCALE * POINTS_PER_MM
+    fit = min(width / extent_mm, height / envelope_mm)
+    scale = nominal
+    mark: text_run_t | None = None
+    if fit < nominal - 1e-9:
+        mark_size = SCALE_MARK_SIZE * layout_scale
+
+        def mark_fits(percent: int) -> bool:
+            text = f"{percent}%"
+            mark_width = metrics.text_width(text, font_name, mark_size)
+            drawn = percent / 100.0 * POINTS_PER_MM
+            return drawn * extent_mm <= width - mark_width - gap
+
+        percent = quantised_percent(fit)
+        while percent >= MINIMUM_PERCENT and not mark_fits(percent):
+            percent -= SCALE_STEP_PERCENT
+        if percent < MINIMUM_PERCENT:
+            raise ValueError(
+                "fastener illustration does not fit its region at the minimum "
+                f"legible scale of {MINIMUM_PERCENT}%"
+            )
+        scale = percent / 100.0 * POINTS_PER_MM
+        mark = _scale_mark(
+            f"{percent}%", bounds, font_name, mark_size, metrics, appearance
+        )
+    return scale, mark
+
+
+def secondary_view_fits(
+    box: rect_t, bounds: rect_t, mark: text_run_t | None, layout_scale: float
+) -> bool:
+    """A secondary view is drawn only inside the bounds and clear of the mark."""
+    stroke_allowance = EDGE_WIDTH * layout_scale
+    return box.left >= bounds.left + stroke_allowance / 2.0 and (
+        mark is None or not _overlaps(box, mark.bounds, GAP * layout_scale)
+    )
 
 
 def _overlaps(box: rect_t, other: rect_t, margin: float) -> bool:

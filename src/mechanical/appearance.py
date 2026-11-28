@@ -54,6 +54,10 @@ PLAIN_STEEL = _profile((0.62, 0.63, 0.64), 0.25)
 BRASS = _profile((0.82, 0.67, 0.33), 0.32)
 NYLON = _profile((0.94, 0.93, 0.88), 0.40)
 UNSPECIFIED = _profile((0.72, 0.72, 0.72), 0.30)
+# Non-metallic locking insert: left unfilled (paper white) inside its outline,
+# so it reads as a distinct element without claiming a colour for stock whose
+# insert colour is unknown.
+INSERT_UNSPECIFIED = colour_t(1.0, 1.0, 1.0)
 
 _FINISHES = {
     finish_t.BLACK_OXIDE: BLACK_OXIDE,

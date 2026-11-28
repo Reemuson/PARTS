@@ -1,6 +1,6 @@
 """Generate the owner-review galleries through the production typed route.
 
-Writes five PDFs (default ``out/review/``):
+Writes six PDFs (default ``out/review/``):
 
 - ``components.pdf``: ``config/examples/electrical_coverage.json``, one label
   per supported kind, subtype, selector and package.
@@ -8,12 +8,15 @@ Writes five PDFs (default ``out/review/``):
   each drawn by a component family that accepts it, with neutral captions.
 - ``symbols.pdf``: every registered schematic symbol.
 - ``fasteners.pdf``: ``config/examples/fasteners_iso4762.json``,
-  ``fasteners_metric.json`` and ``fasteners_set_screws.json`` on every
+  ``fasteners_metric.json``, ``fasteners_set_screws.json`` and
+  ``fasteners_nuts.json`` on every
   supported paper layout, one page per job and layout, so each form compares
   across layouts.
 
 - ``set-screws.pdf``: every set screw point form (ISO 4026-4029) at six sizes,
   grouped by size, on every supported paper layout.
+- ``nuts.pdf``: every nut form (ISO 4032, 4033, 4035, 7040, 10511) at six
+  sizes, grouped by size, on every supported paper layout.
 
 Every gallery is planned by the same preflight and replay code as a real job,
 so what is reviewed is what prints.
@@ -42,6 +45,7 @@ FASTENER_JOBS = (
     ROOT / "config" / "examples" / "fasteners_iso4762.json",
     ROOT / "config" / "examples" / "fasteners_metric.json",
     ROOT / "config" / "examples" / "fasteners_set_screws.json",
+    ROOT / "config" / "examples" / "fasteners_nuts.json",
 )
 _LEADED_TRANSISTOR_COMPOSERS = frozenset(
     {
@@ -210,6 +214,48 @@ def set_screw_gallery_plan() -> job_plan_t:
     return job_plan_t("Set screw comparison", tuple(pages), tuple(warnings))
 
 
+_NUT_STANDARDS = (
+    ("hex_nut", "ISO 4032", "8"),
+    ("high_hex_nut", "ISO 4033", "10"),
+    ("thin_hex_nut", "ISO 4035", "04"),
+    ("nylon_insert_lock_nut", "ISO 7040", "8"),
+    ("thin_nylon_insert_lock_nut", "ISO 10511", "05"),
+)
+_NUT_SIZES = ("M3", "M5", "M6", "M8", "M10", "M12")
+
+
+def nut_comparison_job() -> dict[str, Any]:
+    """One label per size and nut form, grouped by size for comparison.
+
+    ISO 4033 starts at M5, so M3 uses the generic high nut."""
+    labels = []
+    for thread in _NUT_SIZES:
+        for subtype, standard, property_class in _NUT_STANDARDS:
+            spec: dict[str, Any] = {"thread": thread, "property_class": property_class}
+            if not (standard == "ISO 4033" and thread == "M3"):
+                spec["standard"] = {"id": standard}
+            spec["finish"] = "zinc_clear"
+            labels.append({"kind": "fastener", "subtype": subtype, "spec": spec})
+    return {
+        "schema_version": 1,
+        "title": "Nut Comparison",
+        "layout": "AVERY_L7144",
+        "labels": labels,
+    }
+
+
+def nut_gallery_plan() -> job_plan_t:
+    """The nut-form comparison planned on every supported layout."""
+    raw = decode_schema_v1(nut_comparison_job())
+    pages: list[page_plan_t] = []
+    warnings: list[str] = []
+    for layout in get_paper_layouts():
+        plan = preflight_job(replace(raw, layout=layout))
+        pages.extend(plan.pages)
+        warnings.extend(f"{layout} {warning}" for warning in plan.warnings)
+    return job_plan_t("Nut comparison", tuple(pages), tuple(warnings))
+
+
 def generate(destination: Path) -> tuple[Path, ...]:
     destination.mkdir(parents=True, exist_ok=True)
     components = destination / "components.pdf"
@@ -225,7 +271,9 @@ def generate(destination: Path) -> tuple[Path, ...]:
     render_pdf(fasteners, fastener_gallery_plan())
     set_screws = destination / "set-screws.pdf"
     render_pdf(set_screws, set_screw_gallery_plan())
-    return components, packages, symbols, fasteners, set_screws
+    nuts = destination / "nuts.pdf"
+    render_pdf(nuts, nut_gallery_plan())
+    return components, packages, symbols, fasteners, set_screws, nuts
 
 
 def main() -> int:

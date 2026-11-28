@@ -30,9 +30,15 @@ from src.mechanical.forms import (
     FLANGED_BUTTON_HEAD_SCREW,
     FLAT_POINT_SET_SCREW,
     HEX_BOLT,
+    HEX_NUT,
     HEX_SCREW,
+    HIGH_HEX_NUT,
+    NYLON_INSERT_LOCK_NUT,
     SOCKET_CAP_SCREW,
+    THIN_HEX_NUT,
+    THIN_NYLON_INSERT_LOCK_NUT,
     component_form_t,
+    nut_form_t,
 )
 from src.mechanical.sources import dimension_meaning_t, dimensional_source_t
 from src.mechanical.threads import thread_series_t
@@ -81,12 +87,16 @@ class dimension_row_t:
     # nominal length (graphical table, not encoded), so both are references.
     point_length: standard_dimension_t | None = None
     point_length_short: standard_dimension_t | None = None
+    # Nuts: overall height (m, or h with an insert collar) and the bearing
+    # face diameter dw. ``across_flats`` and ``across_corners`` are shared.
+    nut_height: standard_dimension_t | None = None
+    bearing_diameter: standard_dimension_t | None = None
 
 
 @dataclass(frozen=True, slots=True)
 class geometry_profile_t:
     profile_id: str
-    form: component_form_t
+    form: component_form_t | nut_form_t
     thread_series: frozenset[thread_series_t]
     rows: Mapping[Decimal, dimension_row_t]
     # Property classes the standard's mechanical-properties clause lists, or
@@ -469,6 +479,158 @@ def _dog_profile() -> geometry_profile_t:
 ISO_4028_PROFILE = _dog_profile()
 
 
+# --- ISO 4032 / 4033 / 4035 / 7040 / 10511:2012 hexagon nuts ---------------
+
+
+def _nut_source(number: str, title: str, successor: str) -> dimensional_source_t:
+    return dimensional_source_t(
+        f"iso{number}-2012-table-1",
+        f"ISO {number}:2012 Table 1 ({title}; iTeh preview) agreeing with "
+        "fasten.it DIN EN ISO tables (docs/data-validation.md).",
+        f"Preview of the withdrawn 2012 edition, replaced by ISO {successor}. "
+        "No owner-held copy. e and dw are minima; m or h is the maximum.",
+    )
+
+
+_NUT_COLUMNS = (
+    ("across_flats", _M.MAXIMUM),
+    ("across_corners", _M.MINIMUM),
+    ("bearing_diameter", _M.MINIMUM),
+    ("nut_height", _M.MAXIMUM),
+)
+# s max, e min and dw min shared by ISO 4032, 4033 and 4035:2012.
+_NUT_HEXAGON = {
+    "2": ("4", "4.32", "3.1"),
+    "2.5": ("5", "5.45", "4.1"),
+    "3": ("5.5", "6.01", "4.6"),
+    "4": ("7", "7.66", "5.9"),
+    "5": ("8", "8.79", "6.9"),
+    "6": ("10", "11.05", "8.9"),
+    "8": ("13", "14.38", "11.6"),
+    "10": ("16", "17.77", "14.6"),
+    "12": ("18", "20.03", "16.6"),
+}
+_M_REGULAR = {
+    "2": "1.6",
+    "2.5": "2",
+    "3": "2.4",
+    "4": "3.2",
+    "5": "4.7",
+    "6": "5.2",
+    "8": "6.8",
+    "10": "8.4",
+    "12": "10.8",
+}
+_M_HIGH = {"5": "5.1", "6": "5.7", "8": "7.5", "10": "9.3", "12": "12"}
+_M_THIN = {
+    "2": "1.2",
+    "2.5": "1.6",
+    "3": "1.8",
+    "4": "2.2",
+    "5": "2.7",
+    "6": "3.2",
+    "8": "4",
+    "10": "5",
+    "12": "6",
+}
+# ISO 7040 / 10511:2012: s max, e min, dw min, h max. dw differs from 4032.
+_INSERT_REGULAR = {
+    "3": ("5.5", "6.01", "4.57", "4.5"),
+    "4": ("7", "7.66", "5.88", "6"),
+    "5": ("8", "8.79", "6.88", "6.8"),
+    "6": ("10", "11.05", "8.88", "8"),
+    "8": ("13", "14.38", "11.63", "9.5"),
+    "10": ("16", "17.77", "14.63", "11.9"),
+    "12": ("18", "20.03", "16.63", "14.9"),
+}
+_INSERT_THIN = {
+    "3": ("5.5", "6.01", "4.56", "3.9"),
+    "4": ("7", "7.66", "5.9", "5"),
+    "5": ("8", "8.79", "6.9", "5"),
+    "6": ("10", "11.05", "8.9", "6"),
+    "8": ("13", "14.38", "11.6", "6.76"),
+    "10": ("16", "17.77", "14.6", "8.56"),
+    "12": ("18", "20.03", "16.6", "10.23"),
+}
+
+
+def _plain_nut(
+    profile_id: str,
+    form: nut_form_t,
+    source: dimensional_source_t,
+    heights: Mapping[str, str],
+) -> geometry_profile_t:
+    return geometry_profile_t(
+        profile_id,
+        form,
+        _COARSE,
+        _table(
+            source,
+            _NUT_COLUMNS,
+            {size: _NUT_HEXAGON[size] + (heights[size],) for size in heights},
+        ),
+        # The 2012 class clauses were not in the previews: not checked.
+        property_classes=None,
+    )
+
+
+ISO_4032_2012 = standard_identity_t("ISO", "4032", "2012")
+ISO_4033_2012 = standard_identity_t("ISO", "4033", "2012")
+ISO_4035_2012 = standard_identity_t("ISO", "4035", "2012")
+ISO_7040_2012 = standard_identity_t("ISO", "7040", "2012")
+ISO_10511_2012 = standard_identity_t("ISO", "10511", "2012")
+# Identical adoption of ISO 4032:2012 (Intertek Inform, ANSI webstore
+# listings); superseded by AS/NZS 1112.1:2026 (IDT ISO 4032:2023), not
+# registered. AS 1112.2 and 1112.4:2015 relations are not confirmed identical.
+AS_1112_1_2015 = standard_identity_t("AS", "1112.1", "2015")
+ISO_4032_PROFILE = _plain_nut(
+    "iso-4032-2012",
+    HEX_NUT,
+    _nut_source("4032", "hexagon regular nuts, style 1", "4032:2023"),
+    _M_REGULAR,
+)
+# ISO 4033 scope starts at M5.
+ISO_4033_PROFILE = _plain_nut(
+    "iso-4033-2012",
+    HIGH_HEX_NUT,
+    _nut_source("4033", "hexagon high nuts, style 2", "4033:2023"),
+    _M_HIGH,
+)
+ISO_4035_PROFILE = _plain_nut(
+    "iso-4035-2012",
+    THIN_HEX_NUT,
+    _nut_source("4035", "hexagon thin nuts, chamfered", "4035:2023"),
+    _M_THIN,
+)
+# ISO 7040 and 10511 scope starts at M3; classes from the 2012 Table 2.
+ISO_7040_PROFILE = geometry_profile_t(
+    "iso-7040-2012",
+    NYLON_INSERT_LOCK_NUT,
+    _COARSE,
+    _table(
+        _nut_source(
+            "7040", "prevailing torque regular nuts, non-metallic insert", "7040:2025"
+        ),
+        _NUT_COLUMNS,
+        _INSERT_REGULAR,
+    ),
+    property_classes=frozenset({"5", "8", "10"}),
+)
+ISO_10511_PROFILE = geometry_profile_t(
+    "iso-10511-2012",
+    THIN_NYLON_INSERT_LOCK_NUT,
+    _COARSE,
+    _table(
+        _nut_source(
+            "10511", "prevailing torque thin nuts, non-metallic insert", "10511:2025"
+        ),
+        _NUT_COLUMNS,
+        _INSERT_THIN,
+    ),
+    property_classes=frozenset({"04", "05"}),
+)
+
+
 def _only(
     identity: standard_identity_t, profile: geometry_profile_t
 ) -> tuple[product_standard_t, ...]:
@@ -520,6 +682,12 @@ PRODUCT_STANDARDS: Mapping[str, tuple[product_standard_t, ...]] = MappingProxyTy
         "ISO 4027": _only(ISO_4027_2003, ISO_4027_PROFILE),
         "ISO 4028": _only(ISO_4028_2003, ISO_4028_PROFILE),
         "ISO 4029": _only(ISO_4029_2003, ISO_4029_PROFILE),
+        "ISO 4032": _only(ISO_4032_2012, ISO_4032_PROFILE),
+        "ISO 4033": _only(ISO_4033_2012, ISO_4033_PROFILE),
+        "ISO 4035": _only(ISO_4035_2012, ISO_4035_PROFILE),
+        "ISO 7040": _only(ISO_7040_2012, ISO_7040_PROFILE),
+        "ISO 10511": _only(ISO_10511_2012, ISO_10511_PROFILE),
+        "AS 1112.1": _adopted(AS_1112_1_2015, ISO_4032_PROFILE, ISO_4032_2012),
         "AS 1110.1": _adopted(AS_1110_1_2015, ISO_4014_PROFILE, ISO_4014_2011),
         "AS 1110.2": _adopted(AS_1110_2_2015, ISO_4017_PROFILE, ISO_4017_2014),
     }

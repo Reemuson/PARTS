@@ -442,3 +442,25 @@ layouts in `out/review/set-screws.pdf`:
   and the hexagon socket in the recess colour.
 - Specification lines no longer repeat coverage that follows from the
   subtype or standard (hexagon bolt, hexagon screw, set screws).
+
+WP-05d.2 nuts (`mechanical-fasteners.md` §15), screen-reviewed on all four
+layouts in `out/review/nuts.pdf`; awaiting owner visual acceptance:
+
+- The primary view is the face view, corners up and down, right-aligned on
+  the datum (its width is s). The across-corners side profile sits
+  immediately to its left at one gap and the same scale, and is dropped
+  rather than reducing the face view. Scale: nominal 50 %, 5-point steps,
+  `NN%` mark, 10 % minimum, as for screws.
+- Plain nut face: the hexagon, a thin bearing (chamfer) circle dw, the bore
+  at D1 in the recess colour and a thin three-quarter arc at D, open
+  upper-right (conventional internal thread). The arc is omitted when the
+  drawn gap between D1 and D is under 0.3 pt.
+- Side profile: a hexagon prism with face edges at ±e/4 and straight corner
+  cuts for the 30° chamfers (both faces for plain nuts, the bearing face
+  only for insert nuts).
+- Nylon insert nuts are viewed from the insert side: metal collar, then the
+  insert ring left unfilled (paper white) inside a thin outline, then the
+  bore. No insert colour is claimed for stock. The side profile adds the
+  collar with a crimped lip.
+- Nut property classes print as `Class 8`; the wrench size `s = 10 mm`
+  prints when printable, and a height `m = …` only when supplied.

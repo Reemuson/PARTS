@@ -372,7 +372,7 @@ def test_unused_text_height_goes_to_the_illustration_region():
 def _profile(length: str, bounds: rect_t, thread="M6", layout_scale=1.0, **spec):
     geometry = _decode(
         standard={"id": "ISO 4762"}, thread=thread, length=length, **spec
-    ).spec.geometry
+    ).spec.screw
     return compose_screw(
         geometry,
         UNSPECIFIED,
@@ -518,7 +518,7 @@ def test_fine_pitch_is_drawn_from_its_own_physical_pitch():
     coarse = _profile("10 mm", rect_t(0.0, 0.0, 120.0, 20.0), thread="M6")
     label = _decode(thread="M6x0.75", length="10 mm")
     fine = compose_screw(
-        label.spec.geometry,
+        label.spec.screw,
         UNSPECIFIED,
         rect_t(0.0, 0.0, 120.0, 20.0),
         load_font_family(),

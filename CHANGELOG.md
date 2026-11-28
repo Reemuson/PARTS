@@ -5,6 +5,9 @@
 - Fasteners: illustration scale reductions use 5-point steps with the actual
   scale printed; redundant coverage lines are omitted; hexagon socket set
   screws (ISO 4026, 4027, 4028, 4029 and generic variants) are added.
+- Fasteners: metric hexagon nuts are added (ISO 4032 / AS 1112.1, ISO 4033,
+  ISO 4035, ISO 7040 and ISO 10511 nylon insert nuts, and generic variants)
+  with nut property classes and a face-view-primary illustration.
 
 ## 0.2.0 — 2026-11-28
 

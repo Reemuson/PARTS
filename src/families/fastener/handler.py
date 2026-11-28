@@ -6,6 +6,8 @@ from src.families.api import family_label_t, family_layout_t
 from src.families.fastener.models import fastener_spec_t
 from src.families.fastener.presentation import present_fastener
 from src.mechanical.appearance import appearance_for
+from src.mechanical.nut_drawing import compose_nut
+from src.mechanical.nuts import nut_geometry_t
 from src.mechanical.side_profile import compose_screw
 from src.planning.geometry import rect_t
 from src.planning.models import illustration_plan_t, package_primitive_plan_t
@@ -45,14 +47,14 @@ class fastener_family_handler_t:
         layout_scale: float = 1.0,
     ) -> tuple[illustration_plan_t, ...]:
         spec = _spec(label)
-        profile = compose_screw(
-            spec.geometry,
-            appearance_for(spec.material, spec.finish),
-            bounds,
-            font_name,
-            metrics,
-            layout_scale,
-        )
+        appearance = appearance_for(spec.material, spec.finish)
+        geometry = spec.geometry
+        arguments = (appearance, bounds, font_name, metrics, layout_scale)
+        if isinstance(geometry, nut_geometry_t):
+            return (
+                package_primitive_plan_t(compose_nut(geometry, *arguments).primitives),
+            )
+        profile = compose_screw(geometry, *arguments)
         return (package_primitive_plan_t(profile.primitives),)
 
 

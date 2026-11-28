@@ -143,7 +143,19 @@ Depends on: WP-04.
 - [ ] `WP-05d.1` Scale quantisation (5-point steps), redundant coverage lines
   omitted, and hexagon socket set screws ISO 4026/4027/4028/4029 with generic
   variants implemented (mechanical-fasteners.md §14). Awaiting owner review.
-- [ ] `WP-05d+` Nuts, washers, inch threads, standoffs and inserts.
+- [ ] `WP-05d.2` Metric nuts implemented (mechanical-fasteners.md §15):
+  ISO 4032 / AS 1112.1, ISO 4033, ISO 4035, ISO 7040, ISO 10511 (2012
+  tables) and generic variants, nut property classes, face-view-primary
+  drawing. Awaiting owner visual and architectural acceptance of
+  `out/review/nuts.pdf`. Registering the 2023/2025 editions needs their full
+  tables (M2–M4 annexes; ISO 7040/10511:2025 h and dw).
+- [ ] `WP-05d+` Washers, inch threads, standoffs and inserts.
+- [ ] Fine-pitch nut standards (ISO 8673, 8674, 8675, 10512); generic fine
+  nuts are supported.
+- [ ] Backlog, outside current scope: split spring washers.
+- [ ] Backlog, outside current scope: internal and external tooth lock
+  washers.
+- [ ] Backlog, outside current scope: other specialised locking washers.
 
 ## WP-06 Expanded passives
 

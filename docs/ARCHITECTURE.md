@@ -128,8 +128,12 @@ top-aligned content-height text, full-width illustration below taking the
 remaining height; see `docs/mechanical-fasteners.md` §12). Geometry is
 resolved once at decode into an immutable record. Declarative component forms
 (`forms.py`), standards data, dimensional resolution with provenance,
-appearance, reusable head foundations (`heads.py`) and side-profile
-composition live in `src/mechanical`, which depends only on drawing primitives and geometry. It
+appearance, reusable head foundations (`heads.py`), side-profile
+composition, and nut resolution (`nuts.py`) and drawing (`nut_drawing.py`)
+live in `src/mechanical`. A decoded fastener holds either a screw or a nut
+geometry record; nuts reuse the shared hexagon prism, scale rule and
+dimension resolver rather than a separate renderer (`mechanical-fasteners.md`
+§15). `src/mechanical` which depends only on drawing primitives and geometry. It
 does not use the electrical package subsystem. See
 `docs/mechanical-fasteners.md`.
 

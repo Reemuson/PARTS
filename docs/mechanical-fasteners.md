@@ -1,6 +1,7 @@
 # PARTS Mechanical Fastener Architecture (WP-05a)
 
-Status: architecture accepted with amendments (§10); WP-05b proof slice
+Status: WP-05d.2 metric nuts (§15) implemented for owner acceptance.
+Architecture accepted with amendments (§10); WP-05b proof slice
 accepted; WP-05b.1 refinement implemented for owner acceptance (§12). Where
 §2–§11 differ from §12, §12 is the current contract.
 
@@ -788,7 +789,7 @@ package:
 - Whether hex-bolt/hex-screw coverage defaults should print
   ("Partially threaded" / "Fully threaded"); they currently do.
 
-## 14. WP-05d.1 set screws and mechanical refinements (current)
+## 14. WP-05d.1 set screws and mechanical refinements
 
 Baseline `c03e0aa`. No nuts, washers or imperial threads.
 
@@ -877,4 +878,94 @@ layouts, and `fasteners.pdf` includes the new example.
 - Visual acceptance of the four points, the cup cutaway and the end view.
 - Primary 2026 editions, the shaded length region, and whether lengths the
   standard does not list (for example M12 × 6) should be rejected.
+- Physical print commissioning remains outstanding.
+
+## 15. WP-05d.2 metric nuts (current)
+
+Baseline `c45a4b6`. No washers, imperial threads or other forms.
+
+### 15.1 Forms
+
+| Subtype | Standard | Proportion | Locking | Class system |
+|---|---|---|---|---|
+| `hex_nut` | ISO 4032 / AS 1112.1 | regular (style 1) | none | nut |
+| `high_hex_nut` | ISO 4033 (M5–M12) | high (style 2) | none | nut |
+| `thin_hex_nut` | ISO 4035 | thin (style 0) | none | thin nut |
+| `nylon_insert_lock_nut` | ISO 7040 (M3–M12) | regular | nylon insert | nut |
+| `thin_nylon_insert_lock_nut` | ISO 10511 (M3–M12) | thin | nylon insert | thin nut |
+
+`nut_form_t` (`forms.py`) is declarative: designation, `nut_proportion_t`,
+`locking_t`, applicable overrides and illustrative proportions of d. Without
+a standard, the form alone gives a generic part (fine pitch allowed; the
+standards are coarse only, fine-pitch nut standards are backlog).
+
+### 15.2 Configuration and resolution
+
+A nut is identified by its thread. `length`, `thread_coverage` and
+`thread_length` are rejected with their field path; `length` remains
+required for screws (enforced at decode, since the schema no longer requires
+it for every fastener). Overrides: `across_flats`, `nut_height` (overall
+height: m, or h for an insert nut) and, for insert nuts, `insert_height` (the
+collar above the wrenching hexagon). Screw overrides are rejected for nuts
+and nut overrides for screws.
+
+`resolve_nut` (`nuts.py`) produces one immutable `nut_geometry_t`, reusing
+the shared resolver (explicit, standard, illustrative, with provenance,
+meaning and sources) and its limit checks (an explicit value above a
+standard maximum is rejected). D1 is the ISO 724 internal basic minor
+diameter, calculated. e is calculated from s; dw is the standard minimum when
+it lies between D1 and s, else illustrative. The insert collar and ring
+diameters are illustrative; an explicit `insert_height` must be below a
+printable height, while an illustrative height grows to fit it.
+
+### 15.3 Property classes
+
+Nut classes (ISO 898-2, ISO 3506-2) are separate from tensile (headed
+screws) and hardness (set screws) classes. Regular and high nuts take 5, 6,
+8, 10, 12, A2-50/70/80, A4-50/70/80; thin nuts take 04, 05, A2-025, A2-035,
+A4-025, A4-035, A4-040. Steel classes infer steel, stainless classes their
+group; nothing else is inferred, and an insert nut without a class states no
+material. ISO 7040 lists 5, 8, 10 and ISO 10511 lists 04, 05 (2012); the
+4032/4033/4035:2012 lists were not seen and are not checked.
+
+### 15.4 Drawing
+
+`nut_drawing.compose_nut` places the face view (s wide, e high) on the
+right-hand datum, scaled by the shared `side_profile.drawing_scale`, and
+adds the side profile to its left only when `secondary_view_fits`. Shared
+foundations: `heads.hexagon_path` and `heads.hexagon_prism_side` (now also
+used by hexagon heads, digest-identical), the threaded bore, chamfered faces
+and the insert collar. Details in `visual-design.md`.
+
+### 15.5 Presentation
+
+Title: MPN, SPN, then the thread identity (`M6`, `M8 × 1`). Secondary text:
+standard and designation (`ISO 4032 Hex Nut`). Lines: `P = 1 mm · Class 8`,
+material and finish, then `s = …` when printable and `m = …` only when
+supplied (a standard height is a maximum, not the part's height).
+
+### 15.6 Evidence
+
+The 2012 editions are registered from their ISO preview tables, corroborated
+as recorded in `data-validation.md`. All five are withdrawn: ISO 4032, 4033
+and 4035 by 2023 editions (unchanged s, e, m for M5–M12; changed dw; sizes
+below M5 moved to annexes not seen) and ISO 7040 and 10511 by 2025 editions
+(M5 h and dw changed; tables not seen). AS 1112.1:2015 is registered as an
+identical adoption of ISO 4032:2012. Dimensional agreement with these tables
+is not a claim of full standards compliance.
+
+### 15.7 Regression manifest
+
+All 76 baseline plans (64 electrical, 12 mechanical) are digest-identical.
+The four `fasteners_nuts.json` plans are new. `out/review/nuts.pdf` compares
+the five forms at six sizes on all four layouts; `fasteners.pdf` includes
+the new example.
+
+### 15.8 Open for owner review
+
+- Visual acceptance of the face-view-primary arrangement, bore and thread
+  arc, chamfer cuts and the unfilled insert ring.
+- Whether to register the 2023/2025 editions once full tables are held.
+- Whether a standard nut's height should print (currently only supplied
+  heights print).
 - Physical print commissioning remains outstanding.

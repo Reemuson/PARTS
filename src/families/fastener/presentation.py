@@ -13,7 +13,8 @@ from decimal import Decimal
 
 from src.families.fastener.models import fastener_spec_t
 from src.mechanical.appearance import finish_t, material_t
-from src.mechanical.resolution import thread_coverage_t
+from src.mechanical.nuts import nut_geometry_t
+from src.mechanical.resolution import provenance_t, thread_coverage_t
 from src.presentation.models import label_content_t
 
 _MATERIALS = {
@@ -34,6 +35,9 @@ SEPARATOR = " · "
 
 
 def intrinsic_identity(spec: fastener_spec_t) -> str:
+    """``M4 × 12`` for a screw; the thread alone (``M6``, ``M8 × 1``) for a nut."""
+    if isinstance(spec.geometry, nut_geometry_t):
+        return spec.geometry.thread.identity_text
     length = _number(Decimal(repr(spec.geometry.length.value_mm)))
     return f"{spec.geometry.thread.identity_text} × {length}"
 
@@ -47,8 +51,12 @@ def present_fastener(part_number: str | None, spec: fastener_spec_t) -> label_co
     first = [spec.geometry.thread.pitch_text]
     if title != identity:
         first.insert(0, identity)
+    geometry = spec.geometry
+    nut = isinstance(geometry, nut_geometry_t)
     if spec.property_class is not None:
-        first.append(spec.property_class.value)
+        # A bare nut class (8, 04) is ambiguous on its own, so it is labelled.
+        value = spec.property_class.value
+        first.append(f"Class {value}" if nut else value)
     lines = [SEPARATOR.join(first)]
     finish = [
         text
@@ -60,7 +68,11 @@ def present_fastener(part_number: str | None, spec: fastener_spec_t) -> label_co
     ]
     if finish:
         lines.append(SEPARATOR.join(finish))
-    thread = _thread_line(spec)
+    thread = (
+        _nut_line(geometry)
+        if isinstance(geometry, nut_geometry_t)
+        else _thread_line(spec)
+    )
     if thread:
         lines.append(thread)
     source = _source_line(part_number, spec)
@@ -78,8 +90,20 @@ def present_fastener(part_number: str | None, spec: fastener_spec_t) -> label_co
     )
 
 
+def _nut_line(geometry: nut_geometry_t) -> str | None:
+    """Wrench size s when printable; a height only when supplied by the job,
+    since a standard height is a limit, not the part's actual dimension."""
+    parts: list[str] = []
+    if geometry.across_flats.printable:
+        parts.append(f"s = {_number(Decimal(repr(geometry.across_flats.value_mm)))} mm")
+    if geometry.height.provenance is provenance_t.EXPLICIT:
+        parts.append(f"m = {_number(Decimal(repr(geometry.height.value_mm)))} mm")
+    return SEPARATOR.join(parts) if parts else None
+
+
 def _thread_line(spec: fastener_spec_t) -> str | None:
     geometry = spec.geometry
+    assert not isinstance(geometry, nut_geometry_t)
     threaded = geometry.threaded_length
     # Coverage that follows from the component form or standard (hexagon bolt
     # and screw, set screws) is not repeated; an explicit job value is kept.

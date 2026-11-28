@@ -7,7 +7,9 @@ A product standard selects a form and supplies dimensional rows; a generic
 non-standard component uses the form alone.
 
 Forms share geometry foundations: the two hexagon-head forms share one head,
-and the two button forms share one dome.
+and the two button forms share one dome. Nuts (``nut_form_t``) have no length
+or head; their forms share one hexagon body and differ only in proportion and
+locking element (§15).
 """
 
 from __future__ import annotations
@@ -49,6 +51,10 @@ class property_family_t(Enum):
 
     TENSILE = "tensile"
     HARDNESS = "hardness"
+    # Nuts (ISO 898-2, ISO 3506-2): full-loadability classes for regular and
+    # high nuts, reduced-loadability classes for thin nuts.
+    NUT = "nut"
+    THIN_NUT = "thin_nut"
 
 
 class drive_t(Enum):
@@ -231,7 +237,87 @@ CUP_POINT_SET_SCREW = _set_screw(
     "cup_point_set_screw", "Cup Point Set Screw", point_shape_t.CUP, 0.5
 )
 
-FORMS: Mapping[str, component_form_t] = MappingProxyType(
+
+class nut_proportion_t(Enum):
+    """Nut height relative to the thread: ISO style 1, style 2, thin (style 0)."""
+
+    REGULAR = "regular"
+    HIGH = "high"
+    THIN = "thin"
+
+
+class locking_t(Enum):
+    NONE = "none"
+    NYLON_INSERT = "nylon_insert"  # prevailing torque, non-metallic insert
+
+
+@dataclass(frozen=True, slots=True)
+class nut_form_t:
+    """What a nut *is*: proportion, locking element and applicable overrides.
+
+    ``nut_height`` is always the overall height (m for a plain nut, h for a
+    nut with an insert collar). Drawing-only proportions are of d.
+    """
+
+    subtype: str
+    designation: str
+    proportion: nut_proportion_t
+    locking: locking_t
+    overrides: frozenset[str]
+    illustrative: Mapping[str, float]
+    property_family: property_family_t
+
+
+def _nut(
+    subtype: str,
+    designation: str,
+    proportion: nut_proportion_t,
+    locking: locking_t,
+    nut_height: float,
+) -> nut_form_t:
+    overrides: tuple[str, ...] = ("across_flats", "nut_height")
+    if locking is locking_t.NYLON_INSERT:
+        overrides += ("insert_height",)
+    family = (
+        property_family_t.THIN_NUT
+        if proportion is nut_proportion_t.THIN
+        else property_family_t.NUT
+    )
+    illustrative = {"across_flats": 1.6, "nut_height": nut_height}
+    return nut_form_t(
+        subtype,
+        designation,
+        proportion,
+        locking,
+        frozenset(overrides),
+        MappingProxyType(illustrative),
+        family,
+    )
+
+
+HEX_NUT = _nut("hex_nut", "Hex Nut", nut_proportion_t.REGULAR, locking_t.NONE, 0.85)
+HIGH_HEX_NUT = _nut(
+    "high_hex_nut", "High Hex Nut", nut_proportion_t.HIGH, locking_t.NONE, 0.95
+)
+THIN_HEX_NUT = _nut(
+    "thin_hex_nut", "Thin Hex Nut", nut_proportion_t.THIN, locking_t.NONE, 0.5
+)
+NYLON_INSERT_LOCK_NUT = _nut(
+    "nylon_insert_lock_nut",
+    "Nylon Insert Lock Nut",
+    nut_proportion_t.REGULAR,
+    locking_t.NYLON_INSERT,
+    1.3,
+)
+THIN_NYLON_INSERT_LOCK_NUT = _nut(
+    "thin_nylon_insert_lock_nut",
+    "Thin Nylon Insert Lock Nut",
+    nut_proportion_t.THIN,
+    locking_t.NYLON_INSERT,
+    1.0,
+)
+
+FORMS: Mapping[str, component_form_t | nut_form_t] = MappingProxyType(
     {
         form.subtype: form
         for form in (
@@ -245,6 +331,11 @@ FORMS: Mapping[str, component_form_t] = MappingProxyType(
             CONE_POINT_SET_SCREW,
             DOG_POINT_SET_SCREW,
             CUP_POINT_SET_SCREW,
+            HEX_NUT,
+            HIGH_HEX_NUT,
+            THIN_HEX_NUT,
+            NYLON_INSERT_LOCK_NUT,
+            THIN_NYLON_INSERT_LOCK_NUT,
         )
     }
 )
