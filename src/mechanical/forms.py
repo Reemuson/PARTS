@@ -9,7 +9,8 @@ non-standard component uses the form alone.
 Forms share geometry foundations: the two hexagon-head forms share one head,
 and the two button forms share one dome. Nuts (``nut_form_t``) have no length
 or head; their forms share one hexagon body and differ only in proportion and
-locking element (§15).
+locking element (§15). Washers (``washer_form_t``) have no thread: their
+forms share one annular body and differ in series proportion and edge (§16).
 """
 
 from __future__ import annotations
@@ -317,7 +318,95 @@ THIN_NYLON_INSERT_LOCK_NUT = _nut(
     1.0,
 )
 
-FORMS: Mapping[str, component_form_t | nut_form_t] = MappingProxyType(
+
+class washer_series_t(Enum):
+    """ISO 7089 normal, ISO 7092 small and ISO 7093-1 large outside diameter."""
+
+    NORMAL = "normal"
+    SMALL = "small"
+    LARGE = "large"
+
+
+class washer_edge_t(Enum):
+    PLAIN = "plain"
+    CHAMFERED = "chamfered"  # outside diameter chamfer on one face (ISO 7090)
+
+
+@dataclass(frozen=True, slots=True)
+class washer_form_t:
+    """What a plain washer *is*: series proportion and edge treatment.
+
+    A washer has no thread. Its nominal size names the compatible fastener
+    and is independent of the actual hole. Drawing-only proportions are of
+    that nominal size.
+    """
+
+    subtype: str
+    designation: str
+    series: washer_series_t
+    edge: washer_edge_t
+    overrides: frozenset[str]
+    illustrative: Mapping[str, float]
+
+
+def _washer(
+    subtype: str,
+    designation: str,
+    series: washer_series_t,
+    edge: washer_edge_t,
+    outer_diameter: float,
+    thickness: float,
+) -> washer_form_t:
+    return washer_form_t(
+        subtype,
+        designation,
+        series,
+        edge,
+        frozenset(("inner_diameter", "outer_diameter", "thickness")),
+        MappingProxyType(
+            {
+                "inner_diameter": 1.1,
+                "outer_diameter": outer_diameter,
+                "thickness": thickness,
+            }
+        ),
+    )
+
+
+PLAIN_WASHER = _washer(
+    "plain_washer",
+    "Plain Washer",
+    washer_series_t.NORMAL,
+    washer_edge_t.PLAIN,
+    2.0,
+    0.2,
+)
+CHAMFERED_PLAIN_WASHER = _washer(
+    "chamfered_plain_washer",
+    "Chamfered Plain Washer",
+    washer_series_t.NORMAL,
+    washer_edge_t.CHAMFERED,
+    2.0,
+    0.2,
+)
+SMALL_SERIES_PLAIN_WASHER = _washer(
+    "small_series_plain_washer",
+    "Small Series Plain Washer",
+    washer_series_t.SMALL,
+    washer_edge_t.PLAIN,
+    1.75,
+    0.2,
+)
+LARGE_SERIES_PLAIN_WASHER = _washer(
+    "large_series_plain_washer",
+    "Large Series Plain Washer",
+    washer_series_t.LARGE,
+    washer_edge_t.PLAIN,
+    3.0,
+    0.25,
+)
+
+FORMS: Mapping[str, component_form_t | nut_form_t | washer_form_t] = MappingProxyType(
     {
         form.subtype: form
         for form in (
@@ -336,6 +425,10 @@ FORMS: Mapping[str, component_form_t | nut_form_t] = MappingProxyType(
             THIN_HEX_NUT,
             NYLON_INSERT_LOCK_NUT,
             THIN_NYLON_INSERT_LOCK_NUT,
+            PLAIN_WASHER,
+            CHAMFERED_PLAIN_WASHER,
+            SMALL_SERIES_PLAIN_WASHER,
+            LARGE_SERIES_PLAIN_WASHER,
         )
     }
 )

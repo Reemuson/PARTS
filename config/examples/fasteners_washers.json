@@ -1,0 +1,169 @@
+{
+	"$schema": "../../schema/parts-job-v1.schema.json",
+	"schema_version": 1,
+	"title": "Metric Washers",
+	"layout": "AVERY_L7144",
+	"options": {
+		"draw_outlines": true
+	},
+	"metadata": {
+		"purpose": "WP-05d.3: ISO 7089, ISO 7090, ISO 7092 and ISO 7093-1 plain washers, generic variants, M2-M12 nominal sizes, hardness classes, materials, finishes, dimensional overrides and part-number precedence.",
+		"data_status": "Part numbers, manufacturer and supplier names are placeholders."
+	},
+	"labels": [
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "M6",
+				"standard": {
+					"id": "ISO 7089"
+				},
+				"material": "steel",
+				"finish": "zinc_clear",
+				"hardness_class": "200 HV"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "M2",
+				"standard": {
+					"id": "ISO 7089"
+				},
+				"material": "stainless_a2",
+				"hardness_class": "200 HV"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "M12",
+				"standard": {
+					"id": "ISO 7089"
+				},
+				"material": "steel",
+				"finish": "black_oxide",
+				"hardness_class": "300 HV"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "M8",
+				"material": "brass",
+				"dimensions": {
+					"inner_diameter": "8.5 mm",
+					"outer_diameter": "17 mm",
+					"thickness": "1.5 mm"
+				}
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "M5"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "chamfered_plain_washer",
+			"spec": {
+				"nominal_size": "M8",
+				"standard": {
+					"id": "ISO 7090"
+				},
+				"material": "steel",
+				"finish": "zinc_yellow",
+				"hardness_class": "200 HV"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "chamfered_plain_washer",
+			"spec": {
+				"nominal_size": "M10",
+				"material": "stainless_a4",
+				"dimensions": {
+					"outer_diameter": "22 mm"
+				}
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "small_series_plain_washer",
+			"spec": {
+				"nominal_size": "M4",
+				"standard": {
+					"id": "ISO 7092"
+				},
+				"material": "stainless_a2",
+				"hardness_class": "200 HV"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "small_series_plain_washer",
+			"spec": {
+				"nominal_size": "M3",
+				"material": "nylon"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "large_series_plain_washer",
+			"spec": {
+				"nominal_size": "M10",
+				"standard": {
+					"id": "ISO 7093-1"
+				},
+				"material": "steel",
+				"finish": "zinc_clear",
+				"hardness_class": "200 HV"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "large_series_plain_washer",
+			"spec": {
+				"nominal_size": "M3",
+				"standard": {
+					"id": "ISO 7093-1"
+				},
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "large_series_plain_washer",
+			"spec": {
+				"nominal_size": "M6",
+				"dimensions": {
+					"outer_diameter": "20 mm",
+					"thickness": "2 mm"
+				},
+				"finish": "black_oxide"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"part_number": "PW-M6-200",
+			"spec": {
+				"nominal_size": "M6",
+				"standard": {
+					"id": "ISO 7089"
+				},
+				"material": "steel",
+				"finish": "plain",
+				"hardness_class": "300 HV",
+				"supplier": "Example Supply",
+				"supplier_part_number": "SKU-70891"
+			}
+		}
+	]
+}

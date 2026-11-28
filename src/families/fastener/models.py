@@ -6,10 +6,17 @@ from dataclasses import dataclass
 from enum import Enum
 
 from src.mechanical.appearance import finish_t, material_t
-from src.mechanical.forms import FORMS, component_form_t, nut_form_t, property_family_t
+from src.mechanical.forms import (
+    FORMS,
+    component_form_t,
+    nut_form_t,
+    property_family_t,
+    washer_form_t,
+)
 from src.mechanical.nuts import nut_geometry_t
 from src.mechanical.resolution import screw_geometry_t
 from src.mechanical.standards import product_standard_t
+from src.mechanical.washers import washer_geometry_t
 
 
 class fastener_subtype_t(Enum):
@@ -28,14 +35,22 @@ class fastener_subtype_t(Enum):
     THIN_HEX_NUT = "thin_hex_nut"
     NYLON_INSERT_LOCK_NUT = "nylon_insert_lock_nut"
     THIN_NYLON_INSERT_LOCK_NUT = "thin_nylon_insert_lock_nut"
+    PLAIN_WASHER = "plain_washer"
+    CHAMFERED_PLAIN_WASHER = "chamfered_plain_washer"
+    SMALL_SERIES_PLAIN_WASHER = "small_series_plain_washer"
+    LARGE_SERIES_PLAIN_WASHER = "large_series_plain_washer"
 
     @property
-    def form(self) -> component_form_t | nut_form_t:
+    def form(self) -> component_form_t | nut_form_t | washer_form_t:
         return FORMS[self.value]
 
     @property
     def is_nut(self) -> bool:
         return isinstance(self.form, nut_form_t)
+
+    @property
+    def is_washer(self) -> bool:
+        return isinstance(self.form, washer_form_t)
 
     @property
     def designation(self) -> str:
@@ -83,6 +98,27 @@ class property_class_t(Enum):
     A4_040 = "A4-040"
 
 
+class hardness_class_t(Enum):
+    """Washer Vickers hardness classes (ISO 7089, 7090, 7092, 7093-1 Table 3).
+
+    Steel: 200 HV (200 to 300 HV) and 300 HV (hardened and tempered, 300 to
+    370 HV). Stainless steel (grades A2, F1, C1): 200 HV only. Distinct from
+    the property classes of screws, set screws and nuts.
+    """
+
+    HV200 = "200 HV"
+    HV300 = "300 HV"
+
+
+_STEEL = frozenset({material_t.STEEL, material_t.ALLOY_STEEL})
+# Only the steel and A2 stainless materials the standards' Table 3 lists.
+# Other metallic materials are "as agreed", so no class is stated for them.
+HARDNESS_MATERIALS: dict[hardness_class_t, frozenset[material_t]] = {
+    hardness_class_t.HV200: _STEEL | {material_t.STAINLESS_A2},
+    hardness_class_t.HV300: _STEEL,
+}
+
+
 TENSILE_CLASSES = frozenset(
     {
         property_class_t.C8_8,
@@ -119,7 +155,6 @@ CLASSES: dict[property_family_t, frozenset[property_class_t]] = {
 }
 
 
-_STEEL = frozenset({material_t.STEEL, material_t.ALLOY_STEEL})
 COMPATIBLE_MATERIALS: dict[property_class_t, frozenset[material_t]] = {
     property_class_t.C8_8: _STEEL,
     property_class_t.C10_9: _STEEL,
@@ -175,13 +210,15 @@ INFERRED_MATERIAL: dict[property_class_t, material_t] = {
 @dataclass(frozen=True, slots=True)
 class fastener_spec_t:
     """``geometry`` is resolved once at decode and reused (immutable): a
-    screw geometry, or a nut geometry for nut subtypes."""
+    screw, nut or washer geometry by subtype. ``hardness`` is a washer's
+    Vickers class; screws and nuts use ``property_class``."""
 
     subtype: fastener_subtype_t
-    geometry: screw_geometry_t | nut_geometry_t
+    geometry: screw_geometry_t | nut_geometry_t | washer_geometry_t
     property_class: property_class_t | None = None
     material: material_t | None = None
     material_inferred: bool = False
+    hardness: hardness_class_t | None = None
     finish: finish_t | None = None
     manufacturer: str | None = None
     supplier: str | None = None
@@ -199,6 +236,13 @@ class fastener_spec_t:
         """The geometry of a nut subtype; ``TypeError`` for a screw."""
         if not isinstance(self.geometry, nut_geometry_t):
             raise TypeError(f"{self.subtype.value} is not a nut")
+        return self.geometry
+
+    @property
+    def washer(self) -> washer_geometry_t:
+        """The geometry of a washer subtype; ``TypeError`` otherwise."""
+        if not isinstance(self.geometry, washer_geometry_t):
+            raise TypeError(f"{self.subtype.value} is not a washer")
         return self.geometry
 
     @property

@@ -1,6 +1,6 @@
 """Generate the owner-review galleries through the production typed route.
 
-Writes six PDFs (default ``out/review/``):
+Writes seven PDFs (default ``out/review/``):
 
 - ``components.pdf``: ``config/examples/electrical_coverage.json``, one label
   per supported kind, subtype, selector and package.
@@ -9,7 +9,7 @@ Writes six PDFs (default ``out/review/``):
 - ``symbols.pdf``: every registered schematic symbol.
 - ``fasteners.pdf``: ``config/examples/fasteners_iso4762.json``,
   ``fasteners_metric.json``, ``fasteners_set_screws.json`` and
-  ``fasteners_nuts.json`` on every
+  ``fasteners_nuts.json`` and ``fasteners_washers.json`` on every
   supported paper layout, one page per job and layout, so each form compares
   across layouts.
 
@@ -17,6 +17,8 @@ Writes six PDFs (default ``out/review/``):
   grouped by size, on every supported paper layout.
 - ``nuts.pdf``: every nut form (ISO 4032, 4033, 4035, 7040, 10511) at six
   sizes, grouped by size, on every supported paper layout.
+- ``washers.pdf``: every plain washer form (ISO 7089, 7090, 7092, 7093-1) at
+  six sizes, grouped by size, on every supported paper layout.
 
 Every gallery is planned by the same preflight and replay code as a real job,
 so what is reviewed is what prints.
@@ -46,6 +48,7 @@ FASTENER_JOBS = (
     ROOT / "config" / "examples" / "fasteners_metric.json",
     ROOT / "config" / "examples" / "fasteners_set_screws.json",
     ROOT / "config" / "examples" / "fasteners_nuts.json",
+    ROOT / "config" / "examples" / "fasteners_washers.json",
 )
 _LEADED_TRANSISTOR_COMPOSERS = frozenset(
     {
@@ -158,7 +161,9 @@ def fastener_gallery_plan() -> job_plan_t:
         for raw in jobs:
             plan = preflight_job(replace(raw, layout=layout))
             pages.extend(plan.pages)
-            warnings.extend(f"{layout} {warning}" for warning in plan.warnings)
+            warnings.extend(
+                f"{raw.title} {layout} {warning}" for warning in plan.warnings
+            )
     return job_plan_t("Fastener gallery", tuple(pages), tuple(warnings))
 
 
@@ -256,6 +261,54 @@ def nut_gallery_plan() -> job_plan_t:
     return job_plan_t("Nut comparison", tuple(pages), tuple(warnings))
 
 
+_WASHER_STANDARDS = (
+    ("plain_washer", "ISO 7089"),
+    ("chamfered_plain_washer", "ISO 7090"),
+    ("small_series_plain_washer", "ISO 7092"),
+    ("large_series_plain_washer", "ISO 7093-1"),
+)
+_WASHER_SIZES = ("M3", "M5", "M6", "M8", "M10", "M12")
+_WASHER_SIZES_BELOW_SCOPE = {("chamfered_plain_washer", "M3")}  # ISO 7090 is M5+
+
+
+def washer_comparison_job() -> dict[str, Any]:
+    """One label per size and washer form, grouped by size for comparison.
+
+    ISO 7090 starts at M5, so M3 uses the generic chamfered washer."""
+    labels = []
+    for size in _WASHER_SIZES:
+        for subtype, standard in _WASHER_STANDARDS:
+            spec: dict[str, Any] = {"nominal_size": size}
+            if (subtype, size) not in _WASHER_SIZES_BELOW_SCOPE:
+                spec["standard"] = {"id": standard}
+            spec.update(
+                {
+                    "material": "steel",
+                    "finish": "zinc_clear",
+                    "hardness_class": "200 HV",
+                }
+            )
+            labels.append({"kind": "fastener", "subtype": subtype, "spec": spec})
+    return {
+        "schema_version": 1,
+        "title": "Washer Comparison",
+        "layout": "AVERY_L7144",
+        "labels": labels,
+    }
+
+
+def washer_gallery_plan() -> job_plan_t:
+    """The washer-form comparison planned on every supported layout."""
+    raw = decode_schema_v1(washer_comparison_job())
+    pages: list[page_plan_t] = []
+    warnings: list[str] = []
+    for layout in get_paper_layouts():
+        plan = preflight_job(replace(raw, layout=layout))
+        pages.extend(plan.pages)
+        warnings.extend(f"{layout} {warning}" for warning in plan.warnings)
+    return job_plan_t("Washer comparison", tuple(pages), tuple(warnings))
+
+
 def generate(destination: Path) -> tuple[Path, ...]:
     destination.mkdir(parents=True, exist_ok=True)
     components = destination / "components.pdf"
@@ -273,7 +326,9 @@ def generate(destination: Path) -> tuple[Path, ...]:
     render_pdf(set_screws, set_screw_gallery_plan())
     nuts = destination / "nuts.pdf"
     render_pdf(nuts, nut_gallery_plan())
-    return components, packages, symbols, fasteners, set_screws, nuts
+    washers = destination / "washers.pdf"
+    render_pdf(washers, washer_gallery_plan())
+    return components, packages, symbols, fasteners, set_screws, nuts, washers
 
 
 def main() -> int:

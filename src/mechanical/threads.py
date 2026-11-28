@@ -155,6 +155,27 @@ def parse_thread(text: str) -> thread_designation_t:
     return thread_designation_t(thread_family_t.ISO_METRIC, size, pitch, series)
 
 
+def parse_nominal_size(text: str) -> Decimal:
+    """Parse the nominal size of a compatible metric fastener (``M6``).
+
+    A washer has no thread, so no pitch is accepted; the size must be one of
+    the registered M2-M12 sizes.
+    """
+    match = _METRIC.match(text.strip())
+    if match is None:
+        raise ValueError(f"unsupported nominal size {text!r}; use a metric size, M6")
+    if match["pitch"] is not None:
+        raise ValueError(
+            f"{text!r} includes a thread pitch; a washer has no thread, "
+            "so give the nominal size alone, e.g. M6"
+        )
+    size = Decimal(match["size"]).normalize()
+    if size not in _ISO_METRIC_COARSE:
+        supported = ", ".join(f"M{_plain(item)}" for item in _ISO_METRIC_COARSE)
+        raise ValueError(f"nominal size M{_plain(size)} is not supported ({supported})")
+    return size
+
+
 def thread_geometry(designation: thread_designation_t) -> thread_geometry_t:
     major = designation.nominal_size
     pitch = designation.pitch_mm

@@ -119,6 +119,10 @@ EXPECTED_COVERAGE = {
     "ISO 4035": WORKSHOP_DIAMETERS,
     "ISO 7040": WORKSHOP_DIAMETERS[2:],
     "ISO 10511": WORKSHOP_DIAMETERS[2:],
+    "ISO 7089": WORKSHOP_DIAMETERS,
+    "ISO 7090": WORKSHOP_DIAMETERS[4:],
+    "ISO 7092": WORKSHOP_DIAMETERS,
+    "ISO 7093-1": WORKSHOP_DIAMETERS[2:],
 }
 
 
@@ -543,6 +547,7 @@ def test_fastener_gallery_covers_every_example_job():
         "fasteners_metric.json",
         "fasteners_set_screws.json",
         "fasteners_nuts.json",
+        "fasteners_washers.json",
     ]
 
 

@@ -9,6 +9,8 @@ from src.mechanical.appearance import appearance_for
 from src.mechanical.nut_drawing import compose_nut
 from src.mechanical.nuts import nut_geometry_t
 from src.mechanical.side_profile import compose_screw
+from src.mechanical.washer_drawing import compose_washer
+from src.mechanical.washers import washer_geometry_t
 from src.planning.geometry import rect_t
 from src.planning.models import illustration_plan_t, package_primitive_plan_t
 from src.planning.text_metrics import font_metrics_t
@@ -53,6 +55,12 @@ class fastener_family_handler_t:
         if isinstance(geometry, nut_geometry_t):
             return (
                 package_primitive_plan_t(compose_nut(geometry, *arguments).primitives),
+            )
+        if isinstance(geometry, washer_geometry_t):
+            return (
+                package_primitive_plan_t(
+                    compose_washer(geometry, *arguments).primitives
+                ),
             )
         profile = compose_screw(geometry, *arguments)
         return (package_primitive_plan_t(profile.primitives),)

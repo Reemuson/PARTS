@@ -33,12 +33,17 @@ from src.mechanical.forms import (
     HEX_NUT,
     HEX_SCREW,
     HIGH_HEX_NUT,
+    CHAMFERED_PLAIN_WASHER,
+    LARGE_SERIES_PLAIN_WASHER,
     NYLON_INSERT_LOCK_NUT,
+    PLAIN_WASHER,
+    SMALL_SERIES_PLAIN_WASHER,
     SOCKET_CAP_SCREW,
     THIN_HEX_NUT,
     THIN_NYLON_INSERT_LOCK_NUT,
     component_form_t,
     nut_form_t,
+    washer_form_t,
 )
 from src.mechanical.sources import dimension_meaning_t, dimensional_source_t
 from src.mechanical.threads import thread_series_t
@@ -91,12 +96,22 @@ class dimension_row_t:
     # face diameter dw. ``across_flats`` and ``across_corners`` are shared.
     nut_height: standard_dimension_t | None = None
     bearing_diameter: standard_dimension_t | None = None
+    # Washers: the nominal d1, d2 and h of the standard's table, with its
+    # tolerance limits (d1 max, d2 min, h max and min) kept separately so that
+    # explicit job values can be checked against them.
+    inner_diameter: standard_dimension_t | None = None
+    inner_diameter_max: standard_dimension_t | None = None
+    outer_diameter: standard_dimension_t | None = None
+    outer_diameter_min: standard_dimension_t | None = None
+    thickness: standard_dimension_t | None = None
+    thickness_max: standard_dimension_t | None = None
+    thickness_min: standard_dimension_t | None = None
 
 
 @dataclass(frozen=True, slots=True)
 class geometry_profile_t:
     profile_id: str
-    form: component_form_t | nut_form_t
+    form: component_form_t | nut_form_t | washer_form_t
     thread_series: frozenset[thread_series_t]
     rows: Mapping[Decimal, dimension_row_t]
     # Property classes the standard's mechanical-properties clause lists, or
@@ -631,6 +646,114 @@ ISO_10511_PROFILE = geometry_profile_t(
 )
 
 
+# --- ISO 7089 / 7090 / 7092 / 7093-1:2000 plain washers ---------------------
+
+
+def _washer_source(number: str, title: str) -> dimensional_source_t:
+    return dimensional_source_t(
+        f"iso{number.lower()}-2000-table-1",
+        f"ISO {number}:2000 Table 1 ({title}; iTeh preview, text extracted) "
+        "agreeing with fasteners.eu (docs/data-validation.md).",
+        "Preview of the 2000 edition; no owner-held copy. d1, d2 and h are the "
+        "table's nominal values, with their limits as tolerance bounds. "
+        "Non-preferred sizes (Table 2) and sizes above M12 are not encoded.",
+    )
+
+
+_WASHER_COLUMNS = (
+    ("inner_diameter", _M.NOMINAL),
+    ("inner_diameter_max", _M.MAXIMUM),
+    ("outer_diameter", _M.NOMINAL),
+    ("outer_diameter_min", _M.MINIMUM),
+    ("thickness", _M.NOMINAL),
+    ("thickness_max", _M.MAXIMUM),
+    ("thickness_min", _M.MINIMUM),
+)
+# d1 nom, d1 max, d2 nom, d2 min, h nom, h max, h min; M2-M12.
+_WASHER_NORMAL = {
+    "2": ("2.2", "2.34", "5", "4.7", "0.3", "0.35", "0.25"),
+    "2.5": ("2.7", "2.84", "6", "5.7", "0.5", "0.55", "0.45"),
+    "3": ("3.2", "3.38", "7", "6.64", "0.5", "0.55", "0.45"),
+    "4": ("4.3", "4.48", "9", "8.64", "0.8", "0.9", "0.7"),
+    "5": ("5.3", "5.48", "10", "9.64", "1", "1.1", "0.9"),
+    "6": ("6.4", "6.62", "12", "11.57", "1.6", "1.8", "1.4"),
+    "8": ("8.4", "8.62", "16", "15.57", "1.6", "1.8", "1.4"),
+    "10": ("10.5", "10.77", "20", "19.48", "2", "2.2", "1.8"),
+    "12": ("13", "13.27", "24", "23.48", "2.5", "2.7", "2.3"),
+}
+_WASHER_SMALL = {
+    "2": ("2.2", "2.34", "4.5", "4.2", "0.3", "0.35", "0.25"),
+    "2.5": ("2.7", "2.84", "5", "4.7", "0.5", "0.55", "0.45"),
+    "3": ("3.2", "3.38", "6", "5.7", "0.5", "0.55", "0.45"),
+    "4": ("4.3", "4.48", "8", "7.64", "0.5", "0.55", "0.45"),
+    "5": ("5.3", "5.48", "9", "8.64", "1", "1.1", "0.9"),
+    "6": ("6.4", "6.62", "11", "10.57", "1.6", "1.8", "1.4"),
+    "8": ("8.4", "8.62", "15", "14.57", "1.6", "1.8", "1.4"),
+    "10": ("10.5", "10.77", "18", "17.57", "1.6", "1.8", "1.4"),
+    "12": ("13", "13.27", "20", "19.48", "2", "2.2", "1.8"),
+}
+# ISO 7093-1 scope starts at M3.
+_WASHER_LARGE = {
+    "3": ("3.2", "3.38", "9", "8.64", "0.8", "0.9", "0.7"),
+    "4": ("4.3", "4.48", "12", "11.57", "1", "1.1", "0.9"),
+    "5": ("5.3", "5.48", "15", "14.57", "1", "1.1", "0.9"),
+    "6": ("6.4", "6.62", "18", "17.57", "1.6", "1.8", "1.4"),
+    "8": ("8.4", "8.62", "24", "23.48", "2", "2.2", "1.8"),
+    "10": ("10.5", "10.77", "30", "29.48", "2.5", "2.7", "2.3"),
+    "12": ("13", "13.27", "37", "36.38", "3", "3.3", "2.7"),
+}
+
+
+def _washer_profile(
+    profile_id: str,
+    form: washer_form_t,
+    number: str,
+    title: str,
+    rows: Mapping[str, tuple[str, ...]],
+) -> geometry_profile_t:
+    return geometry_profile_t(
+        profile_id,
+        form,
+        _COARSE,
+        _table(_washer_source(number, title), _WASHER_COLUMNS, rows),
+    )
+
+
+ISO_7089_2000 = standard_identity_t("ISO", "7089", "2000")
+ISO_7090_2000 = standard_identity_t("ISO", "7090", "2000")
+ISO_7092_2000 = standard_identity_t("ISO", "7092", "2000")
+ISO_7093_1_2000 = standard_identity_t("ISO", "7093-1", "2000")
+ISO_7089_PROFILE = _washer_profile(
+    "iso-7089-2000",
+    PLAIN_WASHER,
+    "7089",
+    "plain washers, normal series, product grade A",
+    _WASHER_NORMAL,
+)
+# ISO 7090 scope starts at M5; sizes and tolerances equal ISO 7089 there.
+ISO_7090_PROFILE = _washer_profile(
+    "iso-7090-2000",
+    CHAMFERED_PLAIN_WASHER,
+    "7090",
+    "chamfered plain washers, normal series, product grade A",
+    {size: _WASHER_NORMAL[size] for size in ("5", "6", "8", "10", "12")},
+)
+ISO_7092_PROFILE = _washer_profile(
+    "iso-7092-2000",
+    SMALL_SERIES_PLAIN_WASHER,
+    "7092",
+    "plain washers, small series, product grade A",
+    _WASHER_SMALL,
+)
+ISO_7093_1_PROFILE = _washer_profile(
+    "iso-7093-1-2000",
+    LARGE_SERIES_PLAIN_WASHER,
+    "7093-1",
+    "plain washers, large series, product grade A",
+    _WASHER_LARGE,
+)
+
+
 def _only(
     identity: standard_identity_t, profile: geometry_profile_t
 ) -> tuple[product_standard_t, ...]:
@@ -687,6 +810,10 @@ PRODUCT_STANDARDS: Mapping[str, tuple[product_standard_t, ...]] = MappingProxyTy
         "ISO 4035": _only(ISO_4035_2012, ISO_4035_PROFILE),
         "ISO 7040": _only(ISO_7040_2012, ISO_7040_PROFILE),
         "ISO 10511": _only(ISO_10511_2012, ISO_10511_PROFILE),
+        "ISO 7089": _only(ISO_7089_2000, ISO_7089_PROFILE),
+        "ISO 7090": _only(ISO_7090_2000, ISO_7090_PROFILE),
+        "ISO 7092": _only(ISO_7092_2000, ISO_7092_PROFILE),
+        "ISO 7093-1": _only(ISO_7093_1_2000, ISO_7093_1_PROFILE),
         "AS 1112.1": _adopted(AS_1112_1_2015, ISO_4032_PROFILE, ISO_4032_2012),
         "AS 1110.1": _adopted(AS_1110_1_2015, ISO_4014_PROFILE, ISO_4014_2011),
         "AS 1110.2": _adopted(AS_1110_2_2015, ISO_4017_PROFILE, ISO_4017_2014),

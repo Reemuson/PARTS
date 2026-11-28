@@ -880,7 +880,7 @@ layouts, and `fasteners.pdf` includes the new example.
   standard does not list (for example M12 × 6) should be rejected.
 - Physical print commissioning remains outstanding.
 
-## 15. WP-05d.2 metric nuts (current)
+## 15. WP-05d.2 metric nuts
 
 Baseline `c45a4b6`. No washers, imperial threads or other forms.
 
@@ -968,4 +968,90 @@ the new example.
 - Whether to register the 2023/2025 editions once full tables are held.
 - Whether a standard nut's height should print (currently only supplied
   heights print).
+- Physical print commissioning remains outstanding.
+
+## 16. WP-05d.3 plain washers (current)
+
+Baseline `c9a05b9`. No imperial threads, spring washers, toothed washers or
+other locking washers (TODO backlog).
+
+### 16.1 Forms
+
+| Subtype | Standard | Series | Edge | Scope encoded |
+|---|---|---|---|---|
+| `plain_washer` | ISO 7089:2000 | normal | plain | M2–M12 |
+| `chamfered_plain_washer` | ISO 7090:2000 | normal | chamfered (outside diameter) | M5–M12 |
+| `small_series_plain_washer` | ISO 7092:2000 | small | plain | M2–M12 |
+| `large_series_plain_washer` | ISO 7093-1:2000 | large | plain | M3–M12 |
+
+`washer_form_t` (`forms.py`) is declarative: series, edge, applicable
+overrides and drawing proportions of the nominal size. Without a standard
+the form alone gives a generic washer whose diameters and thickness are
+illustrative (small < normal < large outside diameter).
+
+### 16.2 Configuration and resolution
+
+A washer has no thread or pitch. `nominal_size` (`M6`) names the compatible
+fastener and is required; a pitch in it is rejected. `thread`, `length`,
+`thread_coverage`, `thread_length` and `property_class` are rejected for
+washers, and `nominal_size` and `hardness_class` for screws and nuts. Overrides
+(`dimensions`): `inner_diameter`, `outer_diameter`, `thickness`; all other
+screw and nut dimensions are rejected.
+
+`resolve_washer` (`washers.py`) produces one immutable `washer_geometry_t`:
+the nominal size (explicit, nominal, independent of the hole), d1, d2 and h
+each with provenance, meaning and source, and an illustrative chamfer for
+ISO 7090. The tables' nominal d1, d2, h are recorded as `nominal`; d1 max,
+d2 min, h max and h min are stored as tolerance bounds and constrain only
+explicit job values. Rejected: d1 below the nominal size, d2 not above the
+nominal size, d1 ≥ d2, thickness ≥ d2 (when printable) and explicit values
+outside the standard's limits. An illustrative value yields to an explicit
+one (for example an illustrative d2 grows beyond an explicit d1).
+
+### 16.3 Hardness and material
+
+`hardness_class` is `200 HV` or `300 HV` (ISO 7089 and related, Table 3):
+steel takes either, A2 stainless 200 HV only. A class with A4, brass or nylon
+is rejected, and hardness and material are never inferred from each other
+or from the standard. Hardness prints after material and finish.
+
+### 16.4 Drawing
+
+`washer_drawing.compose_washer` places the face view (circle d2) on the
+right-hand datum with a clear open bore at d1, scaled by the shared
+`side_profile.drawing_scale`, and the edge view (h × d2) to its left at the
+same scale. The edge view is dropped when it does not fit without reducing
+the face view or its drawn thickness is under two edge widths. ISO 7090 adds
+a thin chamfer circle and corner cuts. Details in `visual-design.md`.
+
+### 16.5 Presentation
+
+Title: MPN, SPN, then the nominal size. Secondary text: standard and
+designation (`ISO 7089 Plain Washer`). Lines: `ID = … · OD = …`,
+`Thickness = …`, then `Material · Finish · Hardness`. Only explicit values
+and the standards' nominal values print; no pitch is shown. With a part
+number as title the nominal size leads the first line.
+
+### 16.6 Evidence
+
+All four standards are registered as their 2000 editions from the iTeh
+previews (tables read in full from extracted text) and corroborated by
+fasteners.eu (`data-validation.md`). No Australian equivalent is registered:
+AS 1237.1 is ISO 887 and AS 1237.2 is ISO 4759-3. The ISO 7090 chamfer
+geometry was not in readable text, so its size is a drawing proportion.
+Dimensional agreement is not a claim of full standards compliance.
+
+### 16.7 Regression manifest
+
+All 80 earlier plans (64 electrical, 16 mechanical) are digest-identical;
+`fasteners_washers.json` adds four (84). `out/review/washers.pdf` compares
+the four forms at six sizes on all four layouts; `fasteners.pdf` includes
+the example.
+
+### 16.8 Open for owner review
+
+- Visual acceptance of the open bore, the omitted edge view at M2 and the
+  restrained ISO 7090 chamfer.
+- Whether stainless A4 should accept 200 HV (not listed in Table 3).
+- Whether the ISO 7090/7092/7093-1 M1.6 and sizes above M12 are wanted.
 - Physical print commissioning remains outstanding.

@@ -58,6 +58,8 @@ UNSPECIFIED = _profile((0.72, 0.72, 0.72), 0.30)
 # so it reads as a distinct element without claiming a colour for stock whose
 # insert colour is unknown.
 INSERT_UNSPECIFIED = colour_t(1.0, 1.0, 1.0)
+# A washer's clear open bore shows the paper through it.
+OPEN_BORE = colour_t(1.0, 1.0, 1.0)
 
 _FINISHES = {
     finish_t.BLACK_OXIDE: BLACK_OXIDE,

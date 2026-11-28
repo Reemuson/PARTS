@@ -464,3 +464,26 @@ layouts in `out/review/nuts.pdf`; awaiting owner visual acceptance:
   collar with a crimped lip.
 - Nut property classes print as `Class 8`; the wrench size `s = 10 mm`
   prints when printable, and a height `m = …` only when supplied.
+
+WP-05d.3 washers (`mechanical-fasteners.md` §16), screen-reviewed on all four
+layouts in `out/review/washers.pdf`; awaiting owner visual acceptance:
+
+- Text is stacked, content-dependent and top-aligned: the nominal size title
+  (`M6`), `ISO 7089 Plain Washer`, `ID = 6.4 mm · OD = 12 mm`,
+  `Thickness = 1.6 mm`, then `Steel · Clear zinc · 200 HV`. No pitch. With a
+  part number or supplier part number as the title the nominal size leads the
+  first line (`M6 · ID = … · OD = …`).
+- The primary view is the face view, a circle of the outside diameter
+  right-aligned on the datum, with a clear open bore (paper white) at d1. The
+  edge view (thickness × outside diameter) sits immediately to its left at one
+  gap and the same physical scale. It is dropped rather than reducing the face
+  view, and also when its drawn thickness is under two edge widths (M2
+  washers), where it would read as a stroke. Scale: nominal 50 %, 5-point
+  steps, `NN%` mark, 10 % minimum, as for screws and nuts.
+- ISO 7090 adds a restrained chamfer: a thin circle inside the outside edge in
+  the face view and straight corner cuts on the face-side corners of the edge
+  view. The chamfer size is a drawing proportion (0.4 of the thickness, at
+  most a quarter of the annulus) and is never printed.
+- Colours are the existing material and finish colours. Only nominal values
+  (explicit job values and the standards' nominal d1, d2, h) print;
+  illustrative values never do.

@@ -130,8 +130,9 @@ resolved once at decode into an immutable record. Declarative component forms
 (`forms.py`), standards data, dimensional resolution with provenance,
 appearance, reusable head foundations (`heads.py`), side-profile
 composition, and nut resolution (`nuts.py`) and drawing (`nut_drawing.py`)
-live in `src/mechanical`. A decoded fastener holds either a screw or a nut
-geometry record; nuts reuse the shared hexagon prism, scale rule and
+live in `src/mechanical`. A decoded fastener holds a screw, nut or washer
+geometry record (washer resolution `washers.py`, drawing `washer_drawing.py`,
+on the same scale rule and dimension resolver, with no thread); nuts reuse the shared hexagon prism, scale rule and
 dimension resolver rather than a separate renderer (`mechanical-fasteners.md`
 §15). `src/mechanical` which depends only on drawing primitives and geometry. It
 does not use the electrical package subsystem. See

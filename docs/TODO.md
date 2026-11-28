@@ -149,7 +149,13 @@ Depends on: WP-04.
   drawing. Awaiting owner visual and architectural acceptance of
   `out/review/nuts.pdf`. Registering the 2023/2025 editions needs their full
   tables (M2–M4 annexes; ISO 7040/10511:2025 h and dw).
-- [ ] `WP-05d+` Washers, inch threads, standoffs and inserts.
+- [ ] `WP-05d.3` Plain washers implemented (mechanical-fasteners.md §16):
+  ISO 7089, ISO 7090, ISO 7092, ISO 7093-1 (2000 editions) and generic
+  variants, nominal size independent of the hole, hardness classes,
+  face-view-primary annulus drawing. Awaiting owner visual and architectural
+  acceptance of `out/review/washers.pdf`. No Australian equivalent exists
+  (AS 1237.1 = ISO 887, AS 1237.2 = ISO 4759-3).
+- [ ] `WP-05d+` Inch threads, standoffs and inserts.
 - [ ] Fine-pitch nut standards (ISO 8673, 8674, 8675, 10512); generic fine
   nuts are supported.
 - [ ] Backlog, outside current scope: split spring washers.

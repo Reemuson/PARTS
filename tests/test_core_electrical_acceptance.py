@@ -80,6 +80,7 @@ def test_review_galleries_generate(tmp_path):
         "fasteners.pdf",
         "set-screws.pdf",
         "nuts.pdf",
+        "washers.pdf",
     ]
     for path in paths:
         assert path.read_bytes().startswith(b"%PDF-")

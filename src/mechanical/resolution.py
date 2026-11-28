@@ -118,6 +118,9 @@ class dimension_overrides_t:
     point_length: Decimal | None = None
     nut_height: Decimal | None = None
     insert_height: Decimal | None = None
+    inner_diameter: Decimal | None = None
+    outer_diameter: Decimal | None = None
+    thickness: Decimal | None = None
 
     def given(self) -> tuple[str, ...]:
         return tuple(

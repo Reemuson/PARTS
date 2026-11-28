@@ -8,6 +8,9 @@
 - Fasteners: metric hexagon nuts are added (ISO 4032 / AS 1112.1, ISO 4033,
   ISO 4035, ISO 7040 and ISO 10511 nylon insert nuts, and generic variants)
   with nut property classes and a face-view-primary illustration.
+- Fasteners: metric plain washers are added (ISO 7089, ISO 7090, ISO 7092,
+  ISO 7093-1 and generic variants) identified by nominal size, with hardness
+  classes and a face-view-primary annulus illustration.
 
 ## 0.2.0 — 2026-11-28
 
