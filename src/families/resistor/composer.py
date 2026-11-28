@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass, replace
+from decimal import Decimal
 from functools import partial
 
 from src.packages.materials import TIN_LEAD
@@ -11,7 +12,7 @@ from src.drawing.primitives import (
     text_run_t,
     validate_primitive_bounds,
 )
-from src.drawing.styles import colour_t, fill_t, stroke_t, text_style_t
+from src.drawing.styles import colour_t, fill_t, text_style_t
 from src.families.resistor.models import (
     band_encoding_t,
     four_band_encoding_t,
@@ -33,13 +34,14 @@ from src.packages.annotations import (
 from src.packages.composers.axial import compose_axial_cylindrical
 from src.packages.composers.melf import compose_melf
 from src.packages.composers.smd_two_terminal import compose_two_terminal_smd
-from src.packages.helpers.banded_axial import (
-    axial_band_appearance_t,
-    banded_axial_appearance_t,
-    compose_banded_axial_body,
-)
 from src.packages.helpers.placement import centred_prepared_text, scaled_to_fit
-from src.packages.models import resolved_package_instance_t
+from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
+from src.packages.models import (
+    package_body_colour_t,
+    package_reference_t,
+    resolved_package_instance_t,
+)
+from src.packages.resolution import resolve_package_reference
 from src.packages.visual_profiles import (
     axial_visual_profile_t,
     package_visual_profile_t,
@@ -48,17 +50,30 @@ from src.planning.geometry import point_t, rect_t
 from src.planning.models import package_primitive_plan_t
 
 BLACK = colour_t(0.0, 0.0, 0.0)
-LEAD = stroke_t(TIN_LEAD, 1.35)
-OUTLINE = stroke_t(colour_t(0.18, 0.18, 0.18, 0.55), 0.45)
-BAND_OUTLINE = stroke_t(colour_t(0.2, 0.2, 0.2, 0.5), 0.3)
 BAND_WIDTH_BODY_FRACTION = 0.09
 _REFERENCE_GAP = 3.0
 _CHIP_MARKING_GAP = 1.5
 
-FOUR_BAND_BODY_TOP = colour_t(1.0, 1.0, 251.0 / 255.0)
-FOUR_BAND_BODY_BOTTOM = colour_t(242.0 / 255.0, 239.0 / 255.0, 163.0 / 255.0)
-FIVE_BAND_BODY_TOP = colour_t(245.0 / 255.0, 252.0 / 255.0, 1.0)
-FIVE_BAND_BODY_BOTTOM = colour_t(119.0 / 255.0, 193.0 / 255.0, 211.0 / 255.0)
+_NOMINAL_AXIAL = resolve_package_reference(
+    package_reference_t("RES-AXIAL"), SHIPPED_PACKAGE_CATALOGUE
+)
+_AXIAL_PROFILE = axial_visual_profile_t(
+    package_visual_profile_t("resistor-axial", Decimal("4"), Decimal("2")),
+    Decimal("0.30"),
+    Decimal("0.19"),
+)
+_AXIAL_BODY_OUTLINE = colour_t(0.19, 0.18, 0.16, 0.46)
+_AXIAL_COATINGS = {
+    package_body_colour_t.TAN: colour_t(0.89, 0.81, 0.66),
+    package_body_colour_t.BLUE: colour_t(0.59, 0.74, 0.80),
+    package_body_colour_t.BLACK: colour_t(0.28, 0.27, 0.26),
+    package_body_colour_t.NATURAL: colour_t(0.80, 0.63, 0.46),
+    package_body_colour_t.METALLIC: colour_t(0.70, 0.71, 0.72),
+}
+_AXIAL_METALS = {
+    resistor_colour_t.GOLD: colour_t(0.76, 0.61, 0.23),
+    resistor_colour_t.SILVER: colour_t(0.68, 0.70, 0.72),
+}
 
 COLOURS = {
     resistor_colour_t.BLACK: colour_t(0.0, 0.0, 0.0),
@@ -131,24 +146,33 @@ def compose_axial_resistor_illustration(
     prepared: prepared_resistor_illustration_t,
     instance: resolved_package_instance_t,
     bounds: rect_t,
-    visual_profile: axial_visual_profile_t,
 ) -> package_primitive_plan_t:
-    """Render the available four- and five-band encodings on one axial package."""
+    """Compose axial bodies on the specified package or nominal reference outline."""
     if instance.composer_id.value != "axial-cylindrical":
         raise ValueError("axial resistor illustration requires an axial package")
     primitives: list[primitive_t] = []
     for body, body_bounds in _body_rows(prepared.content.bodies, bounds):
+        coating = instance.body_colour_override
+        if coating is None:
+            coating = (
+                package_body_colour_t.TAN
+                if isinstance(body, (four_band_encoding_t, zero_ohm_encoding_t))
+                else package_body_colour_t.BLUE
+            )
+        colour = _AXIAL_COATINGS[coating]
         plan = compose_axial_cylindrical(
             instance,
             axial_appearance_t(
-                _body_colour(body),
+                colour,
                 TIN_LEAD,
                 surface_finish_t(instance.finish.value),
                 instance.material,
+                body_palette=_axial_palette(colour),
+                body_outline=_AXIAL_BODY_OUTLINE,
             ),
-            package_annotation_t(body_bands=resistor_body_bands(body)),
+            package_annotation_t(body_bands=resistor_body_bands(body, axial=True)),
             body_bounds,
-            visual_profile,
+            _AXIAL_PROFILE,
         )
         primitives.extend(plan.primitives)
     result = package_primitive_plan_t(tuple(primitives))
@@ -160,7 +184,7 @@ def compose_resistor_illustration(
     prepared: prepared_resistor_illustration_t, bounds: rect_t
 ) -> package_primitive_plan_t:
     plans = compose_resistor_group(
-        partial(_compose_generic_bodies, prepared.content.bodies),
+        partial(_compose_generic_bodies, prepared),
         prepared.codes,
         bounds,
     )
@@ -170,20 +194,17 @@ def compose_resistor_illustration(
 
 
 def _compose_generic_bodies(
-    bodies: tuple[band_encoding_t, ...], bounds: rect_t
+    prepared: prepared_resistor_illustration_t, bounds: rect_t
 ) -> package_primitive_plan_t:
-    primitives: list[primitive_t] = []
-    if not bodies:
+    if not prepared.content.bodies:
         return package_primitive_plan_t(())
-    height = min(bounds.height, 4.0 + len(bodies) * bounds.width * 0.30)
+    height = min(
+        bounds.height, 4.0 + len(prepared.content.bodies) * bounds.width * 0.30
+    )
     compact = replace(
         bounds, height=height, bottom=bounds.bottom + (bounds.height - height) / 2
     )
-    for body, row in _body_rows(bodies, compact):
-        primitives.extend(compose_banded_axial_body(_banded_appearance(body), row))
-    result = package_primitive_plan_t(tuple(primitives))
-    validate_primitive_bounds(result.primitives, bounds)
-    return result
+    return compose_axial_resistor_illustration(prepared, _NOMINAL_AXIAL, compact)
 
 
 def compose_melf_resistor_illustration(
@@ -369,7 +390,7 @@ def _body_colour(
 
 
 def resistor_body_bands(
-    encoding: band_encoding_t,
+    encoding: band_encoding_t, *, axial: bool = False
 ) -> tuple[body_band_t, ...]:
     """Prepare ordered physical bands without exposing encoding policy to packages.
 
@@ -378,7 +399,7 @@ def resistor_body_bands(
     band, so the significant-digit grouping still reads in the right direction.
     """
     if isinstance(encoding, zero_ohm_encoding_t):
-        return (_body_band(0.5, resistor_colour_t.BLACK),)
+        return (_body_band(0.5, resistor_colour_t.BLACK, axial=axial),)
     colours = (
         *encoding.significant_colours,
         encoding.multiplier_colour,
@@ -390,13 +411,24 @@ def resistor_body_bands(
         else (0.15, 0.34, 0.53, 0.83)
     )
     return tuple(
-        _body_band(position, colour)
+        _body_band(position, colour, axial=axial)
         for position, colour in zip(positions, colours, strict=True)
         if colour is not None
     )
 
 
-def _body_band(position: float, colour: resistor_colour_t) -> body_band_t:
+def _body_band(
+    position: float, colour: resistor_colour_t, *, axial: bool
+) -> body_band_t:
+    if axial and colour in _AXIAL_METALS:
+        base = _AXIAL_METALS[colour]
+        top, middle, bottom = _axial_palette(base)
+        return body_band_t(
+            position,
+            BAND_WIDTH_BODY_FRACTION,
+            base,
+            (bottom, base, middle, middle, top, base),
+        )
     return body_band_t(
         position,
         BAND_WIDTH_BODY_FRACTION,
@@ -405,25 +437,12 @@ def _body_band(position: float, colour: resistor_colour_t) -> body_band_t:
     )
 
 
-def _banded_appearance(
-    encoding: band_encoding_t,
-) -> banded_axial_appearance_t:
-    bands = resistor_body_bands(encoding)
-    if isinstance(encoding, (four_band_encoding_t, zero_ohm_encoding_t)):
-        top_colour = FOUR_BAND_BODY_TOP
-        bottom_colour = FOUR_BAND_BODY_BOTTOM
-    else:
-        top_colour = FIVE_BAND_BODY_TOP
-        bottom_colour = FIVE_BAND_BODY_BOTTOM
-    return banded_axial_appearance_t(
-        top_colour,
-        bottom_colour,
-        LEAD,
-        OUTLINE,
-        BAND_OUTLINE,
-        tuple(
-            axial_band_appearance_t(band.colour, band.highlight_rows) for band in bands
-        ),
-        tuple(band.centre_fraction for band in bands),
-        BAND_WIDTH_BODY_FRACTION,
-    )
+def _axial_palette(colour: colour_t) -> tuple[colour_t, colour_t, colour_t]:
+    def shade(scale: float, offset: float) -> colour_t:
+        return colour_t(
+            colour.red * scale + offset,
+            colour.green * scale + offset,
+            colour.blue * scale + offset,
+        )
+
+    return shade(0.95, 0.025), shade(0.86, 0.14), shade(0.85, 0.0)

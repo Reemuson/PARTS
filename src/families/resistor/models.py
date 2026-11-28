@@ -85,6 +85,7 @@ class resistor_spec_t:
     temperature_coefficient: quantity_t | None = None
     temperature_range: tuple[quantity_t, quantity_t] | None = None
     marking: resistor_marking_t | None = None
+    band_count: int | None = None
 
 
 @dataclass(frozen=True, slots=True)

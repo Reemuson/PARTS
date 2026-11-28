@@ -79,6 +79,7 @@ def resolve_package_reference(
         refinement.finish or definition.physical_defaults.finish,
         definition.topology,
         definition.composer_id,
+        refinement.body_colour,
     )
 
 

@@ -362,6 +362,22 @@ def _decode_label(raw: Mapping[str, Any], index: int) -> label_t:
             f"labels[{index}].spec.resistance",
             reference_category="resistance",
         )
+        band_count = spec.get("band_count")
+        if band_count is not None:
+            if (
+                raw["subtype"] != "fixed"
+                or renderable_package is None
+                or renderable_package.composer_id.value != "axial-cylindrical"
+            ):
+                raise _quantity_error(
+                    f"labels[{index}].spec.band_count",
+                    "a band count requires a fixed axial resistor package",
+                )
+            if "tolerance" not in spec:
+                raise _quantity_error(
+                    f"labels[{index}].spec.band_count",
+                    "an explicit band count requires a tolerance",
+                )
         return resistor_label_t(
             **common,
             spec=resistor_spec_t(
@@ -383,6 +399,7 @@ def _decode_label(raw: Mapping[str, Any], index: int) -> label_t:
                     common["package_instance"],
                     f"labels[{index}].spec.marking",
                 ),
+                band_count,
             ),
         )
     values = _decode_spec(

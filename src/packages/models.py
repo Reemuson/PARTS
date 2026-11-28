@@ -598,6 +598,7 @@ class resolved_package_instance_t:
     finish: package_finish_t
     topology: terminal_topology_t
     composer_id: package_composer_id_t
+    body_colour_override: package_body_colour_t | None = None
 
 
 @dataclass(frozen=True, slots=True)

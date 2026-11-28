@@ -24,7 +24,6 @@ from src.families.resistor.presentation import present_resistor
 from src.packages.annotations import cylindrical_appearance_t
 from src.packages.models import package_material_t, resolved_package_instance_t
 from src.packages.visual_profiles import (
-    axial_visual_profile_t,
     package_visual_profile_t,
 )
 from src.planning.geometry import rect_t
@@ -155,7 +154,7 @@ def _prepare_fixed_illustration(
     """
     tolerance = None if label.spec.tolerance is None else label.spec.tolerance.magnitude
     encodings = calculate_resistor_encodings(resistance_ohms(label), tolerance)
-    content = build_resistor_illustration_content(encodings)
+    content = build_resistor_illustration_content(encodings, label.spec.band_count)
     marking = label.spec.marking
     if isinstance(marking, printed_marking_t):
         content = replace(
@@ -225,7 +224,7 @@ def _compose_fixed_package(
         return (compose_resistor_illustration(prepared, bounds),)
     composer_id = instance.composer_id.value
     if composer_id == "axial-cylindrical":
-        composer = partial(_compose_axial, prepared, instance)
+        composer = partial(compose_axial_resistor_illustration, prepared, instance)
     elif composer_id == "melf":
         composer = partial(_compose_melf, prepared, instance)
     elif composer_id == "two-terminal-smd":
@@ -233,27 +232,6 @@ def _compose_fixed_package(
     else:
         raise ValueError("package is incompatible with resistor-family semantics")
     return compose_resistor_group(composer, prepared.codes, bounds)
-
-
-def _compose_axial(
-    prepared: prepared_resistor_illustration_t,
-    instance: resolved_package_instance_t,
-    bounds: rect_t,
-) -> package_primitive_plan_t:
-    return compose_axial_resistor_illustration(
-        prepared,
-        instance,
-        bounds,
-        axial_visual_profile_t(
-            package_visual_profile_t(
-                "resistor-axial",
-                Decimal("4"),
-                Decimal("2"),
-            ),
-            Decimal("0.45"),
-            Decimal("0.20"),
-        ),
-    )
 
 
 def _compose_melf(

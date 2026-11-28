@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 from src.drawing.primitives import (
+    clip_group_t,
     line_t,
+    rounded_rectangle_clip_t,
+    rounded_rectangle_t,
     primitive_t,
     validate_primitive_bounds,
 )
@@ -93,20 +96,45 @@ def compose_axial_cylindrical(
             point_t(fitted.right, lead_y),
             stroke_t(appearance.lead_colour, lead_width),
         ),
-        compose_cylindrical_body_gradient(
-            body,
-            appearance.body_colour,
-            appearance.material,
-        ),
     ]
     terminal_ids = tuple(item.terminal_id for item in instance.topology.terminals)
-    primitives.extend(
-        compose_body_bands(
+    gradient = compose_cylindrical_body_gradient(
+        body,
+        appearance.body_colour,
+        appearance.material,
+        palette=appearance.body_palette,
+    )
+    if appearance.body_outline is None:
+        primitives.append(gradient)
+        primitives.extend(
+            compose_body_bands(annotation.body_bands, body, outline=_BAND_OUTLINE)
+        )
+    else:
+        radius = min(body.width, body.height) / 4.0
+        outline_width = min(0.32, radius / 2.0)
+        inset = outline_width / 2.0
+        bands = compose_body_bands(
             annotation.body_bands,
             body,
-            outline=_BAND_OUTLINE,
+            outline=stroke_t(_BAND_OUTLINE.colour, min(0.20, body.width * 0.02)),
         )
-    )
+        primitives.extend(
+            (
+                clip_group_t(
+                    rounded_rectangle_clip_t(body, radius), (gradient, *bands)
+                ),
+                rounded_rectangle_t(
+                    rect_t(
+                        body.left + inset,
+                        body.bottom + inset,
+                        body.width - outline_width,
+                        body.height - outline_width,
+                    ),
+                    radius - inset,
+                    stroke=stroke_t(appearance.body_outline, outline_width),
+                ),
+            )
+        )
     if annotation.polarity_band is not None:
         try:
             terminal_index = terminal_ids.index(annotation.polarity_band.terminal_id)

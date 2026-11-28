@@ -50,9 +50,11 @@ def compose_cylindrical_body_gradient(
     bounds: rect_t,
     body_colour: colour_t,
     material: package_material_t,
+    *,
+    palette: tuple[colour_t, colour_t, colour_t] | None = None,
 ) -> linear_gradient_t:
     """Construct the established three-stop cylindrical body shading."""
-    top, middle, bottom = _resolve_palette(body_colour, material)
+    top, middle, bottom = palette or _resolve_palette(body_colour, material)
     centre_x = bounds.left + bounds.width / 2.0
     return linear_gradient_t(
         bounds,

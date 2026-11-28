@@ -276,14 +276,12 @@ Two-terminal SMD resistors, capacitors, and diodes can use one composer when the
 placement algorithm and topology match. Their definitions, geometry, appearance,
 markings, and annotations remain distinct.
 
-The combined resistor label remains specialised family presentation, but it does
-not own axial construction. `packages/helpers/banded_axial.py` owns the reusable
-physical body, lead, gradient, band-placement, and band-rendering algorithm. The
-resistor family converts its typed four-band and five-band semantic results into
-component-neutral physical appearances and arranges those package constructions in
-the combined label. Package code never imports resistor models or interprets band
-roles. This is the same boundary used by capacitor and diode packages: a family
-selects meaning and appearance; a package composer owns physical construction.
+The resistor family arranges its generic and detailed labels and converts typed
+encodings into component-neutral bands and coatings. Both layouts call
+`packages/composers/axial.py` for the geometry, leads, and cylindrical body.
+Generic labels use the nominal RES-AXIAL outline. Detailed labels use resolved
+package dimensions and apply any explicit body-colour refinement. The package
+composer receives prepared band positions and colours.
 
 Shared code follows three levels: primitives, proven focused placement helpers, and
 honest family composers. Similar appearance alone does not justify a common composer.
@@ -347,7 +345,6 @@ src/
     annotations.py
     composers/
     helpers/
-      banded_axial.py
   symbols/
     catalogue.py
     models.py

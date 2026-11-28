@@ -24,6 +24,8 @@ class axial_appearance_t:
     lead_colour: colour_t
     finish: surface_finish_t
     material: package_material_t = package_material_t.UNSPECIFIED
+    body_palette: tuple[colour_t, colour_t, colour_t] | None = None
+    body_outline: colour_t | None = None
 
 
 @dataclass(frozen=True, slots=True)

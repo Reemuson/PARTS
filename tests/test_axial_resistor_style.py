@@ -14,17 +14,11 @@ from src.drawing.primitives import (
     text_run_t,
     primitive_bounds,
 )
-from src.drawing.styles import colour_t, stroke_t
 from src.drawing.replay import render_pdf
 from src.planning.geometry import rect_t
 from src.planning.models import job_plan_t, label_plan_t, page_plan_t
-from src.packages.helpers.banded_axial import banded_axial_appearance_t
 from src.packages.materials import TIN_LEAD
 from src.families.resistor.composer import (
-    FIVE_BAND_BODY_BOTTOM,
-    FIVE_BAND_BODY_TOP,
-    FOUR_BAND_BODY_BOTTOM,
-    FOUR_BAND_BODY_TOP,
     compose_resistor_illustration,
     prepared_resistor_illustration_t,
 )
@@ -91,21 +85,21 @@ def test_axial_bodies_use_rounded_gradient_clips_and_final_outlines() -> None:
         assert outline.radius == pytest.approx(group.clip.radius - inset)
 
 
-def test_four_and_five_band_bodies_retain_the_approved_palettes() -> None:
+def test_four_and_five_band_bodies_have_soft_coating_palettes() -> None:
     plan = compose_resistor_illustration(_prepared(), rect_t(0.0, 0.0, 120.0, 80.0))
 
     four_gradient = plan.primitives[1].primitives[0]
     five_gradient = plan.primitives[4].primitives[0]
     assert isinstance(four_gradient, linear_gradient_t)
     assert isinstance(five_gradient, linear_gradient_t)
-    assert tuple(stop.colour for stop in four_gradient.stops) == (
-        FOUR_BAND_BODY_TOP,
-        FOUR_BAND_BODY_BOTTOM,
-    )
-    assert tuple(stop.colour for stop in five_gradient.stops) == (
-        FIVE_BAND_BODY_TOP,
-        FIVE_BAND_BODY_BOTTOM,
-    )
+    for gradient in (four_gradient, five_gradient):
+        top, middle, bottom = (stop.colour for stop in gradient.stops)
+        assert bottom.red < top.red < middle.red
+        assert middle.red - bottom.red < 0.17
+    cream = four_gradient.stops[1].colour
+    blue = five_gradient.stops[1].colour
+    assert cream.red > cream.green > cream.blue
+    assert blue.blue > blue.green > blue.red
 
 
 def test_gold_and_silver_bands_add_six_metallic_rows() -> None:
@@ -236,28 +230,101 @@ def test_rounded_clip_rejects_a_radius_larger_than_the_body() -> None:
         rounded_rectangle_clip_t(rect_t(0.0, 0.0, 10.0, 4.0), 2.1)
 
 
-def test_banded_axial_package_construction_rejects_mismatched_positions() -> None:
-    with pytest.raises(ValueError, match="equal lengths"):
-        banded_axial_appearance_t(
-            FOUR_BAND_BODY_TOP,
-            FOUR_BAND_BODY_BOTTOM,
-            stroke_t(colour_t(0.0, 0.0, 0.0), 1.0),
-            stroke_t(colour_t(0.0, 0.0, 0.0), 1.0),
-            stroke_t(colour_t(0.0, 0.0, 0.0), 0.3),
-            (),
-            (0.2,),
+def _axial_label(package, resistance, tolerance, band_count=None):
+    spec = {"resistance": resistance, "tolerance": tolerance}
+    if band_count is not None:
+        spec["band_count"] = band_count
+    label = {"kind": "resistor", "subtype": "fixed", "spec": spec}
+    if package is not None:
+        label["package"] = package
+    return decode_schema_v1(
+        {
+            "schema_version": 1,
+            "title": "Axial resistor",
+            "layout": "AVERY_L7144",
+            "labels": [label],
+        }
+    ).labels[0]
+
+
+def _axial_groups(label):
+    plans = RESISTOR_FAMILY.compose_illustrations(
+        label, rect_t(0, 0, 72, 62), "Helvetica", reportlab_font_metrics_t()
+    )
+    return [
+        item
+        for plan in plans
+        for item in plan.primitives
+        if isinstance(item, clip_group_t)
+    ]
+
+
+def test_generic_and_packaged_axial_resistors_share_palette_and_band_geometry():
+    generic = _axial_groups(_axial_label(None, "4.7 Ω", "5 %"))
+    packaged = _axial_groups(
+        _axial_label(
+            {"id": "RES-AXIAL", "body_length_mm": 8, "body_diameter_mm": 2},
+            "4.7 Ω",
+            "5 %",
         )
+    )
+    assert len(generic) == len(packaged) == 2
+    for reference, physical in zip(generic, packaged):
+        assert reference.primitives[0].stops == physical.primitives[0].stops
+        for group, ratio in ((reference, 6.3 / 2.5), (physical, 4)):
+            body = group.clip.bounds
+            assert body.width / body.height == pytest.approx(ratio)
+            outlines = [
+                band
+                for band in group.primitives
+                if isinstance(band, rectangle_t) and band.stroke is not None
+            ]
+            centres = [
+                (band.bounds.left + band.bounds.width / 2 - body.left) / body.width
+                for band in outlines
+            ]
+            assert centres[-1] - centres[-2] > centres[1] - centres[0]
 
 
-def test_banded_axial_package_construction_has_no_family_dependency() -> None:
-    source = (
-        Path(__file__).resolve().parents[1]
-        / "src"
-        / "packages"
-        / "helpers"
-        / "banded_axial.py"
-    ).read_text(encoding="utf-8")
-    assert "src.families" not in source
+@pytest.mark.parametrize(
+    "count, value, tolerance, material, metal",
+    [(4, "4.7 Ω", "5 %", "blue", "GOLD"), (5, "1 Ω", "10 %", "ceramic", "SILVER")],
+)
+def test_explicit_axial_count_renders_one_body_with_specified_coating_and_metal(
+    count, value, tolerance, material, metal
+):
+    (group,) = _axial_groups(
+        _axial_label({"id": "RES-AXIAL", "material": material}, value, tolerance, count)
+    )
+    coating = group.primitives[0].stops[1].colour
+    assert (coating.blue > coating.red) == (material == "blue")
+    bands = [band for band in group.primitives if isinstance(band, rectangle_t)]
+    assert sum(band.stroke is not None for band in bands) == count
+    metallic_fills = [
+        band
+        for band in bands
+        if band.fill is not None and band.bounds.height < group.clip.bounds.height
+    ]
+    assert len(metallic_fills) == 12
+    for band in metallic_fills:
+        colour = band.fill.colour
+        assert (colour.red > colour.blue) == (metal == "GOLD")
+
+
+@pytest.mark.parametrize(
+    "count, value, tolerance, reason",
+    [
+        (4, "4.75 kΩ", "5 %", "no exact"),
+        (4, "0 Ω", "5 %", "one black band"),
+        (5, "1 Ω", "3 %", "no standard colour band"),
+    ],
+)
+def test_explicit_axial_count_rejects_inconsistent_electrical_specs(
+    count, value, tolerance, reason
+):
+    label = _axial_label({"id": "RES-AXIAL"}, value, tolerance, count)
+    with pytest.raises(ValueError, match=reason):
+        _axial_groups(label)
 
 
 def test_composed_plan_replays_to_pdf(tmp_path: Path) -> None:

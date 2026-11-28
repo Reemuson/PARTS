@@ -327,16 +327,29 @@ accepted semiconductor outlines depict package recognition features.
   on a positive upper limit, for example `T_op = −55…+125 °C`.
 * *Generic resistor* (fixed, no package or additional specifications):
   one 13.5 × k pt value centred vertically in a 50 % column. The adjacent
-  column stacks four-band above five-band with 1.35 pt metallic leads,
-  2.75:1 bodies, 9 % band widths and a wider gap before the tolerance
-  position. The bodies and SMD references are centred as one group.
-  Zero ohms centres one body with its reference codes. An unknown tolerance
-  leaves its band slot empty.
+  column stacks the available four- and five-band references using the
+  nominal RES-AXIAL outline (6.3 × 2.5 mm). The bodies and SMD references
+  are centred as one group. Zero ohms uses one body with one black band.
+  An unknown tolerance leaves its band position empty.
 * *Package-specific resistor*: the detailed layout centres the physical
-  package and reference codes together. `RES-AXIAL` supplies the parametric
-  resistor outline. The visible designation is `Axial`, including for
-  legacy resistor inputs using a diode outline as a geometry reference.
-  The shorter exposed leads and thicker stroke are visual proportions.
+  package and reference codes together. RES-AXIAL and legacy axial
+  outlines use the resolved body length and diameter. The visible
+  designation is `Axial`. For a known configuration, set
+  `spec.band_count` to `4` or `5` with a supported tolerance. The
+  calculation must represent the specified resistance exactly. An explicit
+  package body style selects the coating. With no band count, the available
+  encodings remain identification references.
+* *Shared axial resistor illustration*: both layouts use the axial
+  cylindrical composer and one visual profile. The default coatings are
+  warm cream for four-band and zero-ohm bodies and muted blue for
+  five-band bodies. A soft three-stop gradient, rounded ends and a thin
+  outline define the body. The tin-grey lead width targets 19 % of the
+  body diameter with a 0.7 pt legibility minimum. The exposed leads
+  each target 30 % of the body length. Bands occupy 9 % of body length
+  with a larger gap before tolerance. Gold and silver use subdued
+  highlight rows. Calculated references are separate from physical
+  SMD markings.
+
 * *Knockout tags*: `[[…]]` markup, white text on a black box (legacy padding);
   used for capacitor dielectric/material badges and the capacitance tolerance.
 * *Outline*: 0.1 pt black at 50 % alpha, still controlled by `draw_outlines`.
@@ -379,6 +392,9 @@ Criteria 1, 2 and the symbol part of 7 are enforced by
 `tests/test_symbol_geometry.py`. Regression tests cover package captions,
 formed leads, markings and all shipped jobs on all supported layouts.
 The close-out comparison PDF is at `.docs/wp04d/closeout/WP-04d-closeout.pdf`.
+The axial consolidation review is in `.docs/wp04d/axial-resistors/`, with
+`axial-comparison.pdf` for enlarged label crops and `axial-l7144.pdf` for the
+complete production sheet.
 It compares the historical renderer `9aa1b63`, the provisionally accepted
 `72c8326`, and the close-out proposal. The historical LED label crops include an
 overlay rendered by the original side-view helper because the historical CLI

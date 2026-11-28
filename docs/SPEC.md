@@ -268,7 +268,11 @@ illustrations. It shows both banded bodies when both representations are valid.
 The bodies and reference codes form one centred group. The zero-ohm group
 uses one body. `RES-AXIAL` identifies the parametric axial resistor package.
 Detailed labels use the resistance as the title when there is no part number
-and show any tolerance on its own specification line.
+and show any tolerance on its own specification line. A fixed axial resistor
+may declare `spec.band_count` of 4 or 5 with its tolerance to show just that
+physical configuration. The value and tolerance must have an exact encoding for
+the selected count. Both layouts use one cylindrical composer with nominal or
+resolved package dimensions respectively.
 
 The combined layout can also show the established three-digit, four-digit, and EIA-96 SMD codes.
 
