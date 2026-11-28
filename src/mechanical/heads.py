@@ -44,9 +44,11 @@ def side_head(
     scale: float,
 ) -> list[primitive_t]:
     head = geometry.head
+    shape = head.shape
+    if shape is head_shape_t.HEADLESS:
+        return []  # the threaded body is the whole side profile
     k = head.height.value_mm * scale
     body = fill_t(appearance.body)
-    shape = head.shape
     if shape is head_shape_t.HEXAGON:
         return _hexagon_side(geometry, appearance, edge, left, axis, scale)
     assert head.diameter is not None
@@ -133,7 +135,7 @@ def end_view(
 ) -> list[primitive_t]:
     """Head seen from above, filling a square of the envelope diameter."""
     head = geometry.head
-    radius = head.envelope_diameter_mm * scale / 2.0
+    radius = geometry.envelope_diameter_mm * scale / 2.0
     centre = point_t(left + radius, axis)
     body = fill_t(appearance.body)
     if head.shape is head_shape_t.HEXAGON:
@@ -143,6 +145,12 @@ def end_view(
     result: list[primitive_t] = [
         circle_t(centre, radius - edge.width / 2.0, stroke=edge, fill=body)
     ]
+    if head.shape is head_shape_t.HEADLESS:
+        # Thread root circle: the end of a headless screw is its threaded body.
+        root = geometry.external_minor_diameter.value_mm * scale / 2.0
+        result.append(
+            circle_t(centre, root, stroke_t(appearance.edge, edge.width * _MARK_WIDTH))
+        )
     if head.flange_diameter is not None and head.diameter is not None:
         mark = stroke_t(appearance.edge, edge.width * _MARK_WIDTH)
         result.append(circle_t(centre, head.diameter.value_mm * scale / 2.0, mark))

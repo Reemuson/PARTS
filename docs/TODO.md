@@ -140,8 +140,10 @@ Depends on: WP-04.
   and ISO 4762 rows, and the plan regression manifest (`tools/plan_digests`).
   Awaiting owner review. Primary standards copies and physical print
   commissioning remain outstanding.
-- [ ] `WP-05d+` Nuts, washers, set screws, inch threads, standoffs and
-  inserts.
+- [ ] `WP-05d.1` Scale quantisation (5-point steps), redundant coverage lines
+  omitted, and hexagon socket set screws ISO 4026/4027/4028/4029 with generic
+  variants implemented (mechanical-fasteners.md §14). Awaiting owner review.
+- [ ] `WP-05d+` Nuts, washers, inch threads, standoffs and inserts.
 
 ## WP-06 Expanded passives
 
@@ -165,6 +167,16 @@ Depends on: WP-04.
   film technology with a crossover application, but symbol resolution rejects
   it at decode, so jobs cannot use it. SPEC treats crossover as an application,
   not a technology. Model it as a film application or remove the dead branch.
+
+- [ ] Fasteners: reduced-loadability property-class markings (ISO 7380 2022
+  `08.8`, `010.9`) are not modelled or validated.
+- [ ] Fasteners: newer editions are unsupported until their tables are seen:
+  ISO 4014:2022, ISO 4017:2022, ISO 10642:2019/:2026, ISO 4026/4027/4028/4029:2026
+  (M1,6–M30; ISO 4027 "truncated cone point"), AS/NZS 1110.x:2026.
+- [ ] Set screws: the shaded short-length region of ISO 4026–4029 Table 1
+  (socket depth t, 90°/120° cone, short/long dog), dp/dt/dz minima, M1.6 and
+  M16–M30, stainless groups A1/A3/A5 as materials, ISO 898-5 and ISO 3506-3
+  clause text.
 
 ## Deferred
 

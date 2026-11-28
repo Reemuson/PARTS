@@ -81,11 +81,16 @@ def present_fastener(part_number: str | None, spec: fastener_spec_t) -> label_co
 def _thread_line(spec: fastener_spec_t) -> str | None:
     geometry = spec.geometry
     threaded = geometry.threaded_length
+    # Coverage that follows from the component form or standard (hexagon bolt
+    # and screw, set screws) is not repeated; an explicit job value is kept.
     if geometry.coverage is thread_coverage_t.FULL:
-        return "Fully threaded"
+        return None if geometry.coverage_inherent else "Fully threaded"
     if threaded.printable and threaded.value_mm < geometry.shank_length_mm:
         return f"Thread Length = {_number(Decimal(repr(threaded.value_mm)))} mm"
-    if geometry.coverage is thread_coverage_t.PARTIAL:
+    if (
+        geometry.coverage is thread_coverage_t.PARTIAL
+        and not geometry.coverage_inherent
+    ):
         return "Partially threaded"
     return None
 

@@ -98,6 +98,10 @@ EXPECTED_COVERAGE = {
     "AS 1110.1": WORKSHOP_DIAMETERS[2:],
     "ISO 4017": WORKSHOP_DIAMETERS,
     "AS 1110.2": WORKSHOP_DIAMETERS,
+    "ISO 4026": WORKSHOP_DIAMETERS,
+    "ISO 4027": WORKSHOP_DIAMETERS,
+    "ISO 4028": WORKSHOP_DIAMETERS,
+    "ISO 4029": WORKSHOP_DIAMETERS,
 }
 
 
@@ -293,8 +297,10 @@ def test_hexagon_bolt_is_partially_threaded_and_screw_fully_threaded():
     assert screw.geometry.coverage.value == "full"
     assert bolt.geometry.threaded_length.provenance is provenance_t.ILLUSTRATIVE
     assert screw.geometry.threaded_length.value_mm == 20.0
-    assert "Partially threaded" in present_fastener(None, bolt).specification_lines
-    assert "Fully threaded" in present_fastener(None, screw).specification_lines
+    # Coverage that follows from the subtype is not repeated on the label.
+    assert bolt.geometry.coverage_inherent and screw.geometry.coverage_inherent
+    assert "Partially threaded" not in present_fastener(None, bolt).specification_lines
+    assert "Fully threaded" not in present_fastener(None, screw).specification_lines
 
 
 def test_contradicting_the_form_coverage_names_the_other_subtype():
@@ -455,7 +461,7 @@ def test_every_form_draws_at_nominal_scale_on_the_tip_datum(subtype):
     assert right == pytest.approx(ROOMY.right - 0.5, abs=0.4)
     scale = NOMINAL_SCALE * POINTS_PER_MM
     height = max(box.top for box in boxes) - min(box.bottom for box in boxes)
-    assert height == pytest.approx(geometry.head.envelope_diameter_mm * scale, abs=0.5)
+    assert height == pytest.approx(geometry.envelope_diameter_mm * scale, abs=0.5)
 
 
 @pytest.mark.parametrize("subtype", sorted(FORMS))
@@ -463,7 +469,7 @@ def test_drawn_side_profile_length_follows_the_length_convention(subtype):
     geometry, profile = _compose(subtype, ROOMY, thread="M6", length="30 mm")
     scale = NOMINAL_SCALE * POINTS_PER_MM
     datum = ROOMY.right - 0.5
-    end_view_width = geometry.head.envelope_diameter_mm * scale
+    end_view_width = geometry.envelope_diameter_mm * scale
     side = [
         primitive_bounds(item)
         for item in profile.primitives
@@ -514,10 +520,11 @@ def test_long_bolts_reduce_uniformly_with_a_percentage_mark():
 # Regression manifest -----------------------------------------------------------
 
 
-def test_fastener_gallery_covers_both_example_jobs():
+def test_fastener_gallery_covers_every_example_job():
     assert [path.name for path in FASTENER_JOBS] == [
         "fasteners_iso4762.json",
         "fasteners_metric.json",
+        "fasteners_set_screws.json",
     ]
 
 

@@ -787,3 +787,94 @@ package:
   full-thread length rules and property-class clauses.
 - Whether hex-bolt/hex-screw coverage defaults should print
   ("Partially threaded" / "Fully threaded"); they currently do.
+
+## 14. WP-05d.1 set screws and mechanical refinements (current)
+
+Baseline `c03e0aa`. No nuts, washers or imperial threads.
+
+### 14.1 Scale quantisation
+
+The nominal scale is 50 % and is unmarked. When the envelope does not fit, the
+actual geometry scale is the largest multiple of 5 % not above the fit
+(`quantised_percent`; a 1e-9 tolerance absorbs float noise only), reduced
+further in 5 % steps until the mark `NN%` fits beside the profile at one gap.
+The scale applies uniformly to the whole drawing on the unchanged right-hand
+tip datum. The end view is decided after quantisation, so it is dropped rather
+than shrinking the profile. A drawing needing less than 10 % raises
+`ValueError` (no zero-scale drawing).
+
+### 14.2 Presentation
+
+Coverage that follows inherently from the form (hexagon bolt: partial; hexagon
+screw and set screws: full) is not printed
+(`screw_geometry_t.coverage_inherent`). An explicit `thread_coverage` and any
+informative `Thread Length` are kept. Typography, material colours and the
+standard-prefixed designation are unchanged.
+
+### 14.3 Set screw forms
+
+| Subtype | Standard | Point |
+|---|---|---|
+| `flat_point_set_screw` | ISO 4026 | flat, dp |
+| `cone_point_set_screw` | ISO 4027 | cone, dt |
+| `dog_point_set_screw` | ISO 4028 | dog, dp and length z |
+| `cup_point_set_screw` | ISO 4029 | cup recess, dz |
+
+All are headless hexagon socket forms (`head_shape_t.HEADLESS`, k = 0). The
+nominal length l is overall, end to end including the point (`OVERALL`
+convention, so shank = overall = l). Coverage is full by definition. Each form
+selects a `point_shape_t`; generic parts (no standard) use the form with
+illustrative proportions and the overrides `socket_size`, `socket_depth`,
+`point_diameter` and, for the dog, `point_length`. Head overrides do not apply.
+
+### 14.4 Point geometry foundation
+
+`src/mechanical/points.py` is one reusable half-profile `(x from tip, radius)`
+shared by all forms: flat and cup a 45° chamfer from the tip radius to the
+crest; cone at the included angle; dog a cylinder of length z then a 45°
+chamfer. The shank draws this profile in place of the headed screws' one-pitch
+chamfer, which is unchanged for them. `point_geometry_t` holds the resolved tip
+diameter, dog length, cone angle and extent. A point longer than the screw is
+rejected when printable; an illustrative tip or dog yields. The end view is a
+circle of the major diameter, a thread-root circle and the socket.
+
+### 14.5 Evidence
+
+Table 1 of ISO 4026, 4027, 4028 and 4029 (2003) was read from the iTeh
+previews (text and rendered table) and agrees with fasteners.eu. Encoded: dp,
+dt and dz maxima; s nominal; t minimum (short-screw case, the lower limit); dog
+z long and short minima as references. Not encoded: the shaded short-length
+region, which sets t, the 90°/120° cone angle and the short or long dog. The
+drawing uses 90° for a cone unless the point would exceed half the length, then
+120°, and a long dog when it fits within half the length, else a short dog.
+Those dog lengths are illustrative (sources kept) and never printed. The 2003
+editions were withdrawn 2026-02-18 and replaced by 2026 editions whose tables
+were not seen (backlog in `TODO.md`). Registering the 2026 editions is for the
+owner once tables are available.
+
+### 14.6 Property classes
+
+Set screws are not under tensile stress and take hardness classes (ISO 898-5,
+ISO 3506-3). Table 2 of the four standards lists 45H (steel) and A1-12H,
+A2-21H, A3-21H, A4-21H, A5-21H (stainless); ISO 898-5 does not provide 14H–33H
+for hexagon socket set screws. The schema accepts those six. Tensile classes
+(8.8 …) are rejected for set screws, and hardness classes for headed screws.
+A1, A3 and A5 are valid classes but not modelled materials, so no material is
+stated or inferred with them (unsupported coverage, not an invalid
+configuration).
+
+### 14.7 Regression manifest
+
+All 64 electrical plans equal the baseline. Intentional mechanical changes:
+the four `fasteners_metric.json` plans (inherent coverage lines removed from
+hex bolt and screw labels) and the `fasteners_iso4762.json` AVERY_L7144 plan
+(5-point scale quantisation). The four `fasteners_set_screws.json` plans are
+new. `out/review/set-screws.pdf` compares all four point forms on all four
+layouts, and `fasteners.pdf` includes the new example.
+
+### 14.8 Open for owner review
+
+- Visual acceptance of the four points, the cup cutaway and the end view.
+- Primary 2026 editions, the shaded length region, and whether lengths the
+  standard does not list (for example M12 × 6) should be rejected.
+- Physical print commissioning remains outstanding.

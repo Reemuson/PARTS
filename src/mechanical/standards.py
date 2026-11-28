@@ -16,15 +16,19 @@ limits are not corroborated and are therefore not encoded.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, replace
 from decimal import Decimal
 from types import MappingProxyType
 from typing import Mapping
 
 from src.mechanical.forms import (
     BUTTON_HEAD_SCREW,
+    CONE_POINT_SET_SCREW,
     COUNTERSUNK_SCREW,
+    CUP_POINT_SET_SCREW,
+    DOG_POINT_SET_SCREW,
     FLANGED_BUTTON_HEAD_SCREW,
+    FLAT_POINT_SET_SCREW,
     HEX_BOLT,
     HEX_SCREW,
     SOCKET_CAP_SCREW,
@@ -62,7 +66,7 @@ class dimension_row_t:
     constrain upward.
     """
 
-    head_height: standard_dimension_t  # k
+    head_height: standard_dimension_t | None = None  # k; none for set screws
     head_diameter: standard_dimension_t | None = None  # dk
     socket_size: standard_dimension_t | None = None  # s, hexagon socket
     socket_depth: standard_dimension_t | None = None  # t
@@ -71,6 +75,12 @@ class dimension_row_t:
     flange_thickness: standard_dimension_t | None = None  # c
     across_flats: standard_dimension_t | None = None  # s, external hexagon
     across_corners: standard_dimension_t | None = None  # e
+    # Set screws: tip diameter (flat dp, cone dt, dog dp, cup dz), maximum.
+    point_diameter: standard_dimension_t | None = None
+    # Dog length z: long- and short-dog minima. Which applies depends on the
+    # nominal length (graphical table, not encoded), so both are references.
+    point_length: standard_dimension_t | None = None
+    point_length_short: standard_dimension_t | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -326,6 +336,139 @@ ISO_4017_PROFILE = geometry_profile_t(
 )
 
 
+# --- ISO 4026 / 4027 / 4028 / 4029:2003 hexagon socket set screws ----------
+
+_SET_SCREW_CLASSES = frozenset(
+    {"45H", "A1-12H", "A2-21H", "A3-21H", "A4-21H", "A5-21H"}
+)
+
+
+def _set_screw_source(number: str, point: str) -> dimensional_source_t:
+    return dimensional_source_t(
+        f"iso{number}-2003-table-1",
+        f"ISO {number}:2003 Table 1 (iTeh preview text and rendered table) for "
+        f"the {point} set screw, agreeing with fasteners.eu "
+        "(docs/data-validation.md).",
+        "Preview of the third edition, withdrawn 2026-02-18 and replaced by "
+        f"ISO {number}:2026, whose tables have not been seen. Socket depth t "
+        "depends on nominal length (shaded table region, graphical): the lower "
+        "(short-screw) minimum is encoded. The cone angle and dog length "
+        "likewise vary with length and are not encoded as limits.",
+    )
+
+
+# Per diameter: s nominal, t min (short lengths), then the point column(s).
+_SET_SCREW_SOCKET = {
+    "2": ("0.9", "0.8"),
+    "2.5": ("1.3", "1.2"),
+    "3": ("1.5", "1.2"),
+    "4": ("2", "1.5"),
+    "5": ("2.5", "2"),
+    "6": ("3", "2"),
+    "8": ("4", "3"),
+    "10": ("5", "4"),
+    "12": ("6", "4.8"),
+}
+_FLAT_DP = dict(
+    zip(
+        _SET_SCREW_SOCKET,
+        ("1", "1.5", "2", "2.5", "3.5", "4", "5.5", "7", "8.5"),
+        strict=True,
+    )
+)
+_CONE_DT = dict(
+    zip(
+        _SET_SCREW_SOCKET,
+        ("0.5", "0.65", "0.75", "1", "1.25", "1.5", "2", "2.5", "3"),
+        strict=True,
+    )
+)
+_CUP_DZ = dict(
+    zip(
+        _SET_SCREW_SOCKET,
+        ("1", "1.2", "1.4", "2", "2.5", "3", "5", "6", "8"),
+        strict=True,
+    )
+)
+_DOG_Z_LONG = dict(
+    zip(
+        _SET_SCREW_SOCKET,
+        ("1", "1.25", "1.5", "2", "2.5", "3", "4", "5", "6"),
+        strict=True,
+    )
+)
+_DOG_Z_SHORT = dict(
+    zip(
+        _SET_SCREW_SOCKET,
+        ("0.5", "0.63", "0.75", "1", "1.25", "1.5", "2", "2.5", "3"),
+        strict=True,
+    )
+)
+_SET_COLUMNS = (
+    ("socket_size", _M.NOMINAL),
+    ("socket_depth", _M.MINIMUM),
+    ("point_diameter", _M.MAXIMUM),
+)
+
+
+def _set_screw_profile(
+    profile_id: str,
+    form: component_form_t,
+    number: str,
+    point: str,
+    diameters: Mapping[str, str],
+) -> geometry_profile_t:
+    return geometry_profile_t(
+        profile_id,
+        form,
+        _COARSE,
+        _table(
+            _set_screw_source(number, point),
+            _SET_COLUMNS,
+            {size: _SET_SCREW_SOCKET[size] + (diameters[size],) for size in diameters},
+        ),
+        property_classes=_SET_SCREW_CLASSES,
+    )
+
+
+ISO_4026_2003 = standard_identity_t("ISO", "4026", "2003")
+ISO_4027_2003 = standard_identity_t("ISO", "4027", "2003")
+ISO_4028_2003 = standard_identity_t("ISO", "4028", "2003")
+ISO_4029_2003 = standard_identity_t("ISO", "4029", "2003")
+ISO_4026_PROFILE = _set_screw_profile(
+    "iso-4026-2003", FLAT_POINT_SET_SCREW, "4026", "flat point", _FLAT_DP
+)
+ISO_4027_PROFILE = _set_screw_profile(
+    "iso-4027-2003", CONE_POINT_SET_SCREW, "4027", "cone point", _CONE_DT
+)
+ISO_4029_PROFILE = _set_screw_profile(
+    "iso-4029-2003", CUP_POINT_SET_SCREW, "4029", "cup point", _CUP_DZ
+)
+
+
+def _dog_profile() -> geometry_profile_t:
+    base = _set_screw_profile(
+        "iso-4028-2003", DOG_POINT_SET_SCREW, "4028", "dog point", _FLAT_DP
+    )
+    source = _set_screw_source("4028", "dog point")
+    rows = {}
+    for size, row in base.rows.items():
+        key = format(size.normalize(), "f")
+        rows[size] = replace(
+            row,
+            point_length=standard_dimension_t(
+                Decimal(_DOG_Z_LONG[key]), _M.REFERENCE, source
+            ),
+            point_length_short=standard_dimension_t(
+                Decimal(_DOG_Z_SHORT[key]), _M.REFERENCE, source
+            ),
+        )
+    return replace(base, rows=MappingProxyType(rows))
+
+
+ISO_4028_PROFILE = _dog_profile()
+
+
 def _only(
     identity: standard_identity_t, profile: geometry_profile_t
 ) -> tuple[product_standard_t, ...]:
@@ -373,6 +516,10 @@ PRODUCT_STANDARDS: Mapping[str, tuple[product_standard_t, ...]] = MappingProxyTy
         "ISO 10642": _only(ISO_10642_2004, ISO_10642_PROFILE),
         "ISO 4014": _only(ISO_4014_2011, ISO_4014_PROFILE),
         "ISO 4017": _only(ISO_4017_2014, ISO_4017_PROFILE),
+        "ISO 4026": _only(ISO_4026_2003, ISO_4026_PROFILE),
+        "ISO 4027": _only(ISO_4027_2003, ISO_4027_PROFILE),
+        "ISO 4028": _only(ISO_4028_2003, ISO_4028_PROFILE),
+        "ISO 4029": _only(ISO_4029_2003, ISO_4029_PROFILE),
         "AS 1110.1": _adopted(AS_1110_1_2015, ISO_4014_PROFILE, ISO_4014_2011),
         "AS 1110.2": _adopted(AS_1110_2_2015, ISO_4017_PROFILE, ISO_4017_2014),
     }

@@ -411,8 +411,9 @@ the historical CLI left that package region empty. See
 
 Stacked arrangement (see `mechanical-fasteners.md` §12): text uses the legacy
 typography, is top-aligned at its content height, and the illustration takes
-the remaining height. The side profile is drawn at 1:2 (reduced uniformly with
-a `NN%` mark when it does not fit) on a common right-hand tip datum, with a V
+the remaining height. The side profile is drawn at 1:2 (otherwise at the largest
+multiple of 5 % that fits, applied to the whole geometry, with an `NN%` mark
+naming the actual scale; none at 50 %) on a common right-hand tip datum, with a V
 thread profile at or above 1.2 pt drawn pitch and a simplified thread below.
 There is no socket-depth hint line. The head end view, when it fits without
 reducing the profile or touching the scale mark, sits immediately left of the
@@ -429,3 +430,15 @@ layouts including L7144:
   corners-up hexagon end view. The bolt and the screw share it.
 - Socket heads share the hexagon recess end view. The envelope height is the
   largest of dk, dc and e.
+
+WP-05d.1 set screws (`mechanical-fasteners.md` §14), screen-reviewed on all four
+layouts in `out/review/set-screws.pdf`:
+
+- Headless: the threaded body is the whole side profile; the left end is flat.
+- Flat and cup points end in a 45° chamfer to the tip face; the cup is a dark
+  cutaway recess in the face. The cone is a 90° point (120° when short). The
+  dog is a plain cylinder after a 45° chamfer.
+- The end view is a circle of the major diameter, a thin thread-root circle
+  and the hexagon socket in the recess colour.
+- Specification lines no longer repeat coverage that follows from the
+  subtype or standard (hexagon bolt, hexagon screw, set screws).

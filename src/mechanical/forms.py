@@ -29,6 +29,26 @@ class head_shape_t(Enum):
     FLANGED_BUTTON = "flanged_button"
     COUNTERSUNK = "countersunk"
     HEXAGON = "hexagon"
+    HEADLESS = "headless"  # set screws: no head, the thread runs to both ends
+
+
+class point_shape_t(Enum):
+    """The point (tip) form. ``CHAMFER`` is the plain thread-end chamfer."""
+
+    CHAMFER = "chamfer"
+    FLAT = "flat"
+    CONE = "cone"
+    DOG = "dog"
+    CUP = "cup"
+
+
+class property_family_t(Enum):
+    """Which property-class system applies: tensile (ISO 898-1, ISO 3506-1)
+    for headed screws and bolts, hardness (ISO 898-5, ISO 3506-3) for set
+    screws, which are not under tensile stress."""
+
+    TENSILE = "tensile"
+    HARDNESS = "hardness"
 
 
 class drive_t(Enum):
@@ -60,6 +80,8 @@ class component_form_t:
     overrides: frozenset[str]
     # Drawing-only proportions of the nominal diameter d, never printed.
     illustrative: Mapping[str, float]
+    point: point_shape_t = point_shape_t.CHAMFER
+    property_family: property_family_t = property_family_t.TENSILE
 
 
 def _form(
@@ -70,6 +92,8 @@ def _form(
     convention: length_convention_t,
     coverage: coverage_rule_t,
     overrides: tuple[str, ...],
+    point: point_shape_t = point_shape_t.CHAMFER,
+    property_family: property_family_t = property_family_t.TENSILE,
     **illustrative: float,
 ) -> component_form_t:
     return component_form_t(
@@ -81,6 +105,8 @@ def _form(
         coverage,
         frozenset(overrides),
         MappingProxyType(illustrative),
+        point,
+        property_family,
     )
 
 
@@ -161,6 +187,50 @@ HEX_SCREW = _form(
     head_height=0.65,
 )
 
+
+def _set_screw(
+    subtype: str,
+    designation: str,
+    point: point_shape_t,
+    point_diameter: float,
+    point_length: float | None = None,
+) -> component_form_t:
+    """A headless hexagon socket set screw: ``l`` is the overall length, the
+    thread covers the body, and only the point form differs between forms."""
+    proportions = {"point_diameter": point_diameter}
+    overrides: tuple[str, ...] = (*_SOCKET, "point_diameter")
+    if point_length is not None:
+        proportions["point_length"] = point_length
+        overrides = (*overrides, "point_length")
+    return _form(
+        subtype,
+        designation,
+        head_shape_t.HEADLESS,
+        drive_t.HEX_SOCKET,
+        length_convention_t.OVERALL,
+        coverage_rule_t.FULL,
+        overrides,
+        point,
+        property_family_t.HARDNESS,
+        socket_size=0.5,
+        socket_depth=0.4,
+        **proportions,
+    )
+
+
+FLAT_POINT_SET_SCREW = _set_screw(
+    "flat_point_set_screw", "Flat Point Set Screw", point_shape_t.FLAT, 0.65
+)
+CONE_POINT_SET_SCREW = _set_screw(
+    "cone_point_set_screw", "Cone Point Set Screw", point_shape_t.CONE, 0.2
+)
+DOG_POINT_SET_SCREW = _set_screw(
+    "dog_point_set_screw", "Dog Point Set Screw", point_shape_t.DOG, 0.65, 0.5
+)
+CUP_POINT_SET_SCREW = _set_screw(
+    "cup_point_set_screw", "Cup Point Set Screw", point_shape_t.CUP, 0.5
+)
+
 FORMS: Mapping[str, component_form_t] = MappingProxyType(
     {
         form.subtype: form
@@ -171,6 +241,10 @@ FORMS: Mapping[str, component_form_t] = MappingProxyType(
             COUNTERSUNK_SCREW,
             HEX_BOLT,
             HEX_SCREW,
+            FLAT_POINT_SET_SCREW,
+            CONE_POINT_SET_SCREW,
+            DOG_POINT_SET_SCREW,
+            CUP_POINT_SET_SCREW,
         )
     }
 )

@@ -2,9 +2,10 @@
 
 Pure composition from reusable foundations: head profile and head end view
 (``heads.py``), threaded and plain shank, chamfered point. The whole assembly is
-drawn at one uniform physical scale: nominal 1:2, reduced uniformly when the
-envelope does not fit, with a compact percentage mark (D2, D3). The end view
-sits immediately left of the head and is drawn only where the whole
+drawn at one uniform physical scale: nominal 1:2, otherwise the largest
+5-point percentage that fits (never rounded up), applied to the whole geometry
+and printed as a compact mark (D2, D3). The end view sits immediately left of
+the head and is drawn only where the whole
 composition fits without reducing the side profile (D10).
 """
 
@@ -18,6 +19,7 @@ from src.drawing.primitives import (
     line_t,
     line_to_t,
     move_to_t,
+    path_command_t,
     path_t,
     primitive_t,
     rectangle_t,
@@ -25,7 +27,9 @@ from src.drawing.primitives import (
     validate_primitive_bounds,
 )
 from src.drawing.styles import colour_t, fill_t, line_join_t, stroke_t, text_style_t
+from src.mechanical import points
 from src.mechanical.appearance import appearance_t
+from src.mechanical.forms import point_shape_t
 from src.mechanical.heads import end_view as _head_end_view
 from src.mechanical.heads import side_head
 from src.mechanical.resolution import screw_geometry_t
@@ -35,6 +39,8 @@ from src.planning.text_metrics import font_metrics_t
 POINTS_PER_MM = 72.0 / 25.4
 NOMINAL_SCALE = 0.5  # drawn mm per part mm (1:2), subject to visual acceptance
 EDGE_WIDTH = 0.3  # pt at layout scale 1
+SCALE_STEP_PERCENT = 5  # reductions are whole multiples of this many points
+MINIMUM_PERCENT = 10  # below this an illustration is rejected, not drawn
 SCALE_MARK_SIZE = 4.5  # pt at layout scale 1
 _GAP = 2.0  # pt at layout scale 1, between end view / mark and profile
 _DATUM_CLEARANCE = 0.5  # pt at layout scale 1
@@ -43,6 +49,7 @@ _DATUM_CLEARANCE = 0.5  # pt at layout scale 1
 _PROFILE_PITCH = 1.2
 _MINIMUM_CREST_SPACING = 1.0
 _CHAMFER_PITCHES = 1.0
+_MARK_WIDTH = 0.7  # thread crest and recess lines, fraction of the edge width
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,25 +68,37 @@ def compose_screw(
     layout_scale: float = 1.0,
 ) -> side_profile_t:
     overall = geometry.overall_length_mm
-    dk = geometry.head.envelope_diameter_mm
+    dk = geometry.envelope_diameter_mm
     clearance = _DATUM_CLEARANCE * layout_scale
     gap = _GAP * layout_scale
     stroke_allowance = EDGE_WIDTH * layout_scale
     width = bounds.width - clearance - stroke_allowance
     height = bounds.height - stroke_allowance
     nominal = NOMINAL_SCALE * POINTS_PER_MM
-    scale = min(nominal, width / overall, height / dk)
+    fit = min(width / overall, height / dk)
+    scale = nominal
     mark: text_run_t | None = None
-    if scale < nominal - 1e-9:
+    if fit < nominal - 1e-9:
         mark_size = SCALE_MARK_SIZE * layout_scale
-        text = f"{_percent(scale)}%"
-        mark_width = metrics.text_width(text, font_name, mark_size)
-        scale = min(width / overall, height / dk)
-        scale = min(scale, (width - mark_width - gap) / overall)
-        if scale <= 0.0:
-            raise ValueError("fastener illustration does not fit its region")
-        text = f"{_percent(scale)}%"
-        mark = _scale_mark(text, bounds, font_name, mark_size, metrics, appearance)
+
+        def mark_fits(percent: int) -> bool:
+            text = f"{percent}%"
+            mark_width = metrics.text_width(text, font_name, mark_size)
+            drawn = percent / 100.0 * POINTS_PER_MM
+            return drawn * overall <= width - mark_width - gap
+
+        percent = quantised_percent(fit)
+        while percent >= MINIMUM_PERCENT and not mark_fits(percent):
+            percent -= SCALE_STEP_PERCENT
+        if percent < MINIMUM_PERCENT:
+            raise ValueError(
+                "fastener illustration does not fit its region at the minimum "
+                f"legible scale of {MINIMUM_PERCENT}%"
+            )
+        scale = percent / 100.0 * POINTS_PER_MM
+        mark = _scale_mark(
+            f"{percent}%", bounds, font_name, mark_size, metrics, appearance
+        )
     datum = bounds.right - clearance
     axis = bounds.bottom + bounds.height / 2.0
     edge = stroke_t(
@@ -124,8 +143,14 @@ def uses_detailed_thread(drawn_pitch_pt: float) -> bool:
     return drawn_pitch_pt >= _PROFILE_PITCH
 
 
-def _percent(scale: float) -> int:
-    return max(1, math.floor(scale / POINTS_PER_MM * 100.0))
+def quantised_percent(scale: float) -> int:
+    """Largest whole multiple of the scale step not above ``scale`` (pt/mm).
+
+    Never rounds upwards; the tolerance only absorbs float noise in an exact
+    multiple. Returns 0 when even one step does not fit.
+    """
+    steps = math.floor(scale / POINTS_PER_MM * 100.0 / SCALE_STEP_PERCENT + 1e-9)
+    return steps * SCALE_STEP_PERCENT
 
 
 def _scale_mark(text, bounds, font, size, metrics, appearance) -> text_run_t:
@@ -157,17 +182,22 @@ def _shank(geometry, appearance, edge, datum, axis, scale) -> list[primitive_t]:
                 fill=fill_t(appearance.body),
             )
         )
-    chamfer = min(_CHAMFER_PITCHES * pitch, threaded / 2.0)
-    crest_end = datum - chamfer
+    tip = _tip_profile(geometry, pitch, threaded, scale)
+    crest_end = datum - tip[-1][0]
     profile = uses_detailed_thread(pitch)
     top = _edge(thread_start, crest_end, r, r_minor, pitch, profile)
+    # Tip vertices from the thread crest to the tip, then mirrored back.
+    approach = [(datum - x, y) for x, y in reversed(tip[:-1])]
     commands: list = [move_to_t(point_t(thread_start, axis + r))]
     commands.extend(line_to_t(point_t(x, axis + y)) for x, y in top[1:])
-    commands.append(line_to_t(point_t(datum, axis + r_minor)))
-    commands.append(line_to_t(point_t(datum, axis - r_minor)))
+    commands.extend(line_to_t(point_t(x, axis + y)) for x, y in approach)
+    commands.extend(line_to_t(point_t(x, axis - y)) for x, y in reversed(approach))
     commands.extend(line_to_t(point_t(x, axis - y)) for x, y in reversed(top))
     commands.append(close_path_t())
     result.append(path_t(tuple(commands), stroke=edge, fill=fill_t(appearance.thread)))
+    point = geometry.point
+    if point is not None and point.shape is point_shape_t.CUP:
+        result.append(_cup_recess(point, appearance, edge, datum, axis, scale))
     mark = stroke_t(appearance.edge, edge.width * 0.7)
     spacing = pitch if profile else pitch * math.ceil(_MINIMUM_CREST_SPACING / pitch)
     if not profile:
@@ -194,6 +224,43 @@ def _shank(geometry, appearance, edge, datum, axis, scale) -> list[primitive_t]:
         )
         x -= spacing
     return result
+
+
+def _tip_profile(
+    geometry: screw_geometry_t, pitch: float, threaded: float, scale: float
+) -> tuple[tuple[float, float], ...]:
+    """Half-profile ``(x from the tip, radius)`` of the end, drawn units.
+
+    A set screw takes its reusable point profile (``points.py``). Every other
+    screw ends in the one-pitch chamfer to the minor radius.
+    """
+    r = geometry.major_diameter.value_mm * scale / 2.0
+    point = geometry.point
+    if point is None:
+        r_minor = geometry.external_minor_diameter.value_mm * scale / 2.0
+        chamfer = min(_CHAMFER_PITCHES * pitch, threaded / 2.0)
+        return ((0.0, r_minor), (chamfer, r))
+    angle = point.included_angle_deg or 2.0 * points.CHAMFER_HALF_ANGLE
+    dog = 0.0 if point.length is None else point.length.value_mm * scale
+    return points.profile(
+        point.shape, r, point.diameter.value_mm * scale / 2.0, dog, angle
+    )
+
+
+def _cup_recess(point, appearance, edge, datum, axis, scale) -> primitive_t:
+    """Cup point shown as a cutaway recess in the end face."""
+    outline = points.cup_recess(point.diameter.value_mm * scale / 2.0)
+    commands: list[path_command_t] = [
+        move_to_t(point_t(datum - outline[0][0], axis + outline[0][1]))
+    ]
+    commands.append(line_to_t(point_t(datum - outline[1][0], axis + outline[1][1])))
+    commands.append(line_to_t(point_t(datum - outline[0][0], axis - outline[0][1])))
+    commands.append(close_path_t())
+    return path_t(
+        tuple(commands),
+        stroke=stroke_t(appearance.edge, edge.width * _MARK_WIDTH),
+        fill=fill_t(appearance.recess),
+    )
 
 
 def _edge(left, right, r, r_minor, pitch, profile) -> list[tuple[float, float]]:

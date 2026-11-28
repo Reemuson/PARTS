@@ -18,6 +18,10 @@ class fastener_subtype_t(Enum):
     COUNTERSUNK_SCREW = "countersunk_screw"
     HEX_BOLT = "hex_bolt"
     HEX_SCREW = "hex_screw"
+    FLAT_POINT_SET_SCREW = "flat_point_set_screw"
+    CONE_POINT_SET_SCREW = "cone_point_set_screw"
+    DOG_POINT_SET_SCREW = "dog_point_set_screw"
+    CUP_POINT_SET_SCREW = "cup_point_set_screw"
 
     @property
     def form(self) -> component_form_t:
@@ -29,7 +33,13 @@ class fastener_subtype_t(Enum):
 
 
 class property_class_t(Enum):
-    """ISO 898-1 steel and ISO 3506-1 stainless property classes."""
+    """Property classes, in two systems (``property_family_t``).
+
+    Tensile classes (ISO 898-1 steel, ISO 3506-1 stainless) apply to headed
+    screws and bolts. Hardness classes (ISO 898-5 steel, ISO 3506-3 stainless)
+    apply to set screws, which are not under tensile stress; the two systems
+    are never interchanged.
+    """
 
     C8_8 = "8.8"
     C10_9 = "10.9"
@@ -38,6 +48,29 @@ class property_class_t(Enum):
     A2_80 = "A2-80"
     A4_70 = "A4-70"
     A4_80 = "A4-80"
+    H45 = "45H"
+    A1_12H = "A1-12H"
+    A2_21H = "A2-21H"
+    A3_21H = "A3-21H"
+    A4_21H = "A4-21H"
+    A5_21H = "A5-21H"
+
+
+TENSILE_CLASSES = frozenset(
+    {
+        property_class_t.C8_8,
+        property_class_t.C10_9,
+        property_class_t.C12_9,
+        property_class_t.A2_70,
+        property_class_t.A2_80,
+        property_class_t.A4_70,
+        property_class_t.A4_80,
+    }
+)
+# ISO 898-5 lists 14H, 22H, 33H and 45H, but not 14H-33H for hexagon socket
+# set screws; ISO 4026-4029 Table 2 lists 45H (steel) and these stainless
+# classes (ISO 3506-3). Groups A1, A3 and A5 are not in the material catalogue.
+HARDNESS_CLASSES = frozenset(set(property_class_t) - TENSILE_CLASSES)
 
 
 _STEEL = frozenset({material_t.STEEL, material_t.ALLOY_STEEL})
@@ -49,6 +82,14 @@ COMPATIBLE_MATERIALS: dict[property_class_t, frozenset[material_t]] = {
     property_class_t.A2_80: frozenset({material_t.STAINLESS_A2}),
     property_class_t.A4_70: frozenset({material_t.STAINLESS_A4}),
     property_class_t.A4_80: frozenset({material_t.STAINLESS_A4}),
+    property_class_t.H45: _STEEL,
+    property_class_t.A2_21H: frozenset({material_t.STAINLESS_A2}),
+    property_class_t.A4_21H: frozenset({material_t.STAINLESS_A4}),
+    # Stainless groups A1, A3 and A5 are not modelled materials: no material
+    # can be stated alongside these classes, and none is inferred.
+    property_class_t.A1_12H: frozenset(),
+    property_class_t.A3_21H: frozenset(),
+    property_class_t.A5_21H: frozenset(),
 }
 # Unambiguous inference only (D8): a stainless class names its steel group;
 # ISO 898-1 classes cover carbon and alloy steels, which infers only "steel".
@@ -60,6 +101,9 @@ INFERRED_MATERIAL: dict[property_class_t, material_t] = {
     property_class_t.A2_80: material_t.STAINLESS_A2,
     property_class_t.A4_70: material_t.STAINLESS_A4,
     property_class_t.A4_80: material_t.STAINLESS_A4,
+    property_class_t.H45: material_t.STEEL,
+    property_class_t.A2_21H: material_t.STAINLESS_A2,
+    property_class_t.A4_21H: material_t.STAINLESS_A4,
 }
 
 

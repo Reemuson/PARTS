@@ -1,0 +1,251 @@
+{
+	"$schema": "../../schema/parts-job-v1.schema.json",
+	"schema_version": 1,
+	"title": "Set Screws",
+	"layout": "AVERY_L7144",
+	"options": {
+		"draw_outlines": true
+	},
+	"metadata": {
+		"purpose": "WP-05d.1: ISO 4026, ISO 4027, ISO 4028 and ISO 4029 hexagon socket set screws (flat, cone, dog and cup point), generic variants, M3-M12, hardness classes, finishes.",
+		"data_status": "Part numbers, manufacturer and supplier names are placeholders."
+	},
+	"labels": [
+		{
+			"kind": "fastener",
+			"subtype": "flat_point_set_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "5 mm",
+				"standard": {
+					"id": "ISO 4026"
+				},
+				"property_class": "45H"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "flat_point_set_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "10 mm",
+				"standard": {
+					"id": "ISO 4026"
+				},
+				"property_class": "45H",
+				"finish": "black_oxide"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "flat_point_set_screw",
+			"spec": {
+				"thread": "M8",
+				"length": "16 mm",
+				"standard": {
+					"id": "ISO 4026"
+				},
+				"property_class": "A2-21H"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "flat_point_set_screw",
+			"spec": {
+				"thread": "M12",
+				"length": "20 mm",
+				"standard": {
+					"id": "ISO 4026"
+				},
+				"material": "steel",
+				"finish": "zinc_clear"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "cone_point_set_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "8 mm",
+				"standard": {
+					"id": "ISO 4027"
+				},
+				"property_class": "45H"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "cone_point_set_screw",
+			"spec": {
+				"thread": "M6",
+				"length": "12 mm",
+				"standard": {
+					"id": "ISO 4027"
+				},
+				"property_class": "45H",
+				"finish": "zinc_yellow"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "cone_point_set_screw",
+			"spec": {
+				"thread": "M10",
+				"length": "25 mm",
+				"standard": {
+					"id": "ISO 4027"
+				},
+				"property_class": "A4-21H"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "cone_point_set_screw",
+			"spec": {
+				"thread": "M12",
+				"length": "6 mm"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "dog_point_set_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "10 mm",
+				"standard": {
+					"id": "ISO 4028"
+				},
+				"property_class": "45H"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "dog_point_set_screw",
+			"spec": {
+				"thread": "M6",
+				"length": "16 mm",
+				"standard": {
+					"id": "ISO 4028"
+				},
+				"property_class": "45H",
+				"finish": "black_oxide"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "dog_point_set_screw",
+			"spec": {
+				"thread": "M8",
+				"length": "20 mm",
+				"standard": {
+					"id": "ISO 4028"
+				},
+				"finish": "zinc_clear"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "dog_point_set_screw",
+			"spec": {
+				"thread": "M12",
+				"length": "30 mm",
+				"standard": {
+					"id": "ISO 4028"
+				},
+				"property_class": "A2-21H"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "cup_point_set_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "5 mm",
+				"standard": {
+					"id": "ISO 4029"
+				},
+				"property_class": "45H"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "cup_point_set_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "8 mm",
+				"standard": {
+					"id": "ISO 4029"
+				},
+				"finish": "black_oxide"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "cup_point_set_screw",
+			"spec": {
+				"thread": "M6",
+				"length": "10 mm",
+				"standard": {
+					"id": "ISO 4029"
+				},
+				"property_class": "A4-21H"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "cup_point_set_screw",
+			"spec": {
+				"thread": "M10",
+				"length": "16 mm",
+				"standard": {
+					"id": "ISO 4029"
+				},
+				"property_class": "45H",
+				"finish": "zinc_clear"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "flat_point_set_screw",
+			"spec": {
+				"thread": "M6",
+				"length": "10 mm",
+				"material": "brass"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "cone_point_set_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "8 mm",
+				"dimensions": {
+					"point_diameter": "0.5 mm",
+					"socket_size": "2 mm"
+				}
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "dog_point_set_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "12 mm",
+				"dimensions": {
+					"point_length": "3 mm",
+					"point_diameter": "3 mm"
+				}
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "cup_point_set_screw",
+			"spec": {
+				"thread": "M8x1",
+				"length": "12 mm",
+				"material": "stainless_a2",
+				"thread_coverage": "full"
+			}
+		}
+	]
+}

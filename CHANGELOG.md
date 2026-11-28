@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Fasteners: illustration scale reductions use 5-point steps with the actual
+  scale printed; redundant coverage lines are omitted; hexagon socket set
+  screws (ISO 4026, 4027, 4028, 4029 and generic variants) are added.
+
 ## 0.2.0 — 2026-11-28
 
 Consolidated, screen-verified electrical baseline. Physical print commissioning

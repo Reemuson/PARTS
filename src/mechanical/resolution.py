@@ -28,7 +28,9 @@ from src.mechanical.forms import (
     drive_t,
     head_shape_t,
     length_convention_t,
+    point_shape_t,
 )
+from src.mechanical import points
 from src.mechanical.standards import (
     dimension_row_t,
     product_standard_t,
@@ -112,6 +114,8 @@ class dimension_overrides_t:
     flange_diameter: Decimal | None = None
     flange_thickness: Decimal | None = None
     across_flats: Decimal | None = None
+    point_diameter: Decimal | None = None
+    point_length: Decimal | None = None
 
     def given(self) -> tuple[str, ...]:
         return tuple(
@@ -151,10 +155,29 @@ class head_geometry_t:
     def envelope_diameter_mm(self) -> float:
         """Largest diameter across the axis: the side-profile height."""
         return max(
-            item.value_mm
-            for item in (self.diameter, self.flange_diameter, self.across_corners)
-            if item is not None
+            (
+                item.value_mm
+                for item in (self.diameter, self.flange_diameter, self.across_corners)
+                if item is not None
+            ),
+            default=0.0,  # headless: the body is the envelope
         )
+
+
+@dataclass(frozen=True, slots=True)
+class point_geometry_t:
+    """Resolved point of a set screw (``points.py``).
+
+    ``diameter`` is the tip diameter: dp (flat, dog), dt (cone) or dz (cup).
+    ``length`` is the dog length z; ``included_angle_deg`` the cone angle.
+    ``extent_mm`` is the axial length from tip to the thread crest.
+    """
+
+    shape: point_shape_t
+    diameter: resolved_dimension_t
+    length: resolved_dimension_t | None
+    included_angle_deg: float | None
+    extent_mm: float
 
 
 @dataclass(frozen=True, slots=True)
@@ -191,6 +214,15 @@ class screw_geometry_t:
     drive: drive_geometry_t | None
     threaded_length: resolved_dimension_t
     coverage: thread_coverage_t
+    # Coverage that follows from the form itself (hexagon screw, set screw)
+    # and was not supplied by the job, so presentation need not repeat it.
+    coverage_inherent: bool = False
+    point: point_geometry_t | None = None
+
+    @property
+    def envelope_diameter_mm(self) -> float:
+        """Largest diameter across the axis: the side-profile height."""
+        return max(self.head.envelope_diameter_mm, self.major_diameter.value_mm)
 
     @property
     def profile_id(self) -> str | None:
@@ -258,6 +290,7 @@ def resolve_screw(request: screw_request_t) -> screw_geometry_t:
         )
 
     head, drive = _resolve_head(form, d, length, dimension)
+    point = _resolve_point(form, d, length, dimension, row)
     major = resolved_dimension_t(
         d, provenance_t.EXPLICIT, dimension_meaning_t.NOMINAL, (THREAD_SOURCE,)
     )
@@ -292,6 +325,11 @@ def resolve_screw(request: screw_request_t) -> screw_geometry_t:
             request, coverage, explicit_length, head.height, row
         ),
         coverage=coverage,
+        coverage_inherent=(
+            form.coverage is not coverage_rule_t.ANY
+            and request.coverage is thread_coverage_t.UNSPECIFIED
+        ),
+        point=point,
     )
 
 
@@ -303,6 +341,14 @@ def _resolve_head(
 ) -> tuple[head_geometry_t, drive_geometry_t | None]:
     """Resolve the head and drive of ``form`` and fit them to each other."""
     shape = form.head
+    if shape is head_shape_t.HEADLESS:
+        size, depth = _fit_set_screw_socket(
+            d, length, dimension("socket_size"), dimension("socket_depth")
+        )
+        height = resolved_dimension_t(
+            0.0, provenance_t.CALCULATED, basis="headless: no head height"
+        )
+        return head_geometry_t(shape, height), drive_geometry_t(form.drive, size, depth)
     height = dimension("head_height")
     if shape is head_shape_t.HEXAGON:
         across_flats = dimension("across_flats")
@@ -344,6 +390,125 @@ def _resolve_head(
         flange_thickness=flange_thickness,
     )
     return head, drive_geometry_t(form.drive, size, depth)
+
+
+def _fit_set_screw_socket(
+    d: float,
+    length: float,
+    socket_size: resolved_dimension_t,
+    socket_depth: resolved_dimension_t,
+) -> tuple[resolved_dimension_t, resolved_dimension_t]:
+    """The socket lies inside the thread body and is shorter than the screw.
+
+    A printable value that cannot hold is rejected; an illustrative one
+    yields, as for headed screws.
+    """
+    corner = hexagon_corner_diameter(socket_size.value_mm)
+    if corner >= d:
+        if socket_size.printable:
+            raise ValueError(
+                f"socket_size {socket_size.value_mm:g} mm has a corner diameter "
+                f"{corner:.4g} mm (2s/√3), which must be smaller than the thread "
+                f"major diameter {d:g} mm"
+            )
+        socket_size = _illustrative(d * _ILLUSTRATIVE_SOCKET_FIT, socket_size)
+    if socket_depth.value_mm >= length:
+        if socket_depth.printable:
+            raise ValueError(
+                f"socket_depth {socket_depth.value_mm:g} mm must be smaller than "
+                f"the length {length:g} mm"
+            )
+        socket_depth = _illustrative(length * _ILLUSTRATIVE_DEPTH_WALL, socket_depth)
+    return socket_size, socket_depth
+
+
+def _resolve_point(
+    form: component_form_t,
+    d: float,
+    length: float,
+    dimension: Callable[[str], resolved_dimension_t],
+    row: dimension_row_t | None,
+) -> point_geometry_t | None:
+    """Resolve a set screw point and fit it inside the screw length.
+
+    Printable values that leave a point longer than the screw are rejected;
+    an illustrative tip or dog length yields. The cone angle and the dog
+    length case follow the length (ISO 4027 and 4028 shade short screws), but
+    the shaded lengths are graphical and not encoded, so a drawing rule picks
+    between the cases (``points.SHORT_POINT_SHARE``).
+    """
+    shape = form.point
+    if shape is point_shape_t.CHAMFER:
+        return None
+    radius = d / 2.0
+    tip = dimension("point_diameter")
+    if tip.value_mm >= d:
+        if tip.printable:
+            raise ValueError(
+                "point_diameter must be smaller than the thread major diameter"
+            )
+        tip = _illustrative(d * 0.5, tip)
+    dog = None
+    angle = points.CHAMFER_HALF_ANGLE * 2.0
+    if shape is point_shape_t.DOG:
+        dog = _dog_length(form, d, length, tip, dimension, row)
+    elif shape is point_shape_t.CONE:
+        angle = points.cone_angle(radius, tip.value_mm / 2.0, length)
+    dog_mm = 0.0 if dog is None else dog.value_mm
+    extent = points.extent(shape, radius, tip.value_mm / 2.0, dog_mm, angle)
+    if extent >= length:
+        if tip.printable or (dog is not None and dog.printable):
+            raise ValueError(
+                f"the {shape.value} point is {extent:.3g} mm long, which must be "
+                f"shorter than the length {length:g} mm"
+            )
+        # An illustrative tip grows until the point fits in half the length.
+        run = max(points.SHORT_POINT_SHARE * length - dog_mm, 0.0)
+        tip_radius = radius - run * math.tan(math.radians(angle / 2.0))
+        tip = _illustrative(2.0 * tip_radius, tip)
+        extent = points.extent(shape, radius, tip_radius, dog_mm, angle)
+    return point_geometry_t(
+        shape, tip, dog, angle if shape is point_shape_t.CONE else None, extent
+    )
+
+
+def _dog_length(
+    form: component_form_t,
+    d: float,
+    length: float,
+    tip: resolved_dimension_t,
+    dimension: Callable[[str], resolved_dimension_t],
+    row: dimension_row_t | None,
+) -> resolved_dimension_t:
+    """Dog length z: explicit, else seeded from the table and fitted.
+
+    Whether the standard's long- or short-dog minimum applies depends on a
+    graphical length table, so a seeded value is illustrative with its
+    sources kept.
+    """
+    explicit = dimension("point_length")
+    if explicit.provenance is provenance_t.EXPLICIT:
+        return explicit
+    room = points.SHORT_POINT_SHARE * length - (d - tip.value_mm) / 2.0
+    candidates: list[tuple[float, tuple[dimensional_source_t, ...]]] = []
+    if row is not None:
+        for field in (row.point_length, row.point_length_short):
+            if field is not None:
+                candidates.append((float(field.value_mm), (field.source,)))
+    basis = "seeded from the ISO table; long or short dog chosen to fit"
+    for value, sources in candidates:
+        if value <= room:
+            return resolved_dimension_t(
+                value, provenance_t.ILLUSTRATIVE, sources=sources, basis=basis
+            )
+    sources = candidates[-1][1] if candidates else ()
+    seed = candidates[-1][0] if candidates else form.illustrative["point_length"] * d
+    return resolved_dimension_t(
+        min(seed, max(room, 0.1 * d)),
+        provenance_t.ILLUSTRATIVE,
+        sources=sources,
+        basis=basis if candidates else None,
+    )
 
 
 def _fit_countersunk(
@@ -397,6 +562,11 @@ def _coverage(
     if requested is thread_coverage_t.UNSPECIFIED:
         return required
     if requested is not required:
+        if form.head is head_shape_t.HEADLESS:
+            raise ValueError(
+                f"a {form.designation} is fully threaded by definition; "
+                "omit thread_coverage or use full"
+            )
         other = "hex_bolt" if full else "hex_screw"
         raise ValueError(
             f"a {form.designation} is {required.value}y threaded by definition; "
@@ -567,6 +737,7 @@ __all__ = (
     "drive_geometry_t",
     "head_geometry_t",
     "hexagon_corner_diameter",
+    "point_geometry_t",
     "provenance_t",
     "resolve_screw",
     "resolved_dimension_t",
