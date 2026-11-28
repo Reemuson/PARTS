@@ -1,6 +1,6 @@
 """Immutable capacitor-family semantic records."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 from types import MappingProxyType
 from typing import Mapping
@@ -22,7 +22,9 @@ class capacitor_spec_t:
     ``marking`` is ``None`` when the physical marking is unspecified.
     """
 
-    values: Mapping[str, spec_value_t] = MappingProxyType({})
+    values: Mapping[str, spec_value_t] = field(
+        default_factory=lambda: MappingProxyType({})
+    )
     marking: capacitor_marking_t | None = None
 
 

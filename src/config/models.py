@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field as dataclass_field
 from decimal import Decimal, InvalidOperation
 from types import MappingProxyType
 from typing import Any, Mapping
@@ -49,7 +49,9 @@ class label_base_t:
     part_number: str | None = None
     package_instance: resolved_package_instance_t | text_only_package_t | None = None
     pinout: tuple[terminal_assignment_t, ...] = ()
-    metadata: Mapping[str, Any] = MappingProxyType({})
+    metadata: Mapping[str, Any] = dataclass_field(
+        default_factory=lambda: MappingProxyType({})
+    )
     symbol: symbol_result_t = approved_no_symbol_t("not resolved")
 
 
@@ -82,8 +84,12 @@ class job_t:
     title: str
     layout: str
     labels: tuple[label_t | None, ...]
-    options: Mapping[str, bool] = MappingProxyType({})
-    metadata: Mapping[str, Any] = MappingProxyType({})
+    options: Mapping[str, bool] = dataclass_field(
+        default_factory=lambda: MappingProxyType({})
+    )
+    metadata: Mapping[str, Any] = dataclass_field(
+        default_factory=lambda: MappingProxyType({})
+    )
     schema: str | None = None
 
 

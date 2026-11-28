@@ -439,8 +439,10 @@ def test_variable_range_keeps_test_frequency_attached():
 
 
 def test_every_shipped_label_presents_with_at_most_six_nonblank_lines():
+    # Every label is checked; the first label per (kind, subtype) in file-name
+    # order is the snapshot representative. Path.glob order is OS-dependent.
     seen: dict[tuple[str, str], tuple[object, ...]] = {}
-    for path in Path("tests/fixtures/jobs").glob("*.json"):
+    for path in sorted(Path("tests/fixtures/jobs").glob("*.json")):
         job = decode_schema_v1(json.loads(path.read_text(encoding="utf-8")))
         for label in job.labels:
             if label is None:
