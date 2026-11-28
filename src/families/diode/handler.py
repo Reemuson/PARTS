@@ -178,6 +178,22 @@ _WATER_CLEAR_TINT = 0.35
 _NM_FACTORS = {"nm": Decimal(1), "µm": Decimal(1000), "um": Decimal(1000)}
 
 
+def _water_clear_emission(label: diode_label_t) -> colour_t | None:
+    """Emission colour for a water-clear lens glow, when the colour is known."""
+    if label.spec.values.get("lens") != "waterclear":
+        return None
+    wavelength = label.spec.values.get("wavelength")
+    if not isinstance(wavelength, quantity_t):
+        return None
+    nanometres = wavelength.magnitude * _NM_FACTORS.get(wavelength.unit, Decimal(0))
+    if nanometres <= 0:
+        return None
+    return next(
+        (item for limit, item in _LED_EMISSION_COLOURS if nanometres < limit),
+        _INFRARED_LENS,
+    )
+
+
 def led_lens_colour(label: diode_label_t) -> colour_t:
     """Return a lens colour from the stated wavelength and lens type.
 
@@ -233,7 +249,9 @@ def _appearance(label: diode_label_t, instance: resolved_package_instance_t):
     if instance.composer_id.value == "round-can":
         return round_can_appearance_t(body, SILVER, BLACK)
     if instance.composer_id.value == "led-round":
-        return round_lens_appearance_t(led_lens_colour(label), SILVER)
+        return round_lens_appearance_t(
+            led_lens_colour(label), SILVER, _water_clear_emission(label)
+        )
     if instance.composer_id.value == "bpw34":
         return body_lead_appearance_t(_PHOTODIODE_BODY, SILVER)
     return body_lead_appearance_t(EPOXY if body == BLACK else body, SILVER)

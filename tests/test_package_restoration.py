@@ -499,3 +499,54 @@ def test_shared_lead_material_is_the_recovered_legacy_grey():
     from src.packages.materials import TIN_LEAD
 
     assert (TIN_LEAD.red, TIN_LEAD.green, TIN_LEAD.blue) == (0.75, 0.75, 0.75)
+
+
+# -- LED side view -------------------------------------------------------------
+
+
+def _led_plan(pinout):
+    from src.packages.annotations import round_lens_appearance_t
+
+    instance = resolved("5MM ROUND T/H")
+    annotation = (
+        package_annotation_t()
+        if pinout is None
+        else captions_for(instance, pinout)
+    )
+    return compose(
+        instance,
+        round_lens_appearance_t(colour_t(0.9, 0.1, 0.1), SILVER),
+        annotation,
+        rect_t(0, 0, 40, 20),
+    )
+
+
+def test_led_side_view_shows_a_longer_anode_only_when_the_pinout_is_known():
+    known = lead_lines(_led_plan(["K", "A"]))
+    assert len(known) == 2
+    cathode, anode = known[0][-1], known[1][-1]
+    assert anode.bounds.width > cathode.bounds.width
+    unknown = lead_lines(_led_plan(None))
+    assert unknown[0][-1].bounds.width == unknown[1][-1].bounds.width
+
+
+def test_led_lens_is_a_domed_body_left_of_the_leads():
+    plan = _led_plan(None)
+    lens = next(
+        item for item in plan.primitives if isinstance(item, path_t) and item.fill
+    )
+    lead = lead_lines(plan)[0][-1]
+    assert max(p.x for p in _points(lens)) <= lead.bounds.left + 1e-6
+
+
+def test_led_anvil_faces_inward_for_either_pin_order():
+    lower, upper = (_led_plan(pinout) for pinout in (["K", "A"], ["A", "K"]))
+    lower_flag, upper_flag = (
+        tuple(item for item in plan.primitives if isinstance(item, path_t))[-1]
+        for plan in (lower, upper)
+    )
+    lens = next(item for item in lower.primitives if isinstance(item, path_t))
+    vertical_sum = min(p.y for p in _points(lens)) + max(p.y for p in _points(lens))
+    assert [p.y for p in _points(upper_flag)] == pytest.approx(
+        [vertical_sum - p.y for p in _points(lower_flag)]
+    )

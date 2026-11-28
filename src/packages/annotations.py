@@ -43,6 +43,8 @@ class round_can_appearance_t:
 class round_lens_appearance_t:
     lens_colour: colour_t
     lead_colour: colour_t
+    # Water-clear lenses glow in their emission colour; diffused do not.
+    emission_colour: colour_t | None = None
 
 
 @dataclass(frozen=True, slots=True)
