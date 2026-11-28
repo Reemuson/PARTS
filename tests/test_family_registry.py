@@ -61,8 +61,6 @@ def test_family_layout_rejects_non_fractional_widths():
 
 
 def test_generic_preflight_has_no_component_type_dispatch():
-    source = (ROOT / "src" / "planning" / "preflight.py").read_text(
-        encoding="utf-8"
-    )
+    source = (ROOT / "src" / "planning" / "preflight.py").read_text(encoding="utf-8")
     assert "resistor_label_t" not in source
     assert "diode_label_t" not in source

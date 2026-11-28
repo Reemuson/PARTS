@@ -108,9 +108,7 @@ def test_temperature_ranges_are_the_only_negative_range():
     )
     temperature_range = result.labels[0].spec.values["temperature_range"]
     assert isinstance(temperature_range, tuple)
-    assert temperature_range[0].magnitude == Decimal(
-        "-40"
-    )
+    assert temperature_range[0].magnitude == Decimal("-40")
     with pytest.raises(config_error_t):
         decode_schema_v1(
             job(

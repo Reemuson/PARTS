@@ -293,8 +293,6 @@ def _format_value(value: object) -> str:
     return str(value)
 
 
-
-
 def _transistor_classification(subtype: str) -> str:
     return {
         "bjt": "BJT",

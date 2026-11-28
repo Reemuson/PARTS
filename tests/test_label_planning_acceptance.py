@@ -236,8 +236,7 @@ def test_zero_ohm_identity_is_printed_once_and_centred():
         for page in plan.pages
         for item in page.labels
         if any(
-            isinstance(run, text_run_t) and run.text == "0 Ω"
-            for run in item.primitives
+            isinstance(run, text_run_t) and run.text == "0 Ω" for run in item.primitives
         )
     )
     runs = [

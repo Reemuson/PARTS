@@ -100,9 +100,7 @@ def printable_package_designation(label: object) -> str | None:
 def drawable_package_instance(label: object) -> resolved_package_instance_t | None:
     """Return a package definition that has a physical composer."""
     instance = getattr(label, "package_instance", None)
-    return (
-        instance if isinstance(instance, resolved_package_instance_t) else None
-    )
+    return instance if isinstance(instance, resolved_package_instance_t) else None
 
 
 # Units written without a separating space (SI Brochure 5.4.3: plane angle in

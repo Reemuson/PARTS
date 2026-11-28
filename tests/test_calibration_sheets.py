@@ -55,9 +55,7 @@ def test_calibration_plan_matches_production_page_and_cell_geometry(layout_name)
     )
     for offset, label in enumerate(page.labels):
         outlines = [
-            item
-            for item in label.primitives
-            if isinstance(item, rounded_rectangle_t)
+            item for item in label.primitives if isinstance(item, rounded_rectangle_t)
         ]
         lines = [item for item in label.primitives if isinstance(item, line_t)]
         assert len(outlines) == 1
@@ -102,9 +100,7 @@ def test_calibration_plan_matches_production_page_and_cell_geometry(layout_name)
     )
 
     calibration_text = [
-        item
-        for item in page.labels[0].primitives
-        if isinstance(item, text_run_t)
+        item for item in page.labels[0].primitives if isinstance(item, text_run_t)
     ]
     for index, first in enumerate(calibration_text):
         for second in calibration_text[index + 1 :]:

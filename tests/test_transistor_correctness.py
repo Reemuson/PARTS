@@ -18,17 +18,13 @@ METRICS = reportlab_font_metrics_t()
 BOUNDS = rect_t(0.0, 0.0, 40.0, 60.0)
 LABELS = tuple(
     label
-    for label in load_job_config(
-        str(JOBS / "transistors_config.json")
-    ).labels
+    for label in load_job_config(str(JOBS / "transistors_config.json")).labels
     if label is not None
 )
 
 
 def _plans(label):
-    return TRANSISTOR_FAMILY.compose_illustrations(
-        label, BOUNDS, "Helvetica", METRICS
-    )
+    return TRANSISTOR_FAMILY.compose_illustrations(label, BOUNDS, "Helvetica", METRICS)
 
 
 @pytest.mark.parametrize("label", LABELS, ids=lambda label: label.part_number)
@@ -91,9 +87,7 @@ def _arrow_tip_distance_from_centre(label) -> float:
 def test_pnp_arrow_points_inward_and_npn_outward():
     pnp = next(item for item in LABELS if item.part_number == "BC327")
     npn = next(item for item in LABELS if item.part_number == "BC337")
-    assert _arrow_tip_distance_from_centre(pnp) < _arrow_tip_distance_from_centre(
-        npn
-    )
+    assert _arrow_tip_distance_from_centre(pnp) < _arrow_tip_distance_from_centre(npn)
 
 
 def test_emitter_arrow_is_legible_relative_to_symbol():

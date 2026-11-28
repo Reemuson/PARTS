@@ -84,9 +84,7 @@ def test_clip_group_is_a_validated_immutable_primitive():
 
 
 def test_primitive_bounds_include_stroke_width():
-    primitive = rectangle_t(
-        rect_t(0.25, 0.25, 9.5, 9.5), stroke=stroke_t(BLACK, 2.0)
-    )
+    primitive = rectangle_t(rect_t(0.25, 0.25, 9.5, 9.5), stroke=stroke_t(BLACK, 2.0))
     with pytest.raises(ValueError, match="exceeds"):
         validate_primitive_bounds((primitive,), rect_t(0.0, 0.0, 10.0, 10.0))
 

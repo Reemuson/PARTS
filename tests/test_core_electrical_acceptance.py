@@ -19,11 +19,7 @@ COVERAGE = ROOT / "config" / "examples" / "electrical_coverage.json"
 
 
 def _coverage_labels():
-    return [
-        label
-        for label in load_job_config(COVERAGE).labels
-        if label is not None
-    ]
+    return [label for label in load_job_config(COVERAGE).labels if label is not None]
 
 
 def test_coverage_includes_every_semiconductor_subtype():

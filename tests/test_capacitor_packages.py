@@ -22,11 +22,7 @@ METRICS = reportlab_font_metrics_t()
 FONT = load_font_family()
 BOUNDS = rect_t(0.0, 0.0, 50.0, 60.0)
 BLACK = colour_t(0.0, 0.0, 0.0)
-LABELS = [
-    label
-    for label in load_job_config(EXAMPLE).labels
-    if label is not None
-]
+LABELS = [label for label in load_job_config(EXAMPLE).labels if label is not None]
 
 
 def _label(package_id: str, subtype: str):

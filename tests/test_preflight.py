@@ -70,9 +70,7 @@ def test_draw_outlines_can_be_disabled():
 def test_page_capacity_rolls_to_a_second_sheet(layout_name):
     layout = get_paper_layouts()[layout_name]
     capacity = layout.num_stickers_horizontal * layout.num_stickers_vertical
-    plan = preflight_job(
-        _job(_resistor(), *([None] * capacity), layout=layout_name)
-    )
+    plan = preflight_job(_job(_resistor(), *([None] * capacity), layout=layout_name))
 
     assert [len(page.labels) for page in plan.pages] == [capacity, 1]
 

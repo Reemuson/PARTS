@@ -42,9 +42,7 @@ def _shipped(part_number: str):
 
 
 def _package_plan(label):
-    plans = DIODE_FAMILY.compose_illustrations(
-        label, BOUNDS, FONT, METRICS
-    )
+    plans = DIODE_FAMILY.compose_illustrations(label, BOUNDS, FONT, METRICS)
     return plans[-1]
 
 

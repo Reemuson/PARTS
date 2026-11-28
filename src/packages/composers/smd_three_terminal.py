@@ -83,8 +83,7 @@ def compose_three_terminal_smd(
     offset = caption / 2.0
     terminal_ids = tuple(item.terminal_id for item in instance.topology.terminals)
     captions = {
-        item.terminal_id: item.prepared_text
-        for item in annotation.terminal_captions
+        item.terminal_id: item.prepared_text for item in annotation.terminal_captions
     }
     append_terminal_captions(
         primitives,

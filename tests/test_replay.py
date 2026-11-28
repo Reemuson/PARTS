@@ -52,9 +52,7 @@ def synthetic_plan() -> job_plan_t:
             stroke,
         ),
         rectangle_t(rect_t(30.0, 12.0, 5.0, 5.0), stroke=stroke),
-        rounded_rectangle_t(
-            rect_t(38.0, 12.0, 8.0, 5.0), 1.0, stroke=stroke
-        ),
+        rounded_rectangle_t(rect_t(38.0, 12.0, 8.0, 5.0), 1.0, stroke=stroke),
         circle_t(point_t(50.0, 15.0), 2.0, stroke=stroke),
         ellipse_t(rect_t(54.0, 12.0, 5.0, 4.0), stroke=stroke),
         path_t(

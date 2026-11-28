@@ -363,9 +363,7 @@ def _append_emitters(
                 _emitter_arrow_direction(branch, inward=arrows_point_inward),
                 r
                 * (
-                    _EMITTER_ARROW_LENGTH
-                    if count == 1
-                    else _EMITTER_ARROW_MULTI_LENGTH
+                    _EMITTER_ARROW_LENGTH if count == 1 else _EMITTER_ARROW_MULTI_LENGTH
                 ),
             )
         )
@@ -656,9 +654,7 @@ def compose_jfet(
         ((-_FET_CHANNEL_HALF_HEIGHT, _FET_CHANNEL_HALF_HEIGHT),),
         double_stroke=True,
     )
-    _append_fet_output_terminals(
-        primitives, cx, cy, r, channel_x_ratio=_JFET_CHANNEL_X
-    )
+    _append_fet_output_terminals(primitives, cx, cy, r, channel_x_ratio=_JFET_CHANNEL_X)
     primitives.append(line_t(gate_terminal, gate_channel, STROKE))
 
     # N-channel points into the channel and P-channel out of it, about one
@@ -793,10 +789,7 @@ def _append_scr_core(
             ),
         )
     )
-    _append_branch_conductor(
-        primitives,
-        _thyristor_gate_branch(cx, r, gate_takeoff)
-    )
+    _append_branch_conductor(primitives, _thyristor_gate_branch(cx, r, gate_takeoff))
 
 
 def _append_triac_core(
@@ -850,8 +843,7 @@ def _append_triac_core(
         lower_bar_y,
     )
     _append_branch_conductor(
-        primitives,
-        _thyristor_gate_branch(cx, r, gate_cathode_point)
+        primitives, _thyristor_gate_branch(cx, r, gate_cathode_point)
     )
 
 

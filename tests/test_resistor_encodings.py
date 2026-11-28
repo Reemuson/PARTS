@@ -110,12 +110,20 @@ def test_invalid_printed_codes_are_rejected(code):
     (
         # 1 kΩ: brown black red / brown black black brown
         ("1000", "5", ((c.BROWN, c.BLACK), c.RED, c.GOLD), None),
-        ("1000", "1", ((c.BROWN, c.BLACK), c.RED, c.BROWN),
-         ((c.BROWN, c.BLACK, c.BLACK), c.BROWN, c.BROWN)),
+        (
+            "1000",
+            "1",
+            ((c.BROWN, c.BLACK), c.RED, c.BROWN),
+            ((c.BROWN, c.BLACK, c.BLACK), c.BROWN, c.BROWN),
+        ),
         # 4.7 Ω: yellow violet gold / yellow violet black silver
         ("4.7", "5", ((c.YELLOW, c.VIOLET), c.GOLD, c.GOLD), None),
-        ("4.7", "2", ((c.YELLOW, c.VIOLET), c.GOLD, c.RED),
-         ((c.YELLOW, c.VIOLET, c.BLACK), c.SILVER, c.RED)),
+        (
+            "4.7",
+            "2",
+            ((c.YELLOW, c.VIOLET), c.GOLD, c.RED),
+            ((c.YELLOW, c.VIOLET, c.BLACK), c.SILVER, c.RED),
+        ),
         # 0.47 Ω: yellow violet silver
         ("0.47", "10", ((c.YELLOW, c.VIOLET), c.SILVER, c.SILVER), None),
         # 10 MΩ: brown black blue

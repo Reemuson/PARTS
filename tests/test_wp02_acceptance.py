@@ -175,9 +175,7 @@ def test_zero_ohm_label_does_not_repeat_its_title_as_a_value_row():
 
 
 def test_transistor_multi_emitter_arrowheads_are_spatially_separated():
-    request = resolve_transistor_symbol(
-        "bjt", polarity=polarity_t.NPN, emitter_count=3
-    )
+    request = resolve_transistor_symbol("bjt", polarity=polarity_t.NPN, emitter_count=3)
     plan = SYMBOL_COMPOSERS.resolve(request.composer_id)(
         request.parameters, rect_t(0, 0, 80, 60)
     )
