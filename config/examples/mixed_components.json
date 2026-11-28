@@ -141,11 +141,12 @@
     {
       "kind": "diode",
       "part_number": "MBR20100CT",
-      "subtype": "schottky",
+      "subtype": "dual_common_cathode",
       "package": {
         "id": "TO-220-AB"
       },
       "spec": {
+        "junction": "schottky",
         "reverse_voltage": "100 V",
         "forward_current": "20 A"
       },

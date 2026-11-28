@@ -16,7 +16,17 @@ def present_diode(label: diode_label_t) -> label_content_t:
     _add(lines, "V_R", values.get("reverse_voltage"))
     _add(lines, "I_F", values.get("forward_current"))
     _add(lines, "V_F", values.get("forward_voltage"))
-    if label.subtype not in {"schottky", "zener", "tvs", "led", "varactor"}:
+    if (
+        label.subtype
+        not in {
+            "schottky",
+            "zener",
+            "tvs",
+            "led",
+            "varactor",
+        }
+        and values.get("junction") != "schottky"
+    ):
         _add(lines, "T_rr", values.get("reverse_recovery_time"))
     for caption, field in (
         ("V_Z", "zener_voltage"),
@@ -85,6 +95,8 @@ def _classification(subtype: str) -> str:
         "zener": "Zener Diode",
         "standard": "Diode",
         "dual_series": "Dual Series Diode",
+        "dual_common_cathode": "Dual Common-Cathode Diode",
+        "dual_common_anode": "Dual Common-Anode Diode",
         "photodiode": "Photodiode",
         "tvs": "TVS Diode",
         "varactor": "Varactor Diode",

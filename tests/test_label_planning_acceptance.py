@@ -67,6 +67,8 @@ def test_current_symbol_catalogue_is_exact_and_unique():
         "resistor.trimmer_potentiometer",
         "diode.standard",
         "diode.dual_series",
+        "diode.dual_common_cathode",
+        "diode.dual_common_anode",
         "diode.zener",
         "diode.schottky",
         "diode.led",
@@ -89,7 +91,7 @@ def test_current_symbol_catalogue_is_exact_and_unique():
     }
     actual = {item.symbol_id.value for item in SYMBOL_CATALOGUE.definitions}
     assert actual == expected
-    assert len(actual) == len(SYMBOL_CATALOGUE.definitions) == 26
+    assert len(actual) == len(SYMBOL_CATALOGUE.definitions) == 28
 
 
 def test_shipped_diode_package_and_composer_coverage_is_exact():

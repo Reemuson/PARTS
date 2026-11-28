@@ -54,6 +54,23 @@ class capacitor_polarisation_t(Enum):
     POLARISED = "polarised"
 
 
+class diode_junction_t(Enum):
+    PN = "pn"
+    SCHOTTKY = "schottky"
+
+
+class dual_diode_topology_t(Enum):
+    SERIES = "series"
+    COMMON_CATHODE = "common_cathode"
+    COMMON_ANODE = "common_anode"
+
+
+@dataclass(frozen=True, slots=True)
+class dual_diode_symbol_parameters_t:
+    topology: dual_diode_topology_t
+    junction: diode_junction_t = diode_junction_t.PN
+
+
 @dataclass(frozen=True, slots=True)
 class fixed_symbol_parameters_t:
     pass
@@ -111,6 +128,7 @@ class capacitor_symbol_parameters_t:
 symbol_parameters_t: TypeAlias = (
     fixed_symbol_parameters_t
     | diode_symbol_parameters_t
+    | dual_diode_symbol_parameters_t
     | bjt_symbol_parameters_t
     | mosfet_symbol_parameters_t
     | jfet_symbol_parameters_t

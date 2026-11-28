@@ -13,10 +13,11 @@ from src.drawing.primitives import (
 )
 from src.planning.geometry import point_t, rect_t
 from src.symbols.composers.common import (
-    DOUBLE_STROKE,
+    BAR,
+    CATHODE,
     FILL,
     STROKE,
-    arrow,
+    arrowhead,
     frame,
     plan,
 )
@@ -37,40 +38,43 @@ _MAX_BASE_COUNT = 5
 _MAX_OUTPUT_COUNT = 3
 _MAX_INSULATED_GATE_COUNT = 3
 
-_CIRCLE_RADIUS_SCALE = 0.78
+# Proportions are ratios of the enclosing circle radius ``r`` and follow the
+# legacy renderer (docs/visual-design.md section 5). Legacy used
+# r = 0.40 x min(rect); 0.80 of the half-frame is the same radius while
+# keeping the 1.2 r terminals inside the planned bounds.
+_CIRCLE_RADIUS_SCALE = 0.80
 _TERMINAL_OFFSET = 1.2
 
-_BASE_X = -0.28
-_BASE_HALF_HEIGHT = 0.65
+_BASE_X = -0.25
+_BASE_HALF_HEIGHT = 0.70
 _BASE_TERMINAL_OUTER_Y = 0.48
 
 _BIPOLAR_OUTPUT_X = 0.45
 _BIPOLAR_OUTPUT_X_SPREAD = 0.26
 _BIPOLAR_START_Y = 0.30
-_BIPOLAR_KNEE_Y = 0.80
+_BIPOLAR_KNEE_Y = 0.90
 _DARLINGTON_STAGE_Y_OFFSET = -0.30
 
-_EMITTER_ARROW_INNER_FRACTION = 0.38
-_EMITTER_ARROW_OUTER_FRACTION = 0.74
-_EMITTER_ARROW_MAX_SIZE = 0.50
-_EMITTER_ARROW_SIZE_STEP = 0.045
-_EMITTER_ARROW_MULTI_SIZE = 0.24
+# Arrowheads are anchored on their longitudinal centre. Complementary devices
+# reverse direction about the same anchor (approved WP-04d decision 5).
+_EMITTER_ARROW_CENTRE_FRACTION = 0.56
+_EMITTER_ARROW_LENGTH = 0.22
+_EMITTER_ARROW_MULTI_LENGTH = 0.12
 
-_FET_CHANNEL_X = -0.12
-_FET_GATE_X = -0.52
-_FET_TERMINAL_X = 0.48
-_FET_BODY_X = 0.25
-_FET_DRAIN_SOURCE_Y = 0.48
-_FET_CONNECTION_OVERLAP = 0.06
-_FET_GATE_HALF_HEIGHT = 0.58
+_FET_CHANNEL_X = -0.30
+_FET_GATE_X = -0.55
+_FET_TERMINAL_X = 0.45
+_FET_GATE_HALF_HEIGHT = 0.70
 _FET_GATE_PLATE_GAP = 0.10
-_FET_CHANNEL_HALF_HEIGHT = 0.62
-_FET_SPLIT_OUTER_GAP = 0.20
-_FET_SPLIT_CENTRE_HALF_HEIGHT = 0.10
-_FET_ARROW_SIZE = 0.30
+_FET_CHANNEL_HALF_HEIGHT = 0.70
+_FET_SPLIT_OUTER_GAP = 0.367
+_FET_SPLIT_CENTRE_HALF_HEIGHT = 0.167
+_FET_DRAIN_SOURCE_Y = (_FET_SPLIT_OUTER_GAP + _FET_CHANNEL_HALF_HEIGHT) / 2.0
+_FET_ARROW_LENGTH = 0.19
+_FET_ARROW_CENTRE_X = (_FET_CHANNEL_X + _FET_TERMINAL_X) / 2.0
 
-_JFET_ARROW_OUTER_X = -0.48
-_JFET_ARROW_INNER_X = -0.26
+_JFET_CHANNEL_X = -0.25
+_JFET_ARROW_CENTRE_X = -0.55
 
 _THYRISTOR_HALF_WIDTH = 0.34
 _THYRISTOR_HALF_HEIGHT = 0.34
@@ -165,7 +169,7 @@ def _append_bases(
         line_t(
             point_t(base_x, cy - r * _BASE_HALF_HEIGHT),
             point_t(base_x, cy + r * _BASE_HALF_HEIGHT),
-            STROKE,
+            BAR,
         )
     )
 
@@ -252,26 +256,16 @@ def _offset_branch_stage(
 def _append_branch_conductor(
     primitives: list[primitive_t],
     branch: _branch_t,
-    continuous: bool,
 ) -> None:
-    """Append a branch as either one joined path or two line primitives."""
-    if continuous:
-        primitives.append(
-            path_t(
-                (
-                    move_to_t(branch.internal_start),
-                    line_to_t(branch.knee),
-                    line_to_t(branch.terminal),
-                ),
-                stroke=STROKE,
-            )
-        )
-        return
-
-    primitives.extend(
-        (
-            line_t(branch.internal_start, branch.knee, STROKE),
-            line_t(branch.knee, branch.terminal, STROKE),
+    """Append a branch as one continuous, mitred conductor path."""
+    primitives.append(
+        path_t(
+            (
+                move_to_t(branch.internal_start),
+                line_to_t(branch.knee),
+                line_to_t(branch.terminal),
+            ),
+            stroke=STROKE,
         )
     )
 
@@ -284,7 +278,6 @@ def _append_collectors(
     count: int,
     *,
     darlington: bool = False,
-    continuous: bool = False,
     start_x_ratio: float = _BASE_X,
 ) -> None:
     """Append one to three collector branches."""
@@ -299,9 +292,12 @@ def _append_collectors(
 
     for branch in branches:
         if not darlington:
-            _append_branch_conductor(primitives, branch, continuous)
+            _append_branch_conductor(primitives, branch)
             continue
 
+        # The output stage runs continuously from the base plate through its
+        # knee to the shared collector terminal. The driver stage ends on that
+        # vertical conductor at its own knee (a T junction, not a corner).
         secondary_stage = _offset_branch_stage(
             branch,
             y_offset=r * _DARLINGTON_STAGE_Y_OFFSET,
@@ -309,12 +305,14 @@ def _append_collectors(
         primitives.extend(
             (
                 line_t(branch.internal_start, branch.knee, STROKE),
-                line_t(
-                    secondary_stage.internal_start,
-                    secondary_stage.knee,
-                    STROKE,
+                path_t(
+                    (
+                        move_to_t(secondary_stage.internal_start),
+                        line_to_t(secondary_stage.knee),
+                        line_to_t(branch.terminal),
+                    ),
+                    stroke=STROKE,
                 ),
-                line_t(secondary_stage.knee, branch.terminal, STROKE),
             )
         )
 
@@ -327,10 +325,14 @@ def _append_emitters(
     count: int,
     *,
     arrows_point_inward: bool,
-    continuous: bool = False,
     start_x_ratio: float = _BASE_X,
 ) -> None:
-    """Append one to three emitter branches with consistently placed arrows."""
+    """Append one to three emitter branches with centre-anchored arrows.
+
+    Each arrowhead is anchored at a fixed fraction of its emitter's diagonal
+    run. Outward (NPN, N-channel IGBT) and inward (PNP, P-channel IGBT) heads
+    share that anchor and footprint and differ only in direction.
+    """
     branches = _bipolar_branches(
         cx,
         cy,
@@ -341,39 +343,38 @@ def _append_emitters(
     )
 
     for index, branch in enumerate(branches):
-        _append_branch_conductor(primitives, branch, continuous)
-        if count == 1:
-            inner_fraction = _EMITTER_ARROW_INNER_FRACTION
-            outer_fraction = _EMITTER_ARROW_OUTER_FRACTION
-        else:
-            centre_fraction = (
-                0.25 + 0.50 * index
-                if count == 2
-                else 0.20 + 0.30 * index
-            )
-            inner_fraction = centre_fraction - 0.18
-            outer_fraction = centre_fraction + 0.18
-        arrow_inner = _point_along(branch.internal_start, branch.knee, inner_fraction)
-        arrow_outer = _point_along(branch.internal_start, branch.knee, outer_fraction)
-        arrow_size_ratio = (
-            _EMITTER_ARROW_MULTI_SIZE
-            if count > 1
-            else _EMITTER_ARROW_MAX_SIZE
-            - _EMITTER_ARROW_SIZE_STEP * (count - _MIN_TERMINAL_COUNT)
-        )
-        primitives.extend(
-            arrow(
-                arrow_outer,
-                arrow_inner,
-                r * arrow_size_ratio,
-            )
-            if arrows_point_inward
-            else arrow(
-                arrow_inner,
-                arrow_outer,
-                r * arrow_size_ratio,
+        _append_branch_conductor(primitives, branch)
+        primitives.append(
+            arrowhead(
+                _point_along(
+                    branch.internal_start,
+                    branch.knee,
+                    _emitter_arrow_fraction(count, index),
+                ),
+                _emitter_arrow_direction(branch, inward=arrows_point_inward),
+                r
+                * (
+                    _EMITTER_ARROW_LENGTH
+                    if count == 1
+                    else _EMITTER_ARROW_MULTI_LENGTH
+                ),
             )
         )
+
+
+def _emitter_arrow_fraction(count: int, index: int) -> float:
+    """Return the arrow anchor along one emitter's diagonal run."""
+    if count == 1:
+        return _EMITTER_ARROW_CENTRE_FRACTION
+    if count == 2:
+        return 0.25 + 0.50 * index
+    return 0.20 + 0.30 * index
+
+
+def _emitter_arrow_direction(branch: _branch_t, *, inward: bool) -> point_t:
+    dx = branch.knee.x - branch.internal_start.x
+    dy = branch.knee.y - branch.internal_start.y
+    return point_t(-dx, -dy) if inward else point_t(dx, dy)
 
 
 def compose_bjt(
@@ -473,7 +474,7 @@ def _append_vertical_channel(
     double_stroke: bool = False,
 ) -> None:
     """Append one or more vertical channel sections."""
-    stroke = DOUBLE_STROKE if double_stroke else STROKE
+    stroke = BAR if double_stroke else STROKE
     primitives.extend(
         line_t(
             point_t(channel_x, cy + r * start),
@@ -489,9 +490,10 @@ def _append_fet_output_terminals(
     cx: float,
     cy: float,
     r: float,
+    channel_x_ratio: float = _FET_CHANNEL_X,
 ) -> None:
     """Append the shared drain and source right-angle terminal paths."""
-    channel_x = cx + r * _FET_CHANNEL_X
+    channel_x = cx + r * channel_x_ratio
     terminal_x = cx + r * _FET_TERMINAL_X
     drain_y = cy + r * _FET_DRAIN_SOURCE_Y
     source_y = cy - r * _FET_DRAIN_SOURCE_Y
@@ -524,18 +526,21 @@ def _append_fet_body_connection(
     cy: float,
     r: float,
 ) -> None:
-    """Connect the MOSFET body arrow to the source conductor."""
-    body_x = cx + r * _FET_BODY_X
+    """Connect the MOSFET body (centre channel section) to the source.
+
+    One continuous path runs from the channel along the body line and turns
+    down with a mitred corner to meet the source conductor at its corner.
+    """
+    channel_x = cx + r * _FET_CHANNEL_X
     terminal_x = cx + r * _FET_TERMINAL_X
     source_y = cy - r * _FET_DRAIN_SOURCE_Y
-    overlap = r * _FET_CONNECTION_OVERLAP
 
     primitives.append(
         path_t(
             (
-                move_to_t(point_t(body_x - overlap, cy)),
+                move_to_t(point_t(channel_x, cy)),
                 line_to_t(point_t(terminal_x, cy)),
-                line_to_t(point_t(terminal_x, source_y - overlap)),
+                line_to_t(point_t(terminal_x, source_y)),
             ),
             stroke=STROKE,
         )
@@ -552,7 +557,6 @@ def _fet_base(
     cx, cy, r, primitives = _circle(bounds)
 
     channel_x = cx + r * _FET_CHANNEL_X
-    body_x = cx + r * _FET_BODY_X
 
     _append_insulated_gates(primitives, cx, cy, r, gate_count)
     _append_fet_output_terminals(primitives, cx, cy, r)
@@ -572,14 +576,14 @@ def _fet_base(
     )
     _append_vertical_channel(primitives, channel_x, cy, r, channel_sections)
 
-    channel_point = point_t(channel_x, cy)
-    body_point = point_t(body_x, cy)
-
-    # Draw after the connection so the filled arrowhead remains clean.
-    primitives.extend(
-        arrow(body_point, channel_point, r * _FET_ARROW_SIZE)
-        if channel is channel_t.N
-        else arrow(channel_point, body_point, r * _FET_ARROW_SIZE)
+    # N-channel points towards the channel and P-channel away from it, about
+    # one shared anchor on the body connection.
+    primitives.append(
+        arrowhead(
+            point_t(cx + r * _FET_ARROW_CENTRE_X, cy),
+            point_t(-1.0 if channel is channel_t.N else 1.0, 0.0),
+            r * _FET_ARROW_LENGTH,
+        )
     )
 
     return primitives
@@ -609,7 +613,7 @@ def compose_jfet(
 
     cx, cy, r, primitives = _circle(bounds)
 
-    channel_x = cx + r * _FET_CHANNEL_X
+    channel_x = cx + r * _JFET_CHANNEL_X
     source_y = cy - r * _FET_DRAIN_SOURCE_Y
     gate_y = source_y
     gate_terminal = point_t(cx - r * _TERMINAL_OFFSET, gate_y)
@@ -623,17 +627,19 @@ def compose_jfet(
         ((-_FET_CHANNEL_HALF_HEIGHT, _FET_CHANNEL_HALF_HEIGHT),),
         double_stroke=True,
     )
-    _append_fet_output_terminals(primitives, cx, cy, r)
+    _append_fet_output_terminals(
+        primitives, cx, cy, r, channel_x_ratio=_JFET_CHANNEL_X
+    )
     primitives.append(line_t(gate_terminal, gate_channel, STROKE))
 
-    # Keep the arrow on the gate line, but leave more clearance from the channel.
-    arrow_outer = point_t(cx + r * _JFET_ARROW_OUTER_X, gate_y)
-    arrow_inner = point_t(cx + r * _JFET_ARROW_INNER_X, gate_y)
-
-    primitives.extend(
-        arrow(arrow_outer, arrow_inner, r * _FET_ARROW_SIZE)
-        if parameters.channel is channel_t.N
-        else arrow(arrow_inner, arrow_outer, r * _FET_ARROW_SIZE)
+    # N-channel points into the channel and P-channel out of it, about one
+    # shared anchor on the gate conductor.
+    primitives.append(
+        arrowhead(
+            point_t(cx + r * _JFET_ARROW_CENTRE_X, gate_y),
+            point_t(1.0 if parameters.channel is channel_t.N else -1.0, 0.0),
+            r * _FET_ARROW_LENGTH,
+        )
     )
 
     return plan(primitives, bounds)
@@ -670,17 +676,17 @@ def compose_igbt(
         cy,
         r,
         1,
-        continuous=True,
         start_x_ratio=_FET_CHANNEL_X,
     )
+    # As for NPN, an N-channel IGBT emitter arrow points outward and a
+    # P-channel arrow inward. (Before WP-04d these directions were reversed.)
     _append_emitters(
         primitives,
         cx,
         cy,
         r,
         1,
-        arrows_point_inward=parameters.channel is channel_t.N,
-        continuous=True,
+        arrows_point_inward=parameters.channel is channel_t.P,
         start_x_ratio=_FET_CHANNEL_X,
     )
 
@@ -754,14 +760,13 @@ def _append_scr_core(
             line_t(
                 point_t(cx - half_width, cathode_y),
                 point_t(cx + half_width, cathode_y),
-                STROKE,
+                CATHODE,
             ),
         )
     )
     _append_branch_conductor(
         primitives,
-        _thyristor_gate_branch(cx, r, gate_takeoff),
-        continuous=True,
+        _thyristor_gate_branch(cx, r, gate_takeoff)
     )
 
 
@@ -799,12 +804,12 @@ def _append_triac_core(
             line_t(
                 point_t(cx - bar_half_width, upper_bar_y),
                 point_t(cx + bar_half_width, upper_bar_y),
-                STROKE,
+                CATHODE,
             ),
             line_t(
                 point_t(cx - bar_half_width, lower_bar_y),
                 point_t(cx + bar_half_width, lower_bar_y),
-                STROKE,
+                CATHODE,
             ),
         )
     )
@@ -817,8 +822,7 @@ def _append_triac_core(
     )
     _append_branch_conductor(
         primitives,
-        _thyristor_gate_branch(cx, r, gate_cathode_point),
-        continuous=True,
+        _thyristor_gate_branch(cx, r, gate_cathode_point)
     )
 
 

@@ -7,8 +7,11 @@ from src.symbols.models import (
     capacitor_polarisation_t,
     capacitor_symbol_parameters_t,
     channel_t,
+    diode_junction_t,
     diode_symbol_parameters_t,
     directionality_t,
+    dual_diode_symbol_parameters_t,
+    dual_diode_topology_t,
     fet_mode_t,
     fixed_symbol_parameters_t,
     igbt_symbol_parameters_t,
@@ -53,16 +56,31 @@ def resolve_resistor_symbol(subtype: str) -> symbol_result_t:
     return resolve_symbol_request(symbol, fixed_symbol_parameters_t())
 
 
+DUAL_DIODE_SUBTYPES = {
+    "dual_series": dual_diode_topology_t.SERIES,
+    "dual_common_cathode": dual_diode_topology_t.COMMON_CATHODE,
+    "dual_common_anode": dual_diode_topology_t.COMMON_ANODE,
+}
+
+
 def resolve_diode_symbol(
-    subtype: str, directionality: directionality_t | None = None
+    subtype: str,
+    directionality: directionality_t | None = None,
+    junction: diode_junction_t | None = None,
 ) -> symbol_result_t:
     if subtype == "tvs":
         if directionality is None:
             raise ValueError("TVS directionality must be explicit")
         name = f"diode.tvs.{directionality.value}"
         return resolve_symbol_request(name, diode_symbol_parameters_t(directionality))
-    if subtype == "dual_series":
-        return resolve_symbol_request("diode.dual_series", fixed_symbol_parameters_t())
+    if subtype in DUAL_DIODE_SUBTYPES:
+        topology = DUAL_DIODE_SUBTYPES[subtype]
+        return resolve_symbol_request(
+            f"diode.dual_{topology.value}",
+            dual_diode_symbol_parameters_t(topology, junction or diode_junction_t.PN),
+        )
+    if junction is not None:
+        raise ValueError("diode junction applies only to dual diode subtypes")
     names = {
         "standard": "diode.standard",
         "rectifier": "diode.standard",

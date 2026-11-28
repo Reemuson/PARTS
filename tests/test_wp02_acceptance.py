@@ -85,28 +85,30 @@ def test_dual_series_symbol_contains_two_forward_diodes_and_midpoint_branch():
         if isinstance(item, path_t) and item.fill is not None
     ]
     assert len(triangles) == 2
+    # Both elements point the same way (anode 1 -> cathode 2).
     assert all(
         triangle.commands[2].point.x > triangle.commands[0].point.x
         for triangle in triangles
     )
-    cathode_bars = [
+    first_tip = min(t.commands[2].point.x for t in triangles)
+    second_base = max(t.commands[0].point.x for t in triangles)
+    # The midpoint tap rises from the conductor joining cathode 1 to anode 2.
+    taps = [
         item
         for item in plan.primitives
-        if isinstance(item, line_t) and item.start.x == item.end.x
-    ]
-    assert len(cathode_bars) == 3
-    midpoint_branches = [
-        item
-        for item in cathode_bars
-        if 30.0 in (item.start.y, item.end.y)
+        if isinstance(item, line_t)
+        and item.start.x == item.end.x
+        and 30.0 in (item.start.y, item.end.y)
         and max(item.start.y, item.end.y) > 30.0
     ]
-    assert len(midpoint_branches) == 1
+    assert len(taps) == 1
+    assert first_tip < taps[0].start.x < second_base
     assert any(
-        bar is not midpoint_branches[0]
-        and bar.start.x == midpoint_branches[0].start.x
-        and min(bar.start.y, bar.end.y) < 30.0 < max(bar.start.y, bar.end.y)
-        for bar in cathode_bars
+        isinstance(item, line_t)
+        and item.start.y == item.end.y == 30.0
+        and min(item.start.x, item.end.x) <= first_tip
+        and max(item.start.x, item.end.x) >= second_base
+        for item in plan.primitives
     )
 
 

@@ -120,6 +120,7 @@
         "peak_current": {"$ref": "#/$defs/quantity"},
         "peak_power": {"$ref": "#/$defs/quantity"},
         "directionality": {"enum": ["unidirectional", "bidirectional"]},
+        "junction": {"enum": ["pn", "schottky"]},
         "luminous_intensity": {"$ref": "#/$defs/quantity"},
         "wavelength": {"$ref": "#/$defs/quantity"},
         "viewing_angle": {"$ref": "#/$defs/quantity"},

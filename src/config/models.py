@@ -211,7 +211,11 @@ def parse_quantity(
     field_name = field.rsplit(".", 1)[-1]
     if not magnitude.is_finite():
         raise _quantity_error(field, "magnitude must be finite")
-    if magnitude < 0 and category in _ELECTRICAL and field_name != "gate_source_cutoff_voltage":
+    if (
+        magnitude < 0
+        and category in _ELECTRICAL
+        and field_name != "gate_source_cutoff_voltage"
+    ):
         raise _quantity_error(field, "negative electrical magnitudes are not allowed")
     if magnitude < 0 and category == "temperature" and not allow_negative_temperature:
         raise _quantity_error(
@@ -498,6 +502,7 @@ def _decode_spec(spec: Mapping[str, Any], index: int, kind: str) -> dict[str, An
             "channel",
             "mode",
             "directionality",
+            "junction",
             "lens",
             "dielectric",
             "temperature_range",

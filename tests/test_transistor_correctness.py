@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from src.config.config_loader import load_job_config
-from src.drawing.primitives import path_t, text_run_t
+from src.drawing.primitives import circle_t, path_t, text_run_t
 from src.families.transistor.handler import TRANSISTOR_FAMILY
 from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
 from src.planning.geometry import rect_t
@@ -77,7 +77,11 @@ def test_to204_uses_manufacturer_pins_plus_case():
 
 def _arrow_tip_distance_from_centre(label) -> float:
     symbol = _plans(label)[0]
-    arrow = next(item for item in symbol.primitives if isinstance(item, path_t))
+    arrow = next(
+        item
+        for item in symbol.primitives
+        if isinstance(item, path_t) and item.fill is not None
+    )
     tip = arrow.commands[0].point
     centre_x = BOUNDS.left + BOUNDS.width / 2.0
     centre_y = BOUNDS.top - (BOUNDS.height - 3.0) / 4.0
@@ -95,9 +99,17 @@ def test_pnp_arrow_points_inward_and_npn_outward():
 def test_emitter_arrow_is_legible_relative_to_symbol():
     label = next(item for item in LABELS if item.part_number == "BC547")
     symbol = _plans(label)[0]
-    arrow = next(item for item in symbol.primitives if isinstance(item, path_t))
+    arrow = next(
+        item
+        for item in symbol.primitives
+        if isinstance(item, path_t) and item.fill is not None
+    )
     points = [command.point for command in arrow.commands if hasattr(command, "point")]
     width = max(p.x for p in points) - min(p.x for p in points)
     height = max(p.y for p in points) - min(p.y for p in points)
-    radius = min(BOUNDS.width, (BOUNDS.height - 3.0) / 2.0) / 2.0
-    assert max(width, height) >= 0.35 * radius
+    radius = next(
+        item for item in symbol.primitives if isinstance(item, circle_t)
+    ).radius
+    # WP-04d restores the legacy head (length 0.22 r, half-angle 0.6 rad);
+    # its largest extent on the diagonal emitter is about 0.26 r.
+    assert max(width, height) >= 0.25 * radius

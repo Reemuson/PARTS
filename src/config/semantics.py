@@ -6,6 +6,7 @@ from typing import Any, Mapping, NoReturn
 from src.core.errors import config_error_t
 from src.packages.models import resolved_package_instance_t
 from src.symbols.models import (
+    diode_junction_t,
     approved_no_symbol_t,
     channel_t,
     directionality_t,
@@ -39,9 +40,7 @@ def decode_pinout(
     if package is None:
         _fail(path, "pinout requires a package")
     assert package is not None
-    terminal_ids = {
-        item.terminal_id.value for item in package.topology.terminals
-    }
+    terminal_ids = {item.terminal_id.value for item in package.topology.terminals}
     assignments: list[terminal_assignment_t] = []
     for terminal, function in sorted(raw.items()):
         if terminal not in terminal_ids:
@@ -78,8 +77,11 @@ def resolve_symbol(label: Mapping[str, Any], *, path: str) -> symbol_result_t:
                 return approved_no_symbol_t(
                     "TVS directionality is unverified for this stock identity"
                 )
+            junction = spec.get("junction")
             return resolve_diode_symbol(
-                subtype, None if direction is None else directionality_t(direction)
+                subtype,
+                None if direction is None else directionality_t(direction),
+                None if junction is None else diode_junction_t(junction),
             )
         if kind == "transistor":
             polarity = spec.get("polarity")
