@@ -105,6 +105,7 @@ _UNITS = {
     "Ω": ("resistance", "Ω"),
     "ohm": ("resistance", "Ω"),
     "kΩ": ("resistance", "kΩ"),
+    "mΩ": ("resistance", "mΩ"),
     "MΩ": ("resistance", "MΩ"),
     "A": ("current", "A"),
     "mA": ("current", "mA"),
@@ -133,6 +134,15 @@ _UNITS = {
     "kHz": ("frequency", "kHz"),
     "MHz": ("frequency", "MHz"),
     "GHz": ("frequency", "GHz"),
+    "S": ("conductance", "S"),
+    "mS": ("conductance", "mS"),
+    "µS": ("conductance", "µS"),
+    "J": ("energy", "J"),
+    "mJ": ("energy", "mJ"),
+    "µJ": ("energy", "µJ"),
+    "mC": ("charge", "mC"),
+    "µC": ("charge", "µC"),
+    "nC": ("charge", "nC"),
     "mm": ("length", "mm"),
     "nm": ("length", "nm"),
     "°": ("angle", "°"),
@@ -144,12 +154,17 @@ _UNITS = {
 }
 _FIELD_CATEGORY = {
     "resistance": "resistance",
+    "drain_source_on_resistance": "resistance",
     "power_rating": "power",
     "temperature_coefficient": "temperature_coefficient",
     "reverse_recovery_time": "time",
     "wavelength": "length",
     "viewing_angle": "angle",
     "tolerance": "tolerance",
+    "transconductance": "conductance",
+    "switching_energy": "energy",
+    "gate_charge": "charge",
+    "gate_source_cutoff_voltage": "voltage",
 }
 _ELECTRICAL = {
     "resistance",
@@ -159,6 +174,9 @@ _ELECTRICAL = {
     "power",
     "time",
     "frequency",
+    "conductance",
+    "energy",
+    "charge",
     "length",
     "angle",
     "tolerance",
@@ -190,15 +208,15 @@ def parse_quantity(
     if category_unit is None:
         raise _quantity_error(field, f"unsupported unit {unit!r}")
     category, canonical = category_unit
+    field_name = field.rsplit(".", 1)[-1]
     if not magnitude.is_finite():
         raise _quantity_error(field, "magnitude must be finite")
-    if magnitude < 0 and category in _ELECTRICAL:
+    if magnitude < 0 and category in _ELECTRICAL and field_name != "gate_source_cutoff_voltage":
         raise _quantity_error(field, "negative electrical magnitudes are not allowed")
     if magnitude < 0 and category == "temperature" and not allow_negative_temperature:
         raise _quantity_error(
             field, "negative values are allowed only in temperature ranges"
         )
-    field_name = field.rsplit(".", 1)[-1]
     expected = reference_category or _FIELD_CATEGORY.get(field_name)
     if field_name == "tolerance":
         if category not in {"percent", reference_category}:

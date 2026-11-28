@@ -86,18 +86,21 @@ locked reproducibly; visual changes still require human review.
 
 Depends on: WP-03.
 
-- [ ] Record printer model, OS/driver, tray, paper stock SKU, and measured sheet
-  dimensions. Confirm the driver prints at 100% with fit/shrink options disabled.
-- [ ] Print a dedicated outline and ruler target on each stock: Avery 5260,
-  Avery L7157, Avery L7144, and EJ Range 24. Measure outer margins, cell size,
-  strides, corner alignment, and first-to-last-cell drift in both axes.
-- [ ] Compare repeated feeds and measure several cells across each sheet. Update
-  layout constants only from measured stock evidence; preserve the evidence and
-  record any printer-specific offset separately.
-- [ ] Print representative labels from each family. Check polarity marks,
-  terminal captions, text, symbols, and package details at normal viewing distance.
-- [ ] Gate: dimensions are within ±0.5 mm per cell, text and symbols are legible,
-  and a commissioning record is signed for each stock/printer combination.
+- [x] `WP-04a` Generate calibration sheets for all four supported layouts from
+  production page and cell geometry; prepare a representative sample job and
+  document actual-size printing and commissioning records.
+- [ ] `WP-04b` Owner physical verification: select one printer/stock combination
+  for first-release qualification. Initially print calibration targets on
+  ordinary paper and overlay them on the adhesive stock. Measure dimensions and
+  repeated feeds; print and inspect the sample job. Other layouts remain
+  programmatically verified until physically commissioned.
+- [ ] `WP-04c` After owner evidence, correct confirmed defects, add optional
+  offsets only for repeatable measured error, complete the release record, and
+  verify generation from a clean checkout.
+
+See [docs/commissioning.md](commissioning.md) for calibration commands, print
+settings, measurement guidance, and the record template. No printer offsets are
+currently configured.
 
 Do not add X/Y job offsets before commissioning shows a repeatable correction is
 needed and whether it belongs to the stock, printer, or driver.

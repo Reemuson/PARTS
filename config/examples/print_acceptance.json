@@ -1,0 +1,177 @@
+{
+  "$schema": "../../schema/parts-job-v1.schema.json",
+  "schema_version": 1,
+  "title": "PARTS Print Acceptance Samples",
+  "layout": "AVERY_L7144",
+  "options": {
+    "draw_outlines": true
+  },
+  "metadata": {
+    "purpose": "Representative visual commissioning samples only; not a workshop inventory record.",
+    "source": "Selected without modification from config/examples/electrical_coverage.json."
+  },
+  "labels": [
+    {
+      "kind": "resistor",
+      "subtype": "fixed",
+      "package": {
+        "id": "0805"
+      },
+      "spec": {
+        "resistance": "4.7 kΩ",
+        "tolerance": "5 %",
+        "power_rating": "0.125 W",
+        "marking": {
+          "kind": "code",
+          "text": "472"
+        }
+      }
+    },
+    {
+      "kind": "capacitor",
+      "part_number": "RC5300",
+      "subtype": "ceramic",
+      "package": {
+        "id": "CAP-DISC",
+        "lead_pitch_mm": 5.0,
+        "body_diameter_mm": 4.5
+      },
+      "spec": {
+        "capacitance": "1 pF",
+        "rated_voltage": "50 V",
+        "tolerance": "±0.25 pF",
+        "dielectric": "C0G",
+        "temperature_range": "-55 °C..+125 °C"
+      }
+    },
+    {
+      "kind": "capacitor",
+      "subtype": "electrolytic",
+      "package": {
+        "id": "CAP-RADIAL",
+        "body_diameter_mm": 6.3,
+        "body_height_mm": 11,
+        "lead_pitch_mm": 2.5
+      },
+      "spec": {
+        "capacitance": "100 µF",
+        "rated_voltage": "25 V",
+        "tolerance": "20 %",
+        "temperature_range": "-40 °C..+105 °C"
+      }
+    },
+    {
+      "kind": "diode",
+      "part_number": "BAV99",
+      "subtype": "dual_series",
+      "package": {
+        "id": "SOT-23"
+      },
+      "spec": {
+        "reverse_voltage": "100 V",
+        "forward_current": "215 mA"
+      },
+      "metadata": {
+        "manufacturer": "Nexperia",
+        "source": "BAV99 series datasheet"
+      },
+      "pinout": {
+        "1": "A1",
+        "2": "K2",
+        "3": "K1/A2"
+      }
+    },
+    {
+      "kind": "diode",
+      "subtype": "led",
+      "part_number": "ZD0150",
+      "package": {
+        "id": "5MM ROUND T/H"
+      },
+      "spec": {
+        "wavelength": "700nm",
+        "forward_current": "20 mA",
+        "forward_voltage": "2.3 V",
+        "luminous_intensity": "12mcd",
+        "viewing_angle": "50°",
+        "lens": "diffused"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BC327",
+      "subtype": "bjt",
+      "package": {
+        "id": "TO-92"
+      },
+      "spec": {
+        "polarity": "pnp",
+        "collector_emitter_voltage": "45 V",
+        "continuous_collector_current": "800 mA",
+        "power_dissipation": "625 mW",
+        "transition_frequency": "260 MHz",
+        "dc_current_gain_min": "100",
+        "dc_current_gain_max": "630"
+      },
+      "pinout": {
+        "1": "c",
+        "2": "b",
+        "3": "e"
+      }
+    },
+    {
+      "kind": "transistor",
+      "subtype": "mosfet",
+      "part_number": "2N7002",
+      "package": {
+        "id": "SOT-23"
+      },
+      "spec": {
+        "channel": "n",
+        "mode": "enhancement",
+        "drain_source_voltage": "60 V"
+      },
+      "pinout": {
+        "1": "g",
+        "2": "s",
+        "3": "d"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "C106D",
+      "subtype": "scr",
+      "package": {
+        "id": "TO-225-AA"
+      },
+      "spec": {
+        "repetitive_peak_off_state_voltage": "400 V",
+        "rms_on_state_current": "4 A",
+        "gate_trigger_current": "200 µA"
+      },
+      "pinout": {
+        "1": "k",
+        "2": "a",
+        "3": "g"
+      }
+    },
+    {
+      "kind": "transistor",
+      "part_number": "BT136-600E",
+      "subtype": "triac",
+      "package": {
+        "id": "TO-220-AB"
+      },
+      "spec": {
+        "repetitive_peak_off_state_voltage": "600 V",
+        "rms_on_state_current": "4 A",
+        "gate_trigger_current": "10 mA"
+      },
+      "pinout": {
+        "1": "mt1",
+        "2": "mt2",
+        "3": "g"
+      }
+    }
+  ]
+}

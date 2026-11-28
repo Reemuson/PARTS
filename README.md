@@ -47,8 +47,19 @@ are in [docs/data-validation.md](docs/data-validation.md).
 
 Supported sheets are Avery 5260, Avery L7157, Avery L7144, and EJ Range 24.
 Set `options.draw_outlines` to `true` to print a rounded outline around every
-sticker on each rendered sheet. Physical printer alignment and paper-stock commissioning
-are documented in [docs/TODO.md](docs/TODO.md).
+sticker on each rendered sheet. Generate calibration targets for all four sheet
+layouts before commissioning:
+
+```powershell
+python -m tools.generate_calibration_sheets --output out/calibration
+```
+
+The output contains one PDF per supported layout. Print at 100% / actual size,
+turn off automatic scaling, and select the matching paper dimensions. The
+commissioning procedure and record template are in
+[docs/commissioning.md](docs/commissioning.md). A representative sample label
+job is [print_acceptance.json](config/examples/print_acceptance.json); it is not
+an inventory list.
 
 ## Renderer architecture
 

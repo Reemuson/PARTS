@@ -67,13 +67,6 @@ def present_transistor(label: transistor_label_t) -> label_content_t:
     }
     lines = []
     fields = groups.get(label.subtype, ())
-    # The compact established label gives the peak rating precedence when
-    # both continuous and peak collector current are supplied.
-    if (
-        label.subtype in {"bjt", "darlington"}
-        and values.get("peak_collector_current") is not None
-    ):
-        fields = tuple(item for item in fields if item[0] != "I_C")
     for caption, field in fields:
         value = (
             values.get(field)

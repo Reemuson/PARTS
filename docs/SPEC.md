@@ -834,6 +834,13 @@ When `options.draw_outlines` is true, replay draws a rounded outline for every
 sticker cell on each rendered page, including unoccupied cells. Outlines stay
 inside the physical cell. When false or omitted, no outline primitive is planned.
 
+The permanent calibration command is
+`python -m tools.generate_calibration_sheets`. It produces a target for each
+supported layout using production preflight geometry, then adds cell outlines,
+row/column identifiers, centre marks, and 25 mm horizontal and 15 mm vertical
+references to the first cell. Calibration PDFs use the same page dimensions,
+cell positions, and replay renderer as label jobs.
+
 PARTS must preserve an existing destination file after any validation, planning, or rendering failure.
 
 ## 14. Production acceptance criteria

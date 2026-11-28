@@ -169,12 +169,12 @@ def _text_primitives(content, bounds: rect_t, font: str, metrics: font_metrics_t
     # Rows stack from the top. Short labels use at least this many row slots
     # so a title and package designation stay together instead of being
     # spread over the full height.
-    row_height = available_height / max(len(rows), MINIMUM_ROW_SLOTS)
+    row_heights = _allocate_row_heights(rows, available_height)
     sizes = [
         _fitted_row_size(
-            text, uses_markup, role, bounds.width, row_height, font, metrics
+            text, uses_markup, role, bounds.width, row_heights[index], font, metrics
         )
-        for text, uses_markup, role, _ in rows
+        for index, (text, uses_markup, role, _) in enumerate(rows)
     ]
     # Specification lines share one size so a long line is not visibly
     # smaller than its neighbours.
@@ -190,6 +190,7 @@ def _text_primitives(content, bounds: rect_t, font: str, metrics: font_metrics_t
     result: list[primitive_t] = []
     top = bounds.top
     for index, (text, uses_markup, role, colour) in enumerate(rows):
+        row_height = row_heights[index]
         if index == len(identity_rows) and specification_rows:
             divider_y = top - divider_gap / 2.0
             result.append(
@@ -230,6 +231,28 @@ def _text_primitives(content, bounds: rect_t, font: str, metrics: font_metrics_t
             x += width
         top = bottom
     return result
+
+
+def _allocate_row_heights(rows, available_height: float) -> tuple[float, ...]:
+    slot_count = max(len(rows), MINIMUM_ROW_SLOTS)
+    base_height = available_height / slot_count
+    row_heights = [base_height for _ in rows]
+    if len(rows) < MINIMUM_ROW_SLOTS or not row_heights:
+        return tuple(row_heights)
+
+    title_floor = FONT_ROLE_MINIMUM_SIZES["title"] / 0.90 + 1e-6
+    extra_title_height = max(0.0, title_floor - row_heights[0])
+    if extra_title_height == 0.0:
+        return tuple(row_heights)
+
+    reduction = extra_title_height / (len(row_heights) - 1)
+    for index, row in enumerate(rows[1:], start=1):
+        minimum_height = FONT_ROLE_MINIMUM_SIZES[row[2]] / 0.90
+        if row_heights[index] - reduction < minimum_height:
+            raise ValueError("required text does not fit vertically")
+        row_heights[index] -= reduction
+    row_heights[0] += extra_title_height
+    return tuple(row_heights)
 
 
 def _fitted_row_size(

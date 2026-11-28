@@ -66,3 +66,23 @@ def test_transistor_and_tvs_forms_are_explicit():
         for label in diodes["labels"]
         if label
     )
+
+
+def test_print_acceptance_example_covers_electrical_families_and_is_sample_data():
+    data = json.loads(
+        (ROOT / "config" / "examples" / "print_acceptance.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    labels = [label for label in data["labels"] if label is not None]
+
+    assert {label["kind"] for label in labels} == {
+        "resistor",
+        "capacitor",
+        "diode",
+        "transistor",
+    }
+    assert any(label["subtype"] == "led" for label in labels)
+    assert any(label["subtype"] in {"scr", "triac"} for label in labels)
+    assert data["options"]["draw_outlines"] is True
+    assert "not a workshop inventory" in data["metadata"]["purpose"]
