@@ -17,6 +17,7 @@ from src.drawing.styles import colour_t, fill_t, text_style_t
 from src.families.captions import PIN_CAPTION_SIZE
 from src.packages.annotations import (
     body_lead_appearance_t,
+    round_can_appearance_t,
     body_termination_appearance_t,
     package_annotation_t,
     polarity_band_t,
@@ -27,7 +28,7 @@ from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
 from src.packages.composers.registry import PACKAGE_COMPOSERS
 from src.packages.helpers.dipped_radial import LEAD_COLOUR, MIN_MARKING_SIZE
 from src.packages.helpers.leaded_side_view import caption_centres
-from src.packages.helpers.metal_can import CAN_FILL, TO204_SEAL
+from src.packages.helpers.metal_can import CAN_FILL, PIN_CORE, TO204_SEAL
 from src.packages.resolution import decode_package_reference, resolve_package_reference
 from src.packages.visual_profiles import LEGACY_PACKAGE_PROFILE
 from src.planning.geometry import rect_t
@@ -325,3 +326,89 @@ def test_actual_marking_is_on_body_when_legible_else_below():
 def test_package_profile_is_the_approved_legacy_scale():
     assert LEGACY_PACKAGE_PROFILE.nominal_points_per_mm == Decimal("2.0")
     assert LEGACY_PACKAGE_PROFILE.maximum_fit_scale == Decimal("1")
+
+
+# -- TO-205-AD / TO-206-AA underside geometry (owner decision, WP-04d) -------
+
+
+@pytest.mark.parametrize(
+    ("package_id", "lead_circle_mm", "body_mm"),
+    [("TO-205-AD", 5.08, 9.4), ("TO-206-AA", 2.54, 5.8)],
+)
+def test_round_can_leads_follow_the_jedec_underside_arrangement(
+    package_id, lead_circle_mm, body_mm
+):
+    instance = resolved(package_id)
+    plan = compose(
+        instance,
+        round_can_appearance_t(SILVER, SILVER, SILVER),
+        captions_for(instance, ["1", "2", "3"]),
+        rect_t(0, 0, 60, 60),
+    )
+    body = next(
+        item
+        for item in plan.primitives
+        if isinstance(item, circle_t) and item.fill == fill_t(CAN_FILL)
+    )
+    cores = [
+        item
+        for item in plan.primitives
+        if isinstance(item, circle_t) and item.fill == fill_t(PIN_CORE)
+    ]
+    assert len(cores) == 3
+    scale = body.radius * 2.0 / body_mm
+    # Pin 1 left (180), pin 2 above centre (90), pin 3 right (0 degrees).
+    for core, angle in zip(cores, (180.0, 90.0, 0.0), strict=True):
+        bearing = degrees(
+            atan2(core.centre.y - body.centre.y, core.centre.x - body.centre.x)
+        )
+        assert isclose(bearing % 360.0, angle % 360.0, abs_tol=1e-6)
+        distance = hypot(core.centre.x - body.centre.x, core.centre.y - body.centre.y)
+        assert isclose(distance, lead_circle_mm / 2.0 * scale, rel_tol=1e-9)
+    # Pins 1 and 3 span the lead-circle diameter.
+    assert isclose(
+        cores[2].centre.x - cores[0].centre.x, lead_circle_mm * scale, rel_tol=1e-9
+    )
+    # Index tab at lower-left, 225 degrees.
+    tab = plan.primitives[0]
+    assert isinstance(tab, path_t)
+    points = _points(tab)
+    tx = sum(p.x for p in points) / len(points)
+    ty = sum(p.y for p in points) / len(points)
+    tab_bearing = degrees(atan2(ty - body.centre.y, tx - body.centre.x)) % 360.0
+    assert isclose(tab_bearing, 225.0, abs_tol=1e-6)
+    # Captions sit radially outside their own pins, in terminal order.
+    for run, core in zip(runs(plan), cores, strict=True):
+        cx, cy = centre_of(run)
+        assert isclose(
+            degrees(atan2(cy - body.centre.y, cx - body.centre.x)) % 360.0,
+            degrees(atan2(core.centre.y - body.centre.y, core.centre.x - body.centre.x))
+            % 360.0,
+            abs_tol=1e-6,
+        )
+
+
+def test_2n3053_terminal_functions_follow_their_physical_pins():
+    from src.config.config_loader import load_job_config
+    from src.families.transistor.handler import TRANSISTOR_FAMILY
+    from src.planning.text_metrics import reportlab_font_metrics_t
+
+    label = next(
+        item
+        for item in load_job_config("config/workshop/transistors.json").labels
+        if item is not None and item.part_number == "2N3053"
+    )
+    functions = {item.terminal: item.function.upper() for item in label.pinout}
+    plan = TRANSISTOR_FAMILY.compose_illustrations(
+        label, rect_t(0, 0, 40, 60), "Helvetica", reportlab_font_metrics_t()
+    )[-1]
+    body = next(
+        item
+        for item in plan.primitives
+        if isinstance(item, circle_t) and item.fill == fill_t(CAN_FILL)
+    )
+    by_text = {run.text: centre_of(run) for run in runs(plan)}
+    left, above, right = (functions[key] for key in ("1", "2", "3"))
+    assert by_text[left][0] < body.centre.x - body.radius * 0.5
+    assert by_text[above][1] > body.centre.y + body.radius * 0.5
+    assert by_text[right][0] > body.centre.x + body.radius * 0.5
