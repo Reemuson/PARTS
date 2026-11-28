@@ -46,7 +46,9 @@ and replayed through the production drawing route.
 6. Print `config/examples/print_acceptance.json` on the selected layout and
    inspect the electrical text, symbols, polarity, pin annotations, and package
    illustrations at actual size. This file contains representative samples; it
-   does not assert that those parts are in workshop inventory.
+   does not assert that those parts are in workshop inventory. It defaults to
+   `AVERY_L7144`; set its top-level `layout` to the selected stock before
+   rendering if another layout is being commissioned.
 
 ## Interpreting alignment
 
