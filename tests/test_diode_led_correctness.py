@@ -119,13 +119,19 @@ def test_to220ac_is_two_terminal_with_tab_cathode_pinout():
 
 @pytest.mark.parametrize("part_number", ("BY229", "MBR20100CT"))
 def test_to220_captions_never_overlap(part_number):
+    # WP-04d horizontal side view: captions stack bottom-to-top in
+    # terminal order (terminal 1 lowest) at the lead ends.
     captions = sorted(
         _captions(_package_plan(_shipped(part_number))),
-        key=lambda item: item.bounds.left,
+        key=lambda item: item.bounds.bottom,
     )
-    assert len(captions) == len(_shipped(part_number).pinout)
-    for left, right in zip(captions, captions[1:]):
-        assert left.bounds.right <= right.bounds.left
+    label = _shipped(part_number)
+    assert len(captions) == len(label.pinout)
+    assert [item.text for item in captions] == [
+        item.function for item in sorted(label.pinout, key=lambda i: i.terminal)
+    ]
+    for lower, upper in zip(captions, captions[1:]):
+        assert lower.bounds.top <= upper.bounds.bottom
 
 
 def _led(wavelength: str | None, lens: str = "diffused"):

@@ -1,14 +1,14 @@
-"""TO-92 inline moulded package composition (flat-face front view)."""
+"""TO-92 inline moulded package composition (horizontal side view)."""
 
 from src.packages.annotations import (
     body_lead_appearance_t,
     package_annotation_t,
     package_appearance_t,
 )
-from src.packages.helpers.leaded_front_view import (
-    body_shape_t,
-    compose_leaded_front_view,
-    front_view_t,
+from src.packages.helpers.leaded_side_view import (
+    compose_leaded_side_view,
+    side_body_t,
+    side_view_t,
 )
 from src.packages.models import inline_geometry_t, resolved_package_instance_t
 from src.packages.visual_profiles import (
@@ -17,6 +17,10 @@ from src.packages.visual_profiles import (
 )
 from src.planning.geometry import rect_t
 from src.planning.models import package_primitive_plan_t
+
+# Visual profile: leads drawn at most twice the body length (legacy look),
+# not their full physical length.
+_LEAD_BODY_RATIO = 2.0
 
 
 def compose_to92(
@@ -33,21 +37,19 @@ def compose_to92(
     ):
         raise TypeError("TO-92 composer received incompatible physical inputs")
     g = instance.geometry
-    body_height = float(g.body_height_mm)
-    return compose_leaded_front_view(
+    body_length = float(g.body_height_mm)
+    return compose_leaded_side_view(
         instance,
         appearance,
         annotation,
         bounds,
         visual_profile,
-        front_view_t(
+        side_view_t(
             float(g.body_width_mm),
-            body_height,
+            body_length,
             0.0,
-            # Visual profile: show leads at body height, not their full length.
-            min(float(g.lead_length_mm), body_height),
+            min(float(g.lead_length_mm), body_length * _LEAD_BODY_RATIO),
             float(g.lead_pitch_mm),
-            None,
-            shape=body_shape_t.ROUNDED_TOP,
+            body=side_body_t.ROUNDED_FACE,
         ),
     )

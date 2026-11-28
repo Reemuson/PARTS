@@ -3,7 +3,8 @@
 from decimal import Decimal
 
 from src.config.models import diode_label_t
-from src.drawing.styles import colour_t, fill_t, text_style_t
+from src.drawing.styles import colour_t
+from src.families.captions import prepare_pin_caption
 from src.families.api import family_label_t, family_layout_t
 from src.families.diode.presentation import present_diode
 from src.families.models import quantity_t
@@ -14,7 +15,6 @@ from src.packages.annotations import (
     cylindrical_appearance_t,
     package_annotation_t,
     polarity_band_t,
-    prepared_text_t,
     round_can_appearance_t,
     round_lens_appearance_t,
     surface_finish_t,
@@ -24,8 +24,8 @@ from src.packages.composers.registry import PACKAGE_COMPOSERS
 from src.packages.models import package_geometry_kind_t, resolved_package_instance_t
 from src.packages.visual_profiles import (
     axial_visual_profile_t,
-    package_visual_profile_t,
 )
+from src.packages.visual_profiles import LEGACY_PACKAGE_PROFILE
 from src.planning.geometry import rect_t
 from src.planning.models import illustration_plan_t
 from src.planning.text_metrics import font_metrics_t
@@ -109,7 +109,6 @@ def _compose_package(
 ):
     if instance.composer_id.value not in SUPPORTED_COMPOSERS:
         raise ValueError("package is incompatible with diode-family semantics")
-    style = text_style_t(font, 6.0, fill_t(BLACK))
     captions = tuple(
         terminal_caption_t(
             next(
@@ -117,12 +116,7 @@ def _compose_package(
                 for item in instance.topology.terminals
                 if item.terminal_id.value == assignment.terminal
             ),
-            prepared_text_t(
-                assignment.function,
-                metrics.text_width(assignment.function, font, 6.0),
-                7.2,
-                style,
-            ),
+            prepare_pin_caption(assignment.function, font, metrics),
         )
         for assignment in label.pinout
     )
@@ -142,9 +136,7 @@ def _compose_package(
             )
         ),
     )
-    physical = package_visual_profile_t(
-        "package-miniature", Decimal("4.5"), Decimal("1")
-    )
+    physical = LEGACY_PACKAGE_PROFILE
     profile = (
         axial_visual_profile_t(physical, Decimal("0.65"), Decimal("0.12"))
         if instance.definition.geometry_kind

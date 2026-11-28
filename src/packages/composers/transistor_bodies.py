@@ -13,9 +13,9 @@ from src.packages.annotations import (
     package_appearance_t,
 )
 from src.packages.helpers.annotations import package_plan
-from src.packages.helpers.leaded_front_view import (
-    compose_leaded_front_view,
-    front_view_t,
+from src.packages.helpers.leaded_side_view import (
+    compose_leaded_side_view,
+    side_view_t,
 )
 from src.packages.helpers.placement import centred_prepared_text, fit_physical_rect
 from src.packages.models import (
@@ -78,13 +78,13 @@ def compose_to225(
         instance, appearance, visual_profile, inline_geometry_t, "TO-225"
     )
     height = float(g.body_height_mm)
-    return compose_leaded_front_view(
+    return compose_leaded_side_view(
         instance,
         body_appearance,
         annotation,
         bounds,
         body_profile,
-        front_view_t(
+        side_view_t(
             float(g.body_width_mm),
             height,
             0.0,
@@ -107,13 +107,13 @@ def compose_to218(
         instance, appearance, visual_profile, tabbed_inline_geometry_t, "TO-218"
     )
     height = float(g.body_length_mm)
-    return compose_leaded_front_view(
+    return compose_leaded_side_view(
         instance,
         body_appearance,
         annotation,
         bounds,
         body_profile,
-        front_view_t(
+        side_view_t(
             float(g.body_width_mm),
             height,
             float(g.tab_length_mm),
@@ -136,13 +136,13 @@ def compose_large_tabbed(
         instance, appearance, visual_profile, large_tabbed_geometry_t, "large tabbed"
     )
     height = float(g.body_height_mm)
-    return compose_leaded_front_view(
+    return compose_leaded_side_view(
         instance,
         body_appearance,
         annotation,
         bounds,
         body_profile,
-        front_view_t(
+        side_view_t(
             float(g.body_width_mm),
             height,
             0.0,
@@ -168,13 +168,13 @@ def compose_to243(
     g, body_appearance, body_profile = _inputs(
         instance, appearance, visual_profile, to243_geometry_t, "TO-243"
     )
-    return compose_leaded_front_view(
+    return compose_leaded_side_view(
         instance,
         body_appearance,
         annotation,
         bounds,
         body_profile,
-        front_view_t(
+        side_view_t(
             float(g.body_width_mm),
             float(g.body_height_mm),
             float(g.heat_transfer_length_mm),

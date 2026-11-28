@@ -1,7 +1,6 @@
 """Generic placement of prepared package terminal captions."""
 
-from src.drawing.primitives import line_t, primitive_t, validate_primitive_bounds
-from src.drawing.styles import colour_t, stroke_t
+from src.drawing.primitives import primitive_t, validate_primitive_bounds
 from src.packages.annotations import package_annotation_t
 from src.packages.annotations import prepared_text_t
 from src.packages.helpers.placement import centred_prepared_text
@@ -33,7 +32,6 @@ def append_terminal_captions(
 
 CAPTION_GAP = 1.0
 SPREAD_CAPTION_GAP = 3.0
-CAPTION_LEADER = stroke_t(colour_t(0.45, 0.45, 0.45), 0.3)
 
 
 def caption_row_height(annotation: package_annotation_t) -> float:
@@ -55,8 +53,8 @@ def append_lead_caption_row(
     """Place terminal captions on one row below the lead ends without overlap.
 
     Each caption starts centred under its lead. Where neighbouring captions
-    would collide they are pushed apart in terminal order, the row is kept
-    inside ``bounds``, and a thin leader joins a displaced caption to its lead.
+    would collide they are pushed apart in terminal order and the row is kept
+    inside ``bounds``. No leaders are drawn (WP-04d decision).
     Captions that cannot fit raise instead of overlapping.
     """
     terminals = instance.topology.terminals
@@ -87,10 +85,6 @@ def append_lead_caption_row(
     row_top = min(end.y for end, _ in placed) - CAPTION_GAP / 2.0
     for (end, text), left in zip(placed, lefts, strict=True):
         centre = point_t(left + text.width / 2.0, row_top - text.height / 2.0)
-        if abs(centre.x - end.x) > 0.25:
-            primitives.append(
-                line_t(end, point_t(centre.x, row_top), CAPTION_LEADER)
-            )
         primitives.append(centred_prepared_text(text, centre))
 
 
@@ -118,14 +112,6 @@ def append_spread_caption_row(
 
     for (anchor, text), left in zip(captions, lefts, strict=True):
         centre = point_t(left + text.width / 2.0, centre_y)
-        if abs(centre.x - anchor.x) > 0.25:
-            primitives.append(
-                line_t(
-                    anchor,
-                    point_t(centre.x, centre_y + text.height / 2.0),
-                    CAPTION_LEADER,
-                )
-            )
         primitives.append(centred_prepared_text(text, centre))
 
 

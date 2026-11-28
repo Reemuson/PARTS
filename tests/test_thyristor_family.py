@@ -59,13 +59,15 @@ def test_thyristor_captions_follow_lead_order_without_overlap(part_number, capti
     plans = THYRISTOR_FAMILY.compose_illustrations(
         LABELS[part_number], BOUNDS, FONT, METRICS
     )
+    # WP-04d horizontal side view: terminal 1 is the lowest lead and the
+    # captions stack bottom-to-top in terminal order without overlap.
     runs = sorted(
         (item for item in plans[-1].primitives if isinstance(item, text_run_t)),
-        key=lambda item: item.bounds.left,
+        key=lambda item: item.bounds.bottom,
     )
     assert [item.text for item in runs] == captions
-    for left, right in zip(runs, runs[1:]):
-        assert left.bounds.right <= right.bounds.left
+    for lower, upper in zip(runs, runs[1:]):
+        assert lower.bounds.top <= upper.bounds.bottom
 
 
 def test_thyristor_ratings_use_thyristor_symbols():

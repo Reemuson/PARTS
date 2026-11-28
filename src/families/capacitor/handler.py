@@ -20,6 +20,7 @@ from decimal import Decimal
 from src.config.models import capacitor_label_t
 from src.drawing.primitives import text_run_t
 from src.drawing.styles import colour_t, fill_t, text_style_t
+from src.families.captions import prepare_pin_caption
 from src.families.api import family_label_t, family_layout_t
 from src.families.capacitor.encodings import capacitance_code
 from src.families.models import printed_text_marking_t, quantity_t
@@ -275,26 +276,20 @@ def _captions(
     if not _is_polarised(label):
         return ()
     minus = "−" if metrics.has_glyph("−", font) else "-"
-    ascent, descent = metrics.ascent_descent(font, CAPTION_SIZE)
-    style = text_style_t(font, CAPTION_SIZE, fill_t(BLACK))
     terminals = {
         item.terminal_id.value: item.terminal_id for item in instance.topology.terminals
     }
-    captions = []
-    for assignment in label.pinout:
-        text = minus if assignment.function == "-" else assignment.function
-        captions.append(
-            terminal_caption_t(
-                terminals[assignment.terminal],
-                prepared_text_t(
-                    text,
-                    metrics.text_width(text, font, CAPTION_SIZE),
-                    ascent - descent,
-                    style,
-                    -descent,
-                ),
-            )
+    captions = [
+        terminal_caption_t(
+            terminals[assignment.terminal],
+            prepare_pin_caption(
+                minus if assignment.function == "-" else assignment.function,
+                font,
+                metrics,
+            ),
         )
+        for assignment in label.pinout
+    ]
     return tuple(captions)
 
 

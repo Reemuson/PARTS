@@ -41,3 +41,10 @@ class axial_visual_profile_t:
 
 
 composer_visual_profile_t = package_visual_profile_t | axial_visual_profile_t
+
+
+# Approved nominal package scale (docs/visual-design.md §6): legacy 2.0 pt/mm,
+# never enlarged beyond nominal, reduced only to fit the planned bounds.
+LEGACY_PACKAGE_PROFILE = package_visual_profile_t(
+    "package-legacy", Decimal("2.0"), Decimal("1")
+)

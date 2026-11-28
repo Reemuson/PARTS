@@ -16,6 +16,7 @@ from src.drawing.primitives import (
     text_run_t,
 )
 from src.families.capacitor.handler import CAPACITOR_FAMILY
+from src.families.captions import PIN_CAPTION_SIZE
 from src.families.diode.handler import DIODE_FAMILY
 from src.packages.helpers.cylindrical_body import (
     resolve_cylindrical_polarity_band_colour,
@@ -62,16 +63,15 @@ def test_bav99_has_two_series_diodes_and_readable_physical_pin_functions():
         key=lambda item: item.bounds.left,
     )
     assert {item.text for item in captions} == {"A1", "K1/A2", "K2"}
-    assert all(item.style.font_size == 6.0 for item in captions)
+    assert all(item.style.font_size == PIN_CAPTION_SIZE for item in captions)
     captions_by_text = {item.text: item for item in captions}
     top = captions_by_text["K1/A2"].bounds
     left = captions_by_text["A1"].bounds
     right = captions_by_text["K2"].bounds
     assert top.bottom > max(left.top, right.top)
     assert left.right + 3.0 <= right.left
-    assert len(
-        [item for item in package_plan.primitives if isinstance(item, line_t)]
-    ) >= 1
+    # WP-04d: captions associate directly with their pads; no leaders.
+    assert not [item for item in package_plan.primitives if isinstance(item, line_t)]
 
 
 def test_dual_series_symbol_contains_two_forward_diodes_and_midpoint_branch():
