@@ -31,7 +31,7 @@ from src.packages.helpers.dipped_radial import LEAD_COLOUR
 from src.packages.helpers.leaded_side_view import caption_centres
 from src.packages.helpers.metal_can import CAN_FILL, PIN_CORE, TO204_SEAL
 from src.packages.resolution import decode_package_reference, resolve_package_reference
-from src.packages.visual_profiles import LEGACY_PACKAGE_PROFILE
+from src.packages.visual_profiles import NOMINAL_PACKAGE_PROFILE
 from src.planning.geometry import rect_t
 
 BLACK = colour_t(0.12, 0.12, 0.12)
@@ -69,7 +69,7 @@ def captions_for(instance, names):
 
 def compose(instance, appearance, annotation, bounds=BOUNDS):
     return PACKAGE_COMPOSERS.resolve(instance.composer_id)(
-        instance, appearance, annotation, bounds, LEGACY_PACKAGE_PROFILE
+        instance, appearance, annotation, bounds, NOMINAL_PACKAGE_PROFILE
     )
 
 
@@ -367,8 +367,8 @@ def test_dipped_composer_fits_body_markings_without_resizing_the_disc():
 
 
 def test_package_profile_is_the_approved_legacy_scale():
-    assert LEGACY_PACKAGE_PROFILE.nominal_points_per_mm == Decimal("2.0")
-    assert LEGACY_PACKAGE_PROFILE.maximum_fit_scale == Decimal("1")
+    assert NOMINAL_PACKAGE_PROFILE.nominal_points_per_mm == Decimal("2.0")
+    assert NOMINAL_PACKAGE_PROFILE.maximum_fit_scale == Decimal("1")
 
 
 # -- TO-205-AD / TO-206-AA underside geometry (owner decision, WP-04d) -------

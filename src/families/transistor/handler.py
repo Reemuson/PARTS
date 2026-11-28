@@ -21,7 +21,7 @@ from src.packages.annotations import (
     terminal_caption_t,
 )
 from src.packages.composers.registry import PACKAGE_COMPOSERS
-from src.packages.visual_profiles import legacy_package_profile
+from src.packages.visual_profiles import nominal_package_profile
 from src.planning.geometry import rect_t
 from src.planning.models import illustration_plan_t
 from src.planning.text_metrics import font_metrics_t
@@ -89,7 +89,7 @@ class transistor_family_handler_t:
                         _captions(label, font_name, metrics, layout_scale)
                     ),
                     package_bounds,
-                    legacy_package_profile(layout_scale),
+                    nominal_package_profile(layout_scale),
                 )
             )
         return tuple(plans)

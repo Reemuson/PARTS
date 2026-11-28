@@ -31,7 +31,7 @@ from src.packages.models import package_geometry_kind_t, resolved_package_instan
 from src.packages.visual_profiles import (
     axial_visual_profile_t,
 )
-from src.packages.visual_profiles import legacy_package_profile
+from src.packages.visual_profiles import nominal_package_profile
 from src.planning.geometry import rect_t
 from src.planning.models import illustration_plan_t
 from src.planning.text_metrics import font_metrics_t
@@ -148,7 +148,7 @@ def _compose_package(
             )
         ),
     )
-    physical = legacy_package_profile(layout_scale)
+    physical = nominal_package_profile(layout_scale)
     profile = (
         axial_visual_profile_t(physical, Decimal("0.65"), Decimal("0.12"))
         if instance.definition.geometry_kind

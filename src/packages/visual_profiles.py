@@ -45,12 +45,12 @@ composer_visual_profile_t = package_visual_profile_t | axial_visual_profile_t
 
 # Approved nominal package scale (docs/visual-design.md §6): legacy 2.0 pt/mm,
 # never enlarged beyond nominal, reduced only to fit the planned bounds.
-LEGACY_PACKAGE_PROFILE = package_visual_profile_t(
-    "package-legacy", Decimal("2.0"), Decimal("1")
+NOMINAL_PACKAGE_PROFILE = package_visual_profile_t(
+    "package-nominal", Decimal("2.0"), Decimal("1")
 )
 
 
-def legacy_package_profile(
+def nominal_package_profile(
     layout_scale: float, enlargement: Decimal = Decimal("1")
 ) -> package_visual_profile_t:
     """The approved 2.0 pt/mm nominal, scaled with the label layout scale.
@@ -60,10 +60,10 @@ def legacy_package_profile(
     whose markings would otherwise be illegible (docs/visual-design.md §6).
     """
     if layout_scale == 1.0 and enlargement == 1:
-        return LEGACY_PACKAGE_PROFILE
+        return NOMINAL_PACKAGE_PROFILE
     return package_visual_profile_t(
-        "package-legacy",
-        LEGACY_PACKAGE_PROFILE.nominal_points_per_mm
+        "package-nominal",
+        NOMINAL_PACKAGE_PROFILE.nominal_points_per_mm
         * Decimal(str(round(layout_scale, 6))),
         enlargement,
     )

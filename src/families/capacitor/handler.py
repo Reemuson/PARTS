@@ -52,7 +52,7 @@ from src.packages.models import (
     text_only_package_t,
 )
 from src.packages.visual_profiles import (
-    legacy_package_profile,
+    nominal_package_profile,
     axial_visual_profile_t,
     package_visual_profile_t,
 )
@@ -284,7 +284,7 @@ def _compose_package(
         # Chips use the same larger chip profile as SMD resistors.
         package_visual_profile_t("capacitor-chip", Decimal("8"), Decimal("2"))
         if composer_id == "two-terminal-smd"
-        else legacy_package_profile(layout_scale, DIPPED_ENLARGEMENT)
+        else nominal_package_profile(layout_scale, DIPPED_ENLARGEMENT)
         if composer_id in _DIPPED_COMPOSERS
         else package_visual_profile_t("package-miniature", Decimal("4.5"), Decimal("1"))
     )
