@@ -103,14 +103,14 @@ Depends on: WP-03.
   See [visual design](visual-design.md).
 - [x] `WP-04e` Repository consolidation, local commits, and verified archival
   relocation complete. See the [consolidation report](wp04e-consolidation.md).
-- [ ] `WP-04f` Presentation consolidation on `feat-capacitors`, pending owner
-  review: families own visible presentation, minimum-only BJT gain shown as
-  `h_FE ≥ min`, and capacitor dimensions printed only when job-specified.
-  Follow-ups: move SCR/TRIAC text policy from the transistor presenter into the
-  thyristor family; resolve the unreachable `crossover` capacitor subtype
-  (accepted by identity, rejected by symbol resolution); confirm workshop
-  capacitor data for `RC5490` (X7R with −30…+85 °C) and the renumbered
-  `RC5499`.
+- [x] `WP-04f` Presentation consolidation accepted at `93531f3`: families own
+  visible presentation, minimum-only BJT gain shown as `h_FE ≥ min`, and
+  capacitor dimensions printed only when job-specified. SCR/TRIAC keep the
+  shared transistor presentation. The duplicated `RC5480` 1 µF entry is
+  corrected to Jaycar `RC5499`.
+- [ ] `RC5490` stock data: the job declares X7R with −30…+85 °C, but X7R
+  specifies −55…+125 °C. Supplier listings give no dielectric or temperature
+  range. Confirm from the physical part or a datasheet before changing it.
 
 See [docs/commissioning.md](commissioning.md) for calibration commands, print
 settings, measurement guidance, and the record template. No printer offsets are
@@ -141,6 +141,13 @@ Depends on: WP-04.
   parametrics.
 - [ ] Specialised IC labels (logic, MCU, regulators) as presentation policies
   over the generic outlines.
+
+## Backlog
+
+- [ ] Unsupported `crossover` capacitor subtype: capacitor identity maps it to
+  film technology with a crossover application, but symbol resolution rejects
+  it at decode, so jobs cannot use it. SPEC treats crossover as an application,
+  not a technology. Model it as a film application or remove the dead branch.
 
 ## Deferred
 
