@@ -7,10 +7,12 @@ THT ceramic (``BLOCK``, catalogue ``CAP-BEAD``). Front view, leads down:
 * each lead leaves the body bottom near the centre, bends 45 degrees out (or
   in) to the lead pitch, then runs straight down; the upper half of each bend
   carries a coating sleeve in the ink colour;
-* an actual printed marking (ink chosen by the family for contrast) is
-  centred on the body when it stays legible at ``MIN_MARKING_SIZE``;
-  otherwise it moves below the leads at its prepared size. Calculated
-  reference codes are never drawn here.
+* a body marking (ink chosen by the family for contrast) is centred on the
+  body when it stays legible at ``MIN_MARKING_SIZE``; otherwise it moves
+  below the leads at its prepared size;
+* a calculated reference code (``annotation.reference_label`` set) is drawn
+  the same way, and the ``REF.`` label always sits outside the body below the
+  leads, beside the code when the code itself falls back outside.
 
 See docs/visual-design.md §6–7. This is a physical package form, not a
 statement about multilayer construction.
@@ -82,14 +84,21 @@ def compose_dipped_radial(
     if len(instance.topology.terminals) != 2:
         raise ValueError("dipped radial composer requires two terminals")
     ink = appearance.outline_colour or appearance.body_colour
-    reserve = caption_row_height(annotation)
+    reference = annotation.reference_label
+    base = caption_row_height(annotation)
+    reserve = base + (reference.height + MARKING_GAP if reference else 0.0)
     layout = _layout(
         bounds, reserve, profile, body, body_width_mm, body_height_mm, lead_pitch_mm
     )
     marking = annotation.body_marking
     on_body = marking is not None and _fits_on_body(marking, layout.body, body)
     if marking is not None and not on_body:
-        reserve += marking.height + MARKING_GAP
+        row_height = (
+            marking.height
+            if reference is None
+            else max(marking.height, reference.height)
+        )
+        reserve = base + row_height + MARKING_GAP
         layout = _layout(
             bounds, reserve, profile, body, body_width_mm, body_height_mm, lead_pitch_mm
         )
@@ -118,17 +127,17 @@ def compose_dipped_radial(
                     _on_body_marking(marking, layout.body, body), layout.body_centre
                 )
             )
-        else:
-            primitives.append(
-                centred_prepared_text(
-                    marking,
-                    point_t(
-                        layout.cx,
-                        bounds.bottom
-                        + caption_row_height(annotation)
-                        + marking.height / 2.0,
-                    ),
+            if reference is not None:
+                primitives.append(
+                    centred_prepared_text(
+                        reference,
+                        point_t(layout.cx, bounds.bottom + base + reference.height / 2),
+                    )
                 )
+        else:
+            row = (marking,) if reference is None else (reference, marking)
+            primitives.extend(
+                _text_row(row, layout.cx, bounds.bottom + base + MARKING_GAP / 2.0)
             )
     append_lead_caption_row(
         primitives,
@@ -258,3 +267,21 @@ def _body(
     return rounded_rectangle_t(
         box, min(box.width, box.height) * _BLOCK_CORNER, stroke=rim, fill=fill_t(colour)
     )
+
+
+def _text_row(
+    texts: tuple[prepared_text_t, ...], centre_x: float, bottom: float
+) -> list[primitive_t]:
+    """Centre prepared texts side by side on one row, aligned on centres."""
+    width = sum(item.width for item in texts) + MARKING_GAP * (len(texts) - 1)
+    height = max(item.height for item in texts)
+    left = centre_x - width / 2.0
+    result: list[primitive_t] = []
+    for item in texts:
+        result.append(
+            centred_prepared_text(
+                item, point_t(left + item.width / 2.0, bottom + height / 2.0)
+            )
+        )
+        left += item.width + MARKING_GAP
+    return result

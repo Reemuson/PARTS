@@ -412,3 +412,25 @@ def test_2n3053_terminal_functions_follow_their_physical_pins():
     assert by_text[left][0] < body.centre.x - body.radius * 0.5
     assert by_text[above][1] > body.centre.y + body.radius * 0.5
     assert by_text[right][0] > body.centre.x + body.radius * 0.5
+
+
+def test_reference_code_falls_back_outside_beside_its_ref_label():
+    instance = resolved("CAP-DISC")
+    plan = compose(
+        instance,
+        body_lead_appearance_t(TAN, SILVER, INK),
+        package_annotation_t(
+            body_marking=text("1000pF/50V", 5.0), reference_label=text("REF.")
+        ),
+        rect_t(0, 0, 40, 30),
+    )
+    disc = next(item for item in plan.primitives if isinstance(item, circle_t))
+    ordered = sorted(runs(plan), key=lambda run: run.bounds.left)
+    assert [run.text for run in ordered] == ["REF.", "1000pF/50V"]
+    assert all(run.bounds.top < disc.centre.y - disc.radius for run in ordered)
+    assert ordered[0].bounds.right < ordered[1].bounds.left
+
+
+def test_reference_label_requires_a_reference_marking():
+    with pytest.raises(ValueError):
+        package_annotation_t(reference_label=text("REF."))

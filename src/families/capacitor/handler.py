@@ -66,6 +66,8 @@ CAPTION_SIZE = 6.0
 CODE_SIZE = 6.0
 MARKING_SIZE = 6.0
 GAP = 2.0
+# External annotation distinguishing calculated codes from confirmed markings.
+REFERENCE_TEXT = "REF."
 # Body colours per package default colour, chosen per technology below.
 _BODY_COLOURS = {
     "tan": colour_t(0.886, 0.678, 0.345),  # established ceramic disc colour
@@ -132,11 +134,31 @@ class capacitor_family_handler_t:
             bounds.left, bounds.bottom, bounds.width, package_height
         )
         code = _reference_code(label, font_name, metrics, bounds.width)
-        if code is not None:
-            row_height = code.height + GAP
+        instance = drawable_package_instance(label)
+        marking = label.spec.marking
+        # Marking provenance (docs/visual-design.md §7):
+        # printed -> confirmed marking on the body, no reference code;
+        # unspecified on a dipped ceramic -> calculated code on the body as a
+        #   generic identification, with an external REF. label;
+        # otherwise (unmarked body, or other bodies) -> external REF. + code.
+        reference_on_body = (
+            code is not None
+            and marking is None
+            and instance is not None
+            and instance.composer_id.value in _DIPPED_COMPOSERS
+        )
+        if isinstance(marking, printed_text_marking_t) or reference_on_body:
+            code_for_row = None
+        else:
+            code_for_row = code
+        reference = prepare_pin_caption(REFERENCE_TEXT, font_name, metrics)
+        if code_for_row is not None:
+            row_height = max(code_for_row.height, reference.height) + GAP
             plans.append(
                 _code_row(
-                    code, rect_t(bounds.left, bounds.bottom, bounds.width, row_height)
+                    reference,
+                    code_for_row,
+                    rect_t(bounds.left, bounds.bottom, bounds.width, row_height),
                 )
             )
             package_bounds = rect_t(
@@ -145,11 +167,15 @@ class capacitor_family_handler_t:
                 bounds.width,
                 package_height - row_height,
             )
-        instance = drawable_package_instance(label)
         if instance is not None:
             plans.append(
                 _compose_package(
-                    label, instance, package_bounds, font_name, metrics
+                    label,
+                    instance,
+                    package_bounds,
+                    font_name,
+                    metrics,
+                    (code, reference) if reference_on_body and code else None,
                 )
             )
         return tuple(plans)
@@ -192,7 +218,9 @@ def _compose_package(
     bounds: rect_t,
     font: str,
     metrics: font_metrics_t,
+    reference: tuple[prepared_text_t, prepared_text_t] | None = None,
 ) -> illustration_plan_t:
+    """``reference`` is (calculated code, ``REF.`` label) for on-body use."""
     composer_id = instance.composer_id.value
     if composer_id not in _SUPPORTED_COMPOSERS:
         raise ValueError("package is incompatible with capacitor-family semantics")
@@ -200,7 +228,12 @@ def _compose_package(
     annotation = package_annotation_t(
         _captions(label, instance, font, metrics),
         polarity_band=_polarity_band(label, instance, technology),
-        body_marking=_body_marking(label, instance, technology, font, metrics),
+        body_marking=(
+            _body_marking(label, instance, technology, font, metrics)
+            if reference is None
+            else _on_body_ink(reference[0], _body_colour(instance, technology))
+        ),
+        reference_label=None if reference is None else reference[1],
     )
     physical = (
         # Chips use the same larger chip profile as SMD resistors.
@@ -319,9 +352,16 @@ def _body_marking(
     if not isinstance(marking, printed_text_marking_t):
         return None
     body = _body_colour(instance, technology)
+    return _prepared(marking.text, font, MARKING_SIZE, metrics, _contrast_ink(body))
+
+
+def _contrast_ink(body: colour_t) -> colour_t:
     luminance = 0.299 * body.red + 0.587 * body.green + 0.114 * body.blue
-    ink = colour_t(0.95, 0.95, 0.95) if luminance < 0.5 else colour_t(0.1, 0.1, 0.1)
-    return _prepared(marking.text, font, MARKING_SIZE, metrics, ink)
+    return colour_t(0.95, 0.95, 0.95) if luminance < 0.5 else colour_t(0.1, 0.1, 0.1)
+
+
+def _on_body_ink(text: prepared_text_t, body: colour_t) -> prepared_text_t:
+    return replace(text, style=replace(text.style, fill=fill_t(_contrast_ink(body))))
 
 
 def _reference_code(
@@ -355,19 +395,27 @@ def _prepared(
     )
 
 
-def _code_row(code: prepared_text_t, bounds: rect_t) -> package_primitive_plan_t:
-    left = bounds.left + (bounds.width - code.width) / 2.0
+def _code_row(
+    reference: prepared_text_t, code: prepared_text_t, bounds: rect_t
+) -> package_primitive_plan_t:
+    """External ``REF.`` + calculated code, centred on one row."""
+    width = reference.width + GAP + code.width
+    height = max(reference.height, code.height)
+    left = bounds.left + (bounds.width - width) / 2.0
     bottom = bounds.bottom + GAP / 2.0
-    return package_primitive_plan_t(
-        (
+    runs = []
+    for item in (reference, code):
+        item_bottom = bottom + (height - item.height) / 2.0
+        runs.append(
             text_run_t(
-                code.text,
-                point_t(left, bottom + code.baseline_from_bottom),
-                rect_t(left, bottom, code.width, code.height),
-                code.style,
-            ),
+                item.text,
+                point_t(left, item_bottom + item.baseline_from_bottom),
+                rect_t(left, item_bottom, item.width, item.height),
+                item.style,
+            )
         )
-    )
+        left += item.width + GAP
+    return package_primitive_plan_t(tuple(runs))
 
 
 CAPACITOR_FAMILY = capacitor_family_handler_t()

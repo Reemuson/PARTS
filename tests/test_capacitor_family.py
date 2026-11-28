@@ -7,7 +7,7 @@ import pytest
 
 from src.config.config_loader import load_job_config
 from src.config.models import decode_schema_v1
-from src.drawing.primitives import primitive_bounds, text_run_t
+from src.drawing.primitives import circle_t, primitive_bounds, text_run_t
 from src.families.capacitor.encodings import capacitance_code
 from src.families.capacitor.handler import CAPACITOR_FAMILY
 from src.families.models import quantity_t
@@ -98,14 +98,64 @@ def _texts(label):
     ]
 
 
-def test_unspecified_marking_draws_reference_code_only():
-    # The reference row shows 104K; nothing else is drawn as if printed.
-    assert _texts(_job(_disc()).labels[0]) == ["104K"]
+def _runs(label):
+    return [
+        item
+        for plan in CAPACITOR_FAMILY.compose_illustrations(
+            label, BOUNDS, "Helvetica", METRICS
+        )
+        for item in plan.primitives
+        if isinstance(item, text_run_t)
+    ]
+
+
+def _disc_body(label):
+    plans = CAPACITOR_FAMILY.compose_illustrations(label, BOUNDS, "Helvetica", METRICS)
+    return next(item for item in plans[-1].primitives if isinstance(item, circle_t))
+
+
+def _inside(run, disc) -> bool:
+    cx = run.bounds.left + run.bounds.width / 2.0
+    cy = run.bounds.bottom + run.bounds.height / 2.0
+    return (cx - disc.centre.x) ** 2 + (cy - disc.centre.y) ** 2 < disc.radius**2
+
+
+def test_unspecified_marking_shows_calculated_code_on_body_with_external_ref():
+    # WP-04d: generic identification shows the calculated code on the disc,
+    # distinguished from a confirmed marking by an external REF. label.
+    label = _job(_disc()).labels[0]
+    runs = {run.text: run for run in _runs(label)}
+    assert set(runs) == {"104K", "REF."}
+    disc = _disc_body(label)
+    assert _inside(runs["104K"], disc)
+    assert not _inside(runs["REF."], disc)
+    assert runs["REF."].bounds.top < disc.centre.y - disc.radius
 
 
 def test_printed_marking_is_drawn_exactly_as_given():
+    # A confirmed marking stands alone; no calculated code or REF. label.
     label = _job(_disc(marking={"kind": "code", "text": "104 K 50V"})).labels[0]
-    assert sorted(_texts(label)) == ["104 K 50V", "104K"]
+    assert _texts(label) == ["104 K 50V"]
+
+
+def test_unmarked_body_stays_blank_with_external_reference_only():
+    label = _job(_disc(marking={"kind": "unmarked"})).labels[0]
+    runs = {run.text: run for run in _runs(label)}
+    assert set(runs) == {"104K", "REF."}
+    disc = _disc_body(label)
+    assert not any(_inside(run, disc) for run in runs.values())
+
+
+def test_non_dipped_bodies_keep_the_external_reference_row():
+    chip = {
+        "kind": "capacitor",
+        "subtype": "ceramic",
+        "package": {"id": "0805"},
+        "spec": {"capacitance": "100 nF", "rated_voltage": "50 V", "tolerance": "10 %"},
+    }
+    runs = _runs(_job(chip).labels[0])
+    assert [run.text for run in runs[:2]] == ["REF.", "104K"]
+    assert runs[0].bounds.right < runs[1].bounds.left
 
 
 def test_workshop_capacitor_job_renders_within_bounds():
