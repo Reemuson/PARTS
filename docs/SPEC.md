@@ -263,7 +263,10 @@ The five-band encoder owns three significant digits, a multiplier, and a toleran
 
 Both encodings use one shared colour mapping.
 
-The combined resistor label shows both banded bodies when both representations are valid.
+The generic resistor label centres the value alongside vertically stacked axial
+illustrations. It shows both banded bodies when both representations are valid.
+Detailed labels use the resistance as the title when there is no part number
+and show any tolerance on its own specification line.
 
 The combined layout can also show the established three-digit, four-digit, and EIA-96 SMD codes.
 
@@ -322,7 +325,8 @@ stated resistance; a recognised but contradictory code fails decoding. A code no
 standard scheme recognises (for example a manufacturer-specific marking) is kept
 exactly as printed, shown on the body and never decoded.
 
-A marking wider than the chip body is scaled down to fit it.
+A physical marking is scaled to fit the chip. Below 3 pt on the body it moves
+above the chip, with the calculated code row still below the illustration.
 
 All specification lines on one label use the same font size, the smallest size
 at which every line fits.
@@ -490,16 +494,18 @@ deterministically; no presenter truncates.
   `label_content_t.secondary_text`. A fixed-size package designation (for
   example `0805`) is appended. Parametric bodies (disc, bead, radial can, box,
   axial) are drawn to their dimensions, so their generic designation is omitted.
-- The reference capacitance code (IEC 60062 / EIA-198) appears in its own row
-  below the package. From 10 pF it is the three-digit pF code (`104` = 100 nF);
-  below 10 pF it is the RKM form (`4p7`). The IEC tolerance letter is appended
-  when the stated tolerance maps exactly (B C D F / F G J K M). Values without
-  an exact code get none.
+- The calculated capacitance code uses the three-digit pF form from 10 pF
+  (`104` = 100 nF) and the RKM form below 10 pF (`4p7`). Generic dipped
+  ceramic labels use compact literal pF below 10 pF (`4.7`). An exact
+  tolerance letter uses absolute pF below 10 pF (B C D F) and percentage
+  from 10 pF (F G J K M). Values without an exact code get none.
 - `spec.marking` records the actual printed marking, using the same shape as
-  for resistors. The text is drawn on the body exactly as given and is never
-  decoded. Absent or unmarked leaves the body blank. Earlier releases printed
-  the calculated code on disc bodies as though it were physical; that is no
-  longer done.
+  for resistors. The renderer preserves the supplied text and gives it
+  precedence over a calculated code. A physical marking that fits below
+  3 pt on the body moves below the leads. Generic dipped ceramics can carry a
+  calculated code when the marking is unspecified. Explicitly unmarked
+  bodies stay blank. Calculated codes that lack a body placement appear
+  below the illustration. Marking provenance stays in the typed model.
 - Polarised two-terminal capacitors default to terminal 1 = `+` and
   terminal 2 = `-`.
 

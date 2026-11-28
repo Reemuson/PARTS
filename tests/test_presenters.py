@@ -47,7 +47,7 @@ def test_resistor_presentation_is_compact_and_deterministic():
         setattr(first, "title", "changed")
     assert first.title == "10 k\u03a9"
     assert first.component_classification == "Fixed Resistor"
-    assert first.specification_lines == ("10 k\u03a9 \u00b11 %", "P = 0.25 W")
+    assert first.specification_lines == ("\u00b11 %", "P = 0.25 W")
 
 
 @pytest.mark.parametrize(
@@ -64,7 +64,7 @@ def test_resistor_values_use_engineering_notation(source, visible):
         decode({"kind": "resistor", "subtype": "fixed", "spec": {"resistance": source}})
     )
     assert content.title == visible
-    assert content.specification_lines == (visible,)
+    assert content.specification_lines == ()
 
 
 def test_diode_compact_order_omits_semantic_lens_selector():
@@ -401,7 +401,7 @@ def test_every_shipped_label_presents_with_at_most_six_nonblank_lines():
             "Fixed Resistor",
             (),
             None,
-            ("10 \u03a9",),
+            (),
         ),
         ("transistor", "bjt"): (
             "BC547",

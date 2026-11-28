@@ -7,9 +7,9 @@ part; an actual printed marking comes only from ``spec.marking``.
   ten from 0 to 6 (``100`` = 10 pF, ``104`` = 100 nF, ``226`` = 22 µF).
 - Below 10 pF: IEC 60062 RKM code with ``p`` as the decimal point (``1p0``,
   ``4p7``, ``p47``).
-- Tolerance letter appended when the stated tolerance maps exactly (IEC 60062
-  Table 7): absolute B ±0.1 pF, C ±0.25 pF, D ±0.5 pF, F ±1 pF; relative
-  F ±1 %, G ±2 %, J ±5 %, K ±10 %, M ±20 %.
+- Tolerance letter appended when the stated tolerance maps exactly: below
+  10 pF, absolute B ±0.1 pF, C ±0.25 pF, D ±0.5 pF, F ±1 pF; from 10 pF,
+  relative F ±1 %, G ±2 %, J ±5 %, K ±10 %, M ±20 %.
 """
 
 from __future__ import annotations
@@ -47,16 +47,18 @@ def picofarads(value: quantity_t) -> Decimal | None:
 
 
 def capacitance_code(
-    capacitance: quantity_t, tolerance: quantity_t | None
+    capacitance: quantity_t, tolerance: quantity_t | None, *, compact_pf: bool = False
 ) -> str | None:
-    """Return the reference code, or ``None`` when no exact code exists."""
+    """Return an exact code, optionally using literal pF below 10 pF."""
     pf = picofarads(capacitance)
     if pf is None or not pf.is_finite() or pf <= 0:
         return None
     value = _value_code(pf)
     if value is None:
         return None
-    return value + _tolerance_letter(tolerance)
+    if compact_pf and pf < 10:
+        value = format(pf.normalize(), "f")
+    return value + _tolerance_letter(pf, tolerance)
 
 
 def _value_code(pf: Decimal) -> str | None:
@@ -74,10 +76,14 @@ def _value_code(pf: Decimal) -> str | None:
     return f"{whole if whole else ''}p{digits}"
 
 
-def _tolerance_letter(tolerance: quantity_t | None) -> str:
+def _tolerance_letter(capacitance_pf: Decimal, tolerance: quantity_t | None) -> str:
     if tolerance is None:
         return ""
-    if tolerance.unit == "%":
-        return _RELATIVE_LETTERS.get(tolerance.magnitude, "")
+    if capacitance_pf >= 10:
+        return (
+            _RELATIVE_LETTERS.get(tolerance.magnitude, "")
+            if tolerance.unit == "%"
+            else ""
+        )
     pf = picofarads(tolerance)
     return "" if pf is None else _ABSOLUTE_LETTERS.get(pf, "")

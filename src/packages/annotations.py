@@ -9,6 +9,8 @@ from math import isfinite
 from src.drawing.styles import colour_t, text_style_t
 from src.packages.models import package_material_t, terminal_id_t
 
+MIN_BODY_MARKING_SIZE = 3.0
+
 
 class surface_finish_t(Enum):
     MATTE = "matte"
@@ -136,14 +138,11 @@ class package_annotation_t:
     body_marking: prepared_text_t | None = None
     polarity_band: polarity_band_t | None = None
     body_bands: tuple[body_band_t, ...] = ()
-    # When set, ``body_marking`` is a calculated reference code for generic
-    # identification, not a confirmed physical marking, and the composer must
-    # show this label (``REF.``) outside the body next to it.
-    reference_label: prepared_text_t | None = None
+    calculated_body_marking: bool = False
 
     def __post_init__(self) -> None:
-        if self.reference_label is not None and self.body_marking is None:
-            raise ValueError("a reference label needs a reference body marking")
+        if self.calculated_body_marking and self.body_marking is None:
+            raise ValueError("a calculated body marking needs marking text")
         terminal_ids = tuple(caption.terminal_id for caption in self.terminal_captions)
         if len(set(terminal_ids)) != len(terminal_ids):
             raise ValueError("package annotation contains duplicate terminal captions")

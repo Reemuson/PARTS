@@ -442,11 +442,11 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
         _definition(
             "TO-218-AA",
             package_geometry_kind_t.TABBED_INLINE,
-            # onsemi CASE 340D / ST SOT-93 TO-218 outlines: pitch 5.40-5.45,
-            # hole 4.04-4.14 at 4.5-4.7 from the tab top, leads 1.1-1.3.
+            # onsemi Case 340D: overall height up to 20.35, pitch 5.40-5.55,
+            # hole 4.00-4.10 and lead width 1.10-1.30. Recesses are illustrative.
             tabbed_inline_geometry_t(
                 D("8"),
-                D("12.5"),
+                D("12.3"),
                 D("11.9"),
                 D("15"),
                 D("4.1"),
@@ -520,7 +520,7 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
             "TO-243-AA",
             package_geometry_kind_t.TO243,
             to243_geometry_t(
-                *map(D, ("4.5", "2.76", "0.4", "0.8", "1.5", "1.6", "0.8"))
+                *map(D, ("4.5", "2.5", "0.4", "0.8", "1.5", "1.6", "0.8"))
             ),
             3,
             "to243",
@@ -553,13 +553,13 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
         _definition(
             "TO-264",
             package_geometry_kind_t.LARGE_TABBED,
-            # EESemi / Renesas PRSS0003ZN-A: 20 x 26 mm, pitch 5.45. Hole and
-            # recess dimensions are unverified, so recesses are not drawn.
+            # Renesas PRSS0003ZN-A: 20 x 26 mm, 5.45 pitch, 3.3 hole.
+            # Hole offset and lead shoulders are nominal; recesses are omitted.
             large_tabbed_geometry_t(
                 D("20"),
                 D("26"),
                 D("20"),
-                D("3.81"),
+                D("3.3"),
                 D("6.35"),
                 D("6.35"),
                 D("6"),

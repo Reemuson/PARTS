@@ -14,18 +14,20 @@ from src.presentation.models import (
 
 def present_resistor(label: resistor_label_t) -> label_content_t:
     resistance = _format_resistance(label.spec.resistance)
-    lines = [] if resistance == "0 Ω" and label.part_number is None else [resistance]
+    spec_value = (
+        resistance if label.part_number and label.part_number != resistance else ""
+    )
     if label.spec.tolerance is not None:
-        lines[0] += f" ±{format_quantity(label.spec.tolerance)}"
+        tolerance = f"±{format_quantity(label.spec.tolerance)}"
+        spec_value = f"{spec_value} {tolerance}" if spec_value else tolerance
+    lines = [spec_value] if spec_value else []
     if label.spec.power_rating is not None:
         lines.append(f"P = {format_quantity(label.spec.power_rating)}")
     if label.spec.temperature_coefficient is not None:
         lines.append(f"TCR = {format_quantity(label.spec.temperature_coefficient)}")
     if label.spec.temperature_range is not None:
         minimum, maximum = label.spec.temperature_range
-        lines.append(
-            f"T_op = {format_quantity(minimum)}–{format_quantity(maximum)}"
-        )
+        lines.append(f"T_op = {format_quantity(minimum)}–{format_quantity(maximum)}")
     instance = drawable_package_instance(label)
     annotation = None
     if instance is not None:
@@ -57,8 +59,6 @@ def _classification(subtype: str) -> str:
         "trimmer_potentiometer": "Trimmer Potentiometer",
         "trimmer": "Trimmer Potentiometer",
     }[subtype]
-
-
 
 
 def _format_resistance(value: quantity_t) -> str:

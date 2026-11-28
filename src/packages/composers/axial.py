@@ -23,6 +23,7 @@ from src.packages.helpers.placement import (
     centred_prepared_text,
     filled_rect,
     fit_physical_rect,
+    scaled_to_fit,
 )
 from src.packages.models import (
     axial_cylindrical_geometry_t,
@@ -67,6 +68,18 @@ def compose_axial_cylindrical(
         float(geometry.body_diameter_mm),
         visual_profile.physical_fit,
     )
+    lead_width_ratio = float(visual_profile.lead_width_body_ratio)
+    lead_width = max(_MINIMUM_LEAD_WIDTH, fitted.height * lead_width_ratio)
+    if fitted.width + lead_width > bounds.width:
+        # Primitive bounds include the stroke at the tips, even with butt caps.
+        fitted, scale = fit_physical_rect(
+            bounds,
+            float(total_length),
+            float(geometry.body_diameter_mm),
+            visual_profile.physical_fit,
+            padding=lead_width / 2.0,
+        )
+        lead_width = max(_MINIMUM_LEAD_WIDTH, fitted.height * lead_width_ratio)
     body_width = float(geometry.body_length_mm) * scale
     body_height = fitted.height
     lead_length = float(geometry.body_length_mm * extension_ratio) * scale
@@ -78,13 +91,7 @@ def compose_axial_cylindrical(
         line_t(
             point_t(fitted.left, lead_y),
             point_t(fitted.right, lead_y),
-            stroke_t(
-                appearance.lead_colour,
-                max(
-                    _MINIMUM_LEAD_WIDTH,
-                    body_height * float(visual_profile.lead_width_body_ratio),
-                ),
-            ),
+            stroke_t(appearance.lead_colour, lead_width),
         ),
         compose_cylindrical_body_gradient(
             body,
@@ -121,9 +128,12 @@ def compose_axial_cylindrical(
             )
         )
     if annotation.body_marking is not None:
+        marking = scaled_to_fit(
+            annotation.body_marking, body.width * 0.8, body.height * 0.8
+        )
         primitives.append(
             centred_prepared_text(
-                annotation.body_marking,
+                marking,
                 point_t(body.left + body.width / 2.0, body.bottom + body.height / 2.0),
             )
         )

@@ -107,9 +107,8 @@ class side_view_t:
     ``body_width_mm`` runs across the leads (vertical once rotated);
     ``body_length_mm`` and ``tab_length_mm`` run along them (horizontal).
     ``lead_slots`` are 0-based positions on the lead-pitch grid; ``None``
-    places one lead per terminal on consecutive slots. ``stub_slots`` are cut
-    leads (shoulder only, no terminal). A hole is drawn on the tab, or on the
-    body when there is no tab, ``hole_offset_mm`` from that host's top edge
+    places one lead per terminal on consecutive slots. A hole sits
+    ``hole_offset_mm`` from the top edge of the tab or untabbed body
     (``None`` centres it).
     """
 
@@ -127,7 +126,6 @@ class side_view_t:
     tab_chamfer_mm: float | None = None
     recess: edge_recess_t | None = None
     lead: side_lead_t | None = None
-    stub_slots: tuple[int, ...] = ()
 
 
 def compose_leaded_side_view(
@@ -146,8 +144,7 @@ def compose_leaded_side_view(
     column = max((item.width for item in captions.values()), default=0.0)
     column += CAPTION_LEAD_GAP if captions else 0.0
 
-    all_slots = (*slots, *view.stub_slots)
-    slot_span = max(all_slots) - min(all_slots)
+    slot_span = max(slots) - min(slots)
     across = max(
         view.body_width_mm,
         view.tab_width_mm or 0.0,
@@ -167,20 +164,13 @@ def compose_leaded_side_view(
     tab = rect_t(fitted.left, cy - tab_h / 2.0, tab_w, tab_h) if tab_w > 0.0 else None
     body = rect_t(fitted.left + tab_w, cy - body_h / 2.0, body_w, body_h)
     pitch = view.lead_pitch_mm * scale
-    centre_slot = (min(all_slots) + max(all_slots)) / 2.0
+    centre_slot = (min(slots) + max(slots)) / 2.0
     lead_ys = tuple(cy + (slot - centre_slot) * pitch for slot in slots)
-    stub_ys = tuple(cy + (slot - centre_slot) * pitch for slot in view.stub_slots)
 
     primitives: list[primitive_t] = []
     for y in lead_ys:
         primitives.extend(
             _lead(view, scale, pitch, body.right, fitted.right, y, appearance)
-        )
-    for y in stub_ys:
-        primitives.extend(
-            _lead(
-                view, scale, pitch, body.right, fitted.right, y, appearance, stub=True
-            )
         )
     if tab is not None:
         primitives.append(_tab(tab, (view.tab_chamfer_mm or 0.0) * scale))
@@ -225,8 +215,6 @@ def _lead(
     right: float,
     y: float,
     appearance: body_lead_appearance_t,
-    *,
-    stub: bool = False,
 ) -> list[primitive_t]:
     """A lead as a wider shoulder at the body and a narrower tip."""
     if view.lead is None:
@@ -250,15 +238,6 @@ def _lead(
                 appearance.lead_colour,
             )
         )
-    if stub:
-        if shoulder_length <= 0.0:
-            result.append(
-                filled_rect(
-                    rect_t(left, y - width / 2.0, (right - left) * 0.2, width),
-                    appearance.lead_colour,
-                )
-            )
-        return result
     result.append(
         filled_rect(
             rect_t(

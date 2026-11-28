@@ -16,6 +16,7 @@ from src.drawing.primitives import (
 from src.drawing.styles import colour_t, fill_t, text_style_t
 from src.families.captions import PIN_CAPTION_SIZE
 from src.packages.annotations import (
+    MIN_BODY_MARKING_SIZE,
     body_lead_appearance_t,
     round_can_appearance_t,
     body_termination_appearance_t,
@@ -26,7 +27,7 @@ from src.packages.annotations import (
 )
 from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
 from src.packages.composers.registry import PACKAGE_COMPOSERS
-from src.packages.helpers.dipped_radial import LEAD_COLOUR, MIN_MARKING_SIZE
+from src.packages.helpers.dipped_radial import LEAD_COLOUR
 from src.packages.helpers.leaded_side_view import caption_centres
 from src.packages.helpers.metal_can import CAN_FILL, PIN_CORE, TO204_SEAL
 from src.packages.resolution import decode_package_reference, resolve_package_reference
@@ -170,7 +171,7 @@ def test_caption_centres_stay_on_leads_when_clear_and_spread_symmetrically():
     assert spread[1] - spread[0] >= 3.0 + 0.5 - 1e-9
 
 
-def test_to220ac_keeps_outer_lead_slots_and_a_cut_centre_stub():
+def test_to220ac_keeps_two_outer_leads_centred_about_the_hole():
     instance = resolved("TO-220-AC")
     plan = compose(
         instance,
@@ -178,14 +179,15 @@ def test_to220ac_keeps_outer_lead_slots_and_a_cut_centre_stub():
         captions_for(instance, ["K", "A"]),
     )
     lines = lead_lines(plan)
-    # Two full leads plus the cut centre lead (shoulder stub, no caption).
-    assert len(lines) == 3
-    full = [line for line in lines if line[-1].bounds.right > lines[1][-1].bounds.right]
-    assert len(full) == 2 and lines[1] not in full
+    assert len(lines) == 2
+    assert lines[0][-1].bounds.right == pytest.approx(lines[1][-1].bounds.right)
     assert len(runs(plan)) == 2
     tab_hole = next(item for item in plan.primitives if isinstance(item, circle_t))
+    lead_centres = [
+        line[0].bounds.bottom + line[0].bounds.height / 2.0 for line in lines
+    ]
     assert isclose(
-        lines[1][0].bounds.bottom + lines[1][0].bounds.height / 2.0,
+        sum(lead_centres) / 2.0,
         tab_hole.centre.y,
         abs_tol=1e-6,
     )
@@ -197,8 +199,12 @@ def test_package_dimension_corrections_follow_manufacturer_outlines():
     to247 = resolved("TO-247").geometry
     assert (to247.body_width_mm, to247.body_height_mm) == (D("15.9"), D("20.9"))
     assert to247.lead_pitch_mm == D("5.44")
-    assert resolved("TO-264").geometry.lead_pitch_mm == D("5.45")
-    assert resolved("TO-218-AA").geometry.lead_pitch_mm == D("5.45")
+    to264 = resolved("TO-264").geometry
+    assert (to264.lead_pitch_mm, to264.hole_diameter_mm) == (D("5.45"), D("3.3"))
+    to218 = resolved("TO-218-AA").geometry
+    assert to218.lead_pitch_mm == D("5.45")
+    assert to218.body_length_mm + to218.tab_length_mm <= D("20.35")
+    assert resolved("TO-243-AA").geometry.body_height_mm == D("2.5")
     assert resolved("TO-225-AA").geometry.lead_pitch_mm == D("2.28")
     to220 = resolved("TO-220-AB").geometry
     assert (to220.hole_diameter_mm, to220.hole_offset_mm) == (D("3.8"), D("2.8"))
@@ -345,7 +351,7 @@ def test_actual_marking_is_on_body_when_legible_else_below():
     assert hypot(
         centre_of(run)[0] - disc.centre.x, centre_of(run)[1] - disc.centre.y
     ) < (1e-6)
-    assert run.style.font_size >= MIN_MARKING_SIZE
+    assert run.style.font_size >= MIN_BODY_MARKING_SIZE
     # A long marking that would shrink below the legible minimum moves below.
     crowded = compose(
         instance,
@@ -450,26 +456,25 @@ def test_2n3053_terminal_functions_follow_their_physical_pins():
     assert by_text[right][0] > body.centre.x + body.radius * 0.5
 
 
-def test_reference_code_falls_back_outside_beside_its_ref_label():
+def test_calculated_code_falls_back_outside_when_it_is_too_small_on_body():
     instance = resolved("CAP-DISC")
     plan = compose(
         instance,
         body_lead_appearance_t(TAN, SILVER, INK),
         package_annotation_t(
-            body_marking=text("1000pF/50V", 5.0), reference_label=text("REF.")
+            body_marking=text("1000pF/50V", 5.0), calculated_body_marking=True
         ),
         rect_t(0, 0, 40, 30),
     )
     disc = next(item for item in plan.primitives if isinstance(item, circle_t))
-    ordered = sorted(runs(plan), key=lambda run: run.bounds.left)
-    assert [run.text for run in ordered] == ["REF.", "1000pF/50V"]
-    assert all(run.bounds.top < disc.centre.y - disc.radius for run in ordered)
-    assert ordered[0].bounds.right < ordered[1].bounds.left
+    (marking,) = runs(plan)
+    assert marking.text == "1000pF/50V"
+    assert marking.bounds.top < disc.centre.y - disc.radius
 
 
-def test_reference_label_requires_a_reference_marking():
+def test_calculated_marking_requires_marking_text():
     with pytest.raises(ValueError):
-        package_annotation_t(reference_label=text("REF."))
+        package_annotation_t(calculated_body_marking=True)
 
 
 # -- shared physical materials (WP-04d refinement) ---------------------------

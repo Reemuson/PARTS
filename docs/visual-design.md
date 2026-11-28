@@ -1,6 +1,6 @@
 # PARTS Visual Design Specification (WP-04d)
 
-Status: **approved design intent** (owner, Stage 1 acceptance with amendments).
+Status: **implementation ready for owner visual review**.
 Physical readability remains subject to WP-04b print commissioning.
 
 Legacy values are recovered from the historical renderer `9aa1b63`, which
@@ -15,8 +15,8 @@ would otherwise overflow).
 
 Implementation stages: 1 audit (done) · 2 circuit symbols (provisionally
 accepted) · 3 package geometry and pin annotations (provisionally accepted) ·
-4 typography and composition (done, awaiting owner review) · 5 regression and
-visual baseline acceptance (not started).
+4 typography and composition (implemented) · 5 regression and comparisons
+(complete, awaiting owner visual acceptance).
 
 ## 1. Layout scale
 
@@ -161,7 +161,7 @@ bottom view).
 **Fonts.** Arimo Regular and Bold from one pinned upstream build (commit
 `4a6255f`, version 1.33), embedded, with explicit weights and no system-font
 use; provenance, licence and SHA-256 hashes in `assets/fonts/PROVENANCE.md`.
-Bold for label text, regular for pin captions and the `REF.` label. PDFs start
+Bold for label text and regular for pin captions. PDFs start
 on an embedded plan font, so no unembedded base-14 font is referenced.
 
 **Pin captions.** Nominal 3.5 pt regular weight at k = 1, scaled with
@@ -185,8 +185,8 @@ preserves proportions.
 | TO-225 metal pad | 0.25 grey |
 | Metal can (TO-204/205) | fill 0.78/0.77/0.76, rim 0.68/0.67/0.66 at 1.0 pt; insulated pins ringed (ring 0.1/0.35/0.9, core 0.92) |
 | Axial bodies | split gradient top → mid → bottom (already retained) |
-| SMD diode (SMA/SMB/SMC) | moulded body 0.12, 0.2 outline, terminals 0.75, cathode stripe inside the body (0.60 grey, 15 % width) |
-| Ceramic yellow / blue | body `#e2ad58` ink `#c27f49`; body `#00afd5` ink `#28638c`; formed leads 0.80 grey |
+| SMD diode (SMA/SMB/SMC) | moulded body 0.12, 0.2 outline, terminals 0.80, cathode stripe inside the body (0.60 grey, 15 % width) |
+| Dipped ceramic | body `#e2ad58`, rim and sleeve ink `#c27f49`, tin leads at 0.75 grey |
 
 **Capacitor package forms are distinct** and never conflated:
 
@@ -230,41 +230,62 @@ Multilayer construction does not determine physical geometry.
   terminations, 0.60 grey cathode stripe inside the body flush with the
   cathode end, 15 % of body length. Chip resistors and MLCCs are unchanged.
 * *Dipped ceramics* (`helpers/dipped_radial.py`): disc and rectangular
-  monolithic THT (`CAP-BEAD`, length × width face) share one construction:
-  1 pt ink rim, leads leaving the body bottom (disc ±0.28 r, block ±0.55
-  half-length), a 45° form to the lead pitch, straight leads below, and an
-  ink coating sleeve over the upper half of each form. Tan bodies use the
-  legacy ink `#c27f49`; other bodies a 70 % darkened body colour.
+  monolithic THT (`CAP-BEAD`, length × width face) share a 1 pt rim and a
+  45° form to the specified pitch. The straight exposed sections extend
+  by 24 % of the drawn body height below the bends. The ink coating
+  covers the upper half of each bend and overlaps the body. The disc
+  marking sits in the centre at up to 0.75 r in measured text height.
+  The monolithic marking uses up to 60 % of the body height.
 * *Scale*: transistor, diode and dipped-ceramic packages use
   `legacy_package_profile(k)` (2.0 × k pt/mm, reduced to fit). Documented
   small-package enlargement: dipped ceramics may enlarge to 1.5 × nominal
   when space allows so on-body codes stay legible. Radial cans, boxes, axial
   capacitors and chips keep their profiles.
 
+**Package drawing review.** The illustrations use nominal front or underside
+geometry scaled to fit the label. The shortened visible leads, pin caption
+spacing, shoulder transitions, chamfers and recesses are illustration
+choices where the catalogue does not record a sourced dimension.
+
+| Package | Dimensions and design choices |
+|---|---|
+| TO-92 | Straight nominal 1.27 mm pitch, 4.8 mm body and equal leads. Formed leads vary by part. |
+| TO-220 AB and AC | 10 mm tab width, Ø3.8 mm hole 2.8 mm from the tab top and 2.54 mm grid. AC uses the two outer positions with an empty centre slot, following [onsemi Case 221B](https://www.onsemi.com/pdf/datasheet/mbr735-d.pdf). |
+| TO-225 | 7.8 × 11 mm face, 2.28 mm pitch and Ø3.2 mm hole at 3.75 mm, within the [Diodes TO-126 drawing](https://www.diodes.com/assets/Package-Files/TO126.pdf) ranges. The dark hole surround is illustrative. |
+| TO-218 | The 15 × 20.3 mm outline, 5.45 mm pitch and Ø4.1 mm hole are within the [onsemi Case 340D](https://www.onsemi.com/download/data-sheet/pdf/tip35a-d.pdf) limits. The tab split, offset, chamfer and recess are nominal. The owner's TIP35C record uses the earlier TO-218 variant. |
+| TO-247 | 15.9 × 20.9 mm face, 5.44 mm pitch and Ø3.6 mm hole, consistent with [Diodes TO247 Standard](https://www.diodes.com/assets/Package-Files/TO247_Standard.pdf) and the hole station of [Type WH](https://www.diodes.com/assets/Package-Files/TO247-Type-WH.pdf). The illustrated recesses are variant details. |
+| TO-264 | 20 × 26 mm face, 5.45 mm pitch and Ø3.3 mm hole from the representative [Renesas TO-264A drawing](https://www.renesas.com/en/document/psc/package-drawing-264-3pin-prss0003zn). Hole offset and shoulder geometry are nominal. The [onsemi MJL21194 Case 340G](https://www.onsemi.com/pdf/datasheet/mjl21193-d.pdf) has a taller face. |
+| TO-243 / SOT-89 | 4.5 × 2.5 mm moulded face and 1.5 mm lead pitch from the [Vishay SOT-89 outline](https://www.vishay.com/docs/72710/72710.pdf) and [Nexperia BCX56](https://assets.nexperia.com/documents/data-sheet/BCX56_SER.pdf). The tab is associated with pin 2. |
+| TO-204, TO-205, TO-206 | The enlarged region holds the flange, ringed pins and radial captions. The TO-205/TO-206 lead circles follow [TT Electronics 2N3053](https://www.ttelectronics.com/TTElectronics/media/ProductFiles/Datasheet/2N3053.pdf) and [onsemi Case 206AA](https://www.onsemi.com/download/package-drawing/pdf/206aa.pdf). The TO-204 flange and seals retain the legacy appearance. |
+| Round LED | Dome left and parallel tin leads right, with a 5 mm body, 8.6 mm length and 2.54 mm lead pitch, comparable to the [Kingbright catalogue](https://www.kingbrightusa.com/webimages/2021/catalog/Through-Hole%20LED.pdf). Diffused lenses use wavelength colour and clear lenses add a soft illustrative glow. With an explicit A/K pinout, the cathode carries the anvil and shorter lead and the anode carries the post and longer lead. With unspecified polarity, lead lengths are equal and the internal electrodes are omitted. |
+
 ## 7. Markings and tags
 
 * Capacitor dielectric and tolerance use knockout tags: white on black, pad
   x 0.22 × size, y 0.14 × size, optical lift 0.07 × size.
-* Physical markings are drawn on the body when legible (disc
-  `min(0.75 r, 0.22 × rect_h)`, bead/monolithic `min(0.60 body_h, 0.15 rect_h)`,
-  ink 0.3 grey), otherwise outside.
-* Provenance stays typed: actual, calculated, unknown, explicitly unmarked. A
-  generic identification illustration may show a calculated code only when it
-  is clearly a reference, never as a confirmed manufacturer marking.
-* Marking spelling follows the verified current rules (for example `1p0C`),
-  not legacy.
-* *Marking provenance (owner decision, implemented):*
-
-  | State | Body | Outside |
-  |---|---|---|
-  | Actual printed marking | marking, if at least 3.0 pt after fitting | marking below the leads otherwise; no calculated code |
-  | Unspecified, dipped ceramic (disc, monolithic THT) | calculated code as generic identification, if legible | small `REF.` beside the body; `REF.` + code below if the code is not legible on the body |
-  | Unspecified, other bodies | blank | `REF.` + code row |
-  | Explicitly unmarked | blank | `REF.` + code row |
-
-  `package_annotation_t.reference_label` marks a body marking as calculated;
-  an unknown marking can never become a confirmed one. The `REF.` label is
-  3.5 × k pt regular; the external code is 5.4 × k pt bold.
+* A supplied physical marking takes precedence over the calculated code.
+  A marking that fits below 3 pt on a capacitor body moves below the leads.
+  The external row reduces the room available for the package, most visibly
+  on tall radial cans on L7144.
+  Explicitly unmarked capacitor bodies stay blank, with any calculated code
+  in the external row. Other unspecified capacitor packages also use the
+  external code row. The external nominal size is 5.4 × k pt bold.
+* Generic dipped ceramics may carry the calculated code directly. Below
+  10 pF they use the legacy literal value in pF, so `1C` on an identification
+  label means 1 pF ±0.25 pF. The default encoder supports the IEC form
+  `1p0C`. From 10 pF both use the existing three-digit pF convention.
+  The tolerance letter is emitted only for an exact match in the applicable
+  unit. For example, F is absolute below 10 pF and relative from 10 pF.
+  The compact spelling was recovered from `9aa1b63`. Its meaning is
+  specific to these ceramic labels. Manufacturer codes can reuse the same
+  characters. See [Vishay's IEC capacitance code table](https://www.vishay.com/docs/23140/geninfodcdiscrfisafe.pdf)
+  and [TDK's ordering code examples](https://product.tdk.com/en/system/files/dam/doc/product/capacitor/ceramic/mlcc/catalog/mlcc_highreliability_general_en.pdf).
+* Provenance is retained in `spec.marking` and
+  `package_annotation_t.calculated_body_marking`. Calculated body ink is
+  dark grey. The label uses no printed `REF.` annotation.
+* SMD resistor markings stay on the body when they fit at 3 pt or larger.
+  Otherwise the actual marking appears above the chip. Calculated
+  resistance-code references appear below the illustration.
 
 ## 8. Stage 4 implementation record
 
@@ -280,10 +301,13 @@ Multilayer construction does not determine physical geometry.
 * *Allocation*: horizontal inset 3.6 × k pt; text column 67 % of the usable
   width; illustration column with 2 × k pt vertical clearance, symbol in its
   top 60 %, package in its bottom 32 % at 90 % width (`families/api`).
-* *Generic resistor* (fixed, no package, specifications only repeating the
-  value): one 13.5 × k pt value centred in a 50 % column; two lead-less band
-  bodies side by side with the SMD codes beneath. Resistors with more data
-  keep the detailed layout, so nothing is dropped.
+* *Generic resistor* (fixed, no package or additional specifications):
+  one 13.5 × k pt value centred vertically in a 50 % column. The adjacent
+  column stacks four-band above five-band with metallic leads, 3:1 bodies,
+  8.5 % band widths and a wider gap before the tolerance position.
+  The SMD references sit below. An unknown tolerance leaves its band slot
+  empty. Other resistors use the detailed layout, with the resistance shown
+  once and the tolerance on its own line when the title already gives the value.
 * *Knockout tags*: `[[…]]` markup, white text on a black box (legacy padding);
   used for capacitor dielectric/material badges and the capacitance tolerance.
 * *Outline*: 0.1 pt black at 50 % alpha, still controlled by `draw_outlines`.
@@ -295,12 +319,10 @@ is reduced. EJ_RANGE_24 needs no reduction.
 
 **Deviations from legacy appearance (open for owner review)**
 
-* Metal cans are smaller than legacy: legacy drew them past their package
-  rectangle, which the bounds rules forbid (TO-205 about 12 pt vs 19 pt).
+* Metal cans use an enlarged illustration region and stay within the label
+  bounds. Caption clearance constrains the printed diameter.
 * Discs are drawn to their real diameter (with the 1.5 × enlargement);
   legacy used a 7 mm default diameter for every disc.
-* The round-lens LED package is still the front-view composer at physical
-  scale; legacy drew a larger side view. Not in the Stage 3 package scope.
 * On wide layouts (L7157, EJ_RANGE_24, 5260) the 67 % text column leaves
   open space between text and illustrations; the approved 1.35 cap and
   height-limited k keep text at legacy proportions rather than filling it.
@@ -317,12 +339,19 @@ is reduced. EJ_RANGE_24 needs no reduction.
    in physical order and orientation; rotation never reorders pins.
 4. **Caption legibility:** captions at nominal size or the documented fit
    minimum, no overlaps, centre alignment preserved.
-5. **Marking provenance:** actual, calculated, unknown and unmarked states stay
-   distinguishable; calculated codes never appear as confirmed markings.
+5. **Marking provenance:** the typed route preserves actual, calculated,
+   unknown and explicitly unmarked states. Visible placement follows §7.
 6. **Consistent typography:** one nominal hierarchy per sheet; any reduction is
    an exception recorded by preflight.
 7. **Bounds:** all primitives inside their planned rectangles and the label
    content area, with safe edge clearance.
 
 Criteria 1, 2 and the symbol part of 7 are enforced by
-`tests/test_symbol_geometry.py`; the others are verified with Stages 3–5.
+`tests/test_symbol_geometry.py`. Regression tests cover package captions,
+formed leads, markings and all shipped jobs on all supported layouts.
+The local comparison PDF is at `.docs/wp04d/final/WP-04d-comparisons.pdf`.
+It compares the historical renderer `9aa1b63`, the interrupted baseline
+`a3985a7`, and the proposed output. The historical LED label crops include an
+overlay rendered by the original side-view helper because the historical CLI
+left the package region empty. The production PDFs under
+`.docs/wp04d/final/production/` are available for review at actual size.

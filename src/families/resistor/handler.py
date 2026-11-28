@@ -46,7 +46,7 @@ CODE_FONT_SIZE = 7.0
 MINIMUM_CODE_FONT_SIZE = 4.5
 CODE_GAP = 2.0
 CODE_ROW_INSET = 4.0
-# Legacy generic resistor: value column beside side-by-side band bodies.
+# Generic resistor: value column beside stacked band bodies.
 GENERIC_LAYOUT = family_layout_t(0.50, text_mode_t.VALUE)
 _OHM_FACTORS = {"Ω": Decimal(1), "kΩ": Decimal(1000), "MΩ": Decimal(1000000)}
 
@@ -58,10 +58,8 @@ class resistor_family_handler_t:
     def layout_for(self, label: family_label_t) -> family_layout_t:
         """Legacy generic identification layout for value-only resistors.
 
-        A fixed resistor without a package whose specification lines only
-        repeat its value shows one large value beside the band bodies and
-        codes. Anything with more data keeps the detailed layout, so no
-        information is dropped.
+        A fixed resistor without a package or additional specification lines
+        shows one large value beside the band bodies and codes.
         """
         if not isinstance(label, resistor_label_t):
             raise TypeError("resistor handler requires a resistor label")
@@ -69,7 +67,7 @@ class resistor_family_handler_t:
         if (
             label.subtype == "fixed"
             and label.package_instance is None
-            and set(content.specification_lines) <= {content.title}
+            and not content.specification_lines
         ):
             return GENERIC_LAYOUT
         return self.layout

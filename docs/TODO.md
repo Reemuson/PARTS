@@ -100,9 +100,12 @@ Depends on: WP-03.
 
 - [ ] `WP-04d` Visual design restoration (see
   [docs/visual-design.md](visual-design.md)). Stages 1–3 accepted
-  (provisionally for 2–3). Stage 4 typography and composition implemented,
-  awaiting owner review. Stage 5 visual baseline acceptance not started;
-  establish no new visual baseline before owner approval.
+  (provisionally for 2–3). Stage 4 and final refinements are implemented.
+  Stage 5 regression checks and comparisons are complete. Owner visual
+  acceptance is pending. Establish the visual baseline after owner approval.
+
+- [ ] `WP-04e` Repository consolidation and hygiene, after WP-04d owner
+  visual acceptance.
 
 See [docs/commissioning.md](commissioning.md) for calibration commands, print
 settings, measurement guidance, and the record template. No printer offsets are

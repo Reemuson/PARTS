@@ -18,6 +18,7 @@ from src.families.resistor.models import (
     zero_ohm_encoding_t,
 )
 from src.packages.annotations import (
+    MIN_BODY_MARKING_SIZE,
     axial_appearance_t,
     body_band_t,
     body_termination_appearance_t,
@@ -34,6 +35,7 @@ from src.packages.helpers.banded_axial import (
     banded_axial_appearance_t,
     compose_banded_axial_body,
 )
+from src.packages.helpers.placement import centred_prepared_text, scaled_to_fit
 from src.packages.models import resolved_package_instance_t
 from src.packages.visual_profiles import (
     axial_visual_profile_t,
@@ -46,7 +48,7 @@ BLACK = colour_t(0.0, 0.0, 0.0)
 LEAD = stroke_t(TIN_LEAD, 1.2)
 OUTLINE = stroke_t(colour_t(0.18, 0.18, 0.18, 0.55), 0.45)
 BAND_OUTLINE = stroke_t(colour_t(0.2, 0.2, 0.2, 0.5), 0.3)
-BAND_WIDTH_BODY_FRACTION = 0.07
+BAND_WIDTH_BODY_FRACTION = 0.085
 
 FOUR_BAND_BODY_TOP = colour_t(1.0, 1.0, 251.0 / 255.0)
 FOUR_BAND_BODY_BOTTOM = colour_t(242.0 / 255.0, 239.0 / 255.0, 163.0 / 255.0)
@@ -120,18 +122,6 @@ class prepared_resistor_illustration_t:
             raise ValueError("prepared SMD codes must match illustration content")
 
 
-# Legacy generic body: about 1.7 : 1, nearly filling its column.
-GENERIC_BODY_ASPECT = 1.7
-GENERIC_BODY_WIDTH_FRACTION = 0.97
-GENERIC_CODE_GAP = 1.0
-
-
-@dataclass(frozen=True, slots=True)
-class _resistor_illustration_layout_t:
-    body_rows: tuple[tuple[band_encoding_t, rect_t], ...]
-    code_primitives: tuple[primitive_t, ...]
-
-
 def compose_axial_resistor_illustration(
     prepared: prepared_resistor_illustration_t,
     instance: resolved_package_instance_t,
@@ -164,19 +154,24 @@ def compose_axial_resistor_illustration(
 def compose_resistor_illustration(
     prepared: prepared_resistor_illustration_t, bounds: rect_t
 ) -> package_primitive_plan_t:
-    layout = _layout_resistor_illustration(prepared, bounds)
+    code_height = max((item.height for item in prepared.codes), default=0.0)
+    reserve = code_height + 4.0 if prepared.codes else 0.0
+    body_bounds = rect_t(
+        bounds.left, bounds.bottom + reserve, bounds.width, bounds.height - reserve
+    )
     primitives: list[primitive_t] = []
-    for body, body_bounds in layout.body_rows:
-        primitives.extend(
-            compose_banded_axial_body(
-                _banded_appearance(body),
-                body_bounds,
-                body_aspect_ratio=GENERIC_BODY_ASPECT,
-                leads=False,
-                body_width_fraction=GENERIC_BODY_WIDTH_FRACTION,
-            )
+    rows = (
+        _body_rows(prepared.content.bodies, body_bounds)
+        if prepared.content.bodies
+        else ()
+    )
+    for body, row in rows:
+        primitives.extend(compose_banded_axial_body(_banded_appearance(body), row))
+    primitives.extend(
+        _code_row_primitives(
+            prepared.codes, bounds.left, bounds.width, bounds.bottom + 2.0
         )
-    primitives.extend(layout.code_primitives)
+    )
     result = package_primitive_plan_t(tuple(primitives))
     validate_primitive_bounds(result.primitives, bounds)
     return result
@@ -226,69 +221,47 @@ def compose_smd_resistor_illustration(
         raise ValueError("SMD resistor illustration requires a two-terminal chip")
 
     marking = None
-
     if code is not None:
-        marking_style = replace(
-            code.style,
-            fill=fill_t(marking_colour),
-        )
-
         marking = prepared_text_t(
             text=code.text,
             width=code.width,
             height=code.height,
-            style=marking_style,
+            style=replace(code.style, fill=fill_t(marking_colour)),
             baseline_from_bottom=code.baseline_from_bottom,
         )
-
-    return compose_two_terminal_smd(
+    appearance = body_termination_appearance_t(body_colour, termination_colour)
+    plan = compose_two_terminal_smd(
         instance,
-        body_termination_appearance_t(
-            body_colour,
-            termination_colour,
-        ),
+        appearance,
         package_annotation_t(body_marking=marking),
         bounds,
         visual_profile,
     )
-
-
-def _layout_resistor_illustration(
-    prepared: prepared_resistor_illustration_t,
-    bounds: rect_t,
-) -> _resistor_illustration_layout_t:
-    """Legacy generic layout: band bodies side by side, codes centred below."""
-    margin = 1.0
-    if bounds.width <= 2 * margin + 20 or bounds.height <= 2 * margin + 12:
-        raise ValueError("resistor illustration bounds are too small")
-    body_count = max(len(prepared.content.bodies), 1)
-    code_height = max((item.height for item in prepared.codes), default=0.0)
-    code_band = code_height + margin if prepared.codes else 0.0
-    # Bodies sit just above the codes, as one group centred vertically.
-    body_height = min(
-        (bounds.height - 2 * margin - code_band) * 0.62,
-        (bounds.width - 2 * margin) / body_count / GENERIC_BODY_ASPECT,
+    if marking is None or all(
+        run.style.font_size >= MIN_BODY_MARKING_SIZE
+        for run in plan.primitives
+        if isinstance(run, text_run_t)
+    ):
+        return plan
+    outside = scaled_to_fit(
+        replace(marking, style=replace(marking.style, fill=fill_t(BLACK))),
+        bounds.width - 4.0,
+        marking.height,
     )
-    group = body_height + GENERIC_CODE_GAP + code_band
-    bottom = bounds.bottom + (bounds.height - group) / 2.0
-    column = (bounds.width - 2 * margin) / body_count
-    body_rows: list[tuple[band_encoding_t, rect_t]] = []
-    for index, body in enumerate(prepared.content.bodies):
-        body_rows.append(
-            (
-                body,
-                rect_t(
-                    bounds.left + margin + column * index,
-                    bottom + code_band + GENERIC_CODE_GAP,
-                    column,
-                    body_height,
-                ),
-            )
-        )
-    code_primitives = _code_row_primitives(
-        prepared.codes, bounds.left, bounds.width, bottom
+    reserve = outside.height + 4.0
+    package = compose_two_terminal_smd(
+        instance,
+        appearance,
+        package_annotation_t(),
+        rect_t(bounds.left, bounds.bottom, bounds.width, bounds.height - reserve),
+        visual_profile,
     )
-    return _resistor_illustration_layout_t(tuple(body_rows), code_primitives)
+    caption = centred_prepared_text(
+        outside, point_t(bounds.left + bounds.width / 2, bounds.top - reserve / 2)
+    )
+    result = package_primitive_plan_t((*package.primitives, caption))
+    validate_primitive_bounds(result.primitives, bounds)
+    return result
 
 
 def compose_smd_code_row(
@@ -378,9 +351,9 @@ def resistor_body_bands(
         encoding.tolerance_colour,
     )
     positions = (
-        (0.15, 0.30, 0.45, 0.62, 0.84)
+        (0.15, 0.30, 0.45, 0.60, 0.84)
         if len(colours) == 5
-        else (0.18, 0.36, 0.58, 0.82)
+        else (0.16, 0.35, 0.55, 0.83)
     )
     return tuple(
         _body_band(position, colour)
@@ -418,4 +391,5 @@ def _banded_appearance(
             axial_band_appearance_t(band.colour, band.highlight_rows) for band in bands
         ),
         tuple(band.centre_fraction for band in bands),
+        BAND_WIDTH_BODY_FRACTION,
     )

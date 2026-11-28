@@ -54,6 +54,23 @@ def test_values_without_an_exact_code_get_none():
     assert capacitance_code(_q("1.234", "nF"), None) is None
 
 
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    (("1", "1C"), ("1.2", "1.2C"), ("0.47", "0.47C"), ("0.001", None), ("10", "100")),
+)
+def test_compact_codes_preserve_exact_capacitance(value, expected):
+    assert (
+        capacitance_code(_q(value, "pF"), _q("0.25", "pF"), compact_pf=True) == expected
+    )
+
+
+def test_tolerance_f_uses_the_units_defined_by_the_capacitance_range():
+    assert capacitance_code(_q("4.7", "pF"), _q("1", "%")) == "4p7"
+    assert capacitance_code(_q("4.7", "pF"), _q("1", "pF")) == "4p7F"
+    assert capacitance_code(_q("10", "pF"), _q("1", "pF")) == "100"
+    assert capacitance_code(_q("10", "pF"), _q("1", "%")) == "100F"
+
+
 def _job(*labels):
     return decode_schema_v1(
         {
@@ -121,21 +138,14 @@ def _inside(run, disc) -> bool:
     return (cx - disc.centre.x) ** 2 + (cy - disc.centre.y) ** 2 < disc.radius**2
 
 
-def test_unspecified_marking_shows_calculated_code_on_body_with_external_ref():
-    # WP-04d: generic identification shows the calculated code on the disc,
-    # distinguished from a confirmed marking by an external REF. label.
-    label = _job(_disc()).labels[0]
+def test_unspecified_marking_shows_compact_calculated_code_on_body():
+    label = _job(_disc(capacitance="1 pF", tolerance="0.25 pF")).labels[0]
     runs = {run.text: run for run in _runs(label)}
-    assert set(runs) == {"104K", "REF."}
-    disc = _disc_body(label)
-    assert _inside(runs["104K"], disc)
-    assert not _inside(runs["REF."], disc)
-    # REF. sits beside the body, outside it.
-    assert runs["REF."].bounds.left > disc.centre.x + disc.radius
+    assert set(runs) == {"1C"}
+    assert _inside(runs["1C"], _disc_body(label))
 
 
 def test_printed_marking_is_drawn_exactly_as_given():
-    # A confirmed marking stands alone; no calculated code or REF. label.
     label = _job(_disc(marking={"kind": "code", "text": "104 K 50V"})).labels[0]
     assert _texts(label) == ["104 K 50V"]
 
@@ -143,7 +153,7 @@ def test_printed_marking_is_drawn_exactly_as_given():
 def test_unmarked_body_stays_blank_with_external_reference_only():
     label = _job(_disc(marking={"kind": "unmarked"})).labels[0]
     runs = {run.text: run for run in _runs(label)}
-    assert set(runs) == {"104K", "REF."}
+    assert set(runs) == {"104K"}
     disc = _disc_body(label)
     assert not any(_inside(run, disc) for run in runs.values())
 
@@ -156,8 +166,20 @@ def test_non_dipped_bodies_keep_the_external_reference_row():
         "spec": {"capacitance": "100 nF", "rated_voltage": "50 V", "tolerance": "10 %"},
     }
     runs = _runs(_job(chip).labels[0])
-    assert [run.text for run in runs[:2]] == ["REF.", "104K"]
-    assert runs[0].bounds.right < runs[1].bounds.left
+    assert [run.text for run in runs] == ["104K"]
+
+
+def test_long_actual_radial_marking_remains_legible_outside_the_can():
+    path = ROOT / "config" / "examples" / "capacitor_packages.json"
+    label = load_job_config(path).labels[4]
+    assert label is not None
+    runs = _runs(label)
+    actual = next(run for run in runs if run.text == "1000µF 16V")
+    assert actual.style.font_size >= 3.0
+    assert actual.bounds.top < min(
+        run.bounds.bottom for run in runs if run.text in {"+", "−", "-"}
+    )
+    assert {run.text for run in runs} <= {"1000µF 16V", "+", "−", "-"}
 
 
 def test_workshop_capacitor_job_renders_within_bounds():

@@ -19,9 +19,8 @@ from src.planning.geometry import rect_t
 from src.planning.models import package_primitive_plan_t
 
 # Lead slots on the 2.54 mm grid: TO-220AB uses all three, TO-220AC the outer
-# two; the AC centre lead is cut back to a stub at the body (no terminal).
+# two, as drawn in the TO-220AC reference.
 _LEAD_POSITIONS = {3: (0, 1, 2), 2: (0, 2)}
-_STUB_POSITIONS = {3: (), 2: (1,)}
 _TAB_WIDTH_RATIO = 0.76
 
 
@@ -63,6 +62,5 @@ def compose_to220(
             if g.hole_offset_mm is None
             else float(g.hole_offset_mm),
             lead=side_lead(g.lead_form),
-            stub_slots=_STUB_POSITIONS[len(instance.topology.terminals)],
         ),
     )

@@ -1,5 +1,6 @@
 """WP-02d core electrical acceptance: coverage, bounds and review galleries."""
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -8,6 +9,7 @@ from src.config.config_loader import load_job_config
 from src.config.models import decode_schema_v1
 from src.drawing.primitives import primitive_bounds
 from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
+from src.planning.paper_layouts import get_paper_layouts
 from src.planning.preflight import preflight_job
 from tools.generate_review_galleries import generate, package_gallery_job
 
@@ -61,8 +63,9 @@ def test_package_gallery_covers_every_definition():
 @pytest.mark.parametrize(
     "job", SHIPPED_JOBS, ids=lambda path: f"{path.parent.name}/{path.name}"
 )
-def test_every_shipped_job_plans_within_label_bounds(job):
-    plan = preflight_job(load_job_config(job))
+@pytest.mark.parametrize("layout", get_paper_layouts())
+def test_every_shipped_job_plans_within_label_bounds(job, layout):
+    plan = preflight_job(replace(load_job_config(job), layout=layout))
     for page in plan.pages:
         for label in page.labels:
             for primitive in label.primitives:

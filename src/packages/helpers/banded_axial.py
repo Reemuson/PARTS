@@ -41,45 +41,37 @@ class banded_axial_appearance_t:
     band_outline: stroke_t
     bands: tuple[axial_band_appearance_t, ...]
     band_positions: tuple[float, ...]
+    band_width_fraction: float = 0.07
 
     def __post_init__(self) -> None:
         if len(self.bands) != len(self.band_positions):
             raise ValueError("axial bands and positions must have equal lengths")
         if not self.bands:
             raise ValueError("banded axial appearance requires at least one band")
-        if any(position <= 0.0 or position >= 1.0 for position in self.band_positions):
+        half_width = self.band_width_fraction / 2.0
+        if self.band_width_fraction <= 0.0 or any(
+            not half_width <= position <= 1.0 - half_width
+            for position in self.band_positions
+        ):
             raise ValueError("axial band positions must lie inside the body")
 
 
 def compose_banded_axial_body(
     appearance: banded_axial_appearance_t,
     bounds: rect_t,
-    *,
-    body_aspect_ratio: float = _DEFAULT_BODY_ASPECT_RATIO,
-    leads: bool = True,
-    body_width_fraction: float | None = None,
 ) -> tuple[primitive_t, ...]:
-    """Compose one axial body inside immutable device-space bounds.
-
-    ``leads=False`` draws the lead-less identification body used by the
-    legacy generic resistor layout.
-    """
-    if body_aspect_ratio <= 0.0:
-        raise ValueError("body aspect ratio must be positive")
-
+    """Compose a banded axial body and its leads inside device-space bounds."""
     centre_y = bounds.bottom + bounds.height / 2.0
+    centre_x = bounds.left + bounds.width / 2.0
     body = _fit_centred_body(
         bounds,
-        aspect_ratio=body_aspect_ratio,
-        maximum_width=bounds.width
-        * (
-            _BODY_WIDTH_FRACTION if body_width_fraction is None else body_width_fraction
-        ),
+        aspect_ratio=_DEFAULT_BODY_ASPECT_RATIO,
+        maximum_width=bounds.width * _BODY_WIDTH_FRACTION,
         maximum_height=bounds.height * _BODY_HEIGHT_FRACTION,
     )
 
     body_radius = body.height / 4.0
-    band_width = body.width * 0.07
+    band_width = body.width * appearance.band_width_fraction
 
     body_layers: list[primitive_t] = [
         linear_gradient_t(
@@ -115,19 +107,13 @@ def compose_banded_axial_body(
     outline_body = _inset_rect(body, outline_inset)
     outline_radius = max(0.0, body_radius - outline_inset)
 
-    lead: tuple[primitive_t, ...] = (
-        (
-            line_t(
-                point_t(bounds.left, centre_y),
-                point_t(bounds.right, centre_y),
-                appearance.lead_stroke,
-            ),
-        )
-        if leads
-        else ()
-    )
+    half_span = body.width / (2.0 * _BODY_WIDTH_FRACTION)
     return (
-        *lead,
+        line_t(
+            point_t(centre_x - half_span, centre_y),
+            point_t(centre_x + half_span, centre_y),
+            appearance.lead_stroke,
+        ),
         clip_group_t(
             rounded_rectangle_clip_t(body, body_radius),
             tuple(body_layers),

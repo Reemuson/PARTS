@@ -11,12 +11,14 @@ from src.drawing.primitives import (
     rectangle_t,
     rounded_rectangle_clip_t,
     rounded_rectangle_t,
+    text_run_t,
 )
 from src.drawing.styles import colour_t, stroke_t
 from src.drawing.replay import render_pdf
 from src.planning.geometry import rect_t
 from src.planning.models import job_plan_t, label_plan_t, page_plan_t
 from src.packages.helpers.banded_axial import banded_axial_appearance_t
+from src.packages.materials import TIN_LEAD
 from src.families.resistor.composer import (
     FIVE_BAND_BODY_BOTTOM,
     FIVE_BAND_BODY_TOP,
@@ -25,6 +27,9 @@ from src.families.resistor.composer import (
     compose_resistor_illustration,
     prepared_resistor_illustration_t,
 )
+from src.config.models import decode_schema_v1
+from src.families.resistor.handler import RESISTOR_FAMILY
+from src.planning.text_metrics import reportlab_font_metrics_t
 from src.families.resistor.models import (
     five_band_encoding_t,
     four_band_encoding_t,
@@ -55,15 +60,19 @@ def _prepared() -> prepared_resistor_illustration_t:
 def test_axial_bodies_use_rounded_gradient_clips_and_final_outlines() -> None:
     plan = compose_resistor_illustration(_prepared(), rect_t(0.0, 0.0, 120.0, 80.0))
 
-    # WP-04d legacy generic layout: two lead-less bodies side by side.
-    assert len(plan.primitives) == 4
-    assert not any(isinstance(item, line_t) for item in plan.primitives)
-    first, second = plan.primitives[0], plan.primitives[2]
-    assert second.clip.bounds.left > first.clip.bounds.right
-    assert second.clip.bounds.bottom == pytest.approx(first.clip.bounds.bottom)
-    for offset in (0, 2):
+    assert len(plan.primitives) == 6
+    first, second = plan.primitives[1], plan.primitives[4]
+    assert first.clip.bounds.bottom > second.clip.bounds.top
+    assert first.clip.bounds.left == pytest.approx(second.clip.bounds.left)
+    for offset in (1, 4):
         group = plan.primitives[offset]
         outline = plan.primitives[offset + 1]
+        lead = plan.primitives[offset - 1]
+        assert isinstance(lead, line_t)
+        assert lead.stroke.colour == TIN_LEAD
+        assert (
+            lead.start.x < group.clip.bounds.left < group.clip.bounds.right < lead.end.x
+        )
         assert isinstance(group, clip_group_t)
         assert isinstance(group.clip, rounded_rectangle_clip_t)
         assert isinstance(group.primitives[0], linear_gradient_t)
@@ -84,8 +93,8 @@ def test_axial_bodies_use_rounded_gradient_clips_and_final_outlines() -> None:
 def test_four_and_five_band_bodies_retain_the_approved_palettes() -> None:
     plan = compose_resistor_illustration(_prepared(), rect_t(0.0, 0.0, 120.0, 80.0))
 
-    four_gradient = plan.primitives[0].primitives[0]
-    five_gradient = plan.primitives[2].primitives[0]
+    four_gradient = plan.primitives[1].primitives[0]
+    five_gradient = plan.primitives[4].primitives[0]
     assert isinstance(four_gradient, linear_gradient_t)
     assert isinstance(five_gradient, linear_gradient_t)
     assert tuple(stop.colour for stop in four_gradient.stops) == (
@@ -101,7 +110,7 @@ def test_four_and_five_band_bodies_retain_the_approved_palettes() -> None:
 def test_gold_and_silver_bands_add_six_metallic_rows() -> None:
     plan = compose_resistor_illustration(_prepared(), rect_t(0.0, 0.0, 120.0, 80.0))
 
-    expected_counts = {0: (4, 9), 2: (5, 10)}
+    expected_counts = {1: (4, 9), 4: (5, 10)}
     for group_index, (outline_count, fill_count) in expected_counts.items():
         group = plan.primitives[group_index]
         assert isinstance(group, clip_group_t)
@@ -121,6 +130,52 @@ def test_gold_and_silver_bands_add_six_metallic_rows() -> None:
         ]
         assert len(full_height_outlines) == outline_count
         assert len(metallic_rows) == fill_count
+
+
+@pytest.mark.parametrize(
+    ("chip", "marking", "on_body"),
+    [
+        ("0805", {"kind": "code", "text": "472"}, True),
+        ("0201", {"kind": "code", "text": "ACME-LOT-123"}, False),
+        ("0402", {"kind": "unmarked"}, None),
+    ],
+)
+def test_smd_marking_uses_body_or_legible_external_placement(chip, marking, on_body):
+    job = decode_schema_v1(
+        {
+            "schema_version": 1,
+            "title": "Chip marking",
+            "layout": "AVERY_L7144",
+            "labels": [
+                {
+                    "kind": "resistor",
+                    "subtype": "fixed",
+                    "package": {"id": chip},
+                    "spec": {"resistance": "4.7 kΩ", "marking": marking},
+                }
+            ],
+        }
+    )
+    label = job.labels[0]
+    assert label is not None
+    package, codes = RESISTOR_FAMILY.compose_illustrations(
+        label, rect_t(0, 0, 66, 55), "Helvetica", reportlab_font_metrics_t()
+    )
+    markings = [run for run in package.primitives if isinstance(run, text_run_t)]
+    assert any(
+        isinstance(run, text_run_t) and run.text == "472" for run in codes.primitives
+    )
+    if on_body is None:
+        assert not markings
+        return
+    (run,) = markings
+    assert run.text == marking["text"]
+    assert run.style.font_size >= 3
+    body = package.primitives[2]
+    if on_body:
+        assert body.bounds.contains(run.bounds)
+    else:
+        assert run.bounds.bottom > body.bounds.top
 
 
 def test_rounded_clip_rejects_a_radius_larger_than_the_body() -> None:
