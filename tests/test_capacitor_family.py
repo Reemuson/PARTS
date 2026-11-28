@@ -103,7 +103,8 @@ def test_secondary_row_shows_classification_and_dielectric():
     content = CAPACITOR_FAMILY.present(_job(_disc(dielectric="X7R")).labels[0])
     # WP-04d legacy knockout (white-on-black) dielectric and tolerance tags.
     assert content.secondary_text == "Ceramic  [[X7R]]"
-    assert content.specification_lines[0] == "C = 100 nF [[±10 %]]"
+    assert content.title == "100 nF [[±10 %]]"
+    assert content.specification_lines == ("V_R = 50 V", "Pitch = 5 mm")
 
 
 def _texts(label):

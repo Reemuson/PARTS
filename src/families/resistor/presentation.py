@@ -3,6 +3,7 @@
 from decimal import Decimal
 
 from src.config.models import quantity_t, resistor_label_t
+from src.planning.text_markup import knockout
 from src.presentation.models import (
     format_quantity,
     printable_package_designation,
@@ -19,10 +20,17 @@ def present_resistor(label: resistor_label_t) -> label_content_t:
     )
     if label.spec.tolerance is not None:
         tolerance = f"±{format_quantity(label.spec.tolerance)}"
-        spec_value = f"{spec_value} {tolerance}" if spec_value else tolerance
+        if label.part_number:
+            spec_value = (
+                f"{spec_value} {knockout(tolerance)}"
+                if spec_value
+                else knockout(tolerance)
+            )
+        else:
+            resistance = f"{resistance} {knockout(tolerance)}"
     lines = [spec_value] if spec_value else []
     if label.spec.power_rating is not None:
-        lines.append(f"P = {format_quantity(label.spec.power_rating)}")
+        lines.append(f"P = {_format_power_rating(label.spec.power_rating)}")
     if label.spec.temperature_coefficient is not None:
         lines.append(f"TCR = {format_quantity(label.spec.temperature_coefficient)}")
     if label.spec.temperature_range is not None:
@@ -85,3 +93,17 @@ def _format_resistance(value: quantity_t) -> str:
     if "." in rendered:
         rendered = rendered.rstrip("0").rstrip(".")
     return f"{rendered} {prefix}Ω"
+
+
+def _format_power_rating(value: quantity_t) -> str:
+    watts = value.magnitude
+    if value.unit == "mW":
+        watts /= Decimal(1000)
+    fractions = {
+        Decimal("0.0625"): "1/16 W",
+        Decimal("0.063"): "1/16 W",
+        Decimal("0.125"): "1/8 W",
+        Decimal("0.25"): "1/4 W",
+        Decimal("0.5"): "1/2 W",
+    }
+    return fractions.get(watts, format_quantity(value))

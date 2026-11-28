@@ -44,6 +44,7 @@ _SUPERSCRIPT_RISE = 0.26
 _TAG_PAD_X = 0.22
 _TAG_PAD_Y = 0.14
 _TAG_OPTICAL_LIFT = 0.07
+_TITLE_KNOCKOUT_SCALE = 0.60
 _VALUE_CAP_CENTRE = 0.35
 
 
@@ -71,7 +72,7 @@ def compose_detailed_text(
     metrics: font_metrics_t,
 ) -> text_block_t:
     """Title, designation, divider and specification lines, block-centred."""
-    rows = [_row_t(title, "title", False)]
+    rows = [_row_t(title, "title", "[[" in title)]
     if designation:
         rows.append(_row_t(designation, "secondary", True))
     rows.extend(_row_t(line, "specification", True) for line in specifications)
@@ -122,21 +123,22 @@ def compose_value_text(
     metrics: font_metrics_t,
 ) -> text_block_t:
     """One large value centred in its column (legacy generic resistor)."""
-    _check_glyphs([_row_t(value, "title", False)], font, metrics)
+    row = _row_t(value, "title", "[[" in value)
+    _check_glyphs([row], font, metrics)
     nominal = VALUE_SIZE * scale
-    width = metrics.text_width(value, font, nominal)
+    width = _row_width(row, nominal, font, metrics)
     size = nominal * min(1.0, (column.width - 2.0 * clearance) / width)
     size = min(size, column.height - 2.0 * clearance)
     if size < FONT_ROLE_MINIMUM_SIZES["title"]:
         raise ValueError("resistor value does not fit at a readable size")
-    text_width = metrics.text_width(value, font, size)
+    text_width = _row_width(row, size, font, metrics)
     left = column.left + (column.width - text_width) / 2.0
     baseline = column.bottom + column.height / 2.0 - size * _VALUE_CAP_CENTRE
     reductions = (
         () if size >= nominal - 1e-6 else (f"value {nominal:.2f}->{size:.2f} pt",)
     )
     return text_block_t(
-        (_run(value, left, baseline, size, BLACK, font, text_width),), reductions
+        tuple(_row_primitives(row, size, left, baseline, font, metrics)), reductions
     )
 
 
@@ -146,23 +148,32 @@ def _segments(row: _row_t) -> tuple[text_segment_t, ...]:
     return (text_segment_t(row.text),)
 
 
-def _segment_size(segment: text_segment_t, size: float) -> float:
+def _segment_size(segment: text_segment_t, size: float, role: str) -> float:
+    if role == "title" and segment.knockout:
+        size *= _TITLE_KNOCKOUT_SCALE
     if segment.position is text_position_t.BASELINE:
         return size
     return size * SUBSCRIPT_SCALE
 
 
 def _segment_width(
-    segment: text_segment_t, size: float, font: str, metrics: font_metrics_t
+    segment: text_segment_t,
+    size: float,
+    role: str,
+    font: str,
+    metrics: font_metrics_t,
 ) -> float:
-    width = metrics.text_width(segment.text, font, _segment_size(segment, size))
+    segment_size = _segment_size(segment, size, role)
+    width = metrics.text_width(segment.text, font, segment_size)
     if segment.knockout:
-        width += 2.0 * _TAG_PAD_X * size
+        width += 2.0 * _TAG_PAD_X * segment_size
     return width
 
 
 def _row_width(row: _row_t, size: float, font: str, metrics: font_metrics_t) -> float:
-    return sum(_segment_width(item, size, font, metrics) for item in _segments(row))
+    return sum(
+        _segment_width(item, size, row.role, font, metrics) for item in _segments(row)
+    )
 
 
 def _block_height(rows, sizes, font, metrics) -> float:
@@ -258,20 +269,28 @@ def _row_primitives(row, size, left, baseline, font, metrics) -> list[primitive_
     result: list[primitive_t] = []
     x = left
     for segment in _segments(row):
-        segment_size = _segment_size(segment, size)
+        segment_size = _segment_size(segment, size, row.role)
         width = metrics.text_width(segment.text, font, segment_size)
         if segment.knockout:
-            ascent, descent = metrics.ascent_descent(font, size)
-            pad_x, pad_y = _TAG_PAD_X * size, _TAG_PAD_Y * size
+            ascent, descent = metrics.ascent_descent(font, segment_size)
+            pad_x, pad_y = _TAG_PAD_X * segment_size, _TAG_PAD_Y * segment_size
             box = rect_t(
                 x,
-                baseline + descent - pad_y + _TAG_OPTICAL_LIFT * size,
+                baseline + descent - pad_y + _TAG_OPTICAL_LIFT * segment_size,
                 width + 2.0 * pad_x,
                 ascent - descent + 2.0 * pad_y,
             )
             result.append(rectangle_t(box, fill=fill_t(BLACK)))
             result.append(
-                _run(segment.text, x + pad_x, baseline, size, WHITE, font, width)
+                _run(
+                    segment.text,
+                    x + pad_x,
+                    baseline,
+                    segment_size,
+                    WHITE,
+                    font,
+                    width,
+                )
             )
             x += box.width
             continue

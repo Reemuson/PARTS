@@ -328,7 +328,8 @@ accepted semiconductor outlines depict package recognition features.
   one 13.5 × k pt value centred vertically in a 50 % column. The adjacent
   column stacks the available four- and five-band references using the
   nominal RES-AXIAL outline (6.3 × 2.5 mm). The bodies and SMD references
-  are centred as one group. Zero ohms uses one body with one black band.
+  are centred as one group. A supplied tolerance appears as a reduced-size
+  knockout tag beside the value. Zero ohms uses one body with one black band.
   An unknown tolerance leaves its band position empty.
 * *Package-specific resistor*: the detailed layout centres the physical
   package and reference codes together. RES-AXIAL and legacy axial
@@ -351,6 +352,12 @@ accepted semiconductor outlines depict package recognition features.
 
 * *Knockout tags*: `[[…]]` markup, white text on a black box (legacy padding);
   used for capacitor dielectric/material badges and the capacitance tolerance.
+  A generic fixed capacitor places its tolerance beside the capacitance in the
+  title at a reduced size; a part-numbered capacitor places it beside the `C =`
+  value at specification size.
+* *Leaded capacitor dimensions*: through-hole radial packages show lead pitch.
+  Radial cans show pitch and body diameter × height together on one specification
+  line.
 * *Outline*: 0.1 pt black at 50 % alpha, still controlled by `draw_outlines`.
 
 **Fit exceptions on the shipped workshop jobs** (all four layouts verified):

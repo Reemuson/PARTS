@@ -265,8 +265,11 @@ The generic resistor label centres the value alongside vertically stacked axial
 illustrations. It shows both banded bodies when both representations are valid.
 The bodies and reference codes form one centred group. The zero-ohm group
 uses one body. `RES-AXIAL` identifies the parametric axial resistor package.
-Detailed labels use the resistance as the title when there is no part number
-and show any tolerance on its own specification line. A fixed axial resistor
+When there is no part number, the resistance title carries its tolerance in a
+reduced-size knockout tag. With a part number, the visible resistance and its
+tolerance share a specification line, with the tolerance knocked out. Common
+fractional power ratings use `1/16 W`, `1/8 W`, `1/4 W`, or `1/2 W`.
+A fixed axial resistor
 may declare `spec.band_count` of 4 or 5 with its tolerance to show just that
 physical configuration. The value and tolerance must have an exact encoding for
 the selected count. Both layouts use one cylindrical composer with nominal or
@@ -469,11 +472,19 @@ The title is the part number when present, otherwise the capacitance or minimum
 variable capacitance. Classification and optional badges are separate from the zero
 to six specification lines and from printable package designation.
 
-Fixed capacitance uses `C = <value> <tolerance>`. Variable and trimmer capacitance
-uses `C = <minimum>â€“<maximum>`. A test frequency remains attached to the value it
+For a fixed capacitor without a part number, the title shows the capacitance and
+its tolerance together; the tolerance uses a reduced-size knockout tag. The
+redundant `C =` line is omitted. With a part number, fixed capacitance uses
+`C = <value> <tolerance>` and the tolerance is a knockout tag on that line.
+Variable and trimmer capacitance
+uses `C = <minimum>–<maximum>`. A test frequency remains attached to the value it
 qualifies. AC/DC voltage qualification and endurance conditions are preserved.
 Temperature ranges share one unit when possible and show a positive upper
 limit explicitly, for example `−55…+125 °C`.
+
+Leaded radial capacitor labels show lead pitch. Radial-can labels show pitch,
+body diameter and body height together on one specification line. These dimensions
+come from the resolved typed package geometry.
 
 Visible family policies are:
 

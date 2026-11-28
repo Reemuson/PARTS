@@ -27,6 +27,7 @@ from src.planning.label_text import (
     SPECIFICATION_SIZE,
     TITLE_SIZE,
     compose_detailed_text,
+    compose_value_text,
 )
 from src.planning.models import symbol_primitive_plan_t
 from src.planning.paper_layouts import get_paper_layouts
@@ -104,6 +105,41 @@ def test_detailed_text_uses_legacy_nominal_sizes_and_divider():
     first_spec = next(run for run in runs if run.text == "V")
     assert designation.origin.y > divider.start.y > first_spec.origin.y
     assert title.origin.y > designation.origin.y
+
+
+def test_title_knockout_uses_a_smaller_tag_size():
+    block = compose_detailed_text(
+        "1 µF [[±10 %]]",
+        None,
+        (),
+        COLUMN,
+        1.5,
+        1.0,
+        FONT,
+        METRICS,
+    )
+    runs = {
+        item.text: item for item in block.primitives if isinstance(item, text_run_t)
+    }
+    assert runs["1 µF "].style.font_size == TITLE_SIZE
+    assert runs["±10 %"].style.font_size == pytest.approx(TITLE_SIZE * 0.6)
+
+
+def test_generic_resistor_value_knockout_is_smaller_than_value():
+    block = compose_value_text(
+        "4.7 kΩ [[±1 %]]",
+        COLUMN,
+        1.5,
+        1.0,
+        FONT,
+        METRICS,
+    )
+    runs = {
+        item.text: item for item in block.primitives if isinstance(item, text_run_t)
+    }
+    value_size = runs["4.7 kΩ "].style.font_size
+    assert value_size <= 13.5
+    assert runs["±1 %"].style.font_size == pytest.approx(value_size * 0.6)
 
 
 def test_detailed_text_block_is_vertically_centred():

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from decimal import Decimal
 
 from src.families.diode.presentation import present_diode as _present_diode
 from src.families.resistor.presentation import present_resistor as _present_resistor
@@ -16,8 +17,6 @@ from src.config.models import (
     transistor_label_t,
 )
 from src.presentation.models import (
-    format_quantity,
-    printable_package_designation,
     capacitor_application_t,
     capacitor_construction_t,
     capacitor_function_t,
@@ -25,9 +24,17 @@ from src.presentation.models import (
     capacitor_polarisation_t,
     capacitor_safety_class_t,
     capacitor_technology_t,
+    drawable_package_instance,
+    format_quantity,
     label_content_t,
     presented_package_annotation_t,
-    drawable_package_instance,
+    printable_package_designation,
+)
+from src.packages.models import (
+    box_geometry_t,
+    radial_bead_geometry_t,
+    radial_can_geometry_t,
+    radial_disc_geometry_t,
 )
 
 
@@ -121,11 +128,16 @@ def present_capacitor(label: capacitor_label_t) -> label_content_t:
         if capacitance is None:
             raise ValueError("fixed capacitor requires capacitance")
         capacitance_line = f"C = {_format_value(capacitance)}"
-        if tolerance is not None:
+        if tolerance is not None and label.part_number is not None:
             capacitance_line += f" \u00b1{_format_value(tolerance)}"
     if test_frequency is not None:
         capacitance_line += f" @ {_format_value(test_frequency)}"
-    lines.append(capacitance_line)
+    if (
+        label.part_number is not None
+        or identity.function is not capacitor_function_t.FIXED
+        or test_frequency is not None
+    ):
+        lines.append(capacitance_line)
     _add(lines, "V_R", values.get("rated_voltage"))
     temperatures = values.get("temperature_range")
     if isinstance(temperatures, tuple):
@@ -148,6 +160,9 @@ def present_capacitor(label: capacitor_label_t) -> label_content_t:
         _add(lines, "ESR", values.get("esr"))
         _add(lines, "I_ripple", values.get("ripple_current"))
         _add(lines, "I_leak", values.get("leakage_current"))
+    package_line = _capacitor_package_line(label)
+    if package_line is not None:
+        lines.append(package_line)
     classification = _capacitor_classification(identity, label)
     badges = tuple(
         item
@@ -166,6 +181,29 @@ def present_capacitor(label: capacitor_label_t) -> label_content_t:
         _six(lines),
     )
     return replace(content, capacitor_identity=identity)
+
+
+def _capacitor_package_line(label: capacitor_label_t) -> str | None:
+    instance = drawable_package_instance(label)
+    if instance is None:
+        return None
+    geometry = instance.geometry
+    if isinstance(geometry, radial_can_geometry_t):
+        pitch = _format_mm(geometry.lead_pitch_mm)
+        diameter = _format_mm(geometry.body_diameter_mm)
+        height = _format_mm(geometry.body_height_mm)
+        return f"P = {pitch} mm; \u00d8{diameter} \u00d7 {height} mm"
+    if isinstance(
+        geometry,
+        (radial_disc_geometry_t, radial_bead_geometry_t, box_geometry_t),
+    ):
+        return f"Pitch = {_format_mm(geometry.lead_pitch_mm)} mm"
+    return None
+
+
+def _format_mm(value: Decimal) -> str:
+    rendered = format(value, "f")
+    return rendered.rstrip("0").rstrip(".") if "." in rendered else rendered
 
 
 def _capacitor_identity(label: capacitor_label_t) -> capacitor_identity_t:

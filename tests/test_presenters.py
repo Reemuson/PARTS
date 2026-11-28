@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from src.config.models import decode_schema_v1
+from src.families.capacitor.handler import CAPACITOR_FAMILY
 from src.presentation.models import (
     capacitor_application_t,
     capacitor_safety_class_t,
@@ -45,9 +46,52 @@ def test_resistor_presentation_is_compact_and_deterministic():
     assert first == present_resistor(label)
     with pytest.raises(FrozenInstanceError):
         setattr(first, "title", "changed")
-    assert first.title == "10 k\u03a9"
+    assert first.title == "10 k\u03a9 [[\u00b11 %]]"
     assert first.component_classification == "Fixed Resistor"
-    assert first.specification_lines == ("\u00b11 %", "P = 0.25 W")
+    assert first.specification_lines == ("P = 1/4 W",)
+
+
+def test_part_numbered_resistor_keeps_tolerance_with_resistance_line():
+    content = present_resistor(
+        decode(
+            {
+                "kind": "resistor",
+                "subtype": "fixed",
+                "part_number": "R17",
+                "spec": {
+                    "resistance": "1 k\u03a9",
+                    "tolerance": "1 %",
+                    "power_rating": "0.5 W",
+                },
+            }
+        )
+    )
+    assert content.title == "R17"
+    assert content.specification_lines == ("1 k\u03a9 [[\u00b11 %]]", "P = 1/2 W")
+
+
+@pytest.mark.parametrize(
+    ("rating", "visible"),
+    (
+        ("0.063 W", "P = 1/16 W"),
+        ("0.125 W", "P = 1/8 W"),
+        ("0.25 W", "P = 1/4 W"),
+        ("0.5 W", "P = 1/2 W"),
+        ("0.1 W", "P = 0.1 W"),
+    ),
+)
+def test_resistor_power_ratings_use_common_fractional_notation(rating, visible):
+    content = present_resistor(
+        decode(
+            {
+                "kind": "resistor",
+                "subtype": "fixed",
+                "part_number": "R18",
+                "spec": {"resistance": "1 k\u03a9", "power_rating": rating},
+            }
+        )
+    )
+    assert content.specification_lines == ("1 k\u03a9", visible)
 
 
 @pytest.mark.parametrize(
@@ -181,11 +225,63 @@ def test_capacitor_fixed_format_classification_badge_and_package_separation():
     assert content.badges == ("C0G",)
     assert content.printable_package_designation == "CAP-DISC"
     assert content.specification_lines == (
-        "C = 1 nF \u00b15 %",
         "V_R = 50 V",
         "T_op = −40…+85 °C",
+        "Pitch = 5 mm",
     )
     assert "DISC" not in content.component_classification
+
+
+def test_generic_capacitor_title_carries_knockout_tolerance():
+    label = decode(
+        {
+            "kind": "capacitor",
+            "subtype": "monolithic",
+            "package": {"id": "0603"},
+            "spec": {"capacitance": "1 µF", "tolerance": "10 %"},
+        }
+    )
+    content = CAPACITOR_FAMILY.present(label)
+    assert content.title == "1 µF [[±10 %]]"
+    assert content.specification_lines == ()
+
+
+def test_part_numbered_capacitor_keeps_tolerance_on_capacitance_line():
+    label = decode(
+        {
+            "kind": "capacitor",
+            "part_number": "RC5480",
+            "subtype": "monolithic",
+            "package": {"id": "CAP-BEAD", "lead_pitch_mm": 5.0},
+            "spec": {
+                "capacitance": "10 nF",
+                "tolerance": "10 %",
+                "dielectric": "X7R",
+            },
+        }
+    )
+    content = CAPACITOR_FAMILY.present(label)
+    assert content.title == "RC5480"
+    assert content.specification_lines == ("C = 10 nF [[±10 %]]", "Pitch = 5 mm")
+
+
+def test_radial_can_spec_line_shows_pitch_diameter_and_height():
+    content = present_capacitor(
+        decode(
+            {
+                "kind": "capacitor",
+                "subtype": "electrolytic",
+                "package": {
+                    "id": "CAP-RADIAL",
+                    "body_diameter_mm": 6.3,
+                    "body_height_mm": 11,
+                    "lead_pitch_mm": 2.5,
+                },
+                "spec": {"capacitance": "100 µF"},
+            }
+        )
+    )
+    assert content.specification_lines == ("P = 2.5 mm; Ø6.3 × 11 mm",)
 
 
 @pytest.mark.parametrize(
@@ -227,7 +323,7 @@ def test_safety_class_is_overlay_and_ac_voltage_is_preserved():
     assert content.component_classification == "Film"
     assert content.badges == ("X2",)
     assert content.capacitor_identity.safety_class is capacitor_safety_class_t.X2
-    assert content.specification_lines[1] == "V_R = 275 VAC"
+    assert content.specification_lines[0] == "V_R = 275 VAC"
 
 
 def test_crossover_is_application_not_technology():
@@ -301,6 +397,7 @@ def test_every_shipped_label_presents_with_at_most_six_nonblank_lines():
                 "C = 1 pF \u00b10.25 pF",
                 "V_R = 50 V",
                 "T_op = −55…+125 °C",
+                "Pitch = 5 mm",
             ),
         ),
         ("capacitor", "monolithic"): (
@@ -312,6 +409,7 @@ def test_every_shipped_label_presents_with_at_most_six_nonblank_lines():
                 "C = 10 nF \u00b110 %",
                 "V_R = 50 V",
                 "T_op = −55…+125 °C",
+                "Pitch = 5 mm",
             ),
         ),
         ("diode", "fast_recovery"): (

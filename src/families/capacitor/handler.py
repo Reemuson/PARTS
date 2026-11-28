@@ -60,9 +60,11 @@ from src.planning.geometry import point_t, rect_t
 from src.planning.models import illustration_plan_t, package_primitive_plan_t
 from src.planning.text_metrics import font_metrics_t
 from src.presentation.models import (
+    capacitor_function_t,
     capacitor_polarisation_t,
     capacitor_technology_t,
     drawable_package_instance,
+    format_quantity,
     label_content_t,
 )
 from src.presentation.presenters import present_capacitor
@@ -118,10 +120,25 @@ class capacitor_family_handler_t:
         if not isinstance(label, capacitor_label_t):
             raise TypeError("capacitor handler requires a capacitor label")
         content = present_capacitor(label)
+        if (
+            label.part_number is None
+            and content.capacitor_identity is not None
+            and content.capacitor_identity.function is capacitor_function_t.FIXED
+        ):
+            tolerance = label.spec.values.get("tolerance")
+            title = content.title
+            if isinstance(tolerance, quantity_t):
+                tolerance_text = f"\u00b1{format_quantity(tolerance)}"
+                title = f"{title} {knockout(tolerance_text)}"
+            specification_lines = content.specification_lines
+        else:
+            title = content.title
+            specification_lines = _knockout_tolerance(content.specification_lines)
         return replace(
             content,
+            title=title,
             secondary_text=_secondary_text(content, label),
-            specification_lines=_knockout_tolerance(content.specification_lines),
+            specification_lines=specification_lines,
         )
 
     def compose_illustrations(

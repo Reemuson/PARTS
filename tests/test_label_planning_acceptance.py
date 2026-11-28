@@ -13,6 +13,7 @@ from src.drawing.styles import colour_t, fill_t, text_style_t
 from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
 from src.packages.composers.registry import PACKAGE_COMPOSERS
 from src.planning.preflight import preflight_job
+from src.planning.label_text import SPECIFICATION_SIZE
 from src.planning.text_markup import (
     parse_text_markup,
     text_position_t,
@@ -218,15 +219,16 @@ def test_preflight_positions_subscript_before_replay():
     assert subscript.origin.y < base.origin.y
 
 
-def test_specification_lines_share_one_font_size():
+def test_resistor_power_specification_uses_specification_font_size():
     plan = preflight_job(_typed_job("resistors_e12_config.json"))
     label = plan.pages[0].labels[0]
-    sizes = {
-        run.style.font_size
+    power_runs = [
+        run
         for run in label.primitives
-        if isinstance(run, text_run_t) and run.text in {"10 Ω ±1 %", "P = 0.5 W"}
-    }
-    assert len(sizes) == 1
+        if isinstance(run, text_run_t) and run.text == "P = 1/2 W"
+    ]
+    assert len(power_runs) == 1
+    assert power_runs[0].style.font_size == SPECIFICATION_SIZE
 
 
 def test_zero_ohm_identity_is_printed_once_and_centred():
