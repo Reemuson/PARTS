@@ -50,7 +50,6 @@ _BASE_HALF_HEIGHT = 0.70
 _BASE_TERMINAL_OUTER_Y = 0.48
 
 _BIPOLAR_OUTPUT_X = 0.45
-_BIPOLAR_OUTPUT_X_SPREAD = 0.26
 _BIPOLAR_START_Y = 0.30
 _BIPOLAR_KNEE_Y = 0.90
 _DARLINGTON_STAGE_Y_OFFSET = -0.30
@@ -59,7 +58,19 @@ _DARLINGTON_STAGE_Y_OFFSET = -0.30
 # reverse direction about the same anchor (approved WP-04d decision 5).
 _EMITTER_ARROW_CENTRE_FRACTION = 0.56
 _EMITTER_ARROW_LENGTH = 0.22
-_EMITTER_ARROW_MULTI_LENGTH = 0.12
+_EMITTER_ARROW_MULTI_LENGTH = 0.18
+
+# Multi-output bipolar branches fan out from distinct base-plate take-offs to
+# distinct knees on an inner arc (radius 0.92 r), so neighbouring conductors
+# stay about 0.3-0.4 r apart and every knee stays inside the enclosure. Values are
+# (take-off |y|, knee x) ratios; the take-off nearest the centre feeds the
+# outermost knee so branches never cross. Knee |y| = sqrt(0.92^2 - x^2).
+_MULTI_KNEE_ARC = 0.92
+_MULTI_EMITTER_ARROW_FRACTIONS = {2: (0.66, 0.42), 3: (0.70, 0.56, 0.32)}
+_MULTI_BRANCHES = {
+    2: ((0.15, 0.70), (0.62, 0.30)),
+    3: ((0.05, 0.80), (0.37, 0.52), (0.69, 0.24)),
+}
 
 _FET_CHANNEL_X = -0.30
 _FET_GATE_X = -0.55
@@ -183,43 +194,41 @@ def _bipolar_branches(
     *,
     start_x_ratio: float = _BASE_X,
 ) -> tuple[_branch_t, ...]:
-    """Build parallel, evenly spaced collector or emitter branches.
+    """Build one to three collector or emitter branches.
 
-    ``direction`` is +1 for collectors and -1 for emitters. The diagonal
-    segment of every branch has the same slope as the single-terminal
-    reference geometry. Its knee and boundary terminal are spaced evenly in
-    X, while its base/channel attachment is derived from that slope. This
-    avoids both crossing conductors and the misleading fan geometry produced
-    by independently chosen attachment and terminal offsets.
+    ``direction`` is +1 for collectors and -1 for emitters. A single branch
+    uses the legacy reference geometry. Multiple branches use the fan table
+    ``_MULTI_BRANCHES``: each has its own take-off, knee and terminal, with
+    clear separation and knees inside the enclosure. Branches are returned
+    from the outermost terminal inwards for count > 1.
     """
     _validate_terminal_count("output count", count, _MAX_OUTPUT_COUNT)
     if direction not in (-1, 1):
         raise ValueError("direction must be -1 or +1")
 
-    terminal_x_offsets = _symmetric_offsets(
-        count,
-        r * _BIPOLAR_OUTPUT_X_SPREAD,
-    )
     base_x = cx + r * start_x_ratio
-    output_x = cx + r * _BIPOLAR_OUTPUT_X
     terminal_y = cy + direction * r * _TERMINAL_OFFSET
-    knee_y = cy + direction * r * _BIPOLAR_KNEE_Y
-
-    diagonal_slope = _bipolar_branch_slope()
-
-    return tuple(
-        _branch_t(
-            internal_start=point_t(
-                base_x,
-                cy
-                + direction
-                * (r * _BIPOLAR_START_Y - diagonal_slope * terminal_x_offset),
+    if count == 1:
+        output_x = cx + r * _BIPOLAR_OUTPUT_X
+        return (
+            _branch_t(
+                internal_start=point_t(base_x, cy + direction * r * _BIPOLAR_START_Y),
+                knee=point_t(output_x, cy + direction * r * _BIPOLAR_KNEE_Y),
+                terminal=point_t(output_x, terminal_y),
             ),
-            knee=point_t(output_x + terminal_x_offset, knee_y),
-            terminal=point_t(output_x + terminal_x_offset, terminal_y),
         )
-        for terminal_x_offset in terminal_x_offsets
-    )
+
+    branches = []
+    for takeoff, knee_x in _MULTI_BRANCHES[count]:
+        knee_y = (_MULTI_KNEE_ARC**2 - knee_x**2) ** 0.5
+        branches.append(
+            _branch_t(
+                internal_start=point_t(base_x, cy + direction * r * takeoff),
+                knee=point_t(cx + r * knee_x, cy + direction * r * knee_y),
+                terminal=point_t(cx + r * knee_x, terminal_y),
+            )
+        )
+    return tuple(branches)
 
 
 def _bipolar_branch_slope() -> float:
@@ -363,12 +372,15 @@ def _append_emitters(
 
 
 def _emitter_arrow_fraction(count: int, index: int) -> float:
-    """Return the arrow anchor along one emitter's diagonal run."""
+    """Return the arrow anchor along one emitter's diagonal run.
+
+    A single emitter uses the approved 0.56 anchor. Fanned emitters stagger
+    their anchors (outermost branch furthest out) so every head occupies its
+    own region, clear of its neighbours and their conductors.
+    """
     if count == 1:
         return _EMITTER_ARROW_CENTRE_FRACTION
-    if count == 2:
-        return 0.25 + 0.50 * index
-    return 0.20 + 0.30 * index
+    return _MULTI_EMITTER_ARROW_FRACTIONS[count][index]
 
 
 def _emitter_arrow_direction(branch: _branch_t, *, inward: bool) -> point_t:
@@ -446,6 +458,23 @@ def _append_insulated_gates(
             (cy + offset, section_half_height)
             for offset in _symmetric_offsets(count, outer_centre_offset)
         )
+
+    if count == 1:
+        # Legacy source-offset gate: the lead joins the source/emitter end
+        # of the plate as one mitred L. The insulation gap to the channel is
+        # unchanged.
+        half = r * _FET_GATE_HALF_HEIGHT
+        primitives.append(
+            path_t(
+                (
+                    move_to_t(point_t(terminal_x, cy - half)),
+                    line_to_t(point_t(gate_x, cy - half)),
+                    line_to_t(point_t(gate_x, cy + half)),
+                ),
+                stroke=STROKE,
+            )
+        )
+        return
 
     for gate_centre_y, gate_half_height in gate_sections:
         primitives.extend(

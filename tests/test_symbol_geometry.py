@@ -478,3 +478,164 @@ def test_workshop_mbr20100ct_resolves_to_a_common_cathode_dual_schottky():
         "2": "K",
         "3": "A2",
     }
+
+
+# -- WP-04d Stage 2 refinements -------------------------------------------------
+
+
+def _circle(plan) -> circle_t:
+    return next(item for item in plan.primitives if isinstance(item, circle_t))
+
+
+def _segment_distance(p: point_t, a: point_t, b: point_t) -> float:
+    dx, dy = b.x - a.x, b.y - a.y
+    t = max(0.0, min(1.0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)))
+    return hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy))
+
+
+@pytest.mark.parametrize("count", [2, 3])
+@pytest.mark.parametrize("polarity", [polarity_t.NPN, polarity_t.PNP])
+def test_multi_emitter_branches_are_separate_and_enclosed(count, polarity):
+    plan = _compose(
+        resolve_transistor_symbol("bjt", polarity=polarity, emitter_count=count)
+    )
+    circle = _circle(plan)
+    r = circle.radius
+    emitters = [_points(item) for item in _emitter_paths(plan)]
+    assert len(emitters) == count
+    starts = sorted(points[0].y for points in emitters)
+    terminals = sorted(points[2].x for points in emitters)
+    # Distinct take-offs, knees inside the enclosure, distinct terminals.
+    assert all(b - a >= 0.25 * r for a, b in zip(starts, starts[1:]))
+    assert all(b - a >= 0.2 * r for a, b in zip(terminals, terminals[1:]))
+    for _, knee, _ in emitters:
+        assert hypot(knee.x - circle.centre.x, knee.y - circle.centre.y) < r
+    # Conductors stay at least 0.2 r apart along their diagonal runs.
+    for index, first in enumerate(emitters):
+        for second in emitters[index + 1 :]:
+            for fraction in (0.25, 0.5, 0.75, 1.0):
+                probe = point_t(
+                    first[0].x + (first[1].x - first[0].x) * fraction,
+                    first[0].y + (first[1].y - first[0].y) * fraction,
+                )
+                assert _segment_distance(probe, second[0], second[1]) >= 0.2 * r
+    # Each head clears every other emitter conductor.
+    heads = _heads(plan)
+    assert len(heads) == count
+    for head in heads:
+        centre, _, length = _head_geometry(head)
+        own = min(
+            emitters, key=lambda points: _segment_distance(centre, points[0], points[1])
+        )
+        half_width = length * tan(common.ARROW_HALF_ANGLE)
+        for other in emitters:
+            if other is own:
+                continue
+            assert _segment_distance(centre, other[0], other[1]) > (
+                half_width + common.BODY_WIDTH / 2.0
+            )
+
+
+ABSOLUTE_ARROWS = [
+    # (request, expected sign of x, expected sign of y) of the head direction
+    (resolve_transistor_symbol("bjt", polarity=polarity_t.NPN), 1, -1),
+    (resolve_transistor_symbol("bjt", polarity=polarity_t.PNP), -1, 1),
+    (resolve_transistor_symbol("darlington", polarity=polarity_t.NPN), 1, -1),
+    (resolve_transistor_symbol("darlington", polarity=polarity_t.PNP), -1, 1),
+    (resolve_transistor_symbol("igbt", channel=channel_t.N), 1, -1),
+    (resolve_transistor_symbol("igbt", channel=channel_t.P), -1, 1),
+    (
+        resolve_transistor_symbol(
+            "mosfet", channel=channel_t.N, mode=fet_mode_t.ENHANCEMENT
+        ),
+        -1,
+        0,
+    ),
+    (
+        resolve_transistor_symbol(
+            "mosfet", channel=channel_t.P, mode=fet_mode_t.ENHANCEMENT
+        ),
+        1,
+        0,
+    ),
+    (resolve_transistor_symbol("jfet", channel=channel_t.N), 1, 0),
+    (resolve_transistor_symbol("jfet", channel=channel_t.P), -1, 0),
+]
+
+
+@pytest.mark.parametrize(
+    ("request_", "sx", "sy"),
+    ABSOLUTE_ARROWS,
+    ids=lambda value: getattr(getattr(value, "symbol_id", None), "value", None),
+)
+def test_arrow_points_in_the_electrically_correct_absolute_direction(request_, sx, sy):
+    """NPN / N-IGBT out of the emitter, PNP / P-IGBT into it; N-channel FET
+    arrows point at the channel, P-channel away from it."""
+    _, direction, _ = _head_geometry(_heads(_compose(request_))[0])
+
+    def sign(value: float) -> int:
+        return 0 if abs(value) < 1e-9 else (1 if value > 0 else -1)
+
+    assert (sign(direction.x), sign(direction.y)) == (sx, sy)
+
+
+@pytest.mark.parametrize(
+    "request_",
+    [
+        resolve_transistor_symbol(
+            "mosfet", channel=channel_t.N, mode=fet_mode_t.ENHANCEMENT
+        ),
+        resolve_transistor_symbol(
+            "mosfet", channel=channel_t.P, mode=fet_mode_t.DEPLETION
+        ),
+        resolve_transistor_symbol("igbt", channel=channel_t.N),
+    ],
+)
+def test_single_insulated_gate_joins_the_source_or_emitter_end(request_):
+    plan = _compose(request_)
+    circle = _circle(plan)
+    gate = next(
+        _points(item)
+        for item in plan.primitives
+        if isinstance(item, path_t)
+        and item.stroke is not None
+        and _points(item)[0].x < circle.centre.x - circle.radius
+    )
+    lead_start, corner, plate_top = gate
+    # Lead enters at the lower (source/emitter-side) end of the plate.
+    assert isclose(lead_start.y, corner.y) and lead_start.x < corner.x
+    assert isclose(corner.x, plate_top.x) and plate_top.y > circle.centre.y
+    assert corner.y < circle.centre.y
+    # Insulation gap: no conductor touches the gate plate.
+    for item in plan.primitives:
+        if isinstance(item, line_t) and item.start.x == item.end.x:
+            if item.start.x != corner.x:
+                assert abs(item.start.x - corner.x) > common.BODY_WIDTH
+
+
+@pytest.mark.parametrize(
+    "subtype", ["dual_series", "dual_common_cathode", "dual_common_anode"]
+)
+@pytest.mark.parametrize("junction", [None, diode_junction_t.SCHOTTKY])
+def test_every_dual_variant_has_a_distinct_centre_tap(subtype, junction):
+    plan = _compose(resolve_diode_symbol(subtype, junction=junction))
+    radius = min(BOUNDS.width, BOUNDS.height) / 2.0 - (common.STROKE.width / 2 + 0.2)
+    tap = _tap(plan)
+    bars = [
+        _points(item)
+        for item in plan.primitives
+        if isinstance(item, path_t) and item.stroke == common.CATHODE
+    ]
+    assert len(bars) == 2
+    clearance = min(abs(point.x - tap.start.x) for points in bars for point in points)
+    # Bar strokes (1.6 pt) and the tap (1.2 pt) keep visible space between them.
+    assert clearance - (common.CATHODE_WIDTH + common.BODY_WIDTH) / 2.0 >= 0.05 * radius
+    # Exactly one tap, rising from the shared node.
+    taps = [
+        item
+        for item in plan.primitives
+        if isinstance(item, line_t)
+        and item.start.x == item.end.x
+        and item.end.y > item.start.y
+    ]
+    assert len(taps) == 1

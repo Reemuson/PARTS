@@ -262,8 +262,9 @@ def test_multiple_mosfet_gates_are_independent_deterministic_geometry():
     )
     assert compose(single) != compose(double) != compose(triple)
     assert compose(triple) == compose(triple)
-    assert len(compose(double).primitives) == len(compose(single).primitives) + 2
-    assert len(compose(triple).primitives) == len(compose(single).primitives) + 4
+    # A single gate is one L path; each extra gate section adds a lead and plate.
+    assert len(compose(double).primitives) == len(compose(single).primitives) + 3
+    assert len(compose(triple).primitives) == len(compose(single).primitives) + 5
     validate_primitive_bounds(compose(triple).primitives, BOUNDS)
 
 

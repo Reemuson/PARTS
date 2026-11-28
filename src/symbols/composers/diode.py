@@ -41,8 +41,14 @@ _SCHOTTKY_DROP = 0.30
 _VARACTOR_PLATE_OFFSET = 0.50
 
 _DUAL_HALF_HEIGHT = 0.28
-_DUAL_CENTRE_GAP = 0.16
+_DUAL_CENTRE_GAP = 0.22
 _DUAL_TAP_HEIGHT = 0.72
+# Dual Schottky elements keep the legacy 0.6 s hook (shorter hooks read as
+# blobs at 1.6 pt) on smaller elements; the shared node widens by the hook
+# plus a clearance so the centre tap stays distinct from both inner hooks.
+_DUAL_SCHOTTKY_HOOK = 0.60
+_DUAL_SCHOTTKY_CLEARANCE = 0.06
+_DUAL_SCHOTTKY_HALF_HEIGHT = 0.20
 
 
 class bar_t(Enum):
@@ -68,6 +74,7 @@ class diode_element_t:
     cy: float
     half_height: float
     bar: bar_t = bar_t.PLAIN
+    hook: float = 0.60
 
 
 def element_primitives(element: diode_element_t) -> list[primitive_t]:
@@ -104,7 +111,7 @@ def element_primitives(element: diode_element_t) -> list[primitive_t]:
             point_t(x + sign * back, cy - s - out),
         )
     elif element.bar is bar_t.SCHOTTKY:
-        hook, drop = s * _HOOK, s * _SCHOTTKY_DROP
+        hook, drop = s * element.hook, s * _SCHOTTKY_DROP
         points = (
             point_t(x + sign * hook, cy + s - drop),
             point_t(x + sign * hook, cy + s),
@@ -114,7 +121,7 @@ def element_primitives(element: diode_element_t) -> list[primitive_t]:
             point_t(x - sign * hook, cy - s + drop),
         )
     else:
-        hook = s * _HOOK
+        hook = s * element.hook
         points = (
             point_t(x - sign * hook, cy + s),
             point_t(x, cy + s),
@@ -248,26 +255,31 @@ def compose_dual(parameters: symbol_parameters_t, bounds: rect_t):
         if parameters.junction is diode_junction_t.SCHOTTKY
         else bar_t.PLAIN
     )
-    # Schottky hooks reach 0.6 s beyond the bar; widen the centre node so
-    # they keep the same clearance from the tap as a plain bar.
-    g = radius * _DUAL_CENTRE_GAP + (s * _HOOK if bar is bar_t.SCHOTTKY else 0.0)
+    hook = _DUAL_SCHOTTKY_HOOK
+    g = radius * _DUAL_CENTRE_GAP
+    if bar is bar_t.SCHOTTKY:
+        # Smaller elements keep the outermost hook inside the frame while the
+        # widened shared node keeps the tap clear of the inner hooks.
+        s = radius * _DUAL_SCHOTTKY_HALF_HEIGHT
+        width = 2.0 * s
+        g += s * hook + radius * _DUAL_SCHOTTKY_CLEARANCE
     outer_left = cx - g - width
     outer_right = cx + g + width
     topology = parameters.topology
     if topology is dual_diode_topology_t.SERIES:
         elements = (
-            diode_element_t(outer_left, cx - g, cy, s, bar),
-            diode_element_t(cx + g, outer_right, cy, s, bar),
+            diode_element_t(outer_left, cx - g, cy, s, bar, hook),
+            diode_element_t(cx + g, outer_right, cy, s, bar, hook),
         )
     elif topology is dual_diode_topology_t.COMMON_CATHODE:
         elements = (
-            diode_element_t(outer_left, cx - g, cy, s, bar),
-            diode_element_t(outer_right, cx + g, cy, s, bar),
+            diode_element_t(outer_left, cx - g, cy, s, bar, hook),
+            diode_element_t(outer_right, cx + g, cy, s, bar, hook),
         )
     else:
         elements = (
-            diode_element_t(cx - g, outer_left, cy, s, bar),
-            diode_element_t(cx + g, outer_right, cy, s, bar),
+            diode_element_t(cx - g, outer_left, cy, s, bar, hook),
+            diode_element_t(cx + g, outer_right, cy, s, bar, hook),
         )
     primitives: list[primitive_t] = [
         line_t(point_t(cx - radius, cy), point_t(outer_left, cy), STROKE),
