@@ -1,0 +1,112 @@
+"""Decode a schema-valid fastener spec into typed records (configuration boundary)."""
+
+from __future__ import annotations
+
+import re
+from decimal import Decimal, InvalidOperation
+from typing import Any, Mapping
+
+from src.families.fastener.models import (
+    COMPATIBLE_MATERIALS,
+    INFERRED_MATERIAL,
+    fastener_spec_t,
+    fastener_subtype_t,
+    property_class_t,
+)
+from src.mechanical.appearance import finish_t, material_t
+from src.mechanical.resolution import (
+    resolve_socket_cap,
+    socket_cap_overrides_t,
+    socket_cap_request_t,
+    thread_coverage_t,
+)
+from src.mechanical.standards import resolve_standard
+from src.mechanical.threads import parse_thread
+
+_LENGTH = re.compile(r"^\s*(?P<value>\d+(?:\.\d+)?)\s*mm\s*$")
+
+
+def decode_fastener_spec(
+    subtype: str, spec: Mapping[str, Any], path: str
+) -> fastener_spec_t:
+    """Raise ValueError with a field path for every rejected value."""
+    kind = fastener_subtype_t(subtype)
+    try:
+        thread = parse_thread(spec["thread"])
+    except ValueError as error:
+        raise ValueError(f"{path}.thread: {error}") from error
+    length = _millimetres(spec["length"], f"{path}.length")
+    standard = None
+    raw_standard = spec.get("standard")
+    if raw_standard is not None:
+        try:
+            standard = resolve_standard(raw_standard["id"], raw_standard.get("edition"))
+        except ValueError as error:
+            raise ValueError(f"{path}.standard: {error}") from error
+        if standard.profile.subtype != kind.value:
+            raise ValueError(
+                f"{path}.standard: {raw_standard['id']} does not cover {subtype}"
+            )
+    property_class = (
+        None
+        if "property_class" not in spec
+        else property_class_t(spec["property_class"])
+    )
+    material = None if "material" not in spec else material_t(spec["material"])
+    inferred = False
+    if property_class is not None:
+        if material is None:
+            material, inferred = INFERRED_MATERIAL[property_class], True
+        elif material not in COMPATIBLE_MATERIALS[property_class]:
+            raise ValueError(
+                f"{path}.property_class: {property_class.value} does not apply to "
+                f"material {material.value}"
+            )
+    dimensions = spec.get("dimensions", {})
+    overrides = socket_cap_overrides_t(
+        **{
+            name: _millimetres(value, f"{path}.dimensions.{name}")
+            for name, value in dimensions.items()
+        }
+    )
+    request = socket_cap_request_t(
+        thread=thread,
+        length=length,
+        standard=standard,
+        coverage=thread_coverage_t(spec.get("thread_coverage", "unspecified")),
+        thread_length=(
+            None
+            if "thread_length" not in spec
+            else _millimetres(spec["thread_length"], f"{path}.thread_length")
+        ),
+        overrides=overrides,
+    )
+    try:
+        resolve_socket_cap(request)
+    except ValueError as error:
+        raise ValueError(f"{path}: {error}") from error
+    return fastener_spec_t(
+        subtype=kind,
+        geometry=request,
+        standard=standard,
+        property_class=property_class,
+        material=material,
+        material_inferred=inferred,
+        finish=None if "finish" not in spec else finish_t(spec["finish"]),
+        manufacturer=spec.get("manufacturer"),
+        supplier=spec.get("supplier"),
+        supplier_part_number=spec.get("supplier_part_number"),
+    )
+
+
+def _millimetres(text: str, path: str) -> Decimal:
+    match = _LENGTH.match(text)
+    if match is None:
+        raise ValueError(f"{path}: expected a length in mm, e.g. '12 mm'")
+    try:
+        value = Decimal(match["value"])
+    except InvalidOperation as error:  # pragma: no cover - regex guards this
+        raise ValueError(f"{path}: invalid number") from error
+    if value <= 0:
+        raise ValueError(f"{path}: must be positive")
+    return value

@@ -19,6 +19,8 @@ from src.families.models import (
 from src.families.capacitor.models import capacitor_marking_t, capacitor_spec_t
 from src.families.capacitor.semantics import POLARISED_SUBTYPES
 from src.families.diode.models import diode_spec_t
+from src.families.fastener.decode import decode_fastener_spec
+from src.families.fastener.models import fastener_spec_t
 from src.families.resistor.encodings import decode_smd_code
 from src.families.resistor.models import (
     printed_marking_t,
@@ -75,7 +77,20 @@ class capacitor_label_t(label_base_t):
     spec: capacitor_spec_t = capacitor_spec_t()
 
 
-label_t = resistor_label_t | diode_label_t | transistor_label_t | capacitor_label_t
+@dataclass(frozen=True, kw_only=True)
+class fastener_label_t(label_base_t):
+    """Mechanical label: no package, pinout or symbol (base defaults)."""
+
+    spec: fastener_spec_t
+
+
+label_t = (
+    resistor_label_t
+    | diode_label_t
+    | transistor_label_t
+    | capacitor_label_t
+    | fastener_label_t
+)
 
 
 @dataclass(frozen=True)
@@ -299,6 +314,8 @@ def _validate_semantics(data: Mapping[str, Any]) -> None:
 
 def _decode_label(raw: Mapping[str, Any], index: int) -> label_t:
     kind = raw["kind"]
+    if kind == "fastener":
+        return _decode_fastener_label(raw, index)
     if kind not in {"resistor", "diode", "transistor", "capacitor"}:
         raise config_error_t(
             "Unsupported component family", detail=f"labels[{index}].kind: {kind}"
@@ -440,6 +457,26 @@ def _uses_default_axial_diode_pinout(
 
 
 _OHM_FACTORS = {"Ω": Decimal(1), "kΩ": Decimal(1000), "MΩ": Decimal(1000000)}
+
+
+def _decode_fastener_label(raw: Mapping[str, Any], index: int) -> fastener_label_t:
+    """Mechanical branch: the schema already rejects package, pinout and
+    electrical spec fields, so no electrical decoding runs here."""
+    try:
+        spec = decode_fastener_spec(
+            raw["subtype"], raw["spec"], f"labels[{index}].spec"
+        )
+    except ValueError as error:
+        raise config_error_t(
+            "Invalid fastener specification", detail=str(error)
+        ) from error
+    return fastener_label_t(
+        kind="fastener",
+        subtype=raw["subtype"],
+        part_number=raw.get("part_number"),
+        metadata=MappingProxyType(dict(raw.get("metadata", {}))),
+        spec=spec,
+    )
 
 
 def _decode_resistor_marking(

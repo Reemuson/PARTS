@@ -1,0 +1,263 @@
+{
+	"$schema": "../../schema/parts-job-v1.schema.json",
+	"schema_version": 1,
+	"title": "ISO 4762 / AS 1420 Socket Head Cap Screws",
+	"layout": "AVERY_L7144",
+	"options": {
+		"draw_outlines": true
+	},
+	"metadata": {
+		"purpose": "WP-05b proof slice: M3-M6 socket head cap screws; finishes, property classes, explicit and standard-derived geometry, MPN/SPN precedence, scale reduction.",
+		"data_status": "Part numbers, manufacturer and supplier names are placeholders."
+	},
+	"labels": [
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "6 mm",
+				"standard": {
+					"id": "ISO 4762"
+				},
+				"property_class": "A2-70"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "10 mm",
+				"standard": {
+					"id": "ISO 4762"
+				},
+				"property_class": "12.9",
+				"finish": "black_oxide"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "20 mm",
+				"standard": {
+					"id": "AS 1420"
+				},
+				"material": "stainless_a2",
+				"property_class": "A2-70",
+				"thread_coverage": "full"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "8 mm",
+				"standard": {
+					"id": "ISO 4762"
+				},
+				"property_class": "8.8",
+				"material": "steel",
+				"finish": "zinc_clear"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "12 mm",
+				"standard": {
+					"id": "ISO 4762"
+				},
+				"property_class": "12.9",
+				"material": "alloy_steel",
+				"finish": "black_oxide"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "25 mm",
+				"standard": {
+					"id": "AS 1420"
+				},
+				"property_class": "10.9",
+				"finish": "zinc_yellow",
+				"thread_coverage": "full"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "16 mm",
+				"standard": {
+					"id": "ISO 4762"
+				},
+				"property_class": "A4-80"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "30 mm",
+				"standard": {
+					"id": "ISO 4762"
+				},
+				"property_class": "12.9",
+				"finish": "black_oxide",
+				"thread_coverage": "partial",
+				"thread_length": "22 mm"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "50 mm",
+				"standard": {
+					"id": "ISO 4762"
+				},
+				"material": "brass"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M6",
+				"length": "20 mm",
+				"standard": {
+					"id": "ISO 4762"
+				},
+				"property_class": "8.8",
+				"finish": "plain",
+				"material": "steel"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M6",
+				"length": "40 mm",
+				"standard": {
+					"id": "ISO 4762"
+				},
+				"property_class": "A2-70",
+				"thread_coverage": "partial"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M6",
+				"length": "60 mm",
+				"standard": {
+					"id": "ISO 4762"
+				},
+				"property_class": "12.9",
+				"finish": "black_oxide",
+				"thread_coverage": "partial",
+				"thread_length": "24 mm"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M6",
+				"length": "70 mm",
+				"material": "steel",
+				"finish": "zinc_clear",
+				"thread_coverage": "partial",
+				"thread_length": "24 mm",
+				"dimensions": {
+					"head_diameter": "10 mm",
+					"head_height": "6 mm",
+					"socket_size": "5 mm",
+					"socket_depth": "3 mm"
+				}
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M5x0.5",
+				"length": "20 mm",
+				"material": "stainless_a2",
+				"dimensions": {
+					"head_diameter": "8.5 mm",
+					"head_height": "5 mm"
+				}
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "16 mm",
+				"material": "nylon"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"part_number": "EXAMPLE-MPN-0410",
+			"spec": {
+				"thread": "M4",
+				"length": "10 mm",
+				"standard": {
+					"id": "ISO 4762"
+				},
+				"property_class": "12.9",
+				"finish": "black_oxide",
+				"manufacturer": "Example Mfr"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "12 mm",
+				"standard": {
+					"id": "ISO 4762"
+				},
+				"property_class": "A2-70",
+				"supplier": "Example Supplier",
+				"supplier_part_number": "SCS-M3-12"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"part_number": "EX-M6-25",
+			"spec": {
+				"thread": "M6",
+				"length": "25 mm",
+				"standard": {
+					"id": "AS 1420"
+				},
+				"property_class": "8.8",
+				"finish": "zinc_clear",
+				"manufacturer": "Example Mfr",
+				"supplier": "Example Supplier",
+				"supplier_part_number": "SPN-6025"
+			}
+		}
+	]
+}

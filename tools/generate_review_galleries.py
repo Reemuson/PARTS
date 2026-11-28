@@ -1,12 +1,14 @@
 """Generate the owner-review galleries through the production typed route.
 
-Writes three PDFs (default ``out/review/``):
+Writes four PDFs (default ``out/review/``):
 
 - ``components.pdf``: ``config/examples/electrical_coverage.json``, one label
   per supported kind, subtype, selector and package.
 - ``packages.pdf``: one label per package definition in the typed catalogue,
   each drawn by a component family that accepts it, with neutral captions.
 - ``symbols.pdf``: every registered schematic symbol.
+- ``fasteners.pdf``: ``config/examples/fasteners_iso4762.json`` on every
+  supported paper layout, one page per layout.
 
 Every gallery is planned by the same preflight and replay code as a real job,
 so what is reviewed is what prints.
@@ -15,6 +17,7 @@ so what is reviewed is what prints.
 from __future__ import annotations
 
 import argparse
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -23,11 +26,14 @@ from src.config.models import decode_schema_v1
 from src.drawing.replay import render_pdf
 from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
 from src.packages.models import package_definition_t
+from src.planning.models import job_plan_t, page_plan_t
+from src.planning.paper_layouts import get_paper_layouts
 from src.planning.preflight import preflight_job
 from tools.generate_symbol_gallery import build_gallery as build_symbol_gallery
 
 ROOT = Path(__file__).resolve().parents[1]
 COVERAGE_JOB = ROOT / "config" / "examples" / "electrical_coverage.json"
+FASTENER_JOB = ROOT / "config" / "examples" / "fasteners_iso4762.json"
 _LEADED_TRANSISTOR_COMPOSERS = frozenset(
     {
         "three-terminal-smd",
@@ -130,6 +136,18 @@ def _package_label(definition: package_definition_t) -> dict[str, Any]:
     }
 
 
+def fastener_gallery_plan() -> job_plan_t:
+    """The fastener example planned on every supported layout."""
+    raw = load_job_config(FASTENER_JOB)
+    pages: list[page_plan_t] = []
+    warnings: list[str] = []
+    for layout in get_paper_layouts():
+        plan = preflight_job(replace(raw, layout=layout))
+        pages.extend(plan.pages)
+        warnings.extend(f"{layout} {warning}" for warning in plan.warnings)
+    return job_plan_t("Fastener gallery", tuple(pages), tuple(warnings))
+
+
 def generate(destination: Path) -> tuple[Path, ...]:
     destination.mkdir(parents=True, exist_ok=True)
     components = destination / "components.pdf"
@@ -141,7 +159,9 @@ def generate(destination: Path) -> tuple[Path, ...]:
     )
     render_pdf(packages, preflight_job(decode_schema_v1(package_gallery_job())))
     render_pdf(symbols, build_symbol_gallery())
-    return components, packages, symbols
+    fasteners = destination / "fasteners.pdf"
+    render_pdf(fasteners, fastener_gallery_plan())
+    return components, packages, symbols, fasteners
 
 
 def main() -> int:

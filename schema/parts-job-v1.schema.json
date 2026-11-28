@@ -187,6 +187,47 @@
         "marking": {"$ref": "#/$defs/printed_marking"}
       }
     },
+    "length_mm": {
+      "type": "string",
+      "pattern": "^\\s*\\d+(\\.\\d+)?\\s*mm\\s*$"
+    },
+    "fastener_spec": {
+      "type": "object",
+      "required": ["thread", "length"],
+      "additionalProperties": false,
+      "properties": {
+        "thread": {"$ref": "#/$defs/non_empty_string"},
+        "length": {"$ref": "#/$defs/length_mm"},
+        "standard": {
+          "type": "object",
+          "required": ["id"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {"enum": ["ISO 4762", "AS 1420"]},
+            "edition": {"$ref": "#/$defs/non_empty_string"}
+          }
+        },
+        "property_class": {"enum": ["8.8", "10.9", "12.9", "A2-70", "A2-80", "A4-70", "A4-80"]},
+        "material": {"enum": ["steel", "alloy_steel", "stainless_a2", "stainless_a4", "brass", "nylon"]},
+        "finish": {"enum": ["plain", "black_oxide", "zinc_clear", "zinc_yellow"]},
+        "thread_coverage": {"enum": ["full", "partial", "unspecified"]},
+        "thread_length": {"$ref": "#/$defs/length_mm"},
+        "dimensions": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "head_diameter": {"$ref": "#/$defs/length_mm"},
+            "head_height": {"$ref": "#/$defs/length_mm"},
+            "socket_size": {"$ref": "#/$defs/length_mm"},
+            "socket_depth": {"$ref": "#/$defs/length_mm"}
+          }
+        },
+        "manufacturer": {"$ref": "#/$defs/non_empty_string"},
+        "supplier": {"$ref": "#/$defs/non_empty_string"},
+        "supplier_part_number": {"$ref": "#/$defs/non_empty_string"}
+      }
+    },
     "integrated_circuit_spec": {
       "type": "object",
       "additionalProperties": false,
@@ -199,6 +240,18 @@
     },
     "label": {
       "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "subtype", "spec"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {"const": "fastener"},
+            "subtype": {"enum": ["socket_cap_screw"]},
+            "part_number": {"$ref": "#/$defs/non_empty_string"},
+            "spec": {"$ref": "#/$defs/fastener_spec"},
+            "metadata": {"type": "object"}
+          }
+        },
         {
           "allOf": [
             {"$ref": "#/$defs/label_common"},

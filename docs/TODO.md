@@ -126,9 +126,10 @@ Depends on: WP-04.
 - [x] `WP-05a` Architecture and feasibility proposal recorded for owner review:
   [mechanical fasteners](mechanical-fasteners.md). One planner extension
   (stacked text/illustration arrangement); no replay or electrical change.
-- [ ] `WP-05b` Proof slice: ISO 4762 socket head cap screws M3–M6 on all
-  layouts (plan in mechanical-fasteners.md §9). Blocked on owner decisions
-  D1–D10 and verified dimensional sources.
+- [x] `WP-05a` accepted with amendments (mechanical-fasteners.md §10).
+- [ ] `WP-05b` ISO 4762 / AS 1420 socket head cap screws M3–M6 implemented
+  (mechanical-fasteners.md §11); awaiting owner visual and architectural
+  review of `out/review/fasteners.pdf`.
 - [ ] `WP-05c+` Nuts, washers, set screws, further heads, inch threads,
   standoffs and inserts.
 

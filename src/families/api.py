@@ -26,12 +26,31 @@ class text_mode_t(Enum):
 
 @dataclass(frozen=True, slots=True)
 class family_layout_t:
+    """Text/illustration arrangement of one label.
+
+    Columns (default): a left text column of ``text_width_fraction`` of the
+    usable width and a right illustration column. Stacked (mechanical): set
+    ``text_height_fraction``; the text spans the full width (fraction 1.0) in
+    the upper region above a full-width illustration region.
+    """
+
     text_width_fraction: float
     text_mode: text_mode_t = text_mode_t.DETAILED
+    text_height_fraction: float | None = None
 
     def __post_init__(self) -> None:
-        if not 0.0 < self.text_width_fraction < 1.0:
-            raise ValueError("family text width fraction must be between zero and one")
+        if self.text_height_fraction is None:
+            if not 0.0 < self.text_width_fraction < 1.0:
+                raise ValueError(
+                    "family text width fraction must be between zero and one"
+                )
+        else:
+            if self.text_width_fraction != 1.0:
+                raise ValueError("stacked text spans the full usable width")
+            if not 0.0 < self.text_height_fraction < 1.0:
+                raise ValueError(
+                    "family text height fraction must be between zero and one"
+                )
 
 
 # Legacy semiconductor and capacitor composition: 67 % text column; the

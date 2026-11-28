@@ -52,6 +52,7 @@ The shipped configurations exercise these families and subtypes:
 | Diode | rectifier, fast-recovery, Schottky, signal, zener, TVS, varactor, dual-series, LED, photodiode |
 | Transistor | BJT, Darlington, MOSFET, JFET, IGBT, SCR, TRIAC |
 | Capacitor | ceramic, monolithic, electrolytic, tantalum, film, polymer, supercapacitor |
+| Fastener | socket_cap_screw (ISO 4762 / AS 1420, M3–M6); see `mechanical-fasteners.md` |
 
 The production CLI rejects integrated-circuit labels and all other unsupported
 families explicitly. Their future support must use the existing family-handler,

@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from src.families.api import family_handler_t, family_label_t
 from src.families.capacitor.handler import CAPACITOR_FAMILY
 from src.families.diode.handler import DIODE_FAMILY
+from src.families.fastener.handler import FASTENER_FAMILY
 from src.families.resistor.handler import RESISTOR_FAMILY
 from src.families.thyristor.handler import THYRISTOR_FAMILY
 from src.families.transistor.handler import TRANSISTOR_FAMILY
@@ -48,5 +49,6 @@ FAMILY_HANDLERS = family_registry_t(
         family_registration_t("transistor", TRANSISTOR_FAMILY),
         family_registration_t("capacitor", CAPACITOR_FAMILY),
         family_registration_t("thyristor", THYRISTOR_FAMILY),
+        family_registration_t("fastener", FASTENER_FAMILY),
     )
 )

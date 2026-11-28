@@ -122,6 +122,14 @@ none has its own geometry abstraction.
 in the identity row (capacitors show `Ceramic  C0G`) without the generic
 planner dispatching on component kind.
 
+Mechanical fasteners (`src/families/fastener`) use the same handler boundary
+with a stacked arrangement (`family_layout_t.text_height_fraction`: upper
+text, full-width lower illustration). Their standards data, dimensional
+resolution with provenance, appearance and side-profile composition live in
+`src/mechanical`, which depends only on drawing primitives and geometry. It
+does not use the electrical package subsystem. See
+`docs/mechanical-fasteners.md`.
+
 `src/packages` owns physical identity, geometry, topology, fitting, placement, and
 composition. Its appearance records describe generic physical construction such as
 body/lead, body/termination, round-lens, axial, and round-can appearance. Component
@@ -333,6 +341,8 @@ src/
     transistor/
     capacitor/
     thyristor/
+    fastener/
+  mechanical/
   planning/
     geometry.py
     models.py

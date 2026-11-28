@@ -1,21 +1,20 @@
 # PARTS Mechanical Fastener Architecture (WP-05a)
 
-Status: proposal for owner review. Nothing here is implemented.
+Status: architecture accepted with amendments (§10); WP-05b proof slice
+implemented for owner visual and architectural review (§11).
 
 Revised: 28 November 2026
 
 Baseline: v0.2.0 at `bebfafe` (686 tests, eight CI jobs green).
 
-This document records the agreed functional requirements for mechanical
-fasteners. It also sets out the proposed architectural extensions and the
-WP-05b proof slice. Once the owner accepts it, the accepted parts move into
-`SPEC.md` §2/§5/§6 and `ARCHITECTURE.md` §4–§5 and §13. Until then
-`SPEC.md`, `ARCHITECTURE.md` and `visual-design.md` remain authoritative.
+This document is the mechanical fastener specification. §1 records the
+agreed requirements, §2–§9 the architecture proposed in WP-05a, §10 the owner
+decisions and amendments, which take precedence over §2–§9, and §11 the WP-05b
+implementation record. `SPEC.md` §2 and `ARCHITECTURE.md` §5 refer here.
 
-**Data status.** This document contains no verified dimensional data. Any
-number below is either a layout figure derived from PARTS geometry or is
-marked *unverified*. It must not be copied into a catalogue until it has been
-checked against a cited source (§8).
+**Data status.** The dimensional data in use is recorded in §11.3 and
+`docs/data-validation.md`. Other numbers in §2–§9 are layout estimates
+derived from PARTS geometry.
 
 ## 1. Agreed functional requirements
 
@@ -456,17 +455,116 @@ M3–M6 on all four layouts.
 Out of scope for WP-05b: nuts, washers, set screws and other heads; inch
 threads; end view on L7144 if it does not fit; any electrical family change.
 
-## 10. Owner decisions required
+## 10. Owner decisions and amendments (accepted at `d1670e3`)
 
-| ID | Decision | Proposal |
-|---|---|---|
-| D1 | Kind naming: one `fastener` kind with subtypes, or separate `screw`/`nut`/`washer` kinds | One `fastener` kind (later `mechanical` hardware such as standoffs may join it or become a sibling kind) |
-| D2 | Nominal scale per layout; whether 1:1 is used where it fits | 1:2 on L7144, `× k` on larger layouts; no 1:1 special case |
-| D3 | Scale-mark form | `1:n` when reduced, otherwise nothing |
-| D4 | Specification-line limit for STACKED on L7144 | Three lines; extra fields fail preflight unless combined |
-| D5 | Source of record for ISO 4762 / AS 1420 values: an owner-held standard, or two agreeing manufacturer catalogues | Owner-held standard if available |
-| D6 | AS 1420 status and its equivalence to ISO 4762 | Treat it as unsupported until it is verified from the AS text |
-| D7 | Label wording when overrides contradict the standard | `ref. ISO 4762` in the identity row |
-| D8 | Whether property class and material are both required to be compatible, or the material may be inferred from the class (for example A2-70 implies stainless A2) | Infer the material from a stainless class; require consistency otherwise |
-| D9 | Edition display: always, or only when the job states it | Store it always; print it only when the job states it |
-| D10 | End view on L7144 | Omit it on L7144 in WP-05b and revisit after the gallery review |
+These take precedence over §2–§9 wherever they differ.
+
+| ID | Decision |
+|---|---|
+| D1 | One `fastener` kind with typed subtypes |
+| D2 | One nominal physical scale, 1:2, on every layout; it is **not** multiplied by `k`. Reduce uniformly to fit. Subject to visual acceptance |
+| D3 | When reduced below nominal, show a compact percentage of actual size (`40 %`) |
+| D4 | Target three specification lines on L7144. There is no hard limit, and supplied identification is never omitted; the established fitting and legibility rules apply |
+| D5 | Use an owner-held standard if available; otherwise use corroborated reliable technical catalogues. Record the source, edition, meaning of each dimension and its limitations |
+| D6 | AS 1420-2008 resolves through the ISO 4762:2004 geometry profile on the evidence of identical adoption (AS 1420-2008 preface) |
+| D7 | Reject contradictions of verified standard constraints with actionable errors. A difference from a nominal or reference dimension is not nonconformance. Non-standard parts are allowed without a standards claim |
+| D8 | Infer material from property class only where unambiguous, and keep provenance. Never infer the exact alloy or the finish |
+| D9 | Store editions; omit edition years from labels by default |
+| D10 | The side profile takes precedence; an end view appears only if it fits without reducing the side profile's scale |
+
+Additional amendments:
+
+- Mechanical appearance does not depend on `src/packages`; finishes live in
+  `src/mechanical/appearance.py`.
+- Thread coverage is explicit: fully threaded, partially threaded or
+  unspecified. The actual threaded length is distinct from the reference
+  thread length `b` of a standard.
+- Dimensional data keeps its meaning: nominal, basic, minimum, maximum or
+  reference.
+- A value calculated from illustrative inputs stays illustrative for
+  presentation.
+- ISO 4762:2004 is a coarse-pitch standard, so fine pitch with ISO 4762 or
+  AS 1420 is rejected.
+- Electrical configuration properties are rejected on mechanical labels.
+- Designation row: the standard identifier (if selected) followed by the
+  component designation, for example `ISO 4762 Socket Head Cap Screw` or
+  `AS 1420 Socket Head Cap Screw`; with no standard, only `Socket Head Cap
+  Screw`. The standard is not repeated in the specification block. The
+  standard identity, edition and subtype stay separate structured data and
+  are combined only in presentation. With equivalent standards, the selected
+  identifier is the one printed.
+- Modules are introduced only when implemented functionality requires them.
+
+## 11. WP-05b implementation record
+
+### 11.1 Delivered
+
+- `src/mechanical/threads.py`: ISO metric M3–M6 coarse and first-choice fine
+  pitches; designation and geometry are separate; basic minor diameter.
+- `src/mechanical/standards.py`: standard identities with editions, the
+  ISO 4762:2004 geometry profile (coarse only, under-head length), dimension
+  meanings and sources, and an AS 1420-2008 equivalence record.
+- `src/mechanical/resolution.py`: provenance, thread coverage, override
+  precedence and limit validation.
+- `src/mechanical/appearance.py`: independent material and finish enums
+  and shared finish profiles.
+- `src/mechanical/side_profile.py`: head, hex-socket end view, plain and
+  threaded shank (V silhouette at legible drawn pitch, otherwise simplified
+  crest lines), chamfered point, tip datum, uniform 1:2 scale, reduction and
+  percentage mark.
+- `src/families/fastener/`: typed spec, decoding, presentation and handler.
+- Planner: `family_layout_t.text_height_fraction` selects the stacked
+  arrangement. The default column arrangement is unchanged, and all 64
+  shipped electrical job/layout plans are identical to v0.2.0.
+- Schema: a closed `fastener` label branch with no `package`, `pinout`,
+  `symbol` or electrical spec fields.
+- `config/examples/fasteners_iso4762.json` and `out/review/fasteners.pdf`
+  (the example on every layout).
+
+### 11.2 Layout result
+
+- The stacked text region is 0.71 of the cell height. On L7144 up to three
+  specification lines fit at nominal size. A wider line, such as a long
+  manufacturer and supplier line, reduces the specification role only
+  (5.4 → 5.0 pt in the example) with a `W_TEXT_REDUCED` warning. Larger
+  layouts need no reduction.
+- At 1:2, screws up to about 66 mm overall fit L7144. The M6×70
+  non-standard example reduces to `40 %`.
+- The end view appears on every unreduced example and is dropped when
+  reduced.
+
+### 11.3 Dimensional data in use
+
+ISO 4762:2004, plain head, M3/M4/M5/M6:
+
+| Dimension | Meaning | M3 | M4 | M5 | M6 |
+|---|---|---|---|---|---|
+| dk | maximum | 5.5 | 7 | 8.5 | 10 |
+| k | maximum | 3 | 4 | 5 | 6 |
+| s | nominal | 2.5 | 3 | 4 | 5 |
+| t | minimum | 1.3 | 2 | 2.5 | 3 |
+| b | reference | 18 | 20 | 22 | 24 |
+
+These values are corroborated by fasten.it (DIN EN ISO 4762, 06-2004),
+torqbolt.com and whole-spec.com, which agree. No owner-held copy of the
+standard was available.
+
+**Not encoded:** the nominal length range per size and the length limit for
+full threading. No reliable corroborated source was found, so neither length
+range nor default thread coverage is validated or claimed. When coverage is
+unspecified, the drawn thread length is illustrative (`min(l, b)`) and is
+never printed.
+
+ISO 261 pitches: coarse 0.5/0.7/0.8/1; fine 0.35/0.5/0.5/0.75. These are
+corroborated by several thread charts.
+
+### 11.4 Open for owner review
+
+- Visual acceptance of the 1:2 nominal scale. It reads well on L7144; on the
+  larger layouts the drawings are proportionally smaller (D2).
+- The stacked text fraction (0.71), which leaves about 5.6 mm of illustration
+  height on L7144.
+- Thread rendering, the socket-depth hint line and the finish colours at
+  print scale.
+- Whether to source the ISO 4762 length range and full-thread limits from an
+  owner-held standard so they can be validated.

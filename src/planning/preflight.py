@@ -150,15 +150,28 @@ def _plan_label(
     usable = rect_t(
         cell.left + inset, cell.bottom, cell.width - 2.0 * inset, cell.height
     )
-    text_width = usable.width * family_layout.text_width_fraction
-    text_column = rect_t(usable.left, usable.bottom, text_width, usable.height)
     clearance = ILLUSTRATION_CLEARANCE * scale
-    drawing = rect_t(
-        usable.left + text_width,
-        cell.bottom + clearance,
-        usable.width - text_width,
-        cell.height - 2.0 * clearance,
-    )
+    if family_layout.text_height_fraction is None:
+        text_width = usable.width * family_layout.text_width_fraction
+        text_column = rect_t(usable.left, usable.bottom, text_width, usable.height)
+        drawing = rect_t(
+            usable.left + text_width,
+            cell.bottom + clearance,
+            usable.width - text_width,
+            cell.height - 2.0 * clearance,
+        )
+    else:
+        # Stacked: upper text region, full-width lower illustration region.
+        text_height = cell.height * family_layout.text_height_fraction
+        text_column = rect_t(
+            usable.left, cell.top - text_height, usable.width, text_height
+        )
+        drawing = rect_t(
+            usable.left,
+            cell.bottom + clearance,
+            usable.width,
+            cell.height - text_height - clearance,
+        )
     if family_layout.text_mode is text_mode_t.VALUE:
         block = compose_value_text(
             content.title,
