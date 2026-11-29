@@ -477,3 +477,14 @@ def test_set_screw_example_plans_on_every_layout(layout):
     job = replace(load_job_config(EXAMPLE), layout=layout)
     plan = preflight_job(job)
     assert plan.pages and not plan.warnings
+
+
+def test_illustrative_point_diameter_yields_to_an_explicit_dog_length():
+    point = _decode(
+        "dog_point_set_screw", length="5 mm", dimensions={"point_length": "4.5 mm"}
+    ).spec.geometry.point
+    assert point is not None and point.length is not None
+    assert point.length.value_mm == 4.5
+    assert point.length.provenance is provenance_t.EXPLICIT
+    assert point.diameter.provenance is provenance_t.ILLUSTRATIVE
+    assert 4.5 < point.extent_mm < 5.0

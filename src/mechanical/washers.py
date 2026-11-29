@@ -14,6 +14,7 @@ detail whose size is illustrative and never printed.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 from src.mechanical.forms import washer_edge_t, washer_form_t
@@ -114,8 +115,20 @@ def resolve_washer(request: washer_request_t) -> washer_geometry_t:
                 f"thickness {thickness.value_mm:g} mm must be smaller than the "
                 f"outer diameter {outer.value_mm:g} mm"
             )
-        thickness = illustrative_dimension(
-            form.illustrative["thickness"] * outer.value_mm / 2.0, thickness
+        if thickness.printable:
+            outer = illustrative_dimension(2.0 * thickness.value_mm, outer)
+        else:
+            thickness = illustrative_dimension(
+                form.illustrative["thickness"] * outer.value_mm / 2.0, thickness
+            )
+    if not 0.0 < d <= inner.value_mm < outer.value_mm < math.inf:
+        raise ValueError(
+            "washer inner_diameter must pass the nominal fastener "
+            "and fit within outer_diameter"
+        )
+    if not 0.0 < thickness.value_mm < outer.value_mm:
+        raise ValueError(
+            "washer thickness must be positive and smaller than outer_diameter"
         )
     chamfer = None
     if form.edge is washer_edge_t.CHAMFERED:

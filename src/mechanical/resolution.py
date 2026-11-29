@@ -285,8 +285,8 @@ def effective_thread(
 
 def resolve_screw(request: screw_request_t) -> screw_geometry_t:
     length = float(request.length)
-    if length <= 0.0:
-        raise ValueError("length must be positive")
+    if not math.isfinite(length) or length <= 0.0:
+        raise ValueError("length must be finite and positive")
     form = request.form
     standard = request.standard
     row: dimension_row_t | None = None
@@ -310,10 +310,16 @@ def resolve_screw(request: screw_request_t) -> screw_geometry_t:
             name,
         )
 
-    head, drive = _resolve_head(form, d, length, dimension)
+    head, drive = _resolve_head(form, d, length, dimension, request.thread_length)
     if standard is not None and head.shape is head_shape_t.COUNTERSUNK:
         head = replace(head, included_angle_deg=standard.profile.head_angle_deg)
     point = _resolve_point(form, d, length, dimension, row, standard)
+    shank = (
+        length - head.height.value_mm
+        if form.length_convention is length_convention_t.OVERALL
+        else length
+    )
+    _validate_screw_envelope(head, drive, point, d, shank)
     major = resolved_dimension_t(
         d, provenance_t.EXPLICIT, dimension_meaning_t.NOMINAL, (thread.source,)
     )
@@ -335,11 +341,6 @@ def resolve_screw(request: screw_request_t) -> screw_geometry_t:
         )
     else:
         assert standard is not None and row is not None
-        shank = (
-            length - head.height.value_mm
-            if form.length_convention is length_convention_t.OVERALL
-            else length
-        )
         coverage, row = _rule_coverage(rule, request, row, length, shank)
         inherent = request.coverage is thread_coverage_t.UNSPECIFIED
     minor = calculated_dimension(
@@ -354,6 +355,10 @@ def resolve_screw(request: screw_request_t) -> screw_geometry_t:
         assert source is not None
         minor = replace(minor, sources=(*minor.sources, source))
     threaded = _threaded_length(request, coverage, explicit_length, head.height, row)
+    if not 0.0 < threaded.value_mm <= shank:
+        raise ValueError(
+            "thread_length must be positive and fit within the available shank"
+        )
     if rule is not None and inherent and request.thread_length is None:
         threaded = replace(threaded, provenance=provenance_t.ILLUSTRATIVE)
     return screw_geometry_t(
@@ -375,11 +380,54 @@ def resolve_screw(request: screw_request_t) -> screw_geometry_t:
     )
 
 
+def _validate_screw_envelope(
+    head: head_geometry_t,
+    drive: drive_geometry_t | None,
+    point: point_geometry_t | None,
+    diameter: float,
+    shank: float,
+) -> None:
+    if not math.isfinite(shank) or shank <= 0.0:
+        raise ValueError("head_height must leave a positive available shank length")
+    if (
+        head.shape is not head_shape_t.HEADLESS
+        and not 0.0 < head.height.value_mm < math.inf
+    ):
+        raise ValueError("head_height must be finite and positive")
+    if head.shape is head_shape_t.HEXAGON:
+        assert head.across_flats is not None
+        if not diameter < head.across_flats.value_mm < math.inf:
+            raise ValueError("across_flats must exceed the thread major diameter")
+    if head.diameter is not None and not diameter < head.diameter.value_mm < math.inf:
+        raise ValueError("head_diameter must exceed the thread major diameter")
+    if head.flange_diameter is not None:
+        assert head.diameter is not None and head.flange_thickness is not None
+        if not head.diameter.value_mm < head.flange_diameter.value_mm < math.inf:
+            raise ValueError("flange_diameter must exceed head_diameter")
+        if not 0.0 < head.flange_thickness.value_mm < head.height.value_mm:
+            raise ValueError("flange_thickness must be smaller than head_height")
+    if drive is not None:
+        width = diameter if head.diameter is None else head.diameter.value_mm
+        depth = shank if head.shape is head_shape_t.HEADLESS else head.height.value_mm
+        if not 0.0 < drive.corner_diameter_mm < width:
+            raise ValueError("socket_size must fit within the head or thread body")
+        if not 0.0 < drive.depth.value_mm < depth:
+            raise ValueError("socket_depth must fit within the head or thread body")
+    if point is not None:
+        if not 0.0 < point.diameter.value_mm < diameter:
+            raise ValueError(
+                "point_diameter must be smaller than the thread major diameter"
+            )
+        if not 0.0 < point.extent_mm < shank:
+            raise ValueError("the point must fit within the available shank length")
+
+
 def _resolve_head(
     form: component_form_t,
     d: float,
     length: float,
     dimension: Callable[[str], resolved_dimension_t],
+    thread_length: Decimal | None,
 ) -> tuple[head_geometry_t, drive_geometry_t | None]:
     """Resolve the head and drive of ``form`` and fit them to each other."""
     shape = form.head
@@ -411,19 +459,68 @@ def _resolve_head(
         )
         return head, None
     diameter = dimension("head_diameter")
-    if shape is head_shape_t.COUNTERSUNK:
+    overall_length = length if shape is head_shape_t.COUNTERSUNK else None
+    head_limit = None
+    if overall_length is not None:
         height = _fit_countersunk(length, height)
+        if thread_length is not None and not height.printable:
+            head_limit = length - float(thread_length)
+            if head_limit <= 0.0:
+                raise ValueError(
+                    "thread_length must leave room for the countersunk head"
+                )
+            if height.value_mm > head_limit:
+                height = illustrative_dimension(head_limit, height)
     diameter, height, size, depth = _fit_socket(
-        d, diameter, height, dimension("socket_size"), dimension("socket_depth")
+        d,
+        diameter,
+        height,
+        dimension("socket_size"),
+        dimension("socket_depth"),
+        overall_length=overall_length,
+        head_limit=head_limit,
     )
     flange_diameter = flange_thickness = None
     if shape is head_shape_t.FLANGED_BUTTON:
-        flange_diameter, flange_thickness = _fit_flange(
-            diameter,
-            height,
-            dimension("flange_diameter"),
-            dimension("flange_thickness"),
-        )
+        flange_diameter = dimension("flange_diameter")
+        flange_thickness = dimension("flange_thickness")
+        if flange_diameter.value_mm <= diameter.value_mm:
+            if flange_diameter.printable:
+                minimum = (
+                    max(d, hexagon_corner_diameter(size.value_mm))
+                    if size.printable
+                    else d
+                )
+                limit = flange_diameter.value_mm
+                if diameter.printable or limit <= minimum:
+                    raise ValueError(
+                        "flange_diameter must exceed head_diameter "
+                        "and leave room for the socket"
+                    )
+                diameter = illustrative_dimension(
+                    minimum + (limit - minimum) / 2.0, diameter
+                )
+                if hexagon_corner_diameter(size.value_mm) >= diameter.value_mm:
+                    size = illustrative_dimension(
+                        diameter.value_mm * _ILLUSTRATIVE_SOCKET_FIT, size
+                    )
+            else:
+                flange_diameter = illustrative_dimension(
+                    diameter.value_mm * _ILLUSTRATIVE_FLANGE_RIM, flange_diameter
+                )
+        if flange_thickness.value_mm >= height.value_mm:
+            if flange_thickness.printable:
+                if height.printable:
+                    raise ValueError(
+                        "flange_thickness must be smaller than head_height"
+                    )
+                height = illustrative_dimension(
+                    flange_thickness.value_mm / _ILLUSTRATIVE_FLANGE_SHARE, height
+                )
+            else:
+                flange_thickness = illustrative_dimension(
+                    height.value_mm * _ILLUSTRATIVE_FLANGE_SHARE, flange_thickness
+                )
     head = head_geometry_t(
         shape,
         height,
@@ -504,14 +601,25 @@ def _resolve_point(
             angle = stated
     dog_mm = 0.0 if dog is None else dog.value_mm
     extent = points.extent(shape, radius, tip.value_mm / 2.0, dog_mm, angle)
+    if extent >= length and dog is not None and not dog.printable:
+        chamfer_run = extent - dog_mm
+        if chamfer_run < length:
+            dog = illustrative_dimension((length - chamfer_run) / 2.0, dog)
+            dog_mm = dog.value_mm
+            extent = chamfer_run + dog_mm
+        elif not tip.printable:
+            dog = illustrative_dimension(length / 4.0, dog)
+            dog_mm = dog.value_mm
     if extent >= length:
-        if tip.printable or (dog is not None and dog.printable):
+        if tip.printable or dog_mm >= length:
             raise ValueError(
                 f"the {shape.value} point is {extent:.3g} mm long, which must be "
                 f"shorter than the length {length:g} mm"
             )
         # An illustrative tip grows until the point fits in half the length.
-        run = max(points.SHORT_POINT_SHARE * length - dog_mm, 0.0)
+        run = points.SHORT_POINT_SHARE * length - dog_mm
+        if run <= 0.0:
+            run = (length - dog_mm) / 2.0
         tip_radius = radius - run * math.tan(math.radians(angle / 2.0))
         tip = illustrative_dimension(2.0 * tip_radius, tip)
         extent = points.extent(shape, radius, tip_radius, dog_mm, angle)
@@ -669,32 +777,6 @@ def _fit_countersunk(
     return illustrative_dimension(length * _ILLUSTRATIVE_COUNTERSUNK_SHARE, height)
 
 
-def _fit_flange(
-    head_diameter: resolved_dimension_t,
-    head_height: resolved_dimension_t,
-    flange_diameter: resolved_dimension_t,
-    flange_thickness: resolved_dimension_t,
-) -> tuple[resolved_dimension_t, resolved_dimension_t]:
-    """The flange must be wider than the dome and thinner than the head.
-
-    Two printable values that contradict are rejected; an illustrative value
-    yields, as for the socket.
-    """
-    if flange_diameter.value_mm <= head_diameter.value_mm:
-        if flange_diameter.printable and head_diameter.printable:
-            raise ValueError("flange_diameter must exceed head_diameter")
-        flange_diameter = illustrative_dimension(
-            head_diameter.value_mm * _ILLUSTRATIVE_FLANGE_RIM, flange_diameter
-        )
-    if flange_thickness.value_mm >= head_height.value_mm:
-        if flange_thickness.printable and head_height.printable:
-            raise ValueError("flange_thickness must be smaller than head_height")
-        flange_thickness = illustrative_dimension(
-            head_height.value_mm * _ILLUSTRATIVE_FLANGE_SHARE, flange_thickness
-        )
-    return flange_diameter, flange_thickness
-
-
 def _coverage(
     form: component_form_t, requested: thread_coverage_t
 ) -> thread_coverage_t:
@@ -725,6 +807,9 @@ def _fit_socket(
     head_height: resolved_dimension_t,
     socket_size: resolved_dimension_t,
     socket_depth: resolved_dimension_t,
+    *,
+    overall_length: float | None = None,
+    head_limit: float | None = None,
 ) -> tuple[
     resolved_dimension_t,
     resolved_dimension_t,
@@ -761,9 +846,23 @@ def _fit_socket(
             head_diameter.value_mm * _ILLUSTRATIVE_SOCKET_FIT, socket_size
         )
     if too_deep and socket_depth.printable:
-        head_height = illustrative_dimension(
-            socket_depth.value_mm / _ILLUSTRATIVE_DEPTH_WALL, head_height
-        )
+        depth = socket_depth.value_mm
+        preferred_height = depth / _ILLUSTRATIVE_DEPTH_WALL
+        if overall_length is not None and preferred_height >= overall_length:
+            if depth >= overall_length:
+                raise ValueError(
+                    "socket_depth must be smaller than the overall length "
+                    "to leave room for the head and shank"
+                )
+            preferred_height = depth + (overall_length - depth) / 2.0
+        if head_limit is not None:
+            if depth >= head_limit:
+                raise ValueError(
+                    "socket_depth and thread_length must leave room "
+                    "for the countersunk head"
+                )
+            preferred_height = min(preferred_height, head_limit)
+        head_height = illustrative_dimension(preferred_height, head_height)
     elif too_deep:
         socket_depth = illustrative_dimension(
             head_height.value_mm * _ILLUSTRATIVE_DEPTH_WALL, socket_depth
@@ -787,8 +886,8 @@ def resolve_dimension(
 ) -> resolved_dimension_t:
     if explicit is not None:
         value = float(explicit)
-        if value <= 0.0:
-            raise ValueError(f"{name} must be positive")
+        if not math.isfinite(value) or value <= 0.0:
+            raise ValueError(f"{name} must be finite and positive")
         if standard is not None:
             limit = float(standard.value_mm)
             if standard.meaning is dimension_meaning_t.MAXIMUM and value > limit:
@@ -840,7 +939,10 @@ def _threaded_length(
     bound = "the under-head length l - k" if overall else "length"
     if request.thread_length is not None:
         value = float(request.thread_length)
-        if not 0.0 < value <= total + 1e-9:
+        # Overall-length subtraction can round an equal shank down slightly.
+        if overall and total < value and value - total <= math.ulp(length.value_mm):
+            value = total
+        if not 0.0 < value <= total:
             raise ValueError(f"thread_length must be positive and not exceed {bound}")
         rule = (
             None if request.standard is None else request.standard.profile.thread_rule

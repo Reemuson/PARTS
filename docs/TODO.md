@@ -186,6 +186,10 @@ Depends on: WP-04.
   washers.
 - [ ] Backlog, outside current scope: other specialised locking washers.
 
+- [ ] `WP-05g.2` Bounded fastener geometry fitting, a committed 100-plan
+  regression baseline, and structural catalogue tests implemented. Awaiting
+  owner acceptance.
+
 ## WP-06 Expanded passives
 
 Depends on: WP-04.

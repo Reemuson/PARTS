@@ -14,6 +14,7 @@ only and are never printed.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from decimal import Decimal
 
@@ -171,6 +172,26 @@ def resolve_nut(request: nut_request_t) -> nut_geometry_t:
         height, insert = _insert(
             request.overrides.insert_height, height, across_flats, d
         )
+    if not 0.0 < minor.value_mm < d < across_flats.value_mm < math.inf:
+        raise ValueError("the nut bore must fit inside across_flats")
+    if not minor.value_mm < bearing.value_mm <= across_flats.value_mm:
+        raise ValueError(
+            "the bearing face must surround the nut bore and fit inside across_flats"
+        )
+    if not 0.0 < height.value_mm < math.inf:
+        raise ValueError("nut_height must be finite and positive")
+    if insert is not None:
+        if not 0.0 < insert.height.value_mm < height.value_mm:
+            raise ValueError("insert_height must be smaller than nut_height")
+        if (
+            not d
+            < insert.ring_diameter_mm
+            < insert.collar_diameter_mm
+            <= across_flats.value_mm
+        ):
+            raise ValueError(
+                "the insert collar must surround the thread and fit inside across_flats"
+            )
     return nut_geometry_t(
         form=form,
         thread=request.thread,
@@ -204,8 +225,11 @@ def _bearing(
                 row.bearing_diameter.meaning,
                 (row.bearing_diameter.source,),
             )
+    value = _ILLUSTRATIVE_BEARING * s
+    if value <= minor.value_mm:
+        value = (s + minor.value_mm) / 2.0
     return resolved_dimension_t(
-        _ILLUSTRATIVE_BEARING * s,
+        value,
         provenance_t.ILLUSTRATIVE,
         sources=across_flats.sources,
         basis="drawing proportion of s",
@@ -223,8 +247,8 @@ def _insert(
     total = height.value_mm
     if explicit is not None:
         value = float(explicit)
-        if value <= 0.0:
-            raise ValueError("insert_height must be positive")
+        if not math.isfinite(value) or value <= 0.0:
+            raise ValueError("insert_height must be finite and positive")
         if value >= total:
             if height.printable:
                 raise ValueError(
@@ -246,6 +270,8 @@ def _insert(
     ):
         collar = illustrative_dimension(_ILLUSTRATIVE_MAX_INSERT_SHARE * total, collar)
     collar_diameter = _ILLUSTRATIVE_COLLAR * across_flats.value_mm
+    if collar_diameter <= d:
+        collar_diameter = (d + across_flats.value_mm) / 2.0
     ring = d + 0.5 * (collar_diameter - d)
     return height, insert_geometry_t(collar, collar_diameter, ring)
 

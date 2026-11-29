@@ -37,28 +37,29 @@ Python's private temporary directories.
 
 ## Plan regression manifest
 
-`python -m tools.plan_digests [--source-root DIR] [--output FILE]` prints one
-SHA-256 per job and layout, computed over `repr` of the immutable
-`job_plan_t`. The manifest is discovered, not listed: every
-`config/**/*.json` job (`shipped`) and every `tests/fixtures/jobs/*.json`
-(`fixtures`), each on every supported layout, sorted. `--source-root`
-plans with another checkout's `src`, for example a detached worktree under
-`.tmp/scratch/`:
+Run `python -m tools.plan_digests` to compare the current plans with
+`tests/fixtures/plan_digests.tsv`. CI runs the same check across every
+supported Python and operating system in its matrix. The tool expects 25
+named shipped and fixture jobs and four named layouts, for 100 plans.
+Configured jobs are decoded even if their contents lack job fields. Extra
+JSON objects with a job marker fail the membership check. Other valid JSON
+is ignored, and unreadable or malformed JSON fails with its path.
 
-```sh
-git worktree add --detach .tmp/scratch/wt-v020 v0.2.0
-python -m tools.plan_digests --source-root .tmp/scratch/wt-v020 --output .tmp/scratch/v020.tsv
-python -m tools.plan_digests --output .tmp/scratch/head.tsv
-```
+Each SHA-256 covers the canonical JSON for one immutable plan, including its
+record types, field names, ordered primitives, layout and warnings. Floating
+values are encoded to nine decimal places with a single representation for
+zero. This precision absorbs ordinary machine rounding below drawing
+precision. The manifest covers planning. Replay tests exercise PDF output
+separately.
 
-At v0.2.0 the manifest has 64 plans: the ten shipped electrical jobs (the
-40 plans WP-04e compared) and the six fixtures. Fastener examples add four
-plans each (seven examples: 92 plans; the 84 earlier plans are unchanged by
-WP-05e.1 and WP-05e.2, which intentionally changed the four
-`fasteners_imperial.json` plans, mechanical-fasteners.md §18.8). Digests depend on the interpreter's float formatting; compare
-them within one environment and keep them out of Git. WP-05e.3 adds eight
-plans for the ASME nut and washer examples, preserving 88 of the 92 baseline
-plans and intentionally changing four ASME screw and bolt plans (§19).
+For an intentional plan change, generate a candidate with
+`python -m tools.plan_digests --output .tmp/scratch/plan-digests.tsv`.
+Review the changed job and layout rows and inspect their rendered output.
+If membership changes, update the explicit jobs or layouts and expected
+plan count in the tool. Run `python -m tools.plan_digests --regenerate`,
+review the baseline diff and document the reason for the changed plans
+with the implementation. Run the comparison again before committing.
+The default check and ordinary test runs never rewrite the baseline.
 
 ## Reproduce historical output
 

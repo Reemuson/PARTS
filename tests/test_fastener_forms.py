@@ -6,6 +6,7 @@ from src.mechanical.threads import metric_size
 
 import math
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 
@@ -32,7 +33,6 @@ from src.planning.paper_layouts import get_paper_layouts
 from src.planning.preflight import preflight_job
 from src.planning.text_metrics import reportlab_font_metrics_t
 from tools.generate_review_galleries import FASTENER_JOBS
-from tools.plan_digests import ROOT, digests, manifest
 
 WORKSHOP_DIAMETERS = ("2", "2.5", "3", "4", "5", "6", "8", "10", "12")
 
@@ -528,7 +528,12 @@ def test_button_heads_share_the_dome_and_the_flange_adds_a_collar():
 def test_metric_example_plans_within_bounds_on_every_layout(layout):
     from dataclasses import replace
 
-    job = load_job_config(ROOT / "config" / "examples" / "fasteners_metric.json")
+    job = load_job_config(
+        Path(__file__).resolve().parents[1]
+        / "config"
+        / "examples"
+        / "fasteners_metric.json"
+    )
     plan = preflight_job(replace(job, layout=layout))
     assert plan.pages
     assert all(not warning.startswith("W_PACKAGE") for warning in plan.warnings)
@@ -560,16 +565,74 @@ def test_fastener_gallery_covers_every_example_job():
     ]
 
 
-def test_plan_manifest_discovers_shipped_jobs_and_frozen_fixtures():
-    entries = manifest(ROOT)
-    sets = {name for name, _ in entries}
-    assert sets == {"shipped", "fixtures"}
-    assert entries == sorted(entries, key=lambda item: (item[0] != "shipped", item[1]))
-    names = {path.name for _, path in entries}
-    assert {"fasteners_metric.json", "diodes_config.json", "diodes.json"} <= names
+def test_deep_socket_fits_inside_short_generic_countersunk_screw():
+    geometry = _decode(
+        "countersunk_screw",
+        thread="M6",
+        length="6 mm",
+        dimensions={"socket_depth": "5 mm"},
+    ).spec.geometry
+    assert geometry.drive is not None
+    assert geometry.drive.depth.value_mm == 5.0
+    assert geometry.drive.depth.provenance is provenance_t.EXPLICIT
+    assert geometry.head.height.provenance is provenance_t.ILLUSTRATIVE
+    assert 5.0 < geometry.head.height.value_mm < 6.0
+    assert 0.0 < geometry.threaded_length.value_mm <= geometry.shank_length_mm
 
 
-def test_plan_digests_are_deterministic_for_a_job():
-    first = [row for row in digests(ROOT) if row[1].endswith("fasteners_metric.json")]
-    second = [row for row in digests(ROOT) if row[1].endswith("fasteners_metric.json")]
-    assert first == second and len(first) == len(get_paper_layouts())
+@pytest.mark.parametrize(
+    ("dimensions", "extra", "error"),
+    [
+        (
+            {"socket_depth": "6 mm"},
+            {},
+            "socket_depth must be smaller than the overall length",
+        ),
+        (
+            {"head_height": "5 mm", "socket_depth": "5 mm"},
+            {},
+            "socket_depth must be smaller than head_height",
+        ),
+        (
+            {"socket_depth": "5 mm"},
+            {"thread_length": "1 mm"},
+            "socket_depth and thread_length",
+        ),
+    ],
+)
+def test_impossible_countersunk_dimensions_fail(dimensions, extra, error):
+    _rejects(
+        "countersunk_screw",
+        error,
+        thread="M6",
+        length="6 mm",
+        dimensions=dimensions,
+        **extra,
+    )
+
+
+def test_explicit_countersunk_thread_length_can_shrink_an_illustrative_head():
+    geometry = _decode(
+        "countersunk_screw",
+        thread="M6",
+        length="6 mm",
+        thread_length="5 mm",
+        dimensions={"socket_depth": "0.5 mm"},
+    ).spec.geometry
+    assert geometry.head.height.value_mm == 1.0
+    assert geometry.threaded_length.value_mm == geometry.shank_length_mm == 5.0
+    assert geometry.threaded_length.provenance is provenance_t.EXPLICIT
+
+
+def test_explicit_flange_keeps_dimensions_when_the_illustrative_dome_yields():
+    geometry = _decode(
+        "flanged_button_head_screw",
+        dimensions={"flange_diameter": "8 mm", "flange_thickness": "4 mm"},
+    ).spec.geometry
+    head = geometry.head
+    assert head.diameter is not None and head.flange_diameter is not None
+    assert head.flange_thickness is not None and geometry.drive is not None
+    assert head.flange_diameter.provenance is provenance_t.EXPLICIT
+    assert head.flange_thickness.provenance is provenance_t.EXPLICIT
+    assert geometry.drive.corner_diameter_mm < head.diameter.value_mm < 8.0
+    assert head.height.value_mm > 4.0

@@ -35,5 +35,8 @@ jobs:
       - name: Check types
         run: python -m mypy
 
+      - name: Verify plan regression baseline
+        run: python -m tools.plan_digests
+
       - name: Run tests
         run: python -m tools.run_tests -q

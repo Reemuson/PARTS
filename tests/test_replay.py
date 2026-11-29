@@ -144,3 +144,18 @@ def test_label_replay_restores_canvas_state_after_primitive_failure(monkeypatch)
     with pytest.raises(RuntimeError, match="drawing failed"):
         replay._replay_label(canvas, label)
     assert canvas.calls == ["save", "clip", "restore"]
+
+
+def test_pdf_content_stream_replays_clip_text_and_illustration_in_order():
+    output = BytesIO()
+    canvas = Canvas(output, pagesize=(100.0, 60.0), pageCompression=0)
+    replay.replay_job(canvas, synthetic_plan())
+    canvas.save()
+    stream = output.getvalue().split(b"stream\n", 1)[1].split(b"endstream", 1)[0]
+    # Check semantic operators in the uncompressed page content, excluding
+    # the surrounding PDF serialization and metadata.
+    clip = stream.index(b"10 10 80 40 re W* n")
+    text = stream.index(b"(planned text) Tj")
+    package = stream.index(b"60 20 20 12 re")
+    symbol = stream.index(b"60 40 m 80 40 l S")
+    assert clip < text < package < symbol

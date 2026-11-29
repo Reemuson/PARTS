@@ -529,3 +529,11 @@ def test_example_and_gallery_cover_every_washer_form():
     gallery = washer_comparison_job()
     assert {label["subtype"] for label in gallery["labels"]} == set(WASHERS)
     decode_schema_v1(gallery)
+
+
+def test_explicit_thickness_can_grow_an_illustrative_outer_diameter():
+    geometry = _decode(dimensions={"thickness": "20 mm"}).spec.washer
+    assert geometry.thickness.value_mm == 20.0
+    assert geometry.thickness.provenance is provenance_t.EXPLICIT
+    assert geometry.outer_diameter.value_mm > geometry.thickness.value_mm
+    assert geometry.outer_diameter.provenance is provenance_t.ILLUSTRATIVE

@@ -376,3 +376,17 @@ def test_example_job_plans_within_bounds_on_every_layout(layout):
         for illustration in label.illustrations:
             for primitive in illustration.primitives:
                 assert label.clip.contains(primitive_bounds(primitive))
+
+
+def test_illustrative_insert_collar_can_fit_a_narrow_explicit_hexagon():
+    geometry = _decode(
+        "nylon_insert_lock_nut", dimensions={"across_flats": "6.1 mm"}
+    ).spec.nut
+    assert geometry.insert is not None
+    assert geometry.across_flats.provenance is provenance_t.EXPLICIT
+    assert (
+        6.0
+        < geometry.insert.ring_diameter_mm
+        < geometry.insert.collar_diameter_mm
+        < 6.1
+    )
