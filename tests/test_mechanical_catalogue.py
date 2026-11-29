@@ -1,6 +1,6 @@
 """Structural checks of registered data, independent of source verification."""
 
-from dataclasses import fields
+from dataclasses import fields, replace
 from decimal import Decimal
 
 import pytest
@@ -17,7 +17,12 @@ from src.mechanical.forms import (
 from src.mechanical.nuts import nut_request_t, resolve_nut
 from src.mechanical.resolution import resolve_screw, screw_request_t
 from src.mechanical.sources import dimension_meaning_t as meaning_t
-from src.mechanical.standard_types import geometry_profile_t, thread_rule_t
+from src.mechanical.standard_types import (
+    geometry_profile_t,
+    nut_dimension_row_t,
+    thread_rule_t,
+)
+from src.mechanical.standards import ISO_4032_PROFILE, ISO_7089_PROFILE
 from src.mechanical.standards import PRODUCT_STANDARDS, resolve_standard, standard_row
 from src.mechanical.threads import (
     parse_nominal_size,
@@ -32,6 +37,20 @@ from src.mechanical.washers import resolve_washer, washer_request_t
 STANDARDS = tuple(
     standard for group in PRODUCT_STANDARDS.values() for standard in group
 )
+
+
+def test_profile_rejects_rows_for_another_component_family():
+    with pytest.raises(ValueError, match="requires nut_dimension_row_t rows"):
+        replace(ISO_4032_PROFILE, rows=ISO_7089_PROFILE.rows)
+
+
+def test_washer_profile_rejects_thread_coverage():
+    with pytest.raises(
+        ValueError, match="thread coverage rules require a headed screw"
+    ):
+        replace(ISO_7089_PROFILE, thread_rule=thread_rule_t.TABLE_LT)
+
+
 UNIFIED_SERIES = {thread_series_t.COARSE: "UNC", thread_series_t.FINE: "UNF"}
 THREAD_RULE_FIELDS = {
     thread_rule_t.TABLE_LT: (
@@ -228,11 +247,15 @@ def test_registered_rows_have_dimensions_and_resolve(standard):
             values = [
                 dimension.value_mm
                 for name in names
-                if (dimension := getattr(row, name)) is not None
+                if (dimension := getattr(row, name, None)) is not None
             ]
             assert values == sorted(values), (size.text, names, values)
 
-        if row.across_flats_min is not None and row.across_flats_max is None:
+        if (
+            isinstance(row, nut_dimension_row_t)
+            and row.across_flats_min is not None
+            and row.across_flats_max is None
+        ):
             assert row.across_flats is not None
             assert row.across_flats.meaning is meaning_t.MAXIMUM
             assert row.across_flats_min.value_mm <= row.across_flats.value_mm

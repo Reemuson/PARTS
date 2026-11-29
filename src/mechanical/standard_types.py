@@ -13,8 +13,14 @@ from enum import Enum
 from typing import Mapping
 
 from src.mechanical.appearance import material_t
-from src.mechanical.forms import component_form_t, nut_form_t, washer_form_t
+from src.mechanical.forms import (
+    component_form_t,
+    head_shape_t,
+    nut_form_t,
+    washer_form_t,
+)
 from src.mechanical.sources import dimension_meaning_t, dimensional_source_t
+from src.mechanical.properties import inch_grade_t
 from src.mechanical.threads import (
     nominal_size_t,
     thread_class_t,
@@ -64,15 +70,15 @@ class standard_identity_t:
 
 
 @dataclass(frozen=True, slots=True)
-class dimension_row_t:
-    """One diameter's tabulated dimensions; a form uses only its own fields.
+class headed_dimension_row_t:
+    """One diameter's tabulated dimensions for a headed screw or bolt.
 
     ``across_corners`` (e) is recorded for provenance only: the drawing uses
     the regular-hexagon value calculated from s, which a minimum e does not
     constrain upward.
     """
 
-    head_height: standard_dimension_t | None = None  # k; none for set screws
+    head_height: standard_dimension_t  # k
     head_diameter: standard_dimension_t | None = None  # dk
     socket_size: standard_dimension_t | None = None  # s, hexagon socket
     socket_depth: standard_dimension_t | None = None  # t
@@ -81,31 +87,6 @@ class dimension_row_t:
     flange_thickness: standard_dimension_t | None = None  # c
     across_flats: standard_dimension_t | None = None  # s, external hexagon
     across_corners: standard_dimension_t | None = None  # e
-    # Set screws: tip diameter (flat dp, cone dt, dog dp, cup dz), maximum.
-    point_diameter: standard_dimension_t | None = None
-    # Dog length z: long- and short-dog minima. Which applies depends on the
-    # nominal length (graphical table, not encoded), so both are references.
-    point_length: standard_dimension_t | None = None
-    point_length_short: standard_dimension_t | None = None
-    # Nuts: overall height (m, or h with an insert collar) and the bearing
-    # face diameter dw. ``across_flats`` and ``across_corners`` are shared.
-    across_flats_min: standard_dimension_t | None = None
-    across_flats_max: standard_dimension_t | None = None
-    nut_height_min: standard_dimension_t | None = None
-    nut_height: standard_dimension_t | None = None
-    bearing_diameter: standard_dimension_t | None = None
-    # Washers: the nominal d1, d2 and h of the standard's table, with its
-    # tolerance limits (d1 max, d2 min, h max and min) kept separately so that
-    # explicit job values can be checked against them.
-    inner_diameter: standard_dimension_t | None = None
-    inner_diameter_min: standard_dimension_t | None = None
-    inner_diameter_max: standard_dimension_t | None = None
-    outer_diameter: standard_dimension_t | None = None
-    outer_diameter_max: standard_dimension_t | None = None
-    outer_diameter_min: standard_dimension_t | None = None
-    thickness: standard_dimension_t | None = None
-    thickness_max: standard_dimension_t | None = None
-    thickness_min: standard_dimension_t | None = None
     # ASME B18.3 / B18.2.1 thread coverage (``thread_rule_t``). LT is the
     # minimum thread length (B18.3) or the reference LT for a length up to 6 in
     # (B18.2.1, ``thread_length``); ``thread_length_long`` is the B18.2.1 LT for
@@ -117,6 +98,18 @@ class dimension_row_t:
     thread_length_max: standard_dimension_t | None = None
     thread_length_long: standard_dimension_t | None = None
     full_thread_length: standard_dimension_t | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class set_screw_dimension_row_t:
+    """Socket and point dimensions for a screw without a head."""
+
+    socket_size: standard_dimension_t
+    socket_depth: standard_dimension_t
+    point_diameter: standard_dimension_t | None = None
+    # ISO dog length z has two references selected by nominal length.
+    point_length: standard_dimension_t | None = None
+    point_length_short: standard_dimension_t | None = None
     # ASME set screws: the dog length Q minimum (``point_length`` is the
     # maximum); the shortest nominal length B to which the tabulated key
     # engagement applies; the nominal length Y from which a cone point is 90
@@ -124,6 +117,50 @@ class dimension_row_t:
     point_length_min: standard_dimension_t | None = None
     socket_depth_min_length: standard_dimension_t | None = None
     cone_angle_length: standard_dimension_t | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class nut_dimension_row_t:
+    """External hex dimensions, overall height (m or h), and bearing face dw."""
+
+    across_flats: standard_dimension_t
+    nut_height: standard_dimension_t
+    across_corners: standard_dimension_t | None = None
+    across_flats_min: standard_dimension_t | None = None
+    across_flats_max: standard_dimension_t | None = None
+    nut_height_min: standard_dimension_t | None = None
+    bearing_diameter: standard_dimension_t | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class washer_dimension_row_t:
+    """Nominal bore, outside diameter and thickness, with separate limits."""
+
+    inner_diameter: standard_dimension_t
+    outer_diameter: standard_dimension_t
+    thickness: standard_dimension_t
+    inner_diameter_min: standard_dimension_t | None = None
+    inner_diameter_max: standard_dimension_t | None = None
+    outer_diameter_max: standard_dimension_t | None = None
+    outer_diameter_min: standard_dimension_t | None = None
+    thickness_max: standard_dimension_t | None = None
+    thickness_min: standard_dimension_t | None = None
+
+
+screw_dimension_row_t = headed_dimension_row_t | set_screw_dimension_row_t
+dimension_row_t = screw_dimension_row_t | nut_dimension_row_t | washer_dimension_row_t
+
+
+def dimension_row_type(
+    form: component_form_t | nut_form_t | washer_form_t,
+) -> type[dimension_row_t]:
+    if isinstance(form, nut_form_t):
+        return nut_dimension_row_t
+    if isinstance(form, washer_form_t):
+        return washer_dimension_row_t
+    if form.head is head_shape_t.HEADLESS:
+        return set_screw_dimension_row_t
+    return headed_dimension_row_t
 
 
 @dataclass(frozen=True, slots=True)
@@ -145,17 +182,33 @@ class geometry_profile_t:
     thread_class_default: bool = False
     thread_source: dimensional_source_t | None = None
     style: str | None = None
-    grades: frozenset[str] | None = None
+    # The selected style can restrict generic grades or register its own
+    # grades. An empty set explicitly disallows grades for the style.
+    grades: frozenset[inch_grade_t] | None = None
     # Countersunk head included angle (ISO 10642 90°, ASME B18.3 82°).
     head_angle_deg: float | None = None
     # Cone point included angles (from the length Y, shorter than Y).
     cone_angles: tuple[float, float] | None = None
     thread_rule: thread_rule_t | None = None
+    # Drawing allowance above the hex reference length, in coarse pitches.
+    hex_grip_allowance_pitches: float = 0.0
     # Printable product name when the standard names the product differently
     # from the form (ASME B18.2.1 "Hex Cap Screw").
     title: str | None = None
     # Sizes the standard does not cover, named in the rejection.
     scope_note: str | None = None
+
+    def __post_init__(self) -> None:
+        row_type = dimension_row_type(self.form)
+        if any(not isinstance(row, row_type) for row in self.rows.values()):
+            raise ValueError(f"{self.profile_id} requires {row_type.__name__} rows")
+        if self.thread_rule is not None and row_type is not headed_dimension_row_t:
+            raise ValueError("thread coverage rules require a headed screw profile")
+        if (
+            self.hex_grip_allowance_pitches
+            and self.thread_rule is not thread_rule_t.HEX_LT
+        ):
+            raise ValueError("hex grip allowance requires the hex thread rule")
 
     @property
     def subtype(self) -> str:

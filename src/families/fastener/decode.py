@@ -5,7 +5,10 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Any, Mapping
 
-from src.families.fastener.models import (
+from src.families.fastener.models import fastener_spec_t, fastener_subtype_t
+from src.mechanical.lengths import parse_length
+from src.mechanical.appearance import finish_t, material_t
+from src.mechanical.properties import (
     CLASSES,
     COMPATIBLE_MATERIALS,
     HARDNESS_MATERIALS,
@@ -14,13 +17,9 @@ from src.families.fastener.models import (
     INCH_GRADES,
     INFERRED_MATERIAL,
     hardness_class_t,
-    fastener_spec_t,
-    fastener_subtype_t,
     inch_grade_t,
     property_class_t,
 )
-from src.mechanical.lengths import parse_length
-from src.mechanical.appearance import finish_t, material_t
 from src.mechanical.forms import nut_form_t, property_family_t, washer_form_t
 from src.mechanical.nuts import nut_geometry_t, nut_request_t, resolve_nut
 from src.mechanical.threads import thread_designation_t
@@ -323,7 +322,7 @@ def _check_grade(
     permitted = (
         INCH_GRADES.get(kind.value, frozenset())
         if profile_grades is None
-        else frozenset(inch_grade_t(value) for value in profile_grades)
+        else profile_grades
     )
     if grade not in permitted:
         listed = ", ".join(sorted(item.value for item in permitted)) or "none yet"

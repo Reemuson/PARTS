@@ -61,6 +61,10 @@ from src.mechanical.asme import ASME_STANDARDS, UNREGISTERED_EDITIONS
 from src.mechanical.asme_nuts_washers import ASME_NUT_WASHER_STANDARDS
 from src.mechanical.standard_types import (
     dimension_row_t,
+    nut_dimension_row_t,
+    headed_dimension_row_t,
+    set_screw_dimension_row_t,
+    washer_dimension_row_t,
     geometry_profile_t,
     product_standard_t,
     standard_dimension_t,
@@ -77,9 +81,10 @@ def _table(
     source: dimensional_source_t,
     columns: tuple[tuple[str, dimension_meaning_t], ...],
     rows: Mapping[str, tuple[str, ...]],
+    row_type: type[dimension_row_t] = headed_dimension_row_t,
 ) -> Mapping[nominal_size_t, dimension_row_t]:
     """Build rows from a declarative column list and per-diameter values."""
-    names = {item.name for item in fields(dimension_row_t)}
+    names = {item.name for item in fields(row_type)}
     table: dict[nominal_size_t, dimension_row_t] = {}
     for diameter, values in rows.items():
         if len(values) != len(columns):
@@ -89,7 +94,7 @@ def _table(
             if name not in names:
                 raise ValueError(f"unknown dimension {name!r}")
             record[name] = standard_dimension_t(Decimal(value), meaning, source)
-        table[metric_size(Decimal(diameter))] = dimension_row_t(**record)
+        table[metric_size(Decimal(diameter))] = row_type(**record)
     return MappingProxyType(table)
 
 
@@ -384,6 +389,7 @@ def _set_screw_profile(
             _set_screw_source(number, point),
             _SET_COLUMNS,
             {size: _SET_SCREW_SOCKET[size] + (diameters[size],) for size in diameters},
+            row_type=set_screw_dimension_row_t,
         ),
         property_classes=_SET_SCREW_CLASSES,
     )
@@ -411,6 +417,7 @@ def _dog_profile() -> geometry_profile_t:
     source = _set_screw_source("4028", "dog point")
     rows = {}
     for size, row in base.rows.items():
+        assert isinstance(row, set_screw_dimension_row_t)
         key = format(size.major_diameter_mm, "f")
         rows[size] = replace(
             row,
@@ -516,6 +523,7 @@ def _plain_nut(
             source,
             _NUT_COLUMNS,
             {size: _NUT_HEXAGON[size] + (heights[size],) for size in heights},
+            row_type=nut_dimension_row_t,
         ),
         # The 2012 class clauses were not in the previews: not checked.
         property_classes=None,
@@ -561,6 +569,7 @@ ISO_7040_PROFILE = geometry_profile_t(
         ),
         _NUT_COLUMNS,
         _INSERT_REGULAR,
+        row_type=nut_dimension_row_t,
     ),
     property_classes=frozenset({"5", "8", "10"}),
 )
@@ -574,6 +583,7 @@ ISO_10511_PROFILE = geometry_profile_t(
         ),
         _NUT_COLUMNS,
         _INSERT_THIN,
+        row_type=nut_dimension_row_t,
     ),
     property_classes=frozenset({"04", "05"}),
 )
@@ -661,7 +671,9 @@ def _washer_profile(
         profile_id,
         form,
         _COARSE,
-        _table(_washer_source(number, title), _WASHER_COLUMNS, rows),
+        _table(
+            _washer_source(number, title), _WASHER_COLUMNS, rows, washer_dimension_row_t
+        ),
         hardness_materials=_WASHER_TABLE_3,
     )
 

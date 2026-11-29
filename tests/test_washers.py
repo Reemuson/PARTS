@@ -321,7 +321,7 @@ def test_edition_hardness_table_is_checked_separately_from_the_generic_rule():
     from dataclasses import replace
 
     from src.families.fastener.decode import _check_hardness
-    from src.families.fastener.models import hardness_class_t
+    from src.mechanical.properties import hardness_class_t
     from src.mechanical.appearance import material_t
 
     standard = resolve_standard("ISO 7089", None)

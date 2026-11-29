@@ -14,6 +14,7 @@ from src.mechanical.forms import (
     THIN_NYLON_INSERT_LOCK_NUT,
     nut_form_t,
 )
+from src.mechanical.properties import J995_GRADES, inch_grade_t
 from src.mechanical.sources import dimension_meaning_t as meaning_t
 from src.mechanical.sources import dimensional_source_t
 from src.mechanical.standard_types import (
@@ -27,8 +28,7 @@ _NUT = standard_identity_t("ASME", "B18.2.2", "2015")
 _LOCK = standard_identity_t("ASME", "B18.16.6", "2017")
 _WASHER = standard_identity_t("ASME", "B18.21.1", "2009")
 
-_J995 = frozenset(f"SAE J995 Grade {grade}" for grade in (2, 5, 8))
-_LOCK_GRADES = frozenset(f"ASME B18.16.6 Grade N{grade}" for grade in (2, 5, 8))
+_LOCK_GRADES = frozenset({inch_grade_t.N2, inch_grade_t.N5, inch_grade_t.N8})
 
 _NUT_COLUMNS = (
     ("across_flats", meaning_t.BASIC),
@@ -46,7 +46,7 @@ def _plain_nut(
     title: str,
     table: str,
     rows: Mapping[str, tuple[str, ...]],
-    grades: frozenset[str] = _J995,
+    grades: frozenset[inch_grade_t] = J995_GRADES,
 ) -> geometry_profile_t:
     source = dimensional_source_t(
         f"asme-b18.2.2-2015-{style}",

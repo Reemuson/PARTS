@@ -41,6 +41,7 @@ from src.mechanical.forms import (
 from src.mechanical.sources import dimension_meaning_t, dimensional_source_t
 from src.mechanical.standard_types import (
     dimension_row_t,
+    dimension_row_type,
     geometry_profile_t,
     product_standard_t,
     standard_dimension_t,
@@ -110,6 +111,7 @@ def _inch_table(
     source: dimensional_source_t,
     columns: Sequence[tuple[str, dimension_meaning_t]],
     rows: Mapping[str, Sequence[str | None]],
+    row_type: type[dimension_row_t],
 ) -> Mapping:
     """Rows by Unified size name; ``None`` leaves that value unencoded."""
     table = {}
@@ -121,7 +123,7 @@ def _inch_table(
             for (field, meaning), value in zip(columns, values, strict=True)
             if value is not None
         }
-        table[unified_size(name)] = dimension_row_t(**record)
+        table[unified_size(name)] = row_type(**record)
     return MappingProxyType(table)
 
 
@@ -137,7 +139,7 @@ def _profile(
         profile_id,
         form,
         _COARSE_FINE,
-        _inch_table(source, columns, rows),
+        _inch_table(source, columns, rows, dimension_row_type(form)),
         thread_family=thread_family_t.UNIFIED,
         **options,
     )
@@ -534,6 +536,7 @@ ASME_B18_2_1_HEX_BOLT_PROFILE = _profile(
     _HEX_COLUMNS,
     _HEX_ROWS["bolt"],
     thread_rule=thread_rule_t.HEX_LT,
+    hex_grip_allowance_pitches=2.5,
     scope_note=f"B18.2.1 hex bolts {_HEX_SCOPE}",
 )
 ASME_B18_2_1_HEX_CAP_SCREW_PROFILE = _profile(

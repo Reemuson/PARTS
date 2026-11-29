@@ -30,8 +30,8 @@ from src.mechanical.resolution import (
     resolved_dimension_t,
 )
 from src.mechanical.sources import dimension_meaning_t
+from src.mechanical.standard_types import nut_dimension_row_t
 from src.mechanical.standards import (
-    dimension_row_t,
     product_standard_t,
     standard_row,
 )
@@ -112,9 +112,11 @@ def resolve_nut(request: nut_request_t) -> nut_geometry_t:
     d = thread.major_diameter_mm
     form = request.form
     standard = request.standard
-    row: dimension_row_t | None = None
+    row: nut_dimension_row_t | None = None
     if standard is not None:
-        row = standard_row(standard, form, request.thread.size, request.thread)
+        selected_row = standard_row(standard, form, request.thread.size, request.thread)
+        assert isinstance(selected_row, nut_dimension_row_t)
+        row = selected_row
     for given in request.overrides.given():
         if given not in form.overrides:
             raise ValueError(f"{given} does not apply to a {form.designation}")
@@ -209,7 +211,7 @@ def resolve_nut(request: nut_request_t) -> nut_geometry_t:
 
 
 def _bearing(
-    row: dimension_row_t | None,
+    row: nut_dimension_row_t | None,
     across_flats: resolved_dimension_t,
     minor: resolved_dimension_t,
 ) -> resolved_dimension_t:

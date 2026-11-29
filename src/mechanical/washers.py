@@ -26,8 +26,8 @@ from src.mechanical.resolution import (
     resolved_dimension_t,
 )
 from src.mechanical.sources import dimension_meaning_t
+from src.mechanical.standard_types import washer_dimension_row_t
 from src.mechanical.standards import (
-    dimension_row_t,
     product_standard_t,
     standard_row,
 )
@@ -83,9 +83,11 @@ def resolve_washer(request: washer_request_t) -> washer_geometry_t:
     size = request.nominal_size
     name = size.text
     d = float(size.major_diameter_mm)
-    row: dimension_row_t | None = None
+    row: washer_dimension_row_t | None = None
     if standard is not None:
-        row = standard_row(standard, form, size)
+        selected_row = standard_row(standard, form, size)
+        assert isinstance(selected_row, washer_dimension_row_t)
+        row = selected_row
     for given in request.overrides.given():
         if given not in form.overrides:
             raise ValueError(f"{given} does not apply to a {form.designation}")
@@ -186,7 +188,7 @@ def _annulus(
 
 
 def _check_bands(
-    overrides: dimension_overrides_t, row: dimension_row_t | None, name: str
+    overrides: dimension_overrides_t, row: washer_dimension_row_t | None, name: str
 ) -> None:
     """Explicit values must lie within the standard's tolerance limits."""
     if row is None:

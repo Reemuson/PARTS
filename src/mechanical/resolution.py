@@ -23,7 +23,6 @@ from typing import Callable
 
 from src.mechanical.sources import dimension_meaning_t, dimensional_source_t
 from src.mechanical.forms import (
-    HEX_BOLT,
     component_form_t,
     coverage_rule_t,
     drive_t,
@@ -32,8 +31,12 @@ from src.mechanical.forms import (
     point_shape_t,
 )
 from src.mechanical import points
+from src.mechanical.standard_types import (
+    headed_dimension_row_t,
+    screw_dimension_row_t,
+    set_screw_dimension_row_t,
+)
 from src.mechanical.standards import (
-    dimension_row_t,
     product_standard_t,
     standard_dimension_t,
     standard_row,
@@ -289,9 +292,11 @@ def resolve_screw(request: screw_request_t) -> screw_geometry_t:
         raise ValueError("length must be finite and positive")
     form = request.form
     standard = request.standard
-    row: dimension_row_t | None = None
+    row: screw_dimension_row_t | None = None
     if standard is not None:
-        row = standard_row(standard, form, request.thread.size, request.thread)
+        selected_row = standard_row(standard, form, request.thread.size, request.thread)
+        assert isinstance(selected_row, screw_dimension_row_t)
+        row = selected_row
     effective = effective_thread(request.thread, standard)
     thread = thread_geometry(effective)
     d = thread.major_diameter_mm
@@ -313,7 +318,8 @@ def resolve_screw(request: screw_request_t) -> screw_geometry_t:
     head, drive = _resolve_head(form, d, length, dimension, request.thread_length)
     if standard is not None and head.shape is head_shape_t.COUNTERSUNK:
         head = replace(head, included_angle_deg=standard.profile.head_angle_deg)
-    point = _resolve_point(form, d, length, dimension, row, standard)
+    point_row = row if isinstance(row, set_screw_dimension_row_t) else None
+    point = _resolve_point(form, d, length, dimension, point_row, standard)
     shank = (
         length - head.height.value_mm
         if form.length_convention is length_convention_t.OVERALL
@@ -333,6 +339,7 @@ def resolve_screw(request: screw_request_t) -> screw_geometry_t:
         length, provenance_t.EXPLICIT, dimension_meaning_t.NOMINAL
     )
     rule = None if standard is None else standard.profile.thread_rule
+    reference = row.thread_length if isinstance(row, headed_dimension_row_t) else None
     if rule is None:
         coverage = _coverage(form, request.coverage)
         inherent = (
@@ -340,8 +347,8 @@ def resolve_screw(request: screw_request_t) -> screw_geometry_t:
             and request.coverage is thread_coverage_t.UNSPECIFIED
         )
     else:
-        assert standard is not None and row is not None
-        coverage, row = _rule_coverage(rule, request, row, length, shank)
+        assert standard is not None and isinstance(row, headed_dimension_row_t)
+        coverage, reference = _rule_coverage(rule, request, row, length, shank)
         inherent = request.coverage is thread_coverage_t.UNSPECIFIED
     minor = calculated_dimension(
         thread.minor_diameter_mm(thread_role_t.EXTERNAL),
@@ -354,7 +361,9 @@ def resolve_screw(request: screw_request_t) -> screw_geometry_t:
         source = standard.profile.thread_source
         assert source is not None
         minor = replace(minor, sources=(*minor.sources, source))
-    threaded = _threaded_length(request, coverage, explicit_length, head.height, row)
+    threaded = _threaded_length(
+        request, coverage, explicit_length, head.height, reference
+    )
     if not 0.0 < threaded.value_mm <= shank:
         raise ValueError(
             "thread_length must be positive and fit within the available shank"
@@ -568,7 +577,7 @@ def _resolve_point(
     d: float,
     length: float,
     dimension: Callable[[str], resolved_dimension_t],
-    row: dimension_row_t | None,
+    row: set_screw_dimension_row_t | None,
     standard: product_standard_t | None = None,
 ) -> point_geometry_t | None:
     """Resolve a set screw point and fit it inside the screw length.
@@ -634,7 +643,7 @@ def _dog_length(
     length: float,
     tip: resolved_dimension_t,
     dimension: Callable[[str], resolved_dimension_t],
-    row: dimension_row_t | None,
+    row: set_screw_dimension_row_t | None,
 ) -> resolved_dimension_t:
     """Dog length z: explicit, else seeded from the table and fitted.
 
@@ -676,15 +685,20 @@ def _dog_length(
     )
 
 
-def _depth_applies(row: dimension_row_t | None, length: float) -> bool:
+def _depth_applies(row: screw_dimension_row_t | None, length: float) -> bool:
     """The tabulated key engagement T of a set screw applies from length B."""
-    if row is None or row.socket_depth_min_length is None:
+    if (
+        not isinstance(row, set_screw_dimension_row_t)
+        or row.socket_depth_min_length is None
+    ):
         return True
     return length >= float(row.socket_depth_min_length.value_mm) - 1e-9
 
 
 def _standard_cone_angle(
-    standard: product_standard_t | None, row: dimension_row_t | None, length: float
+    standard: product_standard_t | None,
+    row: set_screw_dimension_row_t | None,
+    length: float,
 ) -> float | None:
     """The cone angle a standard states for the length: the long-screw angle
     from the tabulated length Y, the short-screw angle below it."""
@@ -702,19 +716,20 @@ def _standard_cone_angle(
 def _rule_coverage(
     rule: thread_rule_t,
     request: screw_request_t,
-    row: dimension_row_t,
+    row: headed_dimension_row_t,
     length: float,
     shank: float,
-) -> tuple[thread_coverage_t, dimension_row_t]:
+) -> tuple[thread_coverage_t, standard_dimension_t]:
     """Choose a drawing default, and validate measured complete thread length
     only where the edition's applicable minimum is known.
     """
     inch = 25.4
     minimum = None
+    reference: standard_dimension_t | None
     if rule is thread_rule_t.TABLE_LT:
         assert row.thread_length_min is not None
         full_to = float(row.thread_length_min.value_mm)
-        row = replace(row, thread_length=row.thread_length_min)
+        reference = row.thread_length_min
         assert row.grip_table_end is not None
         if length > float(row.grip_table_end.value_mm):
             minimum = full_to
@@ -726,17 +741,17 @@ def _rule_coverage(
             if length > full_to
             else shank - _button_full_gap(request.thread, length)
         )
-        row = replace(row, thread_length=row.thread_length_min)
+        reference = row.thread_length_min
     else:
         reference = row.thread_length if length <= 6 * inch else row.thread_length_long
         assert reference is not None
         full_to = float(reference.value_mm)
-        if request.form is HEX_BOLT:
-            # Preserve the existing drawing estimate. The standard's grip
-            # provisions use different pitch bases in different regimes.
+        assert request.standard is not None
+        allowance = request.standard.profile.hex_grip_allowance_pitches
+        if allowance:
+            # The standard uses different pitch bases in different regimes.
             coarse = unified_pitches(request.thread.size)[thread_series_t.COARSE]
-            full_to += 2.5 * inch / coarse
-        row = replace(row, thread_length=reference)
+            full_to += allowance * inch / coarse
 
     given = None if request.thread_length is None else float(request.thread_length)
     if given is not None and minimum is not None and given < minimum - 1e-9:
@@ -747,9 +762,9 @@ def _rule_coverage(
             f"minimum thread length {minimum / inch:.4g} in"
         )
     if request.coverage is not thread_coverage_t.UNSPECIFIED:
-        return request.coverage, row
+        return request.coverage, reference
     full = length <= full_to + 1e-9 if given is None else abs(given - shank) <= 1e-9
-    return (thread_coverage_t.FULL if full else thread_coverage_t.PARTIAL), row
+    return (thread_coverage_t.FULL if full else thread_coverage_t.PARTIAL), reference
 
 
 def _button_full_gap(thread: thread_designation_t, nominal_length: float) -> float:
@@ -918,7 +933,7 @@ def _threaded_length(
     coverage: thread_coverage_t,
     length: resolved_dimension_t,
     head_height: resolved_dimension_t,
-    row: dimension_row_t | None,
+    reference_dimension: standard_dimension_t | None,
 ) -> resolved_dimension_t:
     """Actual threaded length; a standard's reference b is never actual.
 
@@ -971,9 +986,9 @@ def _threaded_length(
         return calculated_dimension(total, None, basis, shank)
     reference = None
     sources: tuple[dimensional_source_t, ...] = ()
-    if row is not None and row.thread_length is not None:
-        reference = float(row.thread_length.value_mm)
-        sources = (row.thread_length.source,)
+    if reference_dimension is not None:
+        reference = float(reference_dimension.value_mm)
+        sources = (reference_dimension.source,)
     guess_basis = "drawing guess seeded from reference b" if sources else None
     if coverage is thread_coverage_t.PARTIAL:
         guess = _ILLUSTRATIVE_PARTIAL_THREAD * total

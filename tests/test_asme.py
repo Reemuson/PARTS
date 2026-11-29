@@ -10,7 +10,7 @@ import pytest
 
 from src.core.errors import config_error_t
 from src.config.models import decode_schema_v1
-from src.families.fastener.models import GRADE_SCOPES, inch_grade_t
+from src.mechanical.properties import GRADE_SCOPES, inch_grade_t
 from src.mechanical.asme import ASME_STANDARDS, UNREGISTERED_EDITIONS, inches
 from src.mechanical.forms import (
     BUTTON_HEAD_SCREW,

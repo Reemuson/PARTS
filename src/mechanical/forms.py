@@ -88,7 +88,12 @@ class component_form_t:
     # Drawing-only proportions of the nominal diameter d, never printed.
     illustrative: Mapping[str, float]
     point: point_shape_t = point_shape_t.CHAMFER
-    property_family: property_family_t = property_family_t.TENSILE
+
+    @property
+    def property_family(self) -> property_family_t:
+        if self.head is head_shape_t.HEADLESS:
+            return property_family_t.HARDNESS
+        return property_family_t.TENSILE
 
 
 def _form(
@@ -100,7 +105,6 @@ def _form(
     coverage: coverage_rule_t,
     overrides: tuple[str, ...],
     point: point_shape_t = point_shape_t.CHAMFER,
-    property_family: property_family_t = property_family_t.TENSILE,
     **illustrative: float,
 ) -> component_form_t:
     return component_form_t(
@@ -113,7 +117,6 @@ def _form(
         frozenset(overrides),
         MappingProxyType(illustrative),
         point,
-        property_family,
     )
 
 
@@ -218,7 +221,6 @@ def _set_screw(
         coverage_rule_t.FULL,
         overrides,
         point,
-        property_family_t.HARDNESS,
         socket_size=0.5,
         socket_depth=0.4,
         **proportions,
@@ -266,7 +268,12 @@ class nut_form_t:
     locking: locking_t
     overrides: frozenset[str]
     illustrative: Mapping[str, float]
-    property_family: property_family_t
+
+    @property
+    def property_family(self) -> property_family_t:
+        if self.proportion is nut_proportion_t.THIN:
+            return property_family_t.THIN_NUT
+        return property_family_t.NUT
 
 
 def _nut(
@@ -279,11 +286,6 @@ def _nut(
     overrides: tuple[str, ...] = ("across_flats", "nut_height")
     if locking is locking_t.NYLON_INSERT:
         overrides += ("insert_height",)
-    family = (
-        property_family_t.THIN_NUT
-        if proportion is nut_proportion_t.THIN
-        else property_family_t.NUT
-    )
     illustrative = {"across_flats": 1.6, "nut_height": nut_height}
     return nut_form_t(
         subtype,
@@ -292,7 +294,6 @@ def _nut(
         locking,
         frozenset(overrides),
         MappingProxyType(illustrative),
-        family,
     )
 
 

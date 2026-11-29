@@ -190,6 +190,10 @@ Depends on: WP-04.
   regression baseline, and structural catalogue tests implemented. Awaiting
   owner acceptance.
 
+- [ ] `WP-05g.3` Mechanical catalogue rows split by component family,
+  generic classification data consolidated, and the hex bolt drawing
+  allowance moved into its product profile. Awaiting owner acceptance.
+
 ## WP-06 Expanded passives
 
 Depends on: WP-04.
