@@ -211,10 +211,11 @@
                 "ISO 4026", "ISO 4027", "ISO 4028", "ISO 4029",
                 "ISO 4032", "AS 1112.1", "ISO 4033", "ISO 4035", "ISO 7040", "ISO 10511",
                 "ISO 7089", "ISO 7090", "ISO 7092", "ISO 7093-1",
-                "ASME B18.3", "ASME B18.2.1"
+                "ASME B18.3", "ASME B18.2.1", "ASME B18.2.2", "ASME B18.16.6", "ASME B18.21.1"
               ]
             },
-            "edition": {"$ref": "#/$defs/non_empty_string"}
+            "edition": {"$ref": "#/$defs/non_empty_string"},
+            "style": {"$ref": "#/$defs/non_empty_string"}
           }
         },
         "property_class": {"enum": ["8.8", "10.9", "12.9", "A2-70", "A2-80", "A4-70", "A4-80",
@@ -222,7 +223,8 @@
           "5", "6", "8", "10", "12", "A2-50", "A4-50",
           "04", "05", "A2-025", "A2-035", "A4-025", "A4-035", "A4-040"]},
         "grade": {"enum": ["SAE J429 Grade 2", "SAE J429 Grade 5", "SAE J429 Grade 8",
-          "SAE J995 Grade 2", "SAE J995 Grade 5", "SAE J995 Grade 8"]},
+          "SAE J995 Grade 2", "SAE J995 Grade 5", "SAE J995 Grade 8",
+          "ASME B18.16.6 Grade N2", "ASME B18.16.6 Grade N5", "ASME B18.16.6 Grade N8"]},
         "hardness_class": {"enum": ["200 HV", "300 HV"]},
         "material": {"enum": ["steel", "alloy_steel", "stainless_a2", "stainless_a4", "brass", "nylon"]},
         "finish": {"enum": ["plain", "black_oxide", "zinc_clear", "zinc_yellow"]},

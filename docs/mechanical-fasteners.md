@@ -1144,9 +1144,9 @@ are unchanged.
 8 for hex bolts and hex screws only, and SAE J995 Grade 2, 5, 8 for hex nuts
 only, each validated against its nominal diameter range in WP-05e.2 (§18.5)
 (inch socket screws are ASTM A574/F835 parts and insert nuts are graded
-within ASME B18.16.6; neither is registered). A grade needs a Unified thread; an ISO property class needs a metric
-thread; both together are rejected. Set screws, thin nuts and washers take no
-inch grade yet. Grades infer only `steel` (D8); no material or grade is
+within ASME B18.16.6, added later in §19). A grade needs a Unified thread.
+An ISO property class needs a metric thread. The job accepts a single system
+per label. §19 extends grade support to selected ASME nut styles. Grades infer only `steel` (D8); no material or grade is
 inferred from a thread. J995 Grade 5 is never equated with ISO nut class 5.
 
 ### 17.6 Geometry and standards
@@ -1241,10 +1241,11 @@ head and button head screws (sizes up to 1 in; 2A above) and **Class 3A UNC
 and UNF** for set screws; Stanley Rev2024 still prints UNRC/UNRF for set
 screws (older wording). ASME B18.2.1-2010 states only that threads meet B1.1
 (series UNC, UNF or 8UN, class 2A before coating); 8UN is not registered.
-`geometry_profile_t.thread_form` records the form a standard states; it is not
-enforced, because the job's designation states its own series and form. A
-designation `1/4-20 UNC` with ASME B18.3 is accepted and keeps the UN basic
-geometry; `1/4-20 UNRC` selects UNR geometry.
+WP-05e.3 enforces the B18.3-2012 requirements. On headed socket screws,
+`1/4-20 UNC` and `1/4-20 UNRC` both resolve to effective `UNRC-3A` geometry.
+The supplied designation is retained for the label. An explicit class other
+than 3A is incompatible. Set screws resolve to UNC/UNF Class 3A and reject
+an explicit UNR designation under this edition.
 
 ### 18.2 Extensions to the resolution model
 
@@ -1290,21 +1291,20 @@ sizes.
 
 ### 18.4 Thread coverage under a standard
 
-| Rule | Standard | Full when | Longer screw |
-|---|---|---|---|
-| `TABLE_LT` | B18.3 socket cap, flat | L ≤ LT | partial; explicit thread length within LT…LTT; full rejected above LTT |
-| `BUTTON` | B18.3 button | L ≤ tabulated length (threads to within two pitches) | partial; explicit thread length ≥ 2D + 0.50 in |
-| `HEX_LT` | B18.2.1 bolt and cap screw | bolt: L ≤ LT + 2.5 coarse pitches; cap screw: L ≤ LT | partial; LT = 2D + 1/4 in (L ≤ 6 in) or 2D + 1/2 in; explicit full rejected |
+| Product | Default drawing | Validation of supplied complete thread span |
+|---|---|---|
+| B18.3 socket cap and flat | Full up to LT, otherwise seeded from LT | Tables 5 and 10 LT minimum after the applicable Table 4 or 9 grip-table range |
+| B18.3 button | Full through the Table 11 nominal length cutoff | Short screws within two pitches, with allowance for nominal length tolerance. Longer screws have minimum span 2D + 0.50 in |
+| B18.2.1 bolt and cap screw | LT reference, including the existing bolt pitch allowance for drawing | Physical span and agreement with explicit coverage |
 
-B18.2.1 has no product-level partial/full distinction: an ASME hex bolt and
-hex cap screw are fully threaded when short and partially threaded when long
-(ISO 4014/4017 keep their form-level rules). LT is a reference dimension, so a
-derived partial thread length is a drawing guess seeded from it and is never
-printed; an explicit `thread_length` prints. A derived coverage is not
-repeated on the label. Set screws are threaded to the point (B18.3 §1.4).
-`TABLE_LT` for a countersunk screw compares the nominal (overall) length with
-LT; the exact heavy-line cutoff in B18.3 Tables 4 and 9 is not machine
-readable, so a screw between LT and about LT + 1/4 in is classed partial.
+A drawing default yields to explicit coverage or a supplied span. The B18.3
+heavy-line cutoff for cap and flat screws and B18.2.1 grip relationships remain
+evidence backlog. The cap and flat minima are gated on the final populated
+nominal lengths in Tables 4 and 9 per general note (d). LTT uses the end of
+thread runout, which the job does not measure. For flat heads LT measures from
+the tip to the last complete thread. The physical span is bounded by overall
+length minus head height. Set screws retain full body coverage to the point.
+Default drawing coverage is omitted from the label.
 
 ### 18.5 Mechanical grades
 
@@ -1371,8 +1371,58 @@ decimal or binary fraction. A general rational quantity type is out of scope.
 - Visual acceptance of `out/review/asme.pdf` (particularly L7144).
 - Obtaining B18.3-2026 and B18.2.1-2012 (R2021) tables to register those
   editions, and the B1.1-2024 body (UNR constant; whether UN basic changed).
-- Whether UNR geometry (explicit UNRC/UNRF only) should adopt the B1.1-2024
-  constant.
+- Whether effective UNR geometry should adopt the B1.1-2024 constant.
 - The heavy-line full-thread cutoff of B18.3 Tables 4 and 9, and the
   short-screw key engagement (Table 15).
 - Physical print commissioning remains outstanding.
+
+## 19. ASME nuts and plain washers (WP-05e.3)
+
+Set `standard.id`, an optional `edition` and `style` to select an ASME
+product profile. A style is required when the form has more than one candidate.
+The profile retains the edition and style and supplies the standard-prefixed
+product name. All rows below are in inches.
+
+| Standard | Subtype | Style | Registered sizes |
+|---|---|---|---|
+| B18.2.2-2015 | hex_nut | hex, heavy_hex | 1/4, 5/16, 3/8, 7/16, 1/2 |
+| B18.2.2-2015 | thin_hex_nut | hex_jam | 1/4, 5/16, 3/8, 7/16, 1/2 |
+| B18.2.2-2015 | hex_nut | machine_screw_hex | #6, #8, #10, 1/4, 5/16, 3/8 |
+| B18.16.6-2017 (R2022) | nylon_insert_lock_nut | NE, NU, NM | NE 1/4 and 3/8, NU 3/8, NM #6 and #8 |
+| B18.16.6-2017 (R2022) | thin_nylon_insert_lock_nut | NTE, NTU, NTM | NTE and NTU 1/4 and 3/8, NTM #6 and #8 |
+| B18.21.1-2009 (R2016) | plain_washer | type_a | #6, #8, #10, #12 |
+| B18.21.1-2009 (R2016) | plain_washer | type_a_narrow, type_a_wide | 1/4, 5/16, 3/8, 7/16, 1/2 |
+| B18.21.1-2009 (R2016) | plain_washer | type_b_narrow, type_b_regular, type_b_wide | #6, #8, #10, #12, 1/4, 5/16, 3/8, 7/16, 1/2 |
+
+The heavy hex profile uses the shared hexagonal geometry at its own dimensions.
+ISO high hex remains a separate product form. Nut drawings use the basic wrench
+size where published and the maximum total height. Explicit overall height and
+across-flats overrides must stay within registered limits. Locknut drawings use
+the maximum across flats and retain illustrative collar dimensions, with a white
+insert area. No insert colour or service characteristic is inferred.
+
+B18.2.2 defaults to 2B and accepts another explicitly specified internal class.
+B18.16.6 requires 2B in the supported UNC/UNF series. J995 grades 2, 5 and 8
+apply to the registered regular, jam and heavy steel nut styles. Machine screw
+nuts have no registered grade. B18.16.6 grades use the full spelling
+`ASME B18.16.6 Grade N2`, `N5` or `N8` with the same prefix. These grades
+apply only to the registered carbon steel locknut styles and sizes. Omitting the
+grade leaves it unset.
+
+Washers use `nominal_size` for the compatible fastener. The actual drawing
+bore, outside diameter and thickness use basic table values or explicit
+dimensions within the registered limits. Washers have no pitch or thread.
+ISO hardness classes, ASTM property specifications, locking washers and
+unlisted product styles and sizes are outside the registered catalogue. The
+available edition evidence and its limits are recorded in
+[Data validation](data-validation.md).
+
+The representative jobs are `fasteners_asme_nuts.json` and
+`fasteners_asme_washers.json`. Comparative galleries cover every registered
+row on each of the four layouts. Physical print commissioning remains open.
+
+Against baseline `132d73e`, plan digests preserve all 84 electrical and
+metric mechanical plans and all four generic `fasteners_imperial.json` plans.
+The four `fasteners_asme.json` plans change because the #6 UNC socket cap
+screw resolves a rounded external root. The two example jobs add eight
+plans, for 100 total.

@@ -52,11 +52,13 @@ from src.mechanical.threads import (
     metric_size,
     nominal_size_t,
     thread_designation_t,
+    thread_form_t,
     thread_series_t,
 )
 
 
 from src.mechanical.asme import ASME_STANDARDS, UNREGISTERED_EDITIONS
+from src.mechanical.asme_nuts_washers import ASME_NUT_WASHER_STANDARDS
 from src.mechanical.standard_types import (
     dimension_row_t,
     geometry_profile_t,
@@ -763,6 +765,7 @@ PRODUCT_STANDARDS: Mapping[str, tuple[product_standard_t, ...]] = MappingProxyTy
         "AS 1110.1": _adopted(AS_1110_1_2015, ISO_4014_PROFILE, ISO_4014_2011),
         "AS 1110.2": _adopted(AS_1110_2_2015, ISO_4017_PROFILE, ISO_4017_2014),
         **ASME_STANDARDS,
+        **ASME_NUT_WASHER_STANDARDS,
     }
 )
 
@@ -790,6 +793,27 @@ def standard_row(
             f"{name} specifies coarse-pitch threads; {thread.text} is "
             "fine pitch. Use the coarse designation or remove the standard"
         )
+    if thread is not None:
+        required_class = profile.thread_class
+        supplied_class = thread.thread_class
+        if (
+            required_class is not None
+            and not profile.thread_class_default
+            and supplied_class is not None
+            and supplied_class is not required_class
+        ):
+            raise ValueError(
+                f"{name}:{standard.identity.edition} requires thread class "
+                f"{required_class.value}; {thread.text} supplies {supplied_class.value}"
+            )
+        if (
+            profile.thread_form is thread_form_t.UN
+            and thread.thread_form is thread_form_t.UNR
+        ):
+            raise ValueError(
+                f"{name}:{standard.identity.edition} requires UNC or UNF for "
+                f"{profile.title or form.designation}; {thread.text} supplies UNR"
+            )
     row = profile.rows.get(size)
     if row is None:
         scope = "" if profile.scope_note is None else f" ({profile.scope_note})"
@@ -801,26 +825,42 @@ def resolve_standard(
     standard_id: str,
     edition: str | None,
     form: component_form_t | nut_form_t | washer_form_t | None = None,
+    style: str | None = None,
 ) -> product_standard_t:
-    """The registered standard ``standard_id``; one identity may cover several
-    forms (ASME B18.3), so the form selects among its profiles."""
-    editions = PRODUCT_STANDARDS.get(standard_id)
-    if editions is None:
+    """Select a registered profile by identity, product form and style."""
+    candidates = PRODUCT_STANDARDS.get(standard_id)
+    if candidates is None:
         supported = ", ".join(PRODUCT_STANDARDS)
         raise ValueError(f"unsupported product standard {standard_id!r} ({supported})")
     if form is not None:
-        covering = tuple(item for item in editions if item.profile.form is form)
+        covering = tuple(item for item in candidates if item.profile.form is form)
         if not covering:
             raise ValueError(f"{standard_id} does not cover {form.subtype}")
-        editions = covering
-    if edition is None:
-        return editions[-1]
-    for standard in editions:
-        if standard.identity.edition == edition:
-            return standard
-    registered = ", ".join(sorted({item.identity.edition for item in editions}))
-    known = UNREGISTERED_EDITIONS.get(standard_id, {}).get(edition)
-    note = "" if known is None else f"; {edition} exists but {known}"
-    raise ValueError(
-        f"{standard_id} edition {edition!r} is not registered ({registered}){note}"
+        candidates = covering
+    if edition is not None:
+        matching = tuple(
+            item for item in candidates if item.identity.edition == edition
+        )
+        if not matching:
+            registered = ", ".join(
+                sorted({item.identity.edition for item in candidates})
+            )
+            known = UNREGISTERED_EDITIONS.get(standard_id, {}).get(edition)
+            note = "" if known is None else f"; {edition} exists but {known}"
+            raise ValueError(
+                f"{standard_id} edition {edition!r} is not registered "
+                f"({registered}){note}"
+            )
+        candidates = matching
+    if style is not None:
+        for item in reversed(candidates):
+            if item.profile.style == style:
+                return item
+    elif len(candidates) == 1 or all(item.profile.style is None for item in candidates):
+        return candidates[-1]
+    styles = ", ".join(
+        sorted({item.profile.style for item in candidates if item.profile.style})
     )
+    if not styles:
+        raise ValueError(f"{standard_id} does not take standard.style")
+    raise ValueError(f"{standard_id} requires an applicable standard.style ({styles})")

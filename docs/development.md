@@ -20,7 +20,7 @@ comparisons.
 | --- | --- |
 | `out/labels/` | Default CLI output relative to the working directory |
 | `out/calibration/` | `python -m tools.generate_calibration_sheets` |
-| `out/review/` | `python -m tools.generate_review_galleries` (components, packages, symbols, fasteners, set-screws, nuts, washers, imperial) |
+| `out/review/` | `python -m tools.generate_review_galleries` (components, packages, symbols, fasteners, set-screws, nuts, washers, imperial, asme, asme-nuts, asme-washers) |
 | `.tmp/pytest/` | Private directories created by `python -m tools.run_tests` |
 | `.tmp/scratch/` | Scratch work and isolated Git exports |
 | `.cache/pytest/`, `.cache/ruff/`, `.cache/mypy/` | Tool caches |
@@ -56,7 +56,9 @@ At v0.2.0 the manifest has 64 plans: the ten shipped electrical jobs (the
 plans each (seven examples: 92 plans; the 84 earlier plans are unchanged by
 WP-05e.1 and WP-05e.2, which intentionally changed the four
 `fasteners_imperial.json` plans, mechanical-fasteners.md §18.8). Digests depend on the interpreter's float formatting; compare
-them within one environment and keep them out of Git.
+them within one environment and keep them out of Git. WP-05e.3 adds eight
+plans for the ASME nut and washer examples, preserving 88 of the 92 baseline
+plans and intentionally changing four ASME screw and bolt plans (§19).
 
 ## Reproduce historical output
 

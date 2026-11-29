@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Fasteners: selected ASME B18.2.2-2015 hex, jam, heavy hex and machine screw
+  nuts, B18.16.6-2017 nylon insert locknuts and B18.21.1-2009 plain washers
+  are available with registered styles, dimensional limits and inch labels.
+- Fasteners: ASME B18.3-2012 resolves the required thread form and class
+  separately from the supplied designation. Drawing-only thread coverage
+  cutoffs no longer override explicit coverage.
+
 - Fasteners: ASME B18.3-2012 socket head cap, button head, flat countersunk
   and flat, cone, half dog and cup point set screws and ASME B18.2.1-2010
   hex bolts and hex cap screws (1/4-1/2 in) are added, with standard-defined

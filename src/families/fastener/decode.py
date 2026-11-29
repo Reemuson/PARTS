@@ -69,7 +69,10 @@ def decode_fastener_spec(
     if raw_standard is not None:
         try:
             standard = resolve_standard(
-                raw_standard["id"], raw_standard.get("edition"), kind.form
+                raw_standard["id"],
+                raw_standard.get("edition"),
+                kind.form,
+                raw_standard.get("style"),
             )
         except ValueError as error:
             raise ValueError(f"{path}.standard: {error}") from error
@@ -89,7 +92,7 @@ def decode_fastener_spec(
     )
     material = None if "material" not in spec else material_t(spec["material"])
     inferred = False
-    if hardness is not None and material is not None:
+    if hardness is not None:
         _check_hardness(hardness, material, standard, path)
     grade = None if "grade" not in spec else inch_grade_t(spec["grade"])
     if grade is not None:
@@ -98,7 +101,9 @@ def decode_fastener_spec(
                 f"{path}.grade: give either an ISO property_class or an inch "
                 "grade, not both; they are separate systems"
             )
-        material, inferred = _check_grade(kind, grade, thread, material, spec, path)
+        material, inferred = _check_grade(
+            kind, grade, thread, standard, material, spec, path
+        )
     if property_class is not None:
         _check_property_family(kind, property_class, path)
         if thread is not None and thread.family is not thread_family_t.ISO_METRIC:
@@ -268,12 +273,12 @@ def _check_property_family(
 
 def _check_hardness(
     hardness: hardness_class_t,
-    material: material_t,
+    material: material_t | None,
     standard: product_standard_t | None,
     path: str,
 ) -> None:
     """The generic washer rule, then the selected edition's own table."""
-    if material not in HARDNESS_MATERIALS[hardness]:
+    if material is not None and material not in HARDNESS_MATERIALS[hardness]:
         raise ValueError(
             f"{path}.hardness_class: {hardness.value} is not documented for "
             f"material {material.value}; steel takes 200 HV or 300 HV and "
@@ -282,11 +287,16 @@ def _check_hardness(
     if standard is None or standard.profile.hardness_materials is None:
         return
     listed = standard.profile.hardness_materials.get(hardness.value, frozenset())
-    if material not in listed:
+    if not standard.profile.hardness_materials or (
+        material is not None and material not in listed
+    ):
         identity = standard.identity
+        table = " Table 3" if standard.profile.hardness_materials else ""
         raise ValueError(
-            f"{path}.hardness_class: {identity.designation}:{identity.edition} "
-            f"Table 3 does not list {hardness.value} for {material.value}; "
+            f"{path}.hardness_class: {identity.designation}:{identity.edition}"
+            f"{table} does not list {hardness.value}"
+            + (f" for {material.value}" if material is not None else "")
+            + "; "
             "remove the standard for a non-standard washer"
         )
 
@@ -295,6 +305,7 @@ def _check_grade(
     kind: fastener_subtype_t,
     grade: inch_grade_t,
     thread: thread_designation_t | None,
+    standard: product_standard_t | None,
     material: material_t | None,
     spec: Mapping[str, Any],
     path: str,
@@ -308,17 +319,26 @@ def _check_grade(
             f"{path}.grade: {grade.value} is an inch grade; {thread.text} is an "
             "ISO metric thread, so state an ISO property class instead"
         )
-    permitted = INCH_GRADES.get(kind.value, frozenset())
+    profile_grades = None if standard is None else standard.profile.grades
+    permitted = (
+        INCH_GRADES.get(kind.value, frozenset())
+        if profile_grades is None
+        else frozenset(inch_grade_t(value) for value in profile_grades)
+    )
     if grade not in permitted:
         listed = ", ".join(sorted(item.value for item in permitted)) or "none yet"
         raise ValueError(
             f"{path}.grade: {grade.value} does not apply to a {kind.designation} "
             f"(registered: {listed})"
         )
-    _check_grade_applicability(kind, grade, thread, spec, path)
+    if grade in GRADE_SCOPES:
+        _check_grade_applicability(kind, grade, thread, spec, path)
     if material is None:
         return material_t.STEEL, True
-    if material not in INCH_GRADE_MATERIALS:
+    allowed_materials = (
+        INCH_GRADE_MATERIALS if grade in GRADE_SCOPES else frozenset({material_t.STEEL})
+    )
+    if material not in allowed_materials:
         raise ValueError(
             f"{path}.grade: {grade.value} does not apply to material {material.value}"
         )

@@ -131,8 +131,8 @@ class inch_grade_t(Enum):
     SAE J429 grades apply to inch hexagon bolts and screws, SAE J995 grades
     to inch hex nuts. They require a Unified thread and are never equated with ISO
     classes of similar number (J995 Grade 5 is not ISO 898-2 class 5). No
-    grade is inferred from a thread, and none is admitted for set screws,
-    thin nuts or washers until its standard is registered.
+    grade is inferred from a thread. B18.16.6 grades require a registered
+    nylon insert locknut profile.
     """
 
     J429_2 = "SAE J429 Grade 2"
@@ -141,6 +141,9 @@ class inch_grade_t(Enum):
     J995_2 = "SAE J995 Grade 2"
     J995_5 = "SAE J995 Grade 5"
     J995_8 = "SAE J995 Grade 8"
+    N2 = "ASME B18.16.6 Grade N2"
+    N5 = "ASME B18.16.6 Grade N5"
+    N8 = "ASME B18.16.6 Grade N8"
 
     @property
     def text(self) -> str:
@@ -195,7 +198,7 @@ GRADE_SCOPES: dict[inch_grade_t, grade_scope_t] = {
     inch_grade_t.J995_5: grade_scope_t(_SIZE_RANGE, _QUARTER, _THREE_HALVES),
     inch_grade_t.J995_8: grade_scope_t(_SIZE_RANGE, _QUARTER, _THREE_HALVES),
 }
-# All six grades are carbon or alloy steel; "steel" is the only unambiguous
+# The grades describe steel; "steel" is the only unambiguous
 # inference (D8), as for ISO 898-1 classes.
 INCH_GRADE_MATERIALS = _STEEL
 

@@ -79,8 +79,8 @@ class thread_form_t(Enum):
 class thread_class_t(Enum):
     """Unified tolerance classes (ASME B1.1): A external, B internal.
 
-    Representable only when the job states one; never inferred, and no
-    toleranced geometry is derived from it.
+    A product standard can supply the effective class when omitted. No
+    toleranced geometry is derived from the class.
     """
 
     C1A = "1A"
@@ -131,7 +131,8 @@ class thread_designation_t:
     """One authoritative thread identity.
 
     ``pitch_mm`` is exact; ``tpi`` is the stated threads per inch (Unified
-    only). ``thread_class`` is a stated Unified class, else ``None``.
+    only). ``thread_class`` is a supplied or standard-resolved Unified class,
+    else ``None``.
     """
 
     size: nominal_size_t
@@ -555,7 +556,7 @@ def thread_geometry(designation: thread_designation_t) -> thread_geometry_t:
             UNIFIED_THREAD_SOURCE,
             "ASME B1.1 UN basic internal minor diameter D1 = D - 1.082532 P",
             "ASME B1.1 UNR external design profile minor diameter "
-            "d3 = d - 1.190785 P (stated UNRC/UNRF form)"
+            "d3 = d - 1.190785 P (effective UNRC/UNRF form)"
             if unr
             else "ASME B1.1 UN basic external minor diameter d1 = d - 1.082532 P "
             "(UN basic profile, not the UNR design profile)",

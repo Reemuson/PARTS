@@ -28,7 +28,6 @@ from src.mechanical.sources import dimension_meaning_t
 from src.mechanical.standards import PRODUCT_STANDARDS, resolve_standard
 from src.mechanical.threads import (
     thread_family_t,
-    thread_form_t,
     unified_size,
 )
 from src.planning.preflight import preflight_job
@@ -141,7 +140,7 @@ def test_editions_registered_are_those_the_evidence_supports():
         length="1 in",
         standard={"id": "ASME B18.2.1", "edition": "2012"},
     )
-    assert set(UNREGISTERED_EDITIONS) == set(ASME_STANDARDS)
+    assert set(ASME_STANDARDS) <= set(UNREGISTERED_EDITIONS)
     ok = _screw(
         "socket_cap_screw",
         thread="1/4-20 UNRC",
@@ -216,16 +215,39 @@ def test_asme_accepts_both_unified_series_and_rejects_property_classes():
     )
 
 
-def test_stated_thread_form_is_recorded_not_forced():
-    cap = resolve_standard("ASME B18.3", None, SOCKET_CAP_SCREW).profile
-    set_screw = resolve_standard("ASME B18.3", None, CUP_POINT_SET_SCREW).profile
-    assert cap.thread_form is thread_form_t.UNR
-    assert set_screw.thread_form is None
-    for thread in ("1/4-20 UNRC-3A", "1/4-20 UNC-3A"):
-        assert _screw("socket_cap_screw", thread=thread, length="1 in", **_asme())
-    unr = _screw("socket_cap_screw", thread="1/4-20 UNRC", length="1 in", **_asme())
-    un = _screw("socket_cap_screw", thread="1/4-20 UNC", length="1 in", **_asme())
-    assert unr.external_minor_diameter.value_mm < un.external_minor_diameter.value_mm
+@pytest.mark.parametrize(
+    "subtype", ["socket_cap_screw", "button_head_screw", "countersunk_screw"]
+)
+def test_socket_heads_resolve_form_and_class_separately_from_input(subtype):
+    base = {"length": "1 in", **_asme()}
+    ordinary = _screw(subtype, thread="1/4-28 UNF", **base)
+    explicit = _screw(subtype, thread="1/4-28 UNRF-3A", **base)
+    assert ordinary.thread.pitch_text == "UNF"
+    assert ordinary.effective_thread.pitch_text == "UNRF-3A"
+    assert explicit.thread == explicit.effective_thread
+    assert ordinary.external_minor_diameter.value_mm == pytest.approx(
+        explicit.external_minor_diameter.value_mm
+    )
+    assert len(ordinary.external_minor_diameter.sources) == 2
+    _rejects(subtype, "requires thread class 3A", thread="1/4-20 UNC-2A", **base)
+
+
+@pytest.mark.parametrize(
+    "subtype",
+    [
+        "flat_point_set_screw",
+        "cone_point_set_screw",
+        "dog_point_set_screw",
+        "cup_point_set_screw",
+    ],
+)
+def test_set_screws_enforce_their_own_b18_3_thread_rule(subtype):
+    base = {"length": "1/2 in", **_asme()}
+    screw = _screw(subtype, thread="1/4-20 UNC", **base)
+    assert screw.thread.pitch_text == "UNC"
+    assert screw.effective_thread.pitch_text == "UNC-3A"
+    _rejects(subtype, "requires thread class 3A", thread="1/4-20 UNC-2A", **base)
+    _rejects(subtype, "requires UNC or UNF", thread="1/4-20 UNRC-3A", **base)
 
 
 # Dimensions -------------------------------------------------------------------
@@ -397,56 +419,49 @@ def test_key_engagement_applies_only_from_length_b():
 # Thread coverage --------------------------------------------------------------
 
 
-def test_socket_cap_coverage_follows_lt_and_ltt():
-    short = _screw("socket_cap_screw", thread="1/4-20 UNRC", length="1 in", **_asme())
-    assert short.coverage is thread_coverage_t.FULL  # LT = 1.00
-    long = _screw("socket_cap_screw", thread="1/4-20 UNRC", length="2 in", **_asme())
+def test_socket_cap_drawing_cutoff_does_not_override_supplied_coverage():
+    base = {"thread": "1/4-20 UNC", **_asme()}
+    short = _screw("socket_cap_screw", length="1 in", **base)
+    assert short.coverage is thread_coverage_t.FULL
+    assert short.threaded_length.provenance is provenance_t.ILLUSTRATIVE
+    long = _screw("socket_cap_screw", length="2 in", **base)
     assert long.coverage is thread_coverage_t.PARTIAL
-    _rejects(
-        "socket_cap_screw",
-        "cannot be fully threaded",
-        thread="1/4-20 UNRC",
-        length="2 in",
-        thread_coverage="full",
-        **_asme(),
+    full = _screw("socket_cap_screw", length="2 in", thread_coverage="full", **base)
+    assert full.coverage is thread_coverage_t.FULL
+    measured = _screw(
+        "socket_cap_screw", length="1 in", thread_length="0.97 in", **base
     )
+    assert measured.coverage is thread_coverage_t.PARTIAL
+    assert measured.threaded_length.provenance is provenance_t.EXPLICIT
+
+
+@pytest.mark.parametrize(
+    "subtype,first_long",
+    [("socket_cap_screw", "5.125 in"), ("countersunk_screw", "5.375 in")],
+)
+def test_socket_lt_minimum_beyond_grip_table(subtype, first_long):
     _rejects(
-        "socket_cap_screw",
-        "fully threaded under ASME B18.3",
-        thread="1/4-20 UNRC",
-        length="3/4 in",
-        thread_coverage="partial",
-        **_asme(),
-    )
-    _rejects(
-        "socket_cap_screw",
+        subtype,
         "below the ASME B18.3 minimum thread length",
-        thread="1/4-20 UNRC",
-        length="2 in",
+        thread="1/4-20 UNC",
+        length=first_long,
         thread_length="3/4 in",
         **_asme(),
     )
-    _rejects(
-        "socket_cap_screw",
-        "exceeds the ASME B18.3 maximum total thread length",
-        thread="1/4-20 UNRC",
-        length="2 in",
-        thread_length="1 3/4 in",
-        **_asme(),
-    )
-    ok = _screw(
-        "socket_cap_screw",
-        thread="1/4-20 UNRC",
-        length="2 in",
-        thread_length="1 1/4 in",
-        **_asme(),
-    )
-    assert ok.threaded_length.value_mm == pytest.approx(1.25 * INCH)
 
 
 def test_button_head_coverage_and_minimum_thread():
     full = _screw("button_head_screw", thread="1/4-20 UNRC", length="1 in", **_asme())
     assert full.coverage is thread_coverage_t.FULL
+    measured = _screw(
+        "button_head_screw",
+        thread="1/4-20 UNC",
+        length="1 in",
+        thread_coverage="full",
+        thread_length="0.88 in",
+        **_asme(),
+    )
+    assert measured.threaded_length.value_mm == pytest.approx(_mm("0.88"))
     partial = _screw(
         "button_head_screw", thread="1/4-20 UNRC", length="1 1/2 in", **_asme()
     )
@@ -508,14 +523,14 @@ def test_hex_lt_formula_pitch_allowance_and_length_break():
     assert _screw(
         "hex_screw", thread="1/4-20 UNC", length="7/8 in", **asme
     ).coverage is (thread_coverage_t.PARTIAL)
-    _rejects(
+    explicit = _screw(
         "hex_bolt",
-        "cannot be fully threaded",
         thread="1/4-20 UNC",
         length="3 in",
         thread_coverage="full",
         **asme,
     )
+    assert explicit.coverage is thread_coverage_t.FULL
     long = _screw("hex_bolt", thread="1/4-20 UNC", length="8 in", **asme)
     assert long.threaded_length.value_mm == pytest.approx(1.0 * INCH)  # > 6 in LT
 
@@ -537,8 +552,7 @@ def test_hex_bolt_and_cap_screw_head_values_differ():
 
 
 def test_grade_scopes_follow_sae_j429_and_j995_size_ranges():
-    for grade in inch_grade_t:
-        scope = GRADE_SCOPES[grade]
+    for scope in GRADE_SCOPES.values():
         assert scope.minimum_mm == Decimal("6.35")
         assert scope.maximum_mm == Decimal("38.1")
 

@@ -179,8 +179,16 @@ def _check_bands(
     if row is None:
         return
     bands = (
-        ("inner_diameter", row.inner_diameter, row.inner_diameter_max),
-        ("outer_diameter", row.outer_diameter_min, row.outer_diameter),
+        (
+            "inner_diameter",
+            row.inner_diameter_min or row.inner_diameter,
+            row.inner_diameter_max,
+        ),
+        (
+            "outer_diameter",
+            row.outer_diameter_min,
+            row.outer_diameter_max or row.outer_diameter,
+        ),
         ("thickness", row.thickness_min, row.thickness_max),
     )
     for field, low, high in bands:

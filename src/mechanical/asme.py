@@ -35,6 +35,8 @@ from src.mechanical.forms import (
     HEX_SCREW,
     SOCKET_CAP_SCREW,
     component_form_t,
+    nut_form_t,
+    washer_form_t,
 )
 from src.mechanical.sources import dimension_meaning_t, dimensional_source_t
 from src.mechanical.standard_types import (
@@ -47,6 +49,7 @@ from src.mechanical.standard_types import (
 )
 from src.mechanical.threads import (
     MM_PER_INCH,
+    thread_class_t,
     thread_family_t,
     thread_form_t,
     thread_series_t,
@@ -64,6 +67,9 @@ ASME_B18_2_1_2010 = standard_identity_t("ASME", "B18.2.1", "2010")
 # rejection of a request for them (not registered, not attributed).
 UNREGISTERED_EDITIONS: Mapping[str, Mapping[str, str]] = MappingProxyType(
     {
+        "ASME B18.2.2": MappingProxyType(
+            {"2022": "its dimensional tables were not verified; 2015 is registered"}
+        ),
         "ASME B18.3": MappingProxyType(
             {
                 "2026": "published 2026-09-08; its tables were not obtained",
@@ -121,7 +127,7 @@ def _inch_table(
 
 def _profile(
     profile_id: str,
-    form: component_form_t,
+    form: component_form_t | nut_form_t | washer_form_t,
     source: dimensional_source_t,
     columns: Sequence[tuple[str, dimension_meaning_t]],
     rows: Mapping[str, Sequence[str | None]],
@@ -150,11 +156,9 @@ _HEAD_SOURCE = dimensional_source_t(
     "flat head A is the theoretical sharp maximum and H a reference value. "
     "The socket head A minimum differs between 2012 and older catalogues and "
     "is not encoded. Sizes #12 (socket cap, flat) and 7/16 (button) are "
-    "single-source and not encoded. LT and LTT are tabulated; the exact length "
-    "up to which a screw is fully threaded is a heavy line in Tables 4 and 9 "
-    "that could not be read, so a screw no longer than LT is treated as fully "
-    "threaded and a longer one as partial (a screw up to about LT + 1/4 in may "
-    "in fact be fully threaded). No owner-held copy.",
+    "single-source and not encoded. The Tables 4 and 9 heavy-line cutoff "
+    "is not encoded. LT can seed a drawing and applies as a minimum after "
+    "the last grip-table entry for the size. No owner-held copy.",
 )
 _SHORT_SCREW_NOTE = (
     "Table 14 key engagement T applies only to lengths from the tabulated B; "
@@ -178,6 +182,40 @@ _SOCKET_CAP_ROWS = {
     "7/16": (".656", ".438", "3/8", ".213", "1.38", "2.17"),
     "1/2": (".750", ".500", "3/8", ".245", "1.50", "2.38"),
 }
+# Final populated nominal lengths in Tables 4 and 9. Beyond these,
+# general note (d) refers to the minimum complete LT in Tables 5 and 10.
+_CAP_GRIP_TABLE_END = {
+    "#0": "1.25",
+    "#1": "1.50",
+    "#2": "1.75",
+    "#3": "2.00",
+    "#4": "2.25",
+    "#5": "2.50",
+    "#6": "2.75",
+    "#8": "3.25",
+    "#10": "4.00",
+    "1/4": "5.00",
+    "5/16": "6.25",
+    "3/8": "7.50",
+    "7/16": "9.00",
+    "1/2": "10.00",
+}
+_FLAT_GRIP_TABLE_END = {
+    **_CAP_GRIP_TABLE_END,
+    "#5": "2.25",
+    "1/4": "5.25",
+    "5/16": "6.50",
+    "3/8": "7.75",
+    "7/16": "9.50",
+}
+
+
+def _head_rows(
+    rows: Mapping[str, tuple[str | None, ...]], grip_table_end: Mapping[str, str]
+) -> dict[str, tuple[str | None, ...]]:
+    return {name: (*values, grip_table_end[name]) for name, values in rows.items()}
+
+
 _HEAD_COLUMNS = (
     ("head_diameter", _M.MAXIMUM),
     ("head_height", _M.MAXIMUM),
@@ -185,14 +223,17 @@ _HEAD_COLUMNS = (
     ("socket_depth", _M.MINIMUM),
     ("thread_length_min", _M.MINIMUM),
     ("thread_length_max", _M.MAXIMUM),
+    ("grip_table_end", _M.REFERENCE),
 )
 ASME_B18_3_SOCKET_CAP_PROFILE = _profile(
     "asme-b18.3-2012-socket-cap",
     SOCKET_CAP_SCREW,
     _HEAD_SOURCE,
     _HEAD_COLUMNS,
-    _SOCKET_CAP_ROWS,
+    _head_rows(_SOCKET_CAP_ROWS, _CAP_GRIP_TABLE_END),
     thread_form=thread_form_t.UNR,
+    thread_class=thread_class_t.C3A,
+    thread_source=_HEAD_SOURCE,
     thread_rule=thread_rule_t.TABLE_LT,
     scope_note="Table 1 covers #0 to 1/2 in here; #12 is single-source",
 )
@@ -227,9 +268,12 @@ ASME_B18_3_FLAT_PROFILE = _profile(
         ("socket_depth", _M.MINIMUM),
         ("thread_length_min", _M.MINIMUM),
         ("thread_length_max", _M.MAXIMUM),
+        ("grip_table_end", _M.REFERENCE),
     ),
-    _FLAT_ROWS,
+    _head_rows(_FLAT_ROWS, _FLAT_GRIP_TABLE_END),
     thread_form=thread_form_t.UNR,
+    thread_class=thread_class_t.C3A,
+    thread_source=_HEAD_SOURCE,
     thread_rule=thread_rule_t.TABLE_LT,
     head_angle_deg=82.0,
     scope_note="Table 8 covers #0 to 1/2 in here; #12 is single-source",
@@ -293,6 +337,8 @@ ASME_B18_3_BUTTON_PROFILE = _profile(
     ),
     _button_rows(),
     thread_form=thread_form_t.UNR,
+    thread_class=thread_class_t.C3A,
+    thread_source=_HEAD_SOURCE,
     thread_rule=thread_rule_t.BUTTON,
     scope_note="Table 11 covers #0 to 1/2 in here; 7/16 is single-source and "
     "#12 is not listed",
@@ -390,6 +436,9 @@ def _set_screw_profile(
         _SET_SOURCE,
         columns,
         rows,
+        thread_form=thread_form_t.UN,
+        thread_class=thread_class_t.C3A,
+        thread_source=_SET_SOURCE,
         **options,
     )
 

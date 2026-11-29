@@ -21,6 +21,7 @@ from src.mechanical.forms import locking_t, nut_form_t
 from src.mechanical.resolution import (
     calculated_dimension,
     dimension_overrides_t,
+    effective_thread,
     hexagon_corner_diameter,
     illustrative_dimension,
     provenance_t,
@@ -77,6 +78,7 @@ class nut_geometry_t:
 
     form: nut_form_t
     thread: thread_designation_t
+    effective_thread: thread_designation_t
     standard: product_standard_t | None
     major_diameter: resolved_dimension_t  # D
     internal_minor_diameter: resolved_dimension_t  # D1, basic
@@ -117,8 +119,17 @@ def resolve_nut(request: nut_request_t) -> nut_geometry_t:
             raise ValueError(f"{given} does not apply to a {form.designation}")
 
     def dimension(name: str, illustrative: float) -> resolved_dimension_t:
+        explicit = getattr(request.overrides, name)
+        if row is not None and explicit is not None:
+            limits = {
+                "across_flats": (row.across_flats_min, row.across_flats_max),
+                "nut_height": (row.nut_height_min,),
+            }
+            for limit in limits[name]:
+                if limit is not None:
+                    resolve_dimension(explicit, limit, illustrative, name)
         return resolve_dimension(
-            getattr(request.overrides, name),
+            explicit,
             None if row is None else getattr(row, name),
             illustrative,
             name,
@@ -163,6 +174,7 @@ def resolve_nut(request: nut_request_t) -> nut_geometry_t:
     return nut_geometry_t(
         form=form,
         thread=request.thread,
+        effective_thread=effective_thread(request.thread, standard),
         standard=standard,
         major_diameter=major,
         internal_minor_diameter=minor,

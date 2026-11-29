@@ -17,6 +17,7 @@ from src.mechanical.forms import component_form_t, nut_form_t, washer_form_t
 from src.mechanical.sources import dimension_meaning_t, dimensional_source_t
 from src.mechanical.threads import (
     nominal_size_t,
+    thread_class_t,
     thread_family_t,
     thread_form_t,
     thread_series_t,
@@ -35,8 +36,7 @@ class thread_rule_t(Enum):
     tabulated length; a longer screw has a complete thread of at least
     2D + 0.50 in (B18.3 button head).
     ``HEX_LT``: LT = 2D + 1/4 in (L up to 6 in) or 2D + 1/2 in (longer), a
-    reference value; a screw no longer than LT (plus 2.5 coarse pitches for a
-    hex bolt) is threaded full length (B18.2.1).
+    reference value used to seed the drawing (B18.2.1).
     """
 
     TABLE_LT = "table_lt"
@@ -89,14 +89,19 @@ class dimension_row_t:
     point_length_short: standard_dimension_t | None = None
     # Nuts: overall height (m, or h with an insert collar) and the bearing
     # face diameter dw. ``across_flats`` and ``across_corners`` are shared.
+    across_flats_min: standard_dimension_t | None = None
+    across_flats_max: standard_dimension_t | None = None
+    nut_height_min: standard_dimension_t | None = None
     nut_height: standard_dimension_t | None = None
     bearing_diameter: standard_dimension_t | None = None
     # Washers: the nominal d1, d2 and h of the standard's table, with its
     # tolerance limits (d1 max, d2 min, h max and min) kept separately so that
     # explicit job values can be checked against them.
     inner_diameter: standard_dimension_t | None = None
+    inner_diameter_min: standard_dimension_t | None = None
     inner_diameter_max: standard_dimension_t | None = None
     outer_diameter: standard_dimension_t | None = None
+    outer_diameter_max: standard_dimension_t | None = None
     outer_diameter_min: standard_dimension_t | None = None
     thickness: standard_dimension_t | None = None
     thickness_max: standard_dimension_t | None = None
@@ -108,6 +113,7 @@ class dimension_row_t:
     # ``full_thread_length`` the longest button head screw threaded to within
     # two pitches of the head.
     thread_length_min: standard_dimension_t | None = None
+    grip_table_end: standard_dimension_t | None = None
     thread_length_max: standard_dimension_t | None = None
     thread_length_long: standard_dimension_t | None = None
     full_thread_length: standard_dimension_t | None = None
@@ -134,9 +140,12 @@ class geometry_profile_t:
     # generic washer rule. None when the table is not corroborated.
     hardness_materials: Mapping[str, frozenset[material_t]] | None = None
     thread_family: thread_family_t = thread_family_t.ISO_METRIC
-    # Thread form the standard states (ASME B18.3 head screws: UNR, radius
-    # root); recorded, not enforced, since a job's designation states its own.
     thread_form: thread_form_t | None = None
+    thread_class: thread_class_t | None = None
+    thread_class_default: bool = False
+    thread_source: dimensional_source_t | None = None
+    style: str | None = None
+    grades: frozenset[str] | None = None
     # Countersunk head included angle (ISO 10642 90°, ASME B18.3 82°).
     head_angle_deg: float | None = None
     # Cone point included angles (from the length Y, shorter than Y).

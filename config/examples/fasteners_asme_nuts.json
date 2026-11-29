@@ -1,0 +1,161 @@
+{
+	"$schema": "../../schema/parts-job-v1.schema.json",
+	"schema_version": 1,
+	"title": "ASME Nuts",
+	"layout": "AVERY_L7144",
+	"options": {
+		"draw_outlines": true
+	},
+	"metadata": {
+		"purpose": "WP-05e.3 style and geometry examples. Supplied grades, overrides and identifiers are demonstration inputs."
+	},
+	"labels": [
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "1/4-20 UNC-2B",
+				"standard": {
+					"id": "ASME B18.2.2",
+					"edition": "2015",
+					"style": "hex"
+				},
+				"grade": "SAE J995 Grade 5",
+				"material": "steel",
+				"finish": "zinc_clear"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "thin_hex_nut",
+			"spec": {
+				"thread": "5/16-24 UNF",
+				"standard": {
+					"id": "ASME B18.2.2",
+					"edition": "2015",
+					"style": "hex_jam"
+				},
+				"grade": "SAE J995 Grade 2",
+				"material": "steel",
+				"finish": "zinc_clear"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "#6-32 UNC",
+				"standard": {
+					"id": "ASME B18.2.2",
+					"edition": "2015",
+					"style": "machine_screw_hex"
+				},
+				"material": "steel",
+				"finish": "zinc_clear"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "3/8-16 UNC",
+				"standard": {
+					"id": "ASME B18.2.2",
+					"edition": "2015",
+					"style": "heavy_hex"
+				},
+				"grade": "SAE J995 Grade 8",
+				"material": "steel",
+				"finish": "zinc_clear"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "nylon_insert_lock_nut",
+			"spec": {
+				"thread": "1/4-28 UNF",
+				"standard": {
+					"id": "ASME B18.16.6",
+					"edition": "2017",
+					"style": "NE"
+				},
+				"grade": "ASME B18.16.6 Grade N5",
+				"material": "steel",
+				"finish": "zinc_clear"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "thin_nylon_insert_lock_nut",
+			"spec": {
+				"thread": "1/4-20 UNC",
+				"standard": {
+					"id": "ASME B18.16.6",
+					"edition": "2017",
+					"style": "NTE"
+				},
+				"material": "steel",
+				"finish": "zinc_yellow"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "nylon_insert_lock_nut",
+			"spec": {
+				"thread": "3/8-16 UNC",
+				"standard": {
+					"id": "ASME B18.16.6",
+					"edition": "2017",
+					"style": "NU"
+				},
+				"grade": "ASME B18.16.6 Grade N8",
+				"material": "steel",
+				"finish": "zinc_clear"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "thin_nylon_insert_lock_nut",
+			"spec": {
+				"thread": "3/8-24 UNF",
+				"standard": {
+					"id": "ASME B18.16.6",
+					"edition": "2017",
+					"style": "NTU"
+				},
+				"material": "steel",
+				"finish": "zinc_yellow"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "nylon_insert_lock_nut",
+			"spec": {
+				"thread": "#6-32 UNC",
+				"standard": {
+					"id": "ASME B18.16.6",
+					"edition": "2017",
+					"style": "NM"
+				},
+				"grade": "ASME B18.16.6 Grade N2",
+				"material": "steel",
+				"finish": "zinc_clear"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "thin_nylon_insert_lock_nut",
+			"spec": {
+				"thread": "#8-36 UNF-2B",
+				"standard": {
+					"id": "ASME B18.16.6",
+					"edition": "2017",
+					"style": "NTM"
+				},
+				"grade": "ASME B18.16.6 Grade N2",
+				"material": "steel",
+				"finish": "zinc_yellow"
+			}
+		}
+	]
+}

@@ -150,11 +150,11 @@ def _present_washer(
             ("ID", geometry.inner_diameter),
             ("OD", geometry.outer_diameter),
         )
-        if _printable_nominal(item)
+        if _printable_size(item)
     ]
     if diameters:
         lines.append(SEPARATOR.join(diameters))
-    if _printable_nominal(geometry.thickness):
+    if _printable_size(geometry.thickness):
         lines.append(f"Thickness = {_length(geometry.thickness.value_mm, imperial)}")
     if title != identity:
         # The intrinsic identity heads the block when a part number is the
@@ -186,12 +186,13 @@ def _present_washer(
     )
 
 
-def _printable_nominal(dimension: resolved_dimension_t) -> bool:
-    """An explicit or standard nominal value; never a limit, reference value
+def _printable_size(dimension: resolved_dimension_t) -> bool:
+    """An explicit, standard basic or nominal value; never a limit, reference value
     or drawing proportion."""
     return dimension.printable and dimension.meaning in (
         None,
         dimension_meaning_t.NOMINAL,
+        dimension_meaning_t.BASIC,
     )
 
 
@@ -199,7 +200,11 @@ def _nut_line(geometry: nut_geometry_t, imperial: bool) -> str | None:
     """Wrench size s when printable; a height only when supplied by the job,
     since a standard height is a limit, not the part's actual dimension."""
     parts: list[str] = []
-    if geometry.across_flats.printable:
+    if (
+        _printable_size(geometry.across_flats)
+        if imperial
+        else geometry.across_flats.printable
+    ):
         parts.append(f"s = {_length(geometry.across_flats.value_mm, imperial)}")
     if geometry.height.provenance is provenance_t.EXPLICIT:
         parts.append(f"m = {_length(geometry.height.value_mm, imperial)}")
@@ -212,10 +217,10 @@ def _thread_line(spec: fastener_spec_t, imperial: bool) -> str | None:
     threaded = geometry.threaded_length
     # Coverage that follows from the component form or standard (hexagon bolt
     # and screw, set screws) is not repeated; an explicit job value is kept.
-    if geometry.coverage is thread_coverage_t.FULL:
-        return None if geometry.coverage_inherent else "Fully threaded"
     if threaded.printable and threaded.value_mm < geometry.shank_length_mm:
         return f"Thread Length = {_length(threaded.value_mm, imperial)}"
+    if geometry.coverage is thread_coverage_t.FULL:
+        return None if geometry.coverage_inherent else "Fully threaded"
     if (
         geometry.coverage is thread_coverage_t.PARTIAL
         and not geometry.coverage_inherent

@@ -216,6 +216,7 @@ class screw_geometry_t:
 
     form: component_form_t
     thread: thread_designation_t
+    effective_thread: thread_designation_t
     standard: product_standard_t | None
     major_diameter: resolved_dimension_t
     external_minor_diameter: resolved_dimension_t  # d3, design profile
@@ -268,9 +269,21 @@ def hexagon_corner_diameter(across_flats: float) -> float:
     return 2.0 * across_flats / math.sqrt(3.0)
 
 
+def effective_thread(
+    supplied: thread_designation_t, standard: product_standard_t | None
+) -> thread_designation_t:
+    """Fill verified standard requirements after the supplied thread is checked."""
+    if standard is None:
+        return supplied
+    profile = standard.profile
+    return replace(
+        supplied,
+        thread_form=profile.thread_form or supplied.thread_form,
+        thread_class=supplied.thread_class or profile.thread_class,
+    )
+
+
 def resolve_screw(request: screw_request_t) -> screw_geometry_t:
-    thread = thread_geometry(request.thread)
-    d = thread.major_diameter_mm
     length = float(request.length)
     if length <= 0.0:
         raise ValueError("length must be positive")
@@ -279,6 +292,9 @@ def resolve_screw(request: screw_request_t) -> screw_geometry_t:
     row: dimension_row_t | None = None
     if standard is not None:
         row = standard_row(standard, form, request.thread.size, request.thread)
+    effective = effective_thread(request.thread, standard)
+    thread = thread_geometry(effective)
+    d = thread.major_diameter_mm
     for given in request.overrides.given():
         if given not in form.overrides:
             raise ValueError(f"{given} does not apply to a {form.designation}")
@@ -319,28 +335,40 @@ def resolve_screw(request: screw_request_t) -> screw_geometry_t:
         )
     else:
         assert standard is not None and row is not None
-        coverage, row = _rule_coverage(standard, rule, request, row, length)
+        shank = (
+            length - head.height.value_mm
+            if form.length_convention is length_convention_t.OVERALL
+            else length
+        )
+        coverage, row = _rule_coverage(rule, request, row, length, shank)
         inherent = request.coverage is thread_coverage_t.UNSPECIFIED
+    minor = calculated_dimension(
+        thread.minor_diameter_mm(thread_role_t.EXTERNAL),
+        dimension_meaning_t.REFERENCE,
+        thread.external_basis,
+        major,
+        pitch,
+    )
+    if standard is not None and request.thread.thread_form is not effective.thread_form:
+        source = standard.profile.thread_source
+        assert source is not None
+        minor = replace(minor, sources=(*minor.sources, source))
+    threaded = _threaded_length(request, coverage, explicit_length, head.height, row)
+    if rule is not None and inherent and request.thread_length is None:
+        threaded = replace(threaded, provenance=provenance_t.ILLUSTRATIVE)
     return screw_geometry_t(
         form=form,
         thread=request.thread,
+        effective_thread=effective,
         standard=standard,
         major_diameter=major,
-        external_minor_diameter=calculated_dimension(
-            thread.minor_diameter_mm(thread_role_t.EXTERNAL),
-            dimension_meaning_t.REFERENCE,
-            thread.external_basis,
-            major,
-            pitch,
-        ),
+        external_minor_diameter=minor,
         pitch=pitch,
         length=explicit_length,
         length_convention=form.length_convention,
         head=head,
         drive=drive,
-        threaded_length=_threaded_length(
-            request, coverage, explicit_length, head.height, row
-        ),
+        threaded_length=threaded,
         coverage=coverage,
         coverage_inherent=inherent,
         point=point,
@@ -564,89 +592,67 @@ def _standard_cone_angle(
 
 
 def _rule_coverage(
-    standard: product_standard_t,
     rule: thread_rule_t,
     request: screw_request_t,
     row: dimension_row_t,
     length: float,
+    shank: float,
 ) -> tuple[thread_coverage_t, dimension_row_t]:
-    """Thread coverage under the standard's own rule (``thread_rule_t``), in
-    place of the form's ISO-style full or partial definition.
-
-    A screw no longer than the rule's full-thread length is fully threaded and
-    a longer one partially threaded, with the tabulated length as its
-    reference. An explicit statement that contradicts the rule is rejected.
-    Returns the coverage and the row whose ``thread_length`` is the reference
-    that applies to this length.
+    """Choose a drawing default, and validate measured complete thread length
+    only where the edition's applicable minimum is known.
     """
-    name = standard.identity.designation
-    designation = request.form.designation
     inch = 25.4
-
-    def mm(item: standard_dimension_t | None) -> float | None:
-        return None if item is None else float(item.value_mm)
-
-    minimum = mm(row.thread_length_min)
-    maximum = mm(row.thread_length_max)
-    cannot_be_full = False
+    minimum = None
     if rule is thread_rule_t.TABLE_LT:
-        assert minimum is not None
-        full_to = minimum
+        assert row.thread_length_min is not None
+        full_to = float(row.thread_length_min.value_mm)
         row = replace(row, thread_length=row.thread_length_min)
-        cannot_be_full = maximum is not None and length > maximum
-        reason = "it exceeds the maximum total thread length LTT"
+        assert row.grip_table_end is not None
+        if length > float(row.grip_table_end.value_mm):
+            minimum = full_to
     elif rule is thread_rule_t.BUTTON:
-        full_length = mm(row.full_thread_length)
-        assert full_length is not None
-        full_to = full_length
+        assert row.full_thread_length is not None and row.thread_length_min is not None
+        full_to = float(row.full_thread_length.value_mm)
+        minimum = (
+            float(row.thread_length_min.value_mm)
+            if length > full_to
+            else shank - _button_full_gap(request.thread, length)
+        )
         row = replace(row, thread_length=row.thread_length_min)
-        reason = ""
     else:
-        assert row.thread_length is not None
-        reference = row.thread_length
-        if length > 6.0 * inch:
-            assert row.thread_length_long is not None
-            reference = row.thread_length_long
+        reference = row.thread_length if length <= 6 * inch else row.thread_length_long
+        assert reference is not None
         full_to = float(reference.value_mm)
         if request.form is HEX_BOLT:
-            # A hex bolt up to LT + 2.5 coarse pitches is threaded full length.
+            # Preserve the existing drawing estimate. The standard's grip
+            # provisions use different pitch bases in different regimes.
             coarse = unified_pitches(request.thread.size)[thread_series_t.COARSE]
             full_to += 2.5 * inch / coarse
-        cannot_be_full = length > full_to + 1e-9
-        reason = "it is longer than its thread length LT"
         row = replace(row, thread_length=reference)
-    derived = (
-        thread_coverage_t.FULL
-        if length <= full_to + 1e-9
-        else thread_coverage_t.PARTIAL
-    )
-    requested = request.coverage
-    if requested is thread_coverage_t.FULL and cannot_be_full:
-        raise ValueError(
-            f"a {designation} to {name} of {length / inch:.4g} in cannot be "
-            f"fully threaded: {reason}; remove the standard for a "
-            "non-standard part"
-        )
-    if requested is thread_coverage_t.PARTIAL and derived is thread_coverage_t.FULL:
-        raise ValueError(
-            f"a {designation} of {length / inch:.4g} in is fully threaded under "
-            f"{name} (up to {full_to / inch:.4g} in); omit thread_coverage or "
-            "use full"
-        )
-    coverage = derived if requested is thread_coverage_t.UNSPECIFIED else requested
+
     given = None if request.thread_length is None else float(request.thread_length)
-    if given is not None and coverage is thread_coverage_t.PARTIAL:
-        if minimum is not None and given < minimum - 1e-9:
-            raise ValueError(
-                f"thread_length {given / inch:.4g} in is below the {name} "
-                f"minimum thread length {minimum / inch:.4g} in"
-            )
-        if maximum is not None and given > maximum + 1e-9:
-            raise ValueError(
-                f"thread_length {given / inch:.4g} in exceeds the {name} "
-                f"maximum total thread length {maximum / inch:.4g} in"
-            )
-    return coverage, row
+    if given is not None and minimum is not None and given < minimum - 1e-9:
+        assert request.standard is not None
+        raise ValueError(
+            f"thread_length {given / inch:.4g} in is below the "
+            f"{request.standard.identity.designation} "
+            f"minimum thread length {minimum / inch:.4g} in"
+        )
+    if request.coverage is not thread_coverage_t.UNSPECIFIED:
+        return request.coverage, row
+    full = length <= full_to + 1e-9 if given is None else abs(given - shank) <= 1e-9
+    return (thread_coverage_t.FULL if full else thread_coverage_t.PARTIAL), row
+
+
+def _button_full_gap(thread: thread_designation_t, nominal_length: float) -> float:
+    """Maximum nominal gap for B18.3-2012 Table 11 notes 3 and 4."""
+    if nominal_length <= 25.4:
+        undersize_in = 0.03
+    else:
+        undersize_in = (
+            0.04 if thread.size.major_diameter_mm <= Decimal("9.525") else 0.06
+        )
+    return 2 * float(thread.pitch_mm) + undersize_in * 25.4
 
 
 def _fit_countersunk(
@@ -834,13 +840,24 @@ def _threaded_length(
     bound = "the under-head length l - k" if overall else "length"
     if request.thread_length is not None:
         value = float(request.thread_length)
-        if not 0.0 < value <= total:
+        if not 0.0 < value <= total + 1e-9:
             raise ValueError(f"thread_length must be positive and not exceed {bound}")
-        if coverage is thread_coverage_t.FULL and value != total:
+        rule = (
+            None if request.standard is None else request.standard.profile.thread_rule
+        )
+        full_gap = (
+            _button_full_gap(request.thread, total)
+            if rule is thread_rule_t.BUTTON
+            else 0.0
+        )
+        if coverage is thread_coverage_t.FULL and total - value > full_gap + 1e-9:
             raise ValueError(
-                f"a fully threaded screw has thread_length equal to {bound}"
+                f"a fully threaded button screw needs thread_length within two "
+                f"pitches of {bound}, allowing for its nominal length tolerance"
+                if full_gap
+                else f"a fully threaded screw has thread_length equal to {bound}"
             )
-        if coverage is thread_coverage_t.PARTIAL and value == total:
+        if coverage is thread_coverage_t.PARTIAL and abs(value - total) <= 1e-9:
             raise ValueError(
                 f"a partially threaded screw needs thread_length < {bound}"
             )

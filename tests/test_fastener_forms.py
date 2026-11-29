@@ -555,6 +555,8 @@ def test_fastener_gallery_covers_every_example_job():
         "fasteners_washers.json",
         "fasteners_imperial.json",
         "fasteners_asme.json",
+        "fasteners_asme_nuts.json",
+        "fasteners_asme_washers.json",
     ]
 
 

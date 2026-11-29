@@ -1,0 +1,103 @@
+{
+	"$schema": "../../schema/parts-job-v1.schema.json",
+	"schema_version": 1,
+	"title": "ASME Plain Washers",
+	"layout": "AVERY_L7144",
+	"options": {
+		"draw_outlines": true
+	},
+	"metadata": {
+		"purpose": "WP-05e.3 style and geometry examples. Supplied grades, overrides and identifiers are demonstration inputs."
+	},
+	"labels": [
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "#6",
+				"standard": {
+					"id": "ASME B18.21.1",
+					"edition": "2009",
+					"style": "type_a"
+				},
+				"material": "steel",
+				"finish": "zinc_clear"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "1/4 in",
+				"standard": {
+					"id": "ASME B18.21.1",
+					"edition": "2009",
+					"style": "type_a_narrow"
+				},
+				"material": "steel",
+				"finish": "zinc_yellow"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "1/4 in",
+				"standard": {
+					"id": "ASME B18.21.1",
+					"edition": "2009",
+					"style": "type_a_wide"
+				},
+				"material": "steel",
+				"finish": "zinc_clear"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "3/8 in",
+				"standard": {
+					"id": "ASME B18.21.1",
+					"edition": "2009",
+					"style": "type_b_narrow"
+				},
+				"material": "steel",
+				"finish": "zinc_yellow"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "3/8 in",
+				"standard": {
+					"id": "ASME B18.21.1",
+					"edition": "2009",
+					"style": "type_b_regular"
+				},
+				"material": "steel",
+				"finish": "zinc_clear",
+				"dimensions": {
+					"inner_diameter": "0.410 in",
+					"thickness": "0.0625 in"
+				},
+				"supplier_part_number": "WASHER-REF"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "3/8 in",
+				"standard": {
+					"id": "ASME B18.21.1",
+					"edition": "2009",
+					"style": "type_b_wide"
+				},
+				"material": "steel",
+				"finish": "zinc_yellow"
+			}
+		}
+	]
+}

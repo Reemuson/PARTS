@@ -24,6 +24,8 @@ Writes nine PDFs (default ``out/review/``):
   screws, hexagon nuts and plain washers on Unified (UNC/UNF) threads at
   eight sizes from #4 to 1/2 in, grouped by size, on every supported layout.
 
+- ``asme-nuts.pdf`` and ``asme-washers.pdf``: every registered ASME nut and
+  plain washer style and size, on all four layouts.
 - ``asme.pdf``: every ASME B18.3 and B18.2.1 product form at eight sizes from
   #4 to 1/2 in (the hex forms from 1/4 in), grouped by size, on every layout.
 
@@ -41,6 +43,9 @@ from typing import Any
 from src.config.config_loader import load_job_config
 from src.config.models import decode_schema_v1
 from src.drawing.replay import render_pdf
+from src.mechanical.asme_nuts_washers import ASME_NUT_WASHER_STANDARDS
+from src.mechanical.forms import washer_form_t
+from src.mechanical.threads import thread_series_t, unified_pitches
 from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
 from src.packages.models import package_definition_t
 from src.planning.models import job_plan_t, page_plan_t
@@ -58,6 +63,8 @@ FASTENER_JOBS = (
     ROOT / "config" / "examples" / "fasteners_washers.json",
     ROOT / "config" / "examples" / "fasteners_imperial.json",
     ROOT / "config" / "examples" / "fasteners_asme.json",
+    ROOT / "config" / "examples" / "fasteners_asme_nuts.json",
+    ROOT / "config" / "examples" / "fasteners_asme_washers.json",
 )
 _LEADED_TRANSISTOR_COMPOSERS = frozenset(
     {
@@ -504,6 +511,46 @@ def asme_gallery_plan() -> job_plan_t:
     return job_plan_t("ASME comparison", tuple(pages), tuple(warnings))
 
 
+def asme_nut_washer_gallery(is_washer: bool) -> job_plan_t:
+    """Compare all selected rows of each style using the normal job path."""
+    labels: list[dict[str, Any]] = []
+    title = "ASME Plain Washers" if is_washer else "ASME Nuts"
+    for standards in ASME_NUT_WASHER_STANDARDS.values():
+        for standard in standards:
+            profile = standard.profile
+            if isinstance(profile.form, washer_form_t) != is_washer:
+                continue
+            for size in profile.rows:
+                identity = standard.identity
+                spec: dict[str, Any] = {
+                    "standard": {
+                        "id": identity.designation,
+                        "edition": identity.edition,
+                        "style": profile.style,
+                    },
+                    "material": "steel",
+                    "finish": "zinc_clear",
+                }
+                if is_washer:
+                    spec["nominal_size"] = size.text
+                else:
+                    coarse = unified_pitches(size)[thread_series_t.COARSE]
+                    spec["thread"] = f"{size.name}-{coarse} UNC"
+                labels.append(
+                    {"kind": "fastener", "subtype": profile.subtype, "spec": spec}
+                )
+    raw = decode_schema_v1(
+        {"schema_version": 1, "title": title, "layout": "AVERY_L7144", "labels": labels}
+    )
+    pages: list[page_plan_t] = []
+    warnings: list[str] = []
+    for layout in get_paper_layouts():
+        plan = preflight_job(replace(raw, layout=layout))
+        pages.extend(plan.pages)
+        warnings.extend(f"{layout} {warning}" for warning in plan.warnings)
+    return job_plan_t(title, tuple(pages), tuple(warnings))
+
+
 def generate(destination: Path) -> tuple[Path, ...]:
     destination.mkdir(parents=True, exist_ok=True)
     components = destination / "components.pdf"
@@ -527,6 +574,10 @@ def generate(destination: Path) -> tuple[Path, ...]:
     render_pdf(imperial, imperial_gallery_plan())
     asme = destination / "asme.pdf"
     render_pdf(asme, asme_gallery_plan())
+    asme_nuts = destination / "asme-nuts.pdf"
+    render_pdf(asme_nuts, asme_nut_washer_gallery(is_washer=False))
+    asme_washers = destination / "asme-washers.pdf"
+    render_pdf(asme_washers, asme_nut_washer_gallery(is_washer=True))
     return (
         components,
         packages,
@@ -537,6 +588,8 @@ def generate(destination: Path) -> tuple[Path, ...]:
         washers,
         imperial,
         asme,
+        asme_nuts,
+        asme_washers,
     )
 
 

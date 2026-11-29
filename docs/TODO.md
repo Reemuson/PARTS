@@ -169,7 +169,13 @@ Depends on: WP-04.
   owner visual and architectural acceptance. Outstanding evidence: B18.3-2026
   and B18.2.1-2012 (R2021) tables, B1.1-2024 body, J429 current table,
   B18.3 heavy-line full-thread cutoff and short-screw key engagement.
-- [ ] `WP-05e.3` ASME B18.2.2, B18.16.6 nut and B18.21.1 washer tables (§17.9).
+- [ ] `WP-05e.3` Verified ASME B18.3 thread requirements, drawing-only
+  coverage defaults, selected B18.2.2-2015 and B18.16.6-2017 nuts and
+  B18.21.1-2009 plain washers implemented (§19). Awaiting owner acceptance
+  of `out/review/asme-nuts.pdf` and `out/review/asme-washers.pdf`. Remaining
+  evidence includes unregistered rows, B18.2.2-2022 table verification and
+  complete cap/flat/hex grip-table validation. Physical print commissioning
+  remains outstanding.
 - [ ] Threads: UNEF, UNS, BSW, BSF, BA, BSP, NPT; current ASME B1.1 edition
   (2024: UNR constant 1.22686932 P, not yet verified or adopted).
 - [ ] Standoffs and inserts.

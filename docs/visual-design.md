@@ -521,3 +521,20 @@ acceptance:
   for these forms, so inch heads differ visibly from the generic imperial
   gallery. The four `fasteners_imperial.json` plans changed only by the
   UN basic minor diameter.
+
+
+WP-05e.3 ASME nuts and washers reuse face-first drawings, optional adjacent
+side or edge views, and the existing 50 % nominal scale with downward
+5-point increments. Product names preserve ASME styles, including Type A
+Narrow and Wide and Type B Narrow, Regular and Wide. Numbered Type A rows
+with no width-series designation print as Type A. Nut labels retain the
+supplied thread series and class, and show a supplied grade when present.
+Washer labels show the nominal compatible size and basic or supplied
+dimensions in inches. Maximum-only locknut wrench dimensions, insert
+proportions and drawing-only thread spans stay out of specification text.
+
+Screen review covered all four layouts in `asme-nuts.pdf` and
+`asme-washers.pdf`, including the L7144 pages at close scale. The L7144
+secondary text uses the existing text-fit reduction for longer style names.
+The largest wide washers step down to 10% on L7144. Physical print
+commissioning and owner acceptance remain open.
