@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import Enum
 
-from src.families.models import quantity_t, unmarked_marking_t
+from src.families.models import label_base_t, quantity_t, unmarked_marking_t
 
 
 class resistor_colour_t(Enum):
@@ -102,3 +102,8 @@ class resistor_encoding_set_t:
 class resistor_illustration_content_t:
     bodies: tuple[band_encoding_t, ...]
     smd_codes: tuple[smd_code_t, ...]
+
+
+@dataclass(frozen=True, kw_only=True)
+class resistor_label_t(label_base_t):
+    spec: resistor_spec_t

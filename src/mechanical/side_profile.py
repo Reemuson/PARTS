@@ -14,6 +14,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from src.core.units import POINTS_PER_MM
+
 from src.drawing.primitives import (
     close_path_t,
     line_t,
@@ -36,7 +38,6 @@ from src.mechanical.resolution import screw_geometry_t
 from src.planning.geometry import point_t, rect_t
 from src.planning.text_metrics import font_metrics_t
 
-POINTS_PER_MM = 72.0 / 25.4
 NOMINAL_SCALE = 0.5  # drawn mm per part mm (1:2), subject to visual acceptance
 EDGE_WIDTH = 0.3  # pt at layout scale 1
 SCALE_STEP_PERCENT = 5  # reductions are whole multiples of this many points

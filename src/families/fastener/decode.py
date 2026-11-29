@@ -7,7 +7,6 @@ from typing import Any, Mapping
 
 from src.families.fastener.models import fastener_spec_t, fastener_subtype_t
 from src.mechanical.lengths import parse_length
-from src.mechanical.appearance import finish_t, material_t
 from src.mechanical.properties import (
     CLASSES,
     COMPATIBLE_MATERIALS,
@@ -16,11 +15,18 @@ from src.mechanical.properties import (
     INCH_GRADE_MATERIALS,
     INCH_GRADES,
     INFERRED_MATERIAL,
+    finish_t,
     hardness_class_t,
     inch_grade_t,
+    material_t,
     property_class_t,
 )
-from src.mechanical.forms import nut_form_t, property_family_t, washer_form_t
+from src.mechanical.forms import (
+    component_form_t,
+    nut_form_t,
+    property_family_t,
+    washer_form_t,
+)
 from src.mechanical.nuts import nut_geometry_t, nut_request_t, resolve_nut
 from src.mechanical.threads import thread_designation_t
 from src.mechanical.resolution import (
@@ -30,7 +36,8 @@ from src.mechanical.resolution import (
     screw_request_t,
     thread_coverage_t,
 )
-from src.mechanical.standards import product_standard_t, resolve_standard
+from src.mechanical.standard_types import product_standard_t
+from src.mechanical.standards import resolve_standard
 from src.mechanical.threads import (
     nominal_size_t,
     parse_nominal_size,
@@ -75,10 +82,11 @@ def decode_fastener_spec(
             )
         except ValueError as error:
             raise ValueError(f"{path}.standard: {error}") from error
-        if standard.profile.form is not kind.form:
-            raise ValueError(
-                f"{path}.standard: {raw_standard['id']} does not cover {subtype}"
-            )
+    length = (
+        _millimetres(spec["length"], f"{path}.length")
+        if isinstance(kind.form, component_form_t)
+        else None
+    )
     hardness = (
         None
         if "hardness_class" not in spec
@@ -101,7 +109,7 @@ def decode_fastener_spec(
                 "grade, not both; they are separate systems"
             )
         material, inferred = _check_grade(
-            kind, grade, thread, standard, material, spec, path
+            kind, grade, thread, standard, material, length, path
         )
     if property_class is not None:
         _check_property_family(kind, property_class, path)
@@ -151,8 +159,9 @@ def decode_fastener_spec(
             geometry = resolve_nut(nut_request_t(form, thread, standard, overrides))
         else:
             assert thread is not None
+            assert length is not None
             geometry = resolve_screw(
-                _screw_request(form, thread, standard, overrides, spec, path)
+                _screw_request(form, thread, length, standard, overrides, spec, path)
             )
     except ValueError as error:
         raise ValueError(f"{path}: {error}") from error
@@ -237,11 +246,19 @@ def _identify(
     return thread, None
 
 
-def _screw_request(form, thread, standard, overrides, spec, path) -> screw_request_t:
+def _screw_request(
+    form: component_form_t,
+    thread: thread_designation_t,
+    length: Decimal,
+    standard: product_standard_t | None,
+    overrides: dimension_overrides_t,
+    spec: Mapping[str, Any],
+    path: str,
+) -> screw_request_t:
     return screw_request_t(
         form=form,
         thread=thread,
-        length=_millimetres(spec["length"], f"{path}.length"),
+        length=length,
         standard=standard,
         coverage=thread_coverage_t(spec.get("thread_coverage", "unspecified")),
         thread_length=(
@@ -306,7 +323,7 @@ def _check_grade(
     thread: thread_designation_t | None,
     standard: product_standard_t | None,
     material: material_t | None,
-    spec: Mapping[str, Any],
+    length: Decimal | None,
     path: str,
 ) -> tuple[material_t | None, bool]:
     """An inch grade needs an inch thread and its own part-type system."""
@@ -331,7 +348,7 @@ def _check_grade(
             f"(registered: {listed})"
         )
     if grade in GRADE_SCOPES:
-        _check_grade_applicability(kind, grade, thread, spec, path)
+        _check_grade_applicability(kind, grade, thread, length, path)
     if material is None:
         return material_t.STEEL, True
     allowed_materials = (
@@ -348,7 +365,7 @@ def _check_grade_applicability(
     kind: fastener_subtype_t,
     grade: inch_grade_t,
     thread: thread_designation_t,
-    spec: Mapping[str, Any],
+    length: Decimal | None,
     path: str,
 ) -> None:
     """A grade covers a nominal diameter range; outside it the grade is not
@@ -363,9 +380,9 @@ def _check_grade_applicability(
         )
     if (
         scope.short_length_mm is not None
-        and "length" in spec
+        and length is not None
         and major <= scope.short_diameter_mm
-        and _millimetres(spec["length"], f"{path}.length") > scope.short_length_mm
+        and length > scope.short_length_mm
     ):
         raise ValueError(
             f"{path}.grade: {grade.value} applies to {kind.designation}s of "

@@ -15,7 +15,7 @@ from __future__ import annotations
 from decimal import Decimal
 
 from src.families.fastener.models import fastener_spec_t
-from src.mechanical.appearance import finish_t, material_t
+from src.mechanical.properties import finish_t, material_t
 from src.mechanical.lengths import inch_text
 from src.mechanical.nuts import nut_geometry_t
 from src.mechanical.resolution import (
@@ -26,6 +26,7 @@ from src.mechanical.resolution import (
 )
 from src.mechanical.sources import dimension_meaning_t
 from src.mechanical.washers import washer_geometry_t
+from src.presentation.formatting import format_decimal
 from src.presentation.models import label_content_t
 
 _MATERIALS = {
@@ -72,7 +73,7 @@ def _length(value_mm: float, imperial: bool) -> str:
 
 
 def _mm_number(value_mm: float) -> str:
-    return _number(Decimal(repr(value_mm)))
+    return format_decimal(Decimal(repr(value_mm)))
 
 
 def present_fastener(part_number: str | None, spec: fastener_spec_t) -> label_content_t:
@@ -239,7 +240,3 @@ def _source_line(part_number: str | None, spec: fastener_spec_t) -> str | None:
     if supplier:
         parts.append(supplier)
     return SEPARATOR.join(parts) if parts else None
-
-
-def _number(value: Decimal) -> str:
-    return format(value.normalize(), "f")

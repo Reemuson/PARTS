@@ -14,7 +14,11 @@ from dataclasses import dataclass
 from src.drawing.primitives import line_t, primitive_t, rectangle_t, text_run_t
 from src.drawing.styles import colour_t, fill_t, stroke_t, text_style_t
 from src.planning.geometry import point_t, rect_t
-from src.planning.text_markup import parse_text_markup, text_position_t, text_segment_t
+from src.presentation.text_markup import (
+    parse_text_markup,
+    text_position_t,
+    text_segment_t,
+)
 from src.planning.text_metrics import font_metrics_t
 from src.planning.text_policy import FONT_ROLE_MINIMUM_SIZES
 

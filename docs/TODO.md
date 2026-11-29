@@ -186,13 +186,15 @@ Depends on: WP-04.
   washers.
 - [ ] Backlog, outside current scope: other specialised locking washers.
 
-- [ ] `WP-05g.2` Bounded fastener geometry fitting, a committed 100-plan
-  regression baseline, and structural catalogue tests implemented. Awaiting
-  owner acceptance.
+- [x] `WP-05g.2` Bounded fastener geometry fitting, a committed 100-plan
+  regression baseline, and structural catalogue tests. Owner accepted.
 
-- [ ] `WP-05g.3` Mechanical catalogue rows split by component family,
+- [x] `WP-05g.3` Mechanical catalogue rows split by component family,
   generic classification data consolidated, and the hex bolt drawing
-  allowance moved into its product profile. Awaiting owner acceptance.
+  allowance moved into its product profile. Owner accepted.
+
+- [ ] `WP-05g.4` Typed label ownership, validation and formatting consolidation,
+  and explicit standard edition defaults implemented. Awaiting owner acceptance.
 
 ## WP-06 Expanded passives
 

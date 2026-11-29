@@ -24,13 +24,10 @@ from src.mechanical.resolution import (
     provenance_t,
     resolve_dimension,
     resolved_dimension_t,
-)
-from src.mechanical.sources import dimension_meaning_t
-from src.mechanical.standard_types import washer_dimension_row_t
-from src.mechanical.standards import (
-    product_standard_t,
     standard_row,
 )
+from src.mechanical.sources import dimension_meaning_t
+from src.mechanical.standard_types import product_standard_t, washer_dimension_row_t
 from src.mechanical.threads import nominal_size_t
 
 _CHAMFER_SHARE = 0.4  # chamfer width and depth / thickness (drawing only)

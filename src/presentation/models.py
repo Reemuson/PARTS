@@ -44,16 +44,3 @@ def drawable_package_instance(label: object) -> resolved_package_instance_t | No
     """Return a package definition that has a physical composer."""
     instance = getattr(label, "package_instance", None)
     return instance if isinstance(instance, resolved_package_instance_t) else None
-
-
-# Units written without a separating space (SI Brochure 5.4.3: plane angle in
-# degrees, minutes and seconds). Every other unit, including %, keeps a space.
-_UNSPACED_UNITS = frozenset({"°", "′", "″"})
-
-
-def format_quantity(value: object) -> str:
-    """Return the visible text for one decoded quantity."""
-    magnitude = format(getattr(value, "magnitude"), "f")
-    unit = getattr(value, "unit")
-    separator = "" if unit in _UNSPACED_UNITS else " "
-    return f"{magnitude}{separator}{unit}"

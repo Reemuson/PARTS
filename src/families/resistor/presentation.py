@@ -2,10 +2,11 @@
 
 from decimal import Decimal
 
-from src.config.models import quantity_t, resistor_label_t
-from src.planning.text_markup import knockout
+from src.families.models import quantity_t
+from src.families.resistor.models import resistor_label_t
+from src.presentation.text_markup import knockout
+from src.presentation.formatting import format_quantity
 from src.presentation.models import (
-    format_quantity,
     printable_package_designation,
     label_content_t,
     drawable_package_instance,

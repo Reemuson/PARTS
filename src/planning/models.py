@@ -3,14 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Protocol, TypeAlias
+from typing import TypeAlias
 
 from src.drawing.primitives import primitive_t, validate_primitive_bounds
 from src.planning.geometry import rect_t
-
-
-class primitive_plan_t(Protocol):
-    primitives: tuple[primitive_t, ...]
 
 
 @dataclass(frozen=True, slots=True)

@@ -28,13 +28,10 @@ from src.mechanical.resolution import (
     provenance_t,
     resolve_dimension,
     resolved_dimension_t,
-)
-from src.mechanical.sources import dimension_meaning_t
-from src.mechanical.standard_types import nut_dimension_row_t
-from src.mechanical.standards import (
-    product_standard_t,
     standard_row,
 )
+from src.mechanical.sources import dimension_meaning_t
+from src.mechanical.standard_types import product_standard_t, nut_dimension_row_t
 from src.mechanical.threads import (
     thread_designation_t,
     thread_geometry,

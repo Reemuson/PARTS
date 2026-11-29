@@ -3,7 +3,7 @@
 from decimal import Decimal
 
 from src.packages.materials import SOLDER_TERMINAL, TIN_LEAD, EPOXY as MATERIAL_EPOXY
-from src.config.models import diode_label_t
+from src.families.diode.models import diode_label_t
 from src.drawing.styles import colour_t
 from src.families.captions import PIN_CAPTION_SIZE, prepare_pin_caption
 from src.families.api import (

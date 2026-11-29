@@ -8,6 +8,8 @@ from typing import Any
 
 import pytest
 
+from src.core.units import MM_PER_INCH
+
 from src.config.config_loader import load_job_config
 from src.config.models import decode_schema_v1
 from src.core.errors import config_error_t
@@ -16,7 +18,6 @@ from src.mechanical.lengths import inch_text, length_unit_t, parse_length
 from src.mechanical.resolution import provenance_t
 from src.mechanical.standards import PRODUCT_STANDARDS
 from src.mechanical.threads import (
-    MM_PER_INCH,
     UNIFIED_THREAD_SOURCE,
     parse_nominal_size,
     parse_thread,
@@ -119,7 +120,7 @@ def test_nominal_identity_is_distinct_from_major_diameter_and_pitch():
     assert thread.size.major_diameter_mm == Decimal("3.5052")  # 0.1380 in
     assert thread.pitch_mm == Fraction(254, 320)  # 25.4 / 32, exact
     # 13 TPI has no terminating decimal pitch: kept exact, never rounded.
-    assert parse_thread("1/2-13 UNC").pitch_mm == MM_PER_INCH / 13
+    assert parse_thread("1/2-13 UNC").pitch_mm == Fraction(MM_PER_INCH) / 13
 
 
 @pytest.mark.parametrize(
@@ -416,7 +417,7 @@ def test_inch_grades_are_a_separate_system_from_iso_classes():
     )
     long = "0.1234567890123456789012345678901"
     exact = Fraction(parse_length(f"{long} in").millimetres)
-    assert exact == Fraction(long) * MM_PER_INCH  # no 28-digit rounding
+    assert exact == Fraction(long) * Fraction(MM_PER_INCH)  # no 28-digit rounding
     _rejects(
         "cup_point_set_screw",
         "registered: none yet",

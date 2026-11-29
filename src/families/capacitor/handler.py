@@ -18,7 +18,7 @@ from dataclasses import replace
 from decimal import Decimal
 
 from src.packages.materials import CERAMIC, CERAMIC_INK, TIN_LEAD
-from src.config.models import capacitor_label_t
+from src.families.capacitor.models import capacitor_label_t
 from src.drawing.primitives import text_run_t
 from src.drawing.styles import colour_t, fill_t, text_style_t
 from src.core.fonts import load_regular_font

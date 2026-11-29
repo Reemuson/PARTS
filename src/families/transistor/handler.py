@@ -1,7 +1,7 @@
 """Transistor-family package and symbol planning policy."""
 
 from src.packages.materials import TIN_LEAD, EPOXY as MATERIAL_EPOXY
-from src.config.models import transistor_label_t
+from src.families.transistor.models import transistor_label_t
 from src.drawing.styles import colour_t
 from src.families.api import (
     DEFAULT_SPLIT,

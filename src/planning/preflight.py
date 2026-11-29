@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from src.core.units import MM_PER_INCH, POINTS_PER_INCH
+
 from src.core.errors import config_error_t
 from src.config.models import job_t
 from src.core.fonts import load_font_family
@@ -122,8 +124,8 @@ def _with_outline(plan: label_plan_t, layout: paper_config_t) -> label_plan_t:
 
 
 # Approved layout scale reference: Avery L7144 (docs/visual-design.md §1).
-REFERENCE_CELL_WIDTH = 38.1 * 72.0 / 25.4
-REFERENCE_CELL_HEIGHT = 21.2 * 72.0 / 25.4
+REFERENCE_CELL_WIDTH = 38.1 * POINTS_PER_INCH / float(MM_PER_INCH)
+REFERENCE_CELL_HEIGHT = 21.2 * POINTS_PER_INCH / float(MM_PER_INCH)
 MAXIMUM_LAYOUT_SCALE = 1.35
 # Legacy horizontal inset (0.05 in) and a safe vertical clearance, at k = 1.
 HORIZONTAL_INSET = 3.6

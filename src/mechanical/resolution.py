@@ -21,29 +21,32 @@ from decimal import Decimal
 from enum import Enum
 from typing import Callable
 
-from src.mechanical.sources import dimension_meaning_t, dimensional_source_t
+from src.core.units import MM_PER_INCH
+from src.mechanical import points
 from src.mechanical.forms import (
     component_form_t,
     coverage_rule_t,
     drive_t,
     head_shape_t,
     length_convention_t,
+    nut_form_t,
     point_shape_t,
+    washer_form_t,
 )
-from src.mechanical import points
+from src.mechanical.sources import dimension_meaning_t, dimensional_source_t
 from src.mechanical.standard_types import (
+    dimension_row_t,
     headed_dimension_row_t,
+    product_standard_t,
     screw_dimension_row_t,
     set_screw_dimension_row_t,
-)
-from src.mechanical.standards import (
-    product_standard_t,
     standard_dimension_t,
-    standard_row,
+    thread_rule_t,
 )
-from src.mechanical.standard_types import thread_rule_t
 from src.mechanical.threads import (
+    nominal_size_t,
     thread_designation_t,
+    thread_form_t,
     thread_geometry,
     thread_role_t,
     thread_series_t,
@@ -270,6 +273,57 @@ _ILLUSTRATIVE_COUNTERSUNK_SHARE = 0.5  # head height / overall length, at most
 def hexagon_corner_diameter(across_flats: float) -> float:
     """Regular hexagon across corners: 2 s / sqrt(3)."""
     return 2.0 * across_flats / math.sqrt(3.0)
+
+
+def standard_row(
+    standard: product_standard_t,
+    form: component_form_t | nut_form_t | washer_form_t,
+    size: nominal_size_t,
+    thread: thread_designation_t | None = None,
+) -> dimension_row_t:
+    """The selected standard's row for ``size``, after checking that the
+    standard covers the form, the thread family and (when threaded) series."""
+    name = standard.identity.designation
+    profile = standard.profile
+    if profile.form is not form:
+        raise ValueError(f"{name} does not cover {form.subtype}")
+    label = size.text if thread is None else thread.text
+    if size.family is not profile.thread_family:
+        raise ValueError(
+            f"{name} specifies {profile.thread_family.title} sizes; {label} is "
+            f"{size.family.title}. Remove the standard for a generic part"
+        )
+    if thread is not None and thread.series not in profile.thread_series:
+        raise ValueError(
+            f"{name} specifies coarse-pitch threads; {thread.text} is "
+            "fine pitch. Use the coarse designation or remove the standard"
+        )
+    if thread is not None:
+        required_class = profile.thread_class
+        supplied_class = thread.thread_class
+        if (
+            required_class is not None
+            and not profile.thread_class_default
+            and supplied_class is not None
+            and supplied_class is not required_class
+        ):
+            raise ValueError(
+                f"{name}:{standard.identity.edition} requires thread class "
+                f"{required_class.value}; {thread.text} supplies {supplied_class.value}"
+            )
+        if (
+            profile.thread_form is thread_form_t.UN
+            and thread.thread_form is thread_form_t.UNR
+        ):
+            raise ValueError(
+                f"{name}:{standard.identity.edition} requires UNC or UNF for "
+                f"{profile.title or form.designation}; {thread.text} supplies UNR"
+            )
+    row = profile.rows.get(size)
+    if row is None:
+        scope = "" if profile.scope_note is None else f" ({profile.scope_note})"
+        raise ValueError(f"{name} has no registered row for {label}{scope}")
+    return row
 
 
 def effective_thread(
@@ -723,7 +777,7 @@ def _rule_coverage(
     """Choose a drawing default, and validate measured complete thread length
     only where the edition's applicable minimum is known.
     """
-    inch = 25.4
+    inch = float(MM_PER_INCH)
     minimum = None
     reference: standard_dimension_t | None
     if rule is thread_rule_t.TABLE_LT:
@@ -769,13 +823,13 @@ def _rule_coverage(
 
 def _button_full_gap(thread: thread_designation_t, nominal_length: float) -> float:
     """Maximum nominal gap for B18.3-2012 Table 11 notes 3 and 4."""
-    if nominal_length <= 25.4:
+    if nominal_length <= float(MM_PER_INCH):
         undersize_in = 0.03
     else:
         undersize_in = (
             0.04 if thread.size.major_diameter_mm <= Decimal("9.525") else 0.06
         )
-    return 2 * float(thread.pitch_mm) + undersize_in * 25.4
+    return 2 * float(thread.pitch_mm) + undersize_in * float(MM_PER_INCH)
 
 
 def _fit_countersunk(

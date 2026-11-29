@@ -187,7 +187,7 @@ def test_long_actual_radial_marking_remains_legible_outside_the_can():
 def test_radial_can_geometry_is_independent_of_marking_state():
     path = ROOT / "config" / "examples" / "capacitor_packages.json"
     label = load_job_config(path).labels[4]
-    from src.config.models import capacitor_label_t
+    from src.families.capacitor.models import capacitor_label_t
 
     assert isinstance(label, capacitor_label_t)
     physical = []

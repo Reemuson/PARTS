@@ -5,7 +5,7 @@ Thyristors use the same planning as transistors: a typed symbol from
 family identity, accepted subtypes and visible ratings differ.
 """
 
-from src.config.models import transistor_label_t
+from src.families.transistor.models import transistor_label_t
 from src.families.api import family_label_t
 from src.families.transistor.handler import transistor_family_handler_t
 from src.presentation.models import label_content_t

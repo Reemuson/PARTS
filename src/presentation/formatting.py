@@ -4,10 +4,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from src.config.models import quantity_t
-from src.presentation.models import format_quantity
-
-MAX_SPECIFICATION_LINES = 6
+from src.families.models import quantity_t
 
 
 def format_value(value: object) -> str:
@@ -29,14 +26,20 @@ def add_line(lines: list[str], caption: str, value: object | None) -> None:
         lines.append(f"{caption} = {format_value(value)}")
 
 
-def checked_lines(lines: list[str]) -> tuple[str, ...]:
-    """Return the lines, enforcing the visible six-line specification limit."""
-    if len(lines) > MAX_SPECIFICATION_LINES:
-        raise ValueError("visible specification policy exceeds six lines")
-    return tuple(lines)
-
-
-def format_mm(value: Decimal) -> str:
-    """Format millimetres without trailing zeros."""
+def format_decimal(value: Decimal) -> str:
+    """Format a decimal without trailing fractional zeros."""
     rendered = format(value, "f")
     return rendered.rstrip("0").rstrip(".") if "." in rendered else rendered
+
+
+# Units written without a separating space (SI Brochure 5.4.3: plane angle in
+# degrees, minutes and seconds). Every other unit, including %, keeps a space.
+_UNSPACED_UNITS = frozenset({"°", "′", "″"})
+
+
+def format_quantity(value: quantity_t) -> str:
+    """Return the visible text for one decoded quantity."""
+    magnitude = format(value.magnitude, "f")
+    unit = value.unit
+    separator = "" if unit in _UNSPACED_UNITS else " "
+    return f"{magnitude}{separator}{unit}"

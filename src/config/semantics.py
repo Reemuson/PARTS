@@ -1,10 +1,9 @@
 """Schema-v1 pinout decoding and typed symbol-resolution boundary."""
 
-from dataclasses import dataclass
 from typing import Any, Mapping, NoReturn
 
 from src.core.errors import config_error_t
-from src.packages.models import resolved_package_instance_t
+from src.packages.models import resolved_package_instance_t, terminal_assignment_t
 from src.symbols.models import (
     diode_junction_t,
     approved_no_symbol_t,
@@ -23,12 +22,6 @@ from src.families.transistor.semantics import (
 )
 
 
-@dataclass(frozen=True)
-class terminal_assignment_t:
-    terminal: str
-    function: str
-
-
 def decode_pinout(
     raw: Mapping[str, Any] | None,
     package: resolved_package_instance_t | None,
@@ -39,7 +32,6 @@ def decode_pinout(
         return ()
     if package is None:
         _fail(path, "pinout requires a package")
-    assert package is not None
     terminal_ids = {item.terminal_id.value for item in package.topology.terminals}
     assignments: list[terminal_assignment_t] = []
     for terminal, function in sorted(raw.items()):
@@ -55,13 +47,8 @@ def decode_pinout(
 
 
 def resolve_symbol(label: Mapping[str, Any], *, path: str) -> symbol_result_t:
-    if "symbol" in label:
-        _fail(f"{path}.symbol", "user-supplied symbol IDs are not accepted")
     kind = label.get("kind")
-    subtype_raw = label.get("subtype")
-    if not isinstance(subtype_raw, str):
-        _fail(f"{path}.subtype", "must be a string")
-    subtype: str = subtype_raw
+    subtype: str = label["subtype"]
     spec = label.get("spec", {})
     try:
         if kind == "resistor":

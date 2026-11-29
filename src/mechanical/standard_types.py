@@ -12,7 +12,7 @@ from decimal import Decimal
 from enum import Enum
 from typing import Mapping
 
-from src.mechanical.appearance import material_t
+from src.mechanical.properties import material_t
 from src.mechanical.forms import (
     component_form_t,
     head_shape_t,

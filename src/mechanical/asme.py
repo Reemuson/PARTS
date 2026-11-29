@@ -24,6 +24,8 @@ from fractions import Fraction
 from types import MappingProxyType
 from typing import Mapping, Sequence
 
+from src.core.units import MM_PER_INCH
+
 from src.mechanical.forms import (
     BUTTON_HEAD_SCREW,
     CONE_POINT_SET_SCREW,
@@ -49,7 +51,6 @@ from src.mechanical.standard_types import (
     thread_rule_t,
 )
 from src.mechanical.threads import (
-    MM_PER_INCH,
     thread_class_t,
     thread_family_t,
     thread_form_t,
@@ -59,7 +60,6 @@ from src.mechanical.threads import (
 
 _M = dimension_meaning_t
 _COARSE_FINE = frozenset({thread_series_t.COARSE, thread_series_t.FINE})
-_MM_PER_INCH = Decimal(MM_PER_INCH.numerator) / Decimal(MM_PER_INCH.denominator)
 
 ASME_B18_3_2012 = standard_identity_t("ASME", "B18.3", "2012")
 ASME_B18_2_1_2010 = standard_identity_t("ASME", "B18.2.1", "2010")
@@ -104,7 +104,7 @@ def inches(text: str) -> Decimal:
 def _dimension(
     text: str, meaning: dimension_meaning_t, source: dimensional_source_t
 ) -> standard_dimension_t:
-    return standard_dimension_t(inches(text) * _MM_PER_INCH, meaning, source)
+    return standard_dimension_t(inches(text) * MM_PER_INCH, meaning, source)
 
 
 def _inch_table(

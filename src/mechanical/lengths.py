@@ -22,7 +22,7 @@ from decimal import Decimal, localcontext
 from enum import Enum
 from fractions import Fraction
 
-from src.mechanical.threads import MM_PER_INCH
+from src.core.units import MM_PER_INCH
 
 
 class length_unit_t(Enum):
@@ -72,7 +72,7 @@ def inch_text(value_mm: float) -> str:
 
     A decimal value is shown to at most four places, trailing zeros dropped.
     """
-    inches = Fraction(Decimal(repr(value_mm))) / MM_PER_INCH
+    inches = Fraction(Decimal(repr(value_mm))) / Fraction(MM_PER_INCH)
     whole, rest = divmod(inches, 1)
     if rest == 0:
         return f"{whole}″"
@@ -106,7 +106,7 @@ def _inches(raw: str) -> Fraction:
 
 
 def _exact_millimetres(inches: Fraction, raw: str) -> Decimal:
-    millimetres = inches * MM_PER_INCH
+    millimetres = inches * Fraction(MM_PER_INCH)
     denominator = millimetres.denominator
     for factor in (2, 5):
         while denominator % factor == 0:

@@ -5,7 +5,7 @@ from decimal import Decimal
 from functools import partial
 
 from src.packages.materials import TIN_LEAD
-from src.config.models import resistor_label_t
+from src.families.resistor.models import resistor_label_t
 from src.drawing.styles import colour_t, fill_t, text_style_t
 from src.families.api import family_label_t, family_layout_t, text_mode_t
 from src.families.resistor.composer import (

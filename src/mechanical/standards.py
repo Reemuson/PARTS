@@ -46,13 +46,11 @@ from src.mechanical.forms import (
     nut_form_t,
     washer_form_t,
 )
-from src.mechanical.appearance import material_t
+from src.mechanical.properties import material_t
 from src.mechanical.sources import dimension_meaning_t, dimensional_source_t
 from src.mechanical.threads import (
     metric_size,
     nominal_size_t,
-    thread_designation_t,
-    thread_form_t,
     thread_series_t,
 )
 
@@ -782,55 +780,51 @@ PRODUCT_STANDARDS: Mapping[str, tuple[product_standard_t, ...]] = MappingProxyTy
 )
 
 
-def standard_row(
-    standard: product_standard_t,
-    form: component_form_t | nut_form_t | washer_form_t,
-    size: nominal_size_t,
-    thread: thread_designation_t | None = None,
-) -> dimension_row_t:
-    """The selected standard's row for ``size``, after checking that the
-    standard covers the form, the thread family and (when threaded) series."""
-    name = standard.identity.designation
-    profile = standard.profile
-    if profile.form is not form:
-        raise ValueError(f"{name} does not cover {form.subtype}")
-    label = size.text if thread is None else thread.text
-    if size.family is not profile.thread_family:
-        raise ValueError(
-            f"{name} specifies {profile.thread_family.title} sizes; {label} is "
-            f"{size.family.title}. Remove the standard for a generic part"
-        )
-    if thread is not None and thread.series not in profile.thread_series:
-        raise ValueError(
-            f"{name} specifies coarse-pitch threads; {thread.text} is "
-            "fine pitch. Use the coarse designation or remove the standard"
-        )
-    if thread is not None:
-        required_class = profile.thread_class
-        supplied_class = thread.thread_class
-        if (
-            required_class is not None
-            and not profile.thread_class_default
-            and supplied_class is not None
-            and supplied_class is not required_class
-        ):
-            raise ValueError(
-                f"{name}:{standard.identity.edition} requires thread class "
-                f"{required_class.value}; {thread.text} supplies {supplied_class.value}"
+# Defaults select the editions backed by the registered dimensional evidence.
+_DEFAULT_EDITIONS = MappingProxyType(
+    {
+        **{
+            identity.designation: identity.edition
+            for identity in (
+                ISO_4762_2004,
+                AS_1420_2008,
+                ISO_7380_1_2022,
+                ISO_7380_2_2022,
+                ISO_10642_2004,
+                ISO_4014_2011,
+                ISO_4017_2014,
+                ISO_4026_2003,
+                ISO_4027_2003,
+                ISO_4028_2003,
+                ISO_4029_2003,
+                ISO_4032_2012,
+                ISO_4033_2012,
+                ISO_4035_2012,
+                ISO_7040_2012,
+                ISO_10511_2012,
+                ISO_7089_2000,
+                ISO_7090_2000,
+                ISO_7092_2000,
+                ISO_7093_1_2000,
+                AS_1112_1_2015,
+                AS_1110_1_2015,
+                AS_1110_2_2015,
             )
-        if (
-            profile.thread_form is thread_form_t.UN
-            and thread.thread_form is thread_form_t.UNR
-        ):
-            raise ValueError(
-                f"{name}:{standard.identity.edition} requires UNC or UNF for "
-                f"{profile.title or form.designation}; {thread.text} supplies UNR"
-            )
-    row = profile.rows.get(size)
-    if row is None:
-        scope = "" if profile.scope_note is None else f" ({profile.scope_note})"
-        raise ValueError(f"{name} has no registered row for {label}{scope}")
-    return row
+        },
+        "ASME B18.3": "2012",
+        "ASME B18.2.1": "2010",
+        "ASME B18.2.2": "2015",
+        "ASME B18.16.6": "2017",
+        "ASME B18.21.1": "2009",
+    }
+)
+
+# Preserve the profile returned by callers that omit a form for these
+# multi-form, unstyled standards. Job decoding always supplies a form.
+_FORMLESS_PROFILES = {
+    "ASME B18.3": CUP_POINT_SET_SCREW,
+    "ASME B18.2.1": HEX_SCREW,
+}
 
 
 def resolve_standard(
@@ -849,27 +843,33 @@ def resolve_standard(
         if not covering:
             raise ValueError(f"{standard_id} does not cover {form.subtype}")
         candidates = covering
-    if edition is not None:
-        matching = tuple(
-            item for item in candidates if item.identity.edition == edition
+    selected_edition = _DEFAULT_EDITIONS[standard_id] if edition is None else edition
+    matching = tuple(
+        item for item in candidates if item.identity.edition == selected_edition
+    )
+    if not matching:
+        registered = ", ".join(sorted({item.identity.edition for item in candidates}))
+        known = UNREGISTERED_EDITIONS.get(standard_id, {}).get(selected_edition)
+        note = "" if known is None else f"; {selected_edition} exists but {known}"
+        raise ValueError(
+            f"{standard_id} edition {selected_edition!r} is not registered "
+            f"({registered}){note}"
         )
-        if not matching:
-            registered = ", ".join(
-                sorted({item.identity.edition for item in candidates})
-            )
-            known = UNREGISTERED_EDITIONS.get(standard_id, {}).get(edition)
-            note = "" if known is None else f"; {edition} exists but {known}"
-            raise ValueError(
-                f"{standard_id} edition {edition!r} is not registered "
-                f"({registered}){note}"
-            )
-        candidates = matching
+    candidates = matching
     if style is not None:
-        for item in reversed(candidates):
-            if item.profile.style == style:
+        candidates_for_style = tuple(
+            item for item in candidates if item.profile.style == style
+        )
+        if len(candidates_for_style) == 1:
+            return candidates_for_style[0]
+    elif len(candidates) == 1:
+        return candidates[0]
+    elif all(item.profile.style is None for item in candidates):
+        preferred = _FORMLESS_PROFILES.get(standard_id) if form is None else None
+        for item in candidates:
+            if item.profile.form is preferred:
                 return item
-    elif len(candidates) == 1 or all(item.profile.style is None for item in candidates):
-        return candidates[-1]
+        raise ValueError(f"{standard_id} requires an applicable product form")
     styles = ", ".join(
         sorted({item.profile.style for item in candidates if item.profile.style})
     )

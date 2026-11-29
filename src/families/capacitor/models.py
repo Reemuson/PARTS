@@ -6,6 +6,7 @@ from types import MappingProxyType
 from typing import Mapping
 
 from src.families.models import (
+    label_base_t,
     printed_text_marking_t,
     spec_value_t,
     unmarked_marking_t,
@@ -63,3 +64,8 @@ class capacitor_identity_t:
     polarisation: capacitor_polarisation_t | None = None
     safety_class: capacitor_safety_class_t | None = None
     application: capacitor_application_t | None = None
+
+
+@dataclass(frozen=True)
+class capacitor_label_t(label_base_t):
+    spec: capacitor_spec_t = capacitor_spec_t()

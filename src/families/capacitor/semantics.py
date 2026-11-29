@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 from src.families.capacitor.models import (
     capacitor_application_t,
     capacitor_construction_t,
     capacitor_identity_t,
+    capacitor_label_t,
     capacitor_safety_class_t,
     capacitor_technology_t,
 )
@@ -18,9 +17,6 @@ from src.symbols.models import (
     symbol_result_t,
 )
 from src.symbols.resolution import resolve_symbol_request
-
-if TYPE_CHECKING:
-    from src.config.models import capacitor_label_t
 
 FIXED_SUBTYPES = frozenset(
     {

@@ -41,9 +41,9 @@ from decimal import Decimal
 from enum import Enum
 from fractions import Fraction
 
-from src.mechanical.sources import dimensional_source_t
+from src.core.units import MM_PER_INCH
 
-MM_PER_INCH = Fraction(254, 10)  # exact by definition
+from src.mechanical.sources import dimensional_source_t
 
 
 class thread_family_t(Enum):
@@ -320,7 +320,7 @@ def unified_size(name: str) -> nominal_size_t:
     return nominal_size_t(
         thread_family_t.UNIFIED,
         name,
-        (major_in * Decimal("25.4")).normalize(),
+        (major_in * MM_PER_INCH).normalize(),
     )
 
 
@@ -492,7 +492,7 @@ def _parse_unified(text: str, match: re.Match[str]) -> thread_designation_t:
             ) from None
     return thread_designation_t(
         size,
-        MM_PER_INCH / tpi,
+        Fraction(MM_PER_INCH) / tpi,
         series,
         tpi=tpi,
         thread_class=thread_class,

@@ -4,8 +4,25 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import Enum
 
-from src.mechanical.appearance import material_t
+from src.core.units import MM_PER_INCH
+
 from src.mechanical.forms import property_family_t
+
+
+class material_t(Enum):
+    STEEL = "steel"
+    ALLOY_STEEL = "alloy_steel"
+    STAINLESS_A2 = "stainless_a2"
+    STAINLESS_A4 = "stainless_a4"
+    BRASS = "brass"
+    NYLON = "nylon"
+
+
+class finish_t(Enum):
+    PLAIN = "plain"
+    BLACK_OXIDE = "black_oxide"
+    ZINC_CLEAR = "zinc_clear"
+    ZINC_YELLOW = "zinc_yellow"
 
 
 class property_class_t(Enum):
@@ -127,9 +144,8 @@ class grade_scope_t:
     short_length_text: str = ""
 
 
-_MM = Decimal("25.4")
 _SIZE_RANGE = "nominal sizes 1/4 to 1 1/2 in (no numbered sizes)"
-_QUARTER, _THREE_HALVES = Decimal("0.25") * _MM, Decimal("1.5") * _MM
+_QUARTER, _THREE_HALVES = Decimal("0.25") * MM_PER_INCH, Decimal("1.5") * MM_PER_INCH
 # SAE J429: Grade 2 (1/4 to 3/4 in) is defined for bolts and screws up to 6 in
 # long; longer parts fall under Grade 1 (J429 Jan 1999 Table 1 note; the
 # current J429 revision's table was not obtained).
@@ -138,8 +154,8 @@ GRADE_SCOPES: dict[inch_grade_t, grade_scope_t] = {
         _SIZE_RANGE,
         _QUARTER,
         _THREE_HALVES,
-        Decimal(6) * _MM,
-        Decimal("0.75") * _MM,
+        Decimal(6) * MM_PER_INCH,
+        Decimal("0.75") * MM_PER_INCH,
         "6 in",
     ),
     inch_grade_t.J429_5: grade_scope_t(_SIZE_RANGE, _QUARTER, _THREE_HALVES),

@@ -1,7 +1,7 @@
 """Visible transistor-label policy."""
 
-from src.config.models import transistor_label_t
-from src.presentation.formatting import add_line, checked_lines, format_value
+from src.families.transistor.models import transistor_label_t
+from src.presentation.formatting import add_line, format_value
 from src.presentation.models import (
     label_content_t,
     printable_package_designation,
@@ -92,7 +92,7 @@ def present_transistor(label: transistor_label_t) -> label_content_t:
         classification,
         (),
         printable_package_designation(label),
-        checked_lines(lines),
+        tuple(lines),
         label.symbol,
         instance,
     )

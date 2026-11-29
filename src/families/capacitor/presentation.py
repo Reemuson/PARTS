@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from src.config.models import capacitor_label_t
+from src.families.capacitor.models import capacitor_label_t
 from src.families.capacitor.models import (
     capacitor_construction_t,
     capacitor_identity_t,
@@ -20,16 +20,15 @@ from src.packages.models import (
     radial_disc_geometry_t,
     text_only_package_t,
 )
-from src.planning.text_markup import knockout
+from src.presentation.text_markup import knockout
 from src.presentation.formatting import (
     add_line,
-    checked_lines,
-    format_mm,
+    format_decimal,
+    format_quantity,
     format_value,
 )
 from src.presentation.models import (
     drawable_package_instance,
-    format_quantity,
     label_content_t,
     printable_package_designation,
 )
@@ -103,7 +102,7 @@ def present_capacitor(label: capacitor_label_t) -> label_content_t:
     title = label.part_number or format_value(
         capacitance if capacitance is not None else minimum
     )
-    specification_lines = checked_lines(lines)
+    specification_lines = tuple(lines)
     if label.part_number is None and identity.function is capacitor_function_t.FIXED:
         # Unnamed fixed parts carry the tolerance in the title.
         if isinstance(tolerance, quantity_t):
@@ -133,25 +132,25 @@ def _package_line(label: capacitor_label_t) -> str | None:
     if isinstance(geometry, radial_can_geometry_t):
         parts: list[str] = []
         if "lead_pitch_mm" in specified:
-            parts.append(f"P = {format_mm(geometry.lead_pitch_mm)} mm")
+            parts.append(f"P = {format_decimal(geometry.lead_pitch_mm)} mm")
         diameter = "body_diameter_mm" in specified
         height = "body_height_mm" in specified
         if diameter and height:
             parts.append(
-                f"Ø{format_mm(geometry.body_diameter_mm)} × "
-                f"{format_mm(geometry.body_height_mm)} mm"
+                f"Ø{format_decimal(geometry.body_diameter_mm)} × "
+                f"{format_decimal(geometry.body_height_mm)} mm"
             )
         elif diameter:
-            parts.append(f"Ø{format_mm(geometry.body_diameter_mm)} mm")
+            parts.append(f"Ø{format_decimal(geometry.body_diameter_mm)} mm")
         elif height:
-            parts.append(f"H = {format_mm(geometry.body_height_mm)} mm")
+            parts.append(f"H = {format_decimal(geometry.body_height_mm)} mm")
         return "; ".join(parts) or None
     if isinstance(
         geometry,
         (radial_disc_geometry_t, radial_bead_geometry_t, box_geometry_t),
     ):
         if "lead_pitch_mm" in specified:
-            return f"Pitch = {format_mm(geometry.lead_pitch_mm)} mm"
+            return f"Pitch = {format_decimal(geometry.lead_pitch_mm)} mm"
     return None
 
 

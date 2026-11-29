@@ -1,7 +1,16 @@
 """Shared immutable component-semantic value records."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field as dataclass_field
 from decimal import Decimal
+from types import MappingProxyType
+from typing import Any, Mapping
+
+from src.packages.models import (
+    resolved_package_instance_t,
+    text_only_package_t,
+    terminal_assignment_t,
+)
+from src.symbols.models import approved_no_symbol_t, symbol_result_t
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,3 +38,16 @@ class printed_text_marking_t:
     def __post_init__(self) -> None:
         if not self.text.strip():
             raise ValueError("printed marking must contain text")
+
+
+@dataclass(frozen=True)
+class label_base_t:
+    kind: str
+    subtype: str
+    part_number: str | None = None
+    package_instance: resolved_package_instance_t | text_only_package_t | None = None
+    pinout: tuple[terminal_assignment_t, ...] = ()
+    metadata: Mapping[str, Any] = dataclass_field(
+        default_factory=lambda: MappingProxyType({})
+    )
+    symbol: symbol_result_t = approved_no_symbol_t("not resolved")

@@ -11,77 +11,37 @@ from decimal import Decimal, InvalidOperation
 from types import MappingProxyType
 from typing import Any, Mapping
 
-from src.families.models import (
-    printed_text_marking_t,
-    quantity_t,
-    unmarked_marking_t,
+from src.families.capacitor.models import (
+    capacitor_label_t,
+    capacitor_marking_t,
+    capacitor_spec_t,
 )
-from src.families.capacitor.models import capacitor_marking_t, capacitor_spec_t
 from src.families.capacitor.semantics import POLARISED_SUBTYPES
-from src.families.diode.models import diode_spec_t
+from src.families.diode.models import diode_label_t, diode_spec_t
 from src.families.fastener.decode import decode_fastener_spec
-from src.families.fastener.models import fastener_spec_t
+from src.families.fastener.models import fastener_label_t
+from src.families.models import printed_text_marking_t, quantity_t, unmarked_marking_t
 from src.families.resistor.encodings import decode_smd_code
 from src.families.resistor.models import (
     printed_marking_t,
+    resistor_label_t,
     resistor_marking_t,
     resistor_spec_t,
     smd_code_scheme_t,
     smd_code_t,
 )
-from src.families.transistor.models import transistor_spec_t
+from src.families.transistor.models import transistor_label_t, transistor_spec_t
 
 from src.config.schema_validation import validate_schema_v1
 from src.core.errors import config_error_t
 from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
-from src.packages.models import resolved_package_instance_t, text_only_package_t
-from src.packages.resolution import decode_package_reference, resolve_package_reference
-from src.config.semantics import (
-    decode_pinout,
-    resolve_symbol,
+from src.packages.models import (
+    resolved_package_instance_t,
     terminal_assignment_t,
+    text_only_package_t,
 )
-from src.symbols.models import approved_no_symbol_t, symbol_result_t
-
-
-@dataclass(frozen=True)
-class label_base_t:
-    kind: str
-    subtype: str
-    part_number: str | None = None
-    package_instance: resolved_package_instance_t | text_only_package_t | None = None
-    pinout: tuple[terminal_assignment_t, ...] = ()
-    metadata: Mapping[str, Any] = dataclass_field(
-        default_factory=lambda: MappingProxyType({})
-    )
-    symbol: symbol_result_t = approved_no_symbol_t("not resolved")
-
-
-@dataclass(frozen=True, kw_only=True)
-class resistor_label_t(label_base_t):
-    spec: resistor_spec_t
-
-
-@dataclass(frozen=True)
-class diode_label_t(label_base_t):
-    spec: diode_spec_t = diode_spec_t()
-
-
-@dataclass(frozen=True)
-class transistor_label_t(label_base_t):
-    spec: transistor_spec_t = transistor_spec_t()
-
-
-@dataclass(frozen=True)
-class capacitor_label_t(label_base_t):
-    spec: capacitor_spec_t = capacitor_spec_t()
-
-
-@dataclass(frozen=True, kw_only=True)
-class fastener_label_t(label_base_t):
-    """Mechanical label: no package, pinout or symbol (base defaults)."""
-
-    spec: fastener_spec_t
+from src.packages.resolution import decode_package_reference, resolve_package_reference
+from src.config.semantics import decode_pinout, resolve_symbol
 
 
 label_t = (
@@ -250,7 +210,7 @@ def _quantity_error(field: str, message: str) -> config_error_t:
 
 def decode_schema_v1(data: Any) -> job_t:
     validate_schema_v1(data)
-    _validate_semantics(data)
+    _validate_capacitor_fields(data)
     labels: list[label_t | None] = []
     for index, raw in enumerate(data["labels"]):
         if raw is None:
@@ -268,48 +228,22 @@ def decode_schema_v1(data: Any) -> job_t:
     )
 
 
-def _validate_semantics(data: Mapping[str, Any]) -> None:
+def _validate_capacitor_fields(data: Mapping[str, Any]) -> None:
     for index, label in enumerate(data["labels"]):
-        if label is None:
+        if label is None or label["kind"] != "capacitor":
             continue
         spec = label.get("spec", {})
         path = f"labels[{index}].spec"
-        if label["kind"] == "capacitor":
-            if label["subtype"] in {"variable", "trimmer"}:
-                required = {"minimum_capacitance", "maximum_capacitance"}
-            else:
-                required = {"capacitance"}
-            missing = sorted(required - spec.keys())
-            if missing:
-                raise config_error_t(
-                    "Invalid schema-v1 configuration",
-                    detail=f"{path}.{missing[0]}: required for subtype {label['subtype']}",
-                )
-        if (
-            label["kind"] == "diode"
-            and label["subtype"] == "tvs"
-            and "directionality" not in spec
-            and label.get("metadata", {}).get("data_status")
-            != "unverified_stock_identity"
-        ):
+        if label["subtype"] in {"variable", "trimmer"}:
+            required = {"minimum_capacitance", "maximum_capacitance"}
+        else:
+            required = {"capacitance"}
+        missing = sorted(required - spec.keys())
+        if missing:
             raise config_error_t(
                 "Invalid schema-v1 configuration",
-                detail=f"{path}.directionality: required for subtype tvs",
+                detail=f"{path}.{missing[0]}: required for subtype {label['subtype']}",
             )
-        if label["kind"] == "transistor":
-            required = {
-                "bjt": {"polarity"},
-                "darlington": {"polarity"},
-                "mosfet": {"channel", "mode"},
-                "jfet": {"channel"},
-                "igbt": {"channel"},
-            }.get(label["subtype"], set())
-            missing = sorted(required - spec.keys())
-            if missing:
-                raise config_error_t(
-                    "Invalid schema-v1 configuration",
-                    detail=f"{path}.{missing[0]}: required for subtype {label['subtype']}",
-                )
 
 
 def _decode_label(raw: Mapping[str, Any], index: int) -> label_t:

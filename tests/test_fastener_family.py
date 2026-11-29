@@ -9,19 +9,19 @@ from decimal import Decimal
 
 import pytest
 
-from src.config.models import decode_schema_v1, fastener_label_t
+from src.config.models import decode_schema_v1
+from src.families.fastener.models import fastener_label_t
 from src.core.errors import config_error_t
 from src.drawing.primitives import text_run_t
 from src.families.api import family_layout_t
 from src.families.fastener.handler import FASTENER_FAMILY
 from src.families.fastener.presentation import present_fastener
+from src.mechanical.properties import finish_t, material_t
 from src.mechanical.appearance import (
     BLACK_OXIDE,
     STAINLESS,
     UNSPECIFIED,
     appearance_for,
-    finish_t,
-    material_t,
 )
 from src.mechanical.resolution import (
     provenance_t,

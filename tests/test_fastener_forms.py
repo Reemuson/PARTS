@@ -11,7 +11,8 @@ from pathlib import Path
 import pytest
 
 from src.config.config_loader import load_job_config
-from src.config.models import decode_schema_v1, fastener_label_t
+from src.config.models import decode_schema_v1
+from src.families.fastener.models import fastener_label_t
 from src.core.errors import config_error_t
 from src.core.fonts import load_font_family
 from src.drawing.primitives import curve_to_t, path_t, primitive_bounds
@@ -24,7 +25,8 @@ from src.mechanical.forms import (
     length_convention_t,
 )
 from src.mechanical.resolution import hexagon_corner_diameter, provenance_t
-from src.mechanical.side_profile import NOMINAL_SCALE, POINTS_PER_MM, compose_screw
+from src.core.units import POINTS_PER_MM
+from src.mechanical.side_profile import NOMINAL_SCALE, compose_screw
 from src.mechanical.sources import dimension_meaning_t
 from src.mechanical.standards import PRODUCT_STANDARDS, resolve_standard
 from src.mechanical.threads import parse_thread, thread_series_t

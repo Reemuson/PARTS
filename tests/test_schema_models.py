@@ -2,14 +2,11 @@ from decimal import Decimal
 
 import pytest
 
-from src.config.models import (
-    capacitor_label_t,
-    decode_schema_v1,
-    diode_label_t,
-    parse_quantity,
-    resistor_label_t,
-    transistor_label_t,
-)
+from src.config.models import decode_schema_v1, parse_quantity
+from src.families.capacitor.models import capacitor_label_t
+from src.families.diode.models import diode_label_t
+from src.families.resistor.models import resistor_label_t
+from src.families.transistor.models import transistor_label_t
 from src.core.errors import config_error_t
 
 

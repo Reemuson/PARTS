@@ -9,7 +9,8 @@ from typing import Any
 import pytest
 
 from src.config.config_loader import load_job_config
-from src.config.models import decode_schema_v1, fastener_label_t
+from src.config.models import decode_schema_v1
+from src.families.fastener.models import fastener_label_t
 from src.core.errors import config_error_t
 from src.core.fonts import load_font_family
 from src.drawing.primitives import circle_t, path_t, primitive_bounds, text_run_t
@@ -322,7 +323,7 @@ def test_edition_hardness_table_is_checked_separately_from_the_generic_rule():
 
     from src.families.fastener.decode import _check_hardness
     from src.mechanical.properties import hardness_class_t
-    from src.mechanical.appearance import material_t
+    from src.mechanical.properties import material_t
 
     standard = resolve_standard("ISO 7089", None)
     assert standard.profile.hardness_materials is not None

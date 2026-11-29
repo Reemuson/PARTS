@@ -8,7 +8,8 @@ from dataclasses import replace
 import pytest
 
 from src.config.config_loader import load_job_config
-from src.config.models import decode_schema_v1, fastener_label_t
+from src.config.models import decode_schema_v1
+from src.families.fastener.models import fastener_label_t
 from src.core.errors import config_error_t
 from src.core.fonts import load_font_family
 from src.drawing.primitives import circle_t, path_t, primitive_bounds, text_run_t

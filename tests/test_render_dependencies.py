@@ -1,4 +1,6 @@
 import ast
+import subprocess
+import sys
 from pathlib import Path
 
 
@@ -66,6 +68,7 @@ def test_package_composers_have_only_typed_planning_dependencies():
 
 def test_presenters_have_no_measurement_layout_or_drawing_dependencies():
     forbidden = (
+        "src.config",
         "src.drawing",
         "src.layout",
         "src.planning",
@@ -73,8 +76,6 @@ def test_presenters_have_no_measurement_layout_or_drawing_dependencies():
         "src.render_engine",
         "reportlab",
     )
-    # Pure text markup (knockout tags) has no measurement or drawing state.
-    allowed = {"src.planning.text_markup"}
     paths = [
         *Path("src/presentation").glob("*.py"),
         *Path("src/families").glob("*/presentation.py"),
@@ -90,7 +91,7 @@ def test_presenters_have_no_measurement_layout_or_drawing_dependencies():
         }
         assert not any(
             module == prefix or module.startswith(f"{prefix}.")
-            for module in imports - allowed
+            for module in imports
             for prefix in forbidden
         ), path
         assert "stringWidth" not in source
@@ -131,3 +132,16 @@ def test_new_symbol_modules_have_only_typed_geometry_dependencies():
         )
         assert "Canvas" not in source
         assert "pdfmetrics" not in source
+
+
+def test_configuration_import_does_not_load_render_layers():
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; import src.config.models; "
+            "assert not any(name.startswith(('src.drawing.', 'src.planning.', "
+            "'src.presentation.', 'reportlab.')) for name in sys.modules)",
+        ],
+        check=True,
+    )

@@ -5,6 +5,7 @@ from decimal import Decimal
 
 import pytest
 
+from src.mechanical import standards as registry
 from src.mechanical.asme import ASME_B18_3_FLAT_PROFILE
 from src.mechanical.forms import (
     FORMS,
@@ -15,7 +16,7 @@ from src.mechanical.forms import (
     washer_form_t,
 )
 from src.mechanical.nuts import nut_request_t, resolve_nut
-from src.mechanical.resolution import resolve_screw, screw_request_t
+from src.mechanical.resolution import resolve_screw, screw_request_t, standard_row
 from src.mechanical.sources import dimension_meaning_t as meaning_t
 from src.mechanical.standard_types import (
     geometry_profile_t,
@@ -23,7 +24,7 @@ from src.mechanical.standard_types import (
     thread_rule_t,
 )
 from src.mechanical.standards import ISO_4032_PROFILE, ISO_7089_PROFILE
-from src.mechanical.standards import PRODUCT_STANDARDS, resolve_standard, standard_row
+from src.mechanical.standards import PRODUCT_STANDARDS, resolve_standard
 from src.mechanical.threads import (
     parse_nominal_size,
     parse_thread,
@@ -298,3 +299,33 @@ def test_every_component_form_has_feasible_generic_geometry(form):
         resolve_nut(nut_request_t(form, thread))
     else:
         resolve_screw(screw_request_t(form, thread, Decimal(20)))
+
+
+def test_default_edition_is_independent_of_registration_order(monkeypatch):
+    name = "ISO 4762"
+    original = resolve_standard(name, "2004")
+    alternative = replace(original, identity=replace(original.identity, edition="2099"))
+    for candidates in ((original, alternative), (alternative, original)):
+        monkeypatch.setattr(registry, "PRODUCT_STANDARDS", {name: candidates})
+        assert resolve_standard(name, None) is original
+        assert resolve_standard(name, "2099") is alternative
+
+
+def test_reordering_profiles_preserves_default_selection(monkeypatch):
+    expected = {
+        (name, item.profile.form.subtype, item.profile.style): item
+        for name, group in PRODUCT_STANDARDS.items()
+        for item in group
+    }
+    formless = {
+        name: resolve_standard(name, None) for name in ("ASME B18.3", "ASME B18.2.1")
+    }
+    monkeypatch.setattr(
+        registry,
+        "PRODUCT_STANDARDS",
+        {name: tuple(reversed(group)) for name, group in PRODUCT_STANDARDS.items()},
+    )
+    for (name, subtype, style), item in expected.items():
+        assert resolve_standard(name, None, FORMS[subtype], style) is item
+    for name, item in formless.items():
+        assert resolve_standard(name, None) is item

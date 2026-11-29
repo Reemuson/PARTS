@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 
-from src.mechanical.appearance import finish_t, material_t
+from src.families.models import label_base_t
 from src.mechanical.forms import (
     FORMS,
     component_form_t,
@@ -13,9 +13,15 @@ from src.mechanical.forms import (
     washer_form_t,
 )
 from src.mechanical.nuts import nut_geometry_t
-from src.mechanical.properties import hardness_class_t, inch_grade_t, property_class_t
+from src.mechanical.properties import (
+    finish_t,
+    hardness_class_t,
+    inch_grade_t,
+    material_t,
+    property_class_t,
+)
 from src.mechanical.resolution import screw_geometry_t
-from src.mechanical.standards import product_standard_t
+from src.mechanical.standard_types import product_standard_t
 from src.mechanical.washers import washer_geometry_t
 
 
@@ -101,3 +107,10 @@ class fastener_spec_t:
     def standard(self) -> product_standard_t | None:
         """The one selected standard; held by the resolved geometry."""
         return self.geometry.standard
+
+
+@dataclass(frozen=True, kw_only=True)
+class fastener_label_t(label_base_t):
+    """Mechanical label: no package, pinout or symbol (base defaults)."""
+
+    spec: fastener_spec_t

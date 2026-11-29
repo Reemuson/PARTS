@@ -9,25 +9,9 @@ Colour reinforces identification; printed text remains authoritative.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import Enum
 
 from src.drawing.styles import colour_t
-
-
-class material_t(Enum):
-    STEEL = "steel"
-    ALLOY_STEEL = "alloy_steel"
-    STAINLESS_A2 = "stainless_a2"
-    STAINLESS_A4 = "stainless_a4"
-    BRASS = "brass"
-    NYLON = "nylon"
-
-
-class finish_t(Enum):
-    PLAIN = "plain"
-    BLACK_OXIDE = "black_oxide"
-    ZINC_CLEAR = "zinc_clear"
-    ZINC_YELLOW = "zinc_yellow"
+from src.mechanical.properties import finish_t, material_t
 
 
 @dataclass(frozen=True, slots=True)

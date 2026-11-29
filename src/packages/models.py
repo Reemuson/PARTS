@@ -58,6 +58,12 @@ class package_composer_id_t:
 
 
 @dataclass(frozen=True, slots=True)
+class terminal_assignment_t:
+    terminal: str
+    function: str
+
+
+@dataclass(frozen=True, slots=True)
 class terminal_id_t:
     value: str
 

@@ -14,7 +14,7 @@ from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
 from src.packages.composers.registry import PACKAGE_COMPOSERS
 from src.planning.preflight import preflight_job
 from src.planning.label_text import SPECIFICATION_SIZE
-from src.planning.text_markup import (
+from src.presentation.text_markup import (
     parse_text_markup,
     text_position_t,
     text_segment_t,
