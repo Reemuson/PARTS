@@ -53,7 +53,9 @@ python -m tools.plan_digests --output .tmp/scratch/head.tsv
 
 At v0.2.0 the manifest has 64 plans: the ten shipped electrical jobs (the
 40 plans WP-04e compared) and the six fixtures. Fastener examples add four
-plans each (six examples: 88 plans; the 84 earlier plans are unchanged by WP-05e.1). Digests depend on the interpreter's float formatting; compare
+plans each (seven examples: 92 plans; the 84 earlier plans are unchanged by
+WP-05e.1 and WP-05e.2, which intentionally changed the four
+`fasteners_imperial.json` plans, mechanical-fasteners.md §18.8). Digests depend on the interpreter's float formatting; compare
 them within one environment and keep them out of Git.
 
 ## Reproduce historical output

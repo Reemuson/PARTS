@@ -160,9 +160,18 @@ Depends on: WP-04.
   lengths, thread classes, SAE J429/J995 grades, inch presentation, generic
   inch screws, nuts and washers, `out/review/imperial.pdf`; washer A4 200 HV
   amendment. Awaiting owner architectural and visual acceptance.
-- [ ] `WP-05e.2` ASME B18.3 and B18.2.1 screw and bolt tables (§17.9).
+- [ ] `WP-05e.2` ASME screws, bolts and set screws implemented
+  (mechanical-fasteners.md §18): ASME B18.3-2012 socket head cap, button,
+  flat countersunk and flat/cone/half dog/cup set screws; ASME B18.2.1-2010
+  hex bolts and hex cap screws (1/4–1/2 in); UNRC/UNRF thread form and the
+  UN basic minor diameter correction; SAE grade size ranges; 82° flat head
+  angle; standard-defined thread coverage; `out/review/asme.pdf`. Awaiting
+  owner visual and architectural acceptance. Outstanding evidence: B18.3-2026
+  and B18.2.1-2012 (R2021) tables, B1.1-2024 body, J429 current table,
+  B18.3 heavy-line full-thread cutoff and short-screw key engagement.
 - [ ] `WP-05e.3` ASME B18.2.2, B18.16.6 nut and B18.21.1 washer tables (§17.9).
-- [ ] Threads: UNEF, UNS, BSW, BSF, BA, BSP, NPT; current ASME B1.1 edition.
+- [ ] Threads: UNEF, UNS, BSW, BSF, BA, BSP, NPT; current ASME B1.1 edition
+  (2024: UNR constant 1.22686932 P, not yet verified or adopted).
 - [ ] Standoffs and inserts.
 - [ ] Fine-pitch nut standards (ISO 8673, 8674, 8675, 10512); generic fine
   nuts are supported.

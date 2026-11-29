@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal
 from enum import Enum
 
 from src.mechanical.appearance import finish_t, material_t
@@ -156,6 +157,43 @@ INCH_GRADES: dict[str, frozenset[inch_grade_t]] = {
     "hex_bolt": _J429,
     "hex_screw": _J429,
     "hex_nut": _J995,
+}
+
+
+@dataclass(frozen=True, slots=True)
+class grade_scope_t:
+    """Nominal diameter range a grade is defined for (SAE J429 sizes to
+    1 1/2 in; J995 sizes 1/4 to 1 1/2 in, excluding machine screw nuts), and
+    for J429 Grade 2 the 6 in length limit up to 3/4 in diameter."""
+
+    text: str
+    minimum_mm: Decimal
+    maximum_mm: Decimal
+    short_length_mm: Decimal | None = None
+    short_diameter_mm: Decimal = Decimal(0)
+    short_length_text: str = ""
+
+
+_MM = Decimal("25.4")
+_SIZE_RANGE = "nominal sizes 1/4 to 1 1/2 in (no numbered sizes)"
+_QUARTER, _THREE_HALVES = Decimal("0.25") * _MM, Decimal("1.5") * _MM
+# SAE J429: Grade 2 (1/4 to 3/4 in) is defined for bolts and screws up to 6 in
+# long; longer parts fall under Grade 1 (J429 Jan 1999 Table 1 note; the
+# current J429 revision's table was not obtained).
+GRADE_SCOPES: dict[inch_grade_t, grade_scope_t] = {
+    inch_grade_t.J429_2: grade_scope_t(
+        _SIZE_RANGE,
+        _QUARTER,
+        _THREE_HALVES,
+        Decimal(6) * _MM,
+        Decimal("0.75") * _MM,
+        "6 in",
+    ),
+    inch_grade_t.J429_5: grade_scope_t(_SIZE_RANGE, _QUARTER, _THREE_HALVES),
+    inch_grade_t.J429_8: grade_scope_t(_SIZE_RANGE, _QUARTER, _THREE_HALVES),
+    inch_grade_t.J995_2: grade_scope_t(_SIZE_RANGE, _QUARTER, _THREE_HALVES),
+    inch_grade_t.J995_5: grade_scope_t(_SIZE_RANGE, _QUARTER, _THREE_HALVES),
+    inch_grade_t.J995_8: grade_scope_t(_SIZE_RANGE, _QUARTER, _THREE_HALVES),
 }
 # All six grades are carbon or alloy steel; "steel" is the only unambiguous
 # inference (D8), as for ISO 898-1 classes.

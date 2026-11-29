@@ -17,15 +17,20 @@ Families and their sources (docs/data-validation.md "Mechanical fasteners"):
   profile. Internal D1 = D - 1.082532 P; external design-profile root
   d3 = d - 1.226869 P.
 - Unified inch (UNC, UNF): ASME B1.1-2003 (R2008) Table 1 standard series,
-  #0-#12 and 1/4-1/2 in; Table 5 thread-form data. Internal basic minor
-  D1 = D - 1.08253175 P; UNR external design root d3 = D - 1.19078493 P
-  (basic, before any allowance or tolerance).
+  #0-#12 and 1/4-1/2 in; Table 5 thread-form data. The series (UNC, UNF) and
+  the thread form are separate: UNC and UNF use the UN basic profile, whose
+  basic minor diameter, internal and external, is D - 1.082532 P
+  (5H/8 each side, before any allowance or tolerance). The UNR external design
+  profile (rounded root, d3 = d - 1.190785 P) is a different thread form,
+  never resolved from a UNC or UNF designation; it applies only to a thread
+  stated as UNRC or UNRF, and only to external threads.
 
 Minor diameters are reference geometry for illustration, never measured or
-toleranced manufacturing dimensions. Internal and external values differ and
-are selected by thread role. Further families (UNEF, UNS, BSW, BSF, BA, BSP,
-NPT) extend ``thread_family_t`` and ``thread_series_t`` with their own
-catalogue and are rejected until registered.
+toleranced manufacturing dimensions. Internal and external values are held
+separately and selected by thread role; the metric values differ (ISO 724
+design profile), the UN basic values coincide. Further families (UNEF, UNS,
+BSW, BSF, BA, BSP, NPT) extend ``thread_family_t`` and ``thread_series_t``
+with their own catalogue and are rejected until registered.
 """
 
 from __future__ import annotations
@@ -60,6 +65,15 @@ class thread_series_t(Enum):
 
     COARSE = "coarse"
     FINE = "fine"
+
+
+class thread_form_t(Enum):
+    """Thread form, separate from the series: UNC and UNF are series of the
+    UN basic form; UNRC and UNRF are the same series with the UNR external
+    design profile (rounded root), which only an external thread can have."""
+
+    UN = "UN"
+    UNR = "UNR"
 
 
 class thread_class_t(Enum):
@@ -125,6 +139,7 @@ class thread_designation_t:
     series: thread_series_t
     tpi: int | None = None
     thread_class: thread_class_t | None = None
+    thread_form: thread_form_t = thread_form_t.UN
 
     @property
     def family(self) -> thread_family_t:
@@ -132,10 +147,12 @@ class thread_designation_t:
 
     @property
     def series_symbol(self) -> str | None:
-        """``UNC`` or ``UNF``; ISO metric has no series symbol."""
+        """``UNC``/``UNF`` (``UNRC``/``UNRF`` for the UNR form); ISO metric
+        has no series symbol."""
         if self.family is thread_family_t.ISO_METRIC:
             return None
-        return "UNC" if self.series is thread_series_t.COARSE else "UNF"
+        letter = "C" if self.series is thread_series_t.COARSE else "F"
+        return f"UN{'R' if self.thread_form is thread_form_t.UNR else ''}{letter}"
 
     @property
     def text(self) -> str:
@@ -260,18 +277,27 @@ _UNIFIED: dict[str, tuple[Decimal, int | None, int | None]] = {
     "1/2": (Decimal("0.5000"), 13, 20),
 }
 UNIFIED_SECONDARY_SIZES = frozenset({"#1", "#3", "#12"})
-# ASME B1.1 Table 5: 2hn = 1.08253175 P (internal UN), 2hs = 1.19078493 P
-# (external UNR); constants as tabulated.
-_UN_INTERNAL_FACTOR = Fraction("1.08253175")
-_UN_EXTERNAL_FACTOR = Fraction("1.19078493")
+# ASME B1.1 UN basic profile: the basic minor diameter of an internal and of an
+# external thread is D - 2 (5H/8) = D - 1.082532 P (H = 0.866025 P); Table 5
+# tabulates 2hn = 1.08253175 P. The UNR external design profile (para 10.1,
+# d3 = d - 2hs, 2hs = 1.19078493 P in B1.1-2003) is a separate thread form,
+# selected only by an explicit UNRC or UNRF designation, never by UNC or UNF.
+# B1.1-2024 states 2hs = 1.22686932 P; that edition was not read (§18.1).
+_UN_BASIC_FACTOR = Fraction("1.08253175")
+_UNR_EXTERNAL_FACTOR = Fraction("1.19078493")
 UNIFIED_THREAD_SOURCE = dimensional_source_t(
     "asme-b1.1-2003-unified-thread",
-    "ASME B1.1-2003 (R2008) Table 1 standard series UNC/UNF and Table 5 thread "
-    "form (D1 = D - 1.08253175 P, UNR d3 = D - 1.19078493 P), corroborated by "
-    "flangeboltchart.com and machiningdoctor.com basic tables.",
+    "ASME B1.1-2003 (R2008) Table 1 standard series UNC/UNF and Table 5 UN "
+    "basic thread form (minor diameter D - 1.08253175 P, internal and "
+    "external), corroborated by flangeboltchart.com and machiningdoctor.com "
+    "basic tables.",
     "Basic reference geometry before allowance and tolerance, not a measured "
-    "or toleranced dimension; the 2003 edition seen is superseded (2019, 2024 "
-    "listed by resellers, not consulted); no owner-held copy.",
+    "or toleranced dimension, and not a claim about actual manufactured "
+    "dimensions or class; the 2003 edition seen is superseded. ASME "
+    "B1.1:2019 and B1.1:2024 are listed by resellers; B1.1:2024 verification "
+    "is outstanding (primary text not obtained). The UNR external constant "
+    "1.19078493 P is the 2003 value; the 2024 change list states 1.22686932 "
+    "P. No owner-held copy.",
 )
 _SIZE_FORM = r"#\d+|\d+\s+\d+/\d+|\d+/\d+|\d*\.\d+|\d+"
 _UNIFIED_THREAD = re.compile(
@@ -284,9 +310,7 @@ _UNREGISTERED_SERIES = {
     "UNEF": "UNEF (extra fine)",
     "UNS": "UNS (special)",
     "UN": "constant-pitch UN",
-    "UNRC": "UNR",
-    "UNRF": "UNR",
-    "UNR": "UNR",
+    "UNR": "constant-pitch UNR",
 }
 
 
@@ -428,10 +452,18 @@ def _parse_unified(text: str, match: re.Match[str]) -> thread_designation_t:
             f"{_UNREGISTERED_SERIES[symbol]} threads are not supported yet; "
             "UNC and UNF are registered"
         )
-    series_by_symbol = {"UNC": thread_series_t.COARSE, "UNF": thread_series_t.FINE}
+    series_by_symbol = {
+        "UNC": (thread_series_t.COARSE, thread_form_t.UN),
+        "UNF": (thread_series_t.FINE, thread_form_t.UN),
+        "UNRC": (thread_series_t.COARSE, thread_form_t.UNR),
+        "UNRF": (thread_series_t.FINE, thread_form_t.UNR),
+    }
     if symbol not in series_by_symbol:
-        raise ValueError(f"unknown thread series {symbol!r}; use UNC or UNF")
-    series = series_by_symbol[symbol]
+        raise ValueError(
+            f"unknown thread series {symbol!r}; use UNC or UNF (UNRC or UNRF "
+            "for the UNR external form)"
+        )
+    series, form = series_by_symbol[symbol]
     expected = pitches.get(series)
     if expected is None:
         raise ValueError(
@@ -458,7 +490,12 @@ def _parse_unified(text: str, match: re.Match[str]) -> thread_designation_t:
                 "for external and 1B, 2B or 3B for internal threads"
             ) from None
     return thread_designation_t(
-        size, MM_PER_INCH / tpi, series, tpi=tpi, thread_class=thread_class
+        size,
+        MM_PER_INCH / tpi,
+        series,
+        tpi=tpi,
+        thread_class=thread_class,
+        thread_form=form,
     )
 
 
@@ -508,14 +545,20 @@ def thread_geometry(designation: thread_designation_t) -> thread_geometry_t:
     if designation.family is thread_family_t.UNIFIED:
         major_f = Fraction(designation.size.major_diameter_mm)
         pitch_f = designation.pitch_mm
+        unr = designation.thread_form is thread_form_t.UNR
+        external = _UNR_EXTERNAL_FACTOR if unr else _UN_BASIC_FACTOR
         return thread_geometry_t(
             float(major_f),
             float(pitch_f),
-            float(major_f - _UN_INTERNAL_FACTOR * pitch_f),
-            float(major_f - _UN_EXTERNAL_FACTOR * pitch_f),
+            float(major_f - _UN_BASIC_FACTOR * pitch_f),
+            float(major_f - external * pitch_f),
             UNIFIED_THREAD_SOURCE,
-            "ASME B1.1 basic internal minor diameter D1 = D - 1.08253175 P",
-            "ASME B1.1 UNR external design root d3 = D - 1.19078493 P",
+            "ASME B1.1 UN basic internal minor diameter D1 = D - 1.082532 P",
+            "ASME B1.1 UNR external design profile minor diameter "
+            "d3 = d - 1.190785 P (stated UNRC/UNRF form)"
+            if unr
+            else "ASME B1.1 UN basic external minor diameter d1 = d - 1.082532 P "
+            "(UN basic profile, not the UNR design profile)",
         )
     major = designation.size.major_diameter_mm
     pitch = _decimal(designation.pitch_mm)

@@ -17,5 +17,6 @@ def test_component_package_and_symbol_galleries_render(tmp_path: Path):
         "nuts.pdf",
         "washers.pdf",
         "imperial.pdf",
+        "asme.pdf",
     }
     assert all(path.read_bytes().startswith(b"%PDF-") for path in paths)

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Fasteners: ASME B18.3-2012 socket head cap, button head, flat countersunk
+  and flat, cone, half dog and cup point set screws and ASME B18.2.1-2010
+  hex bolts and hex cap screws (1/4-1/2 in) are added, with standard-defined
+  thread coverage, the 82 degree flat head angle, and UNRC/UNRF thread forms.
+  Unified UNC/UNF screws now use the UN basic minor diameter instead of the
+  UNR design profile (the four imperial example plans change). SAE J429 and
+  J995 grades are validated against their 1/4-1 1/2 in size range, so the
+  numbered-size imperial gallery examples no longer carry a grade. Editions
+  B18.3-2026 and B18.2.1-2012 (R2021) are not registered.
 - Fasteners: illustration scale reductions use 5-point steps with the actual
   scale printed; redundant coverage lines are omitted; hexagon socket set
   screws (ISO 4026, 4027, 4028, 4029 and generic variants) are added.

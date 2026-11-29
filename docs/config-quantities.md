@@ -23,3 +23,13 @@ The parser rejects negative electrical quantities, invalid values, and non-finit
 Temperature range endpoints can be negative. Temperature ranges use the documented `min..max` form.
 
 Scalar fields do not accept ranges. Absolute tolerances must use a unit from the nominal quantity family.
+
+## Inch fastener quantities
+
+Fastener lengths and dimensions accept millimetres or inches (`1/2 in`,
+`1 1/4 in`, `0.75 in`, `1/2″`). Millimetres are canonical and an inch value
+converts exactly (1 in = 25.4 mm). A quantity is accepted only when its
+millimetre equivalent is a terminating decimal: `1/3 in` is rejected, never
+rounded. This restriction is current and documented; a general rational
+quantity type is not planned for the fastener family
+(mechanical-fasteners.md §17.2, §18.9).

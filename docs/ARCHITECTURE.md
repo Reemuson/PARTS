@@ -137,7 +137,11 @@ dimension resolver rather than a separate renderer (`mechanical-fasteners.md`
 §15). Thread identity (`threads.py`: ISO metric and Unified, one
 `nominal_size_t` per size, exact pitch) and exact mm/inch lengths
 (`lengths.py`) are parsed once at decode; standards rows are keyed by the
-typed size within one thread family (§17). `src/mechanical` depends only on
+typed size within one thread family (§17). Product-standard records
+(`standard_types.py`) are declarative: ISO tables in `standards.py`, ASME inch
+tables in `asme.py`, with one standard identity covering several forms and a
+`thread_rule_t` that lets a standard replace the form's thread-coverage
+definition (§18). `src/mechanical` depends only on
 drawing primitives and geometry. It
 does not use the electrical package subsystem. See
 `docs/mechanical-fasteners.md`.

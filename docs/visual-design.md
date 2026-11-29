@@ -501,3 +501,23 @@ acceptance:
 - Drawings reuse the metric composers and illustrative proportions at the
   same nominal 50 % scale, 5-point steps, right-hand datum and face-first
   nuts and washers; no new drawing elements.
+
+WP-05e.2 ASME screws and bolts (`mechanical-fasteners.md` §18), screen-reviewed
+on all four layouts in `out/review/asme.pdf`; awaiting owner visual
+acceptance:
+
+- The identity row names the standard and product (`ASME B18.3 Socket Head
+  Cap Screw`, `ASME B18.3 Cup Point Set Screw`, `ASME B18.2.1 Hex Head Bolt`,
+  `ASME B18.2.1 Hex Cap Screw`, `ASME B18.3 Half Dog Point Set Screw`); the
+  edition is not printed.
+- The first specification line shows the supplied series or thread form and
+  class (`UNC`, `UNRC-3A`, `UNC · Grade 5`); the numbered-size parts carry no
+  SAE grade.
+- Illustration scale, 5-point steps, right-hand datum, fractional inch
+  dimensions and optional secondary views are unchanged; no new drawing
+  elements. The longest name (`ASME B18.3 Countersunk Head Socket Screw`)
+  shrinks to 4.6 pt on L7144 by the existing text-fit rule.
+- Standard-derived head and drive proportions replace the illustrative ones
+  for these forms, so inch heads differ visibly from the generic imperial
+  gallery. The four `fasteners_imperial.json` plans changed only by the
+  UN basic minor diameter.

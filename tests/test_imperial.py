@@ -24,6 +24,7 @@ from src.mechanical.threads import (
     thread_family_t,
     thread_geometry,
     thread_role_t,
+    thread_form_t,
     thread_series_t,
     unified_pitches,
     unified_sizes,
@@ -137,7 +138,9 @@ def test_nominal_identity_is_distinct_from_major_diameter_and_pitch():
         ("#6 in-32 UNC", "takes no inch unit"),
         ("0.26-20 UNC", "not a registered"),
         ("1/4-32 UNEF", r"UNEF \(extra fine\) threads are not supported yet"),
-        ("1/4-20 UNRC", "UNR threads are not supported yet"),
+        ("1/4-20 UNR", r"constant-pitch UNR threads are not supported yet"),
+        ("1/4-28 UNRC", "1/4 UNRC is 20 threads per inch, not 28"),
+        ("#0-80 UNRC", "defines no UNRC thread for #0"),
         ("1/4-20 BSW", "unknown thread series"),
         ("1/4-20 UNC-4A", "unknown Unified thread class"),
         ("quarter", "unsupported thread designation"),
@@ -166,32 +169,62 @@ def test_thread_classes_are_representable_by_role_and_never_inferred():
 
 
 @pytest.mark.parametrize(
-    ("text", "pitch_in", "internal_in", "external_in"),
+    ("text", "pitch_in", "minor_in", "unr_minor_in"),
     [
-        # Corroborating basic tables (flangeboltchart.com, ASME B1.1 style):
-        # #6-32: UNR minor ext 0.1008, UN minor int 0.1042 (4 places).
+        # UN basic minor D - 1.082532 P (internal and external, 4 places);
+        # the UNR design root D - 1.190785 P differs and is never selected.
         ("#6-32 UNC", "0.1177", "0.1042", "0.1008"),
         ("#10-24 UNC", "0.1629", "0.1449", "0.1404"),
         ("#4-40 UNC", "0.0958", "0.0849", "0.0822"),
+        ("1/4-20 UNC", "0.2175", "0.1959", "0.1905"),
+        ("1/4-28 UNF", "0.2268", "0.2113", "0.2075"),
     ],
 )
-def test_internal_and_external_minor_diameters_follow_asme_b1_1(
-    text, pitch_in, internal_in, external_in
+def test_unified_series_uses_the_un_basic_profile_not_unr(
+    text, pitch_in, minor_in, unr_minor_in
 ):
     thread = parse_thread(text)
     geometry = thread_geometry(thread)
     inch = 25.4
+    major_in = geometry.major_diameter_mm / inch
+    pitch = geometry.pitch_mm / inch
     assert geometry.source is UNIFIED_THREAD_SOURCE
     assert geometry.internal_minor_diameter_mm / inch == pytest.approx(
-        float(internal_in), abs=6e-5
+        float(minor_in), abs=6e-5
     )
     assert geometry.external_minor_diameter_mm / inch == pytest.approx(
-        float(external_in), abs=6e-5
+        float(minor_in), abs=6e-5
     )
+    assert geometry.external_minor_diameter_mm / inch == pytest.approx(
+        major_in - 1.082532 * pitch, abs=1e-6
+    )
+    # Not the UNR external design profile.
+    assert major_in - 1.190785 * pitch == pytest.approx(float(unr_minor_in), abs=6e-5)
+    assert geometry.external_minor_diameter_mm / inch > float(unr_minor_in) + 1e-4
     pitch_diameter = geometry.major_diameter_mm - 0.64951905 * geometry.pitch_mm
     assert pitch_diameter / inch == pytest.approx(float(pitch_in), abs=6e-5)
-    assert geometry.minor_diameter_mm(thread_role_t.INTERNAL) > (
-        geometry.minor_diameter_mm(thread_role_t.EXTERNAL)
+    assert thread.thread_class is None
+
+
+def test_unr_threads_stay_unregistered_and_class_never_changes_geometry():
+    plain = thread_geometry(parse_thread("1/4-20 UNC"))
+    classed = thread_geometry(parse_thread("1/4-20 UNC-3A"))
+    assert classed.external_minor_diameter_mm == plain.external_minor_diameter_mm
+    unr = parse_thread("1/4-20 UNRC-3A")
+    assert unr.thread_form is thread_form_t.UNR
+    assert unr.text == "1/4-20 UNRC-3A" and unr.pitch_text == "UNRC-3A"
+    assert parse_thread("1/4-20 UNC").thread_form is thread_form_t.UN
+    geometry = thread_geometry(unr)
+    assert geometry.external_minor_diameter_mm / 25.4 == pytest.approx(
+        0.25 - 1.190785 / 20, abs=1e-6
+    )
+    # UNR is the external form only; the internal minor stays the UN basic.
+    assert geometry.internal_minor_diameter_mm == plain.internal_minor_diameter_mm
+    assert "UNR" in geometry.external_basis
+    _rejects("hex_nut", "UNR external thread form", thread="1/4-20 UNRC")
+    screw = _label("socket_cap_screw", thread="1/4-20 UNRC", length="1 in").spec.screw
+    assert screw.external_minor_diameter.value_mm / 25.4 == pytest.approx(
+        0.25 - 1.190785 / 20, abs=1e-6
     )
 
 
@@ -201,9 +234,10 @@ def test_screw_and_nut_use_their_own_unified_minor_diameter_with_provenance():
     assert screw.major_diameter.value_mm == pytest.approx(6.35)
     assert screw.major_diameter.sources == (UNIFIED_THREAD_SOURCE,)
     assert screw.external_minor_diameter.basis is not None
-    assert "UNR" in screw.external_minor_diameter.basis
+    assert "UN basic" in screw.external_minor_diameter.basis
+    assert "UNR" in screw.external_minor_diameter.basis  # named only to exclude it
     assert nut.internal_minor_diameter.basis is not None
-    assert "1.08253175" in nut.internal_minor_diameter.basis
+    assert "UN basic internal" in nut.internal_minor_diameter.basis
     assert screw.length.value_mm == pytest.approx(25.4)
     assert screw.length.provenance is provenance_t.EXPLICIT
     # Generic forms only: no ASME standard, so drawn proportions are
@@ -233,7 +267,16 @@ def test_iso_standards_reject_unified_threads_and_inch_sizes():
     )
     assert all(
         standard.profile.thread_family is thread_family_t.ISO_METRIC
-        for editions in PRODUCT_STANDARDS.values()
+        for key, editions in PRODUCT_STANDARDS.items()
+        if not key.startswith("ASME")
+        for standard in editions
+    )
+    assert all(
+        standard.profile.thread_family is thread_family_t.UNIFIED
+        for editions in (
+            PRODUCT_STANDARDS["ASME B18.3"],
+            PRODUCT_STANDARDS["ASME B18.2.1"],
+        )
         for standard in editions
     )
 

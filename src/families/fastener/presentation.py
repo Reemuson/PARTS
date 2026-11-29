@@ -80,7 +80,9 @@ def present_fastener(part_number: str | None, spec: fastener_spec_t) -> label_co
     title = part_number or spec.supplier_part_number or identity
     designation = spec.subtype.designation
     if spec.standard is not None:
-        designation = f"{spec.standard.identity.designation} {designation}"
+        # A standard may name the product differently (ASME hex cap screw).
+        name = spec.standard.profile.title or designation
+        designation = f"{spec.standard.identity.designation} {name}"
     if isinstance(spec.geometry, washer_geometry_t):
         return _present_washer(
             part_number, spec, spec.geometry, title, identity, designation

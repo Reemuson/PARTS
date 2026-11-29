@@ -135,7 +135,9 @@ def test_registered_rows_are_exactly_the_corroborated_coverage(standard_id, size
 
 
 def test_catalogue_registers_every_standard_once():
-    assert set(PRODUCT_STANDARDS) == set(EXPECTED_COVERAGE)
+    # ASME inch standards are covered by tests/test_asme.py.
+    iso_and_as = {key for key in PRODUCT_STANDARDS if not key.startswith("ASME")}
+    assert iso_and_as == set(EXPECTED_COVERAGE)
 
 
 @pytest.mark.parametrize("standard_id", EXPECTED_COVERAGE)
@@ -552,6 +554,7 @@ def test_fastener_gallery_covers_every_example_job():
         "fasteners_nuts.json",
         "fasteners_washers.json",
         "fasteners_imperial.json",
+        "fasteners_asme.json",
     ]
 
 

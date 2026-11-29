@@ -7,7 +7,7 @@
 		"draw_outlines": true
 	},
 	"metadata": {
-		"purpose": "WP-05e.1: Unified UNC/UNF threads (ASME B1.1) on generic socket cap, hexagon, set screw, nut and plain washer forms; fractional, mixed and decimal inch lengths; thread classes; SAE grades; inch dimensions; part-number precedence. No ASME product standard is registered, so drawn proportions are illustrative.",
+		"purpose": "WP-05e.1: Unified UNC/UNF threads (ASME B1.1) on generic socket cap, hexagon, set screw, nut and plain washer forms; fractional, mixed and decimal inch lengths; thread classes; SAE grades; inch dimensions; part-number precedence. No product standard is selected, so drawn proportions are illustrative (ASME examples: fasteners_asme.json).",
 		"data_status": "Part numbers, manufacturer and supplier names are placeholders."
 	},
 	"labels": [

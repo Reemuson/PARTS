@@ -1,0 +1,169 @@
+{
+	"$schema": "../../schema/parts-job-v1.schema.json",
+	"schema_version": 1,
+	"title": "ASME Screws and Bolts",
+	"layout": "AVERY_L7144",
+	"options": {
+		"draw_outlines": true
+	},
+	"metadata": {
+		"purpose": "WP-05e.2: ASME B18.3 (2012) socket head cap, button head, flat countersunk and set screws and ASME B18.2.1 (2010) hex bolts and hex cap screws on Unified threads; UNRC/UNRF head screws, stated thread classes, SAE J429 grades, standard-defined thread coverage.",
+		"data_status": "Part numbers are placeholders."
+	},
+	"labels": [
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "1/4-20 UNRC-3A",
+				"length": "1 in",
+				"material": "alloy_steel",
+				"finish": "black_oxide",
+				"standard": {
+					"id": "ASME B18.3"
+				}
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "#6-32 UNC",
+				"length": "1/2 in",
+				"material": "alloy_steel",
+				"finish": "black_oxide",
+				"standard": {
+					"id": "ASME B18.3"
+				}
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "3/8-16 UNRC",
+				"length": "2 1/2 in",
+				"material": "stainless_a2",
+				"thread_length": "1 1/2 in",
+				"standard": {
+					"id": "ASME B18.3"
+				}
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "#10-32 UNRF-3A",
+				"length": "3/4 in",
+				"material": "alloy_steel",
+				"finish": "black_oxide",
+				"standard": {
+					"id": "ASME B18.3"
+				}
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "5/16-18 UNRC-3A",
+				"length": "1 1/4 in",
+				"material": "alloy_steel",
+				"finish": "black_oxide",
+				"standard": {
+					"id": "ASME B18.3"
+				}
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "flat_point_set_screw",
+			"spec": {
+				"thread": "#8-32 UNC",
+				"length": "3/8 in",
+				"material": "alloy_steel",
+				"finish": "black_oxide",
+				"standard": {
+					"id": "ASME B18.3"
+				}
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "cone_point_set_screw",
+			"spec": {
+				"thread": "1/4-20 UNC-3A",
+				"length": "1/4 in",
+				"material": "alloy_steel",
+				"standard": {
+					"id": "ASME B18.3"
+				}
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "dog_point_set_screw",
+			"spec": {
+				"thread": "1/4-28 UNF-3A",
+				"length": "1/2 in",
+				"material": "alloy_steel",
+				"standard": {
+					"id": "ASME B18.3"
+				}
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "cup_point_set_screw",
+			"spec": {
+				"thread": "1/2-13 UNC",
+				"length": "3/4 in",
+				"material": "alloy_steel",
+				"finish": "black_oxide",
+				"standard": {
+					"id": "ASME B18.3"
+				}
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_bolt",
+			"spec": {
+				"thread": "3/8-16 UNC-2A",
+				"length": "1 1/2 in",
+				"grade": "SAE J429 Grade 5",
+				"finish": "zinc_clear",
+				"standard": {
+					"id": "ASME B18.2.1"
+				}
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_screw",
+			"part_number": "HC-1220-200-G8",
+			"spec": {
+				"thread": "1/2-20 UNF-2A",
+				"length": "2 in",
+				"grade": "SAE J429 Grade 8",
+				"finish": "zinc_yellow",
+				"standard": {
+					"id": "ASME B18.2.1"
+				}
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_screw",
+			"spec": {
+				"thread": "5/16-18 UNC",
+				"length": "3/4 in",
+				"grade": "SAE J429 Grade 5",
+				"standard": {
+					"id": "ASME B18.2.1"
+				}
+			}
+		}
+	]
+}

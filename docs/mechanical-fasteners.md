@@ -1084,14 +1084,19 @@ and #12 are secondary sizes; #7, #9, #11 are not defined. The series is
 always explicit (`1/4-20 UNC`); a missing series, a TPI that contradicts the
 series (`1/4-28 UNC`), an undefined size/series (`#0-80 UNC`), a bare
 integer (`6-32 UNC`, read as 6 inch; use `#6`), non-reduced fractions and
-unregistered series (UNEF, UNS, UN, UNR) are rejected with the defined
-alternatives. Decimal sizes are accepted only when exactly equal to a
+unregistered series (UNEF, UNS, constant-pitch UN and UNR) are rejected with
+the defined alternatives. `UNRC` and `UNRF` (the UNR thread form, external
+only) were added in WP-05e.2 (§18.1). Decimal sizes are accepted only when exactly equal to a
 tabulated basic major diameter (`0.250-20 UNC`).
 
-Geometry (Table 5): internal basic minor D1 = D − 1.08253175 P; UNR external
-design root d3 = D − 1.19078493 P, both before allowance and tolerance. Pitch
-is 25.4/TPI mm held exactly (13 TPI does not terminate); floats appear only in
-`thread_geometry_t`. ISO metric keeps its Decimal arithmetic unchanged.
+Geometry (Table 5; corrected in WP-05e.2, §18.1): UNC and UNF use the UN
+basic profile, whose basic minor diameter, internal and external, is
+D − 1.082532 P (constant tabulated as 1.08253175), before allowance and
+tolerance. The UNR external design profile (d3 = d − 1.19078493 P in
+B1.1-2003) is a separate thread form, never resolved from a UNC or UNF
+designation. Pitch is 25.4/TPI mm held exactly (13 TPI does not terminate);
+floats appear only in `thread_geometry_t`. ISO metric keeps its Decimal
+arithmetic unchanged.
 
 Extension path: a new family adds a `thread_family_t` member, a catalogue
 table, a parse branch and a geometry branch; BSW, BSF, BA, BSP and NPT are
@@ -1137,7 +1142,8 @@ are unchanged.
 
 `inch_grade_t` is a separate field (`grade`) and system: SAE J429 Grade 2, 5,
 8 for hex bolts and hex screws only, and SAE J995 Grade 2, 5, 8 for hex nuts
-only (inch socket screws are ASTM A574/F835 parts and insert nuts are graded
+only, each validated against its nominal diameter range in WP-05e.2 (§18.5)
+(inch socket screws are ASTM A574/F835 parts and insert nuts are graded
 within ASME B18.16.6; neither is registered). A grade needs a Unified thread; an ISO property class needs a metric
 thread; both together are rejected. Set screws, thin nuts and washers take no
 inch grade yet. Grades infer only `steel` (D8); no material or grade is
@@ -1147,7 +1153,8 @@ inferred from a thread. J995 Grade 5 is never equated with ISO nut class 5.
 
 Generic socket cap, hexagon head (bolt and screw), set screw, nut, nylon
 insert nut and plain washer forms resolve from the inch major diameter with
-their existing illustrative proportions (never printed). Profiles gain
+their existing illustrative proportions (never printed); ASME B18.3 and
+B18.2.1 profiles for the screw forms are in §18. Profiles gain
 `thread_family` (ISO metric for all registered standards) and rows are keyed
 by `nominal_size_t`; `standards.standard_row` checks form, family, series and
 row once for screws, nuts and washers, so an ISO standard rejects an inch
@@ -1167,7 +1174,8 @@ standard is selected. ISO 3506-7:2024 is recorded in the evidence backlog.
 
 All 84 earlier plans are digest-identical. `fasteners_imperial.json` adds four
 (88). `out/review/imperial.pdf` compares five generic forms at eight sizes
-(#4–1/2) on all four layouts; `fasteners.pdf` includes the example.
+(#4–1/2) on all four layouts; `fasteners.pdf` includes the example. The
+WP-05e.2 corrections changed these four plans (§18.8).
 
 ### 17.9 Candidate ASME evidence for WP-05e.2 and WP-05e.3
 
@@ -1190,6 +1198,181 @@ each corroborated by two public sources, and the current ASME B1.1 (2019 and
 
 - Architectural acceptance of the typed identity (`nominal_size_t`) and the
   `grade` field, and visual acceptance of `out/review/imperial.pdf`.
-- Whether UNR external d3 (B1.1) or the ISO-style d3 is preferred for UN
-  screws (UNR adopted; the difference is 0.036 P).
+- (Resolved in WP-05e.2: UNC/UNF screws use the UN basic profile; UNR is
+  selected only by an explicit UNRC/UNRF designation, §18.1.)
+- Physical print commissioning remains outstanding.
+
+## 18. WP-05e.2 ASME screws, bolts and set screws (current)
+
+Baseline `66157cc` (1210 tests, 88 plans). Dimensional profiles for the
+existing screw forms under ASME B18.3 and B18.2.1 on the §17 inch
+infrastructure, with three correctness amendments. No nuts or washers
+(WP-05e.3), no new forms.
+
+### 18.1 Thread series and thread form
+
+The series (UNC, UNF) and the thread form are separate. `thread_form_t.UN`
+is the basic profile; `thread_form_t.UNR` is the UNR external design profile
+(rounded root), written `UNRC`/`UNRF` and valid only for external threads (a
+nut rejects it).
+
+| Geometry | Formula | Used for |
+|---|---|---|
+| UN basic minor, internal D1 and external d1 | D − 1.082532 P (B1.1 Table 5 constant 1.08253175) | every UNC/UNF thread |
+| UNR external design d3 | d − 1.19078493 P (B1.1-2003 (R2008)) | a stated UNRC/UNRF thread |
+
+Before this package screws used the UNR value for UNC/UNF; ordinary
+configurations now use the UN basic profile. Internal and external geometry
+stay separate fields (`internal_minor_diameter_mm`,
+`external_minor_diameter_mm`) though they coincide for UN. Thread class derives
+no geometry and no actual manufacturing dimension is claimed.
+
+Evidence: B1.1-2003 (R2008) para 10.1 and Table 5 read in full, with the
+Engineers Edge and ThreadSpec formulae. **B1.1:2024 verification is
+outstanding**: only its front matter was obtained, and its change list states
+that the UNR 2hs constant changed from 1.19078493 P to 1.22686932 P (d3 = d −
+1.226869 P). The UNR value used here is therefore the 2003 one; the
+difference is 0.036 P, below drawing resolution. UN basic 1.08253175 P is not
+in the 2024 change list but the 2024 body was not read. B1.1:2019 was not
+obtained.
+
+ASME B18.3-2012 states **Class 3A UNRC/UNRF** for socket head cap, flat
+head and button head screws (sizes up to 1 in; 2A above) and **Class 3A UNC
+and UNF** for set screws; Stanley Rev2024 still prints UNRC/UNRF for set
+screws (older wording). ASME B18.2.1-2010 states only that threads meet B1.1
+(series UNC, UNF or 8UN, class 2A before coating); 8UN is not registered.
+`geometry_profile_t.thread_form` records the form a standard states; it is not
+enforced, because the job's designation states its own series and form. A
+designation `1/4-20 UNC` with ASME B18.3 is accepted and keeps the UN basic
+geometry; `1/4-20 UNRC` selects UNR geometry.
+
+### 18.2 Extensions to the resolution model
+
+Product-standard records stay declarative (`asme.py`, `standard_types.py`):
+
+- One standard identity may cover several forms: `resolve_standard(id,
+  edition, form)` selects the profile; `ASME B18.3` has seven.
+- `thread_rule_t` replaces the form's ISO-style full/partial definition when a
+  profile has one (§18.4). ISO behaviour is untouched.
+- `head_angle_deg` (countersunk), `cone_angles` and per-row cone length Y, set
+  screw key engagement length B, dog length limits Q, thread length fields.
+- `title` names the product when the standard does (`Hex Cap Screw`,
+  `Half Dog Point Set Screw`); `scope_note` is added to the "no registered
+  row" rejection.
+
+### 18.3 Dimensional profiles
+
+Editions registered are those whose tables were read: **ASME B18.3-2012**
+(Tables 1, 8, 11, 14) and **ASME B18.2.1-2010** (Tables 2 and 6, paras 2.2,
+3.7, 4.7). The current **B18.3-2026** (published 2026-09-08) and
+**B18.2.1-2012 (R2021)** were not obtained and are rejected by name when
+requested; no older table is attributed to them. A table value is encoded
+only when two public sources agree (docs/data-validation.md WP-05e.2).
+
+| Standard | Forms | Rows | Dimensions (meaning) |
+|---|---|---|---|
+| B18.3-2012 | socket cap | #0–#10, 1/4–1/2 | A max, H max, J nominal, T min, LT min, LTT max |
+| | flat countersunk | #0–#10, 1/4–1/2 | A theoretical sharp max, H reference, J, T, LT, LTT (#3 LTT unencoded) |
+| | button head | #0–#10, 1/4, 5/16, 3/8, 1/2 | A max, H max, J, T, longest fully threaded length, 2D + 0.50 in minimum |
+| | flat, cone, half dog, cup point set screws | #0–#10, 1/4–1/2 | J, T min (from length B), C max (flat, cup), P max and Q max/min (dog), cone apex ≤ 0.1 D, angle 90°/118° from Y |
+| B18.2.1-2010 | hex bolt, hex cap screw | 1/4–1/2 | F max, G min, H max, LT (reference) |
+
+Not encoded: #12 (single-source), button 7/16 (single-source), the socket
+cap A minimum (2012 and older catalogues differ), flat head #3 LTT (sources
+conflict), the short-screw key engagement table (Table 15, not cleanly read),
+tolerance and fillet columns, hex bolt body, washer face and fillet
+dimensions, standard length ranges and increments. Normative limits (maximum,
+minimum) reject contradicting explicit values; nominal and reference values do
+not (§5.3). A hex cap screw prints as `ASME B18.2.1 Hex Cap Screw` (the
+form's subtype remains `hex_screw`); ASME standardises only a half dog point.
+The catalogue ends at 1/2 in, though B18.3 and B18.2.1 continue to larger
+sizes.
+
+### 18.4 Thread coverage under a standard
+
+| Rule | Standard | Full when | Longer screw |
+|---|---|---|---|
+| `TABLE_LT` | B18.3 socket cap, flat | L ≤ LT | partial; explicit thread length within LT…LTT; full rejected above LTT |
+| `BUTTON` | B18.3 button | L ≤ tabulated length (threads to within two pitches) | partial; explicit thread length ≥ 2D + 0.50 in |
+| `HEX_LT` | B18.2.1 bolt and cap screw | bolt: L ≤ LT + 2.5 coarse pitches; cap screw: L ≤ LT | partial; LT = 2D + 1/4 in (L ≤ 6 in) or 2D + 1/2 in; explicit full rejected |
+
+B18.2.1 has no product-level partial/full distinction: an ASME hex bolt and
+hex cap screw are fully threaded when short and partially threaded when long
+(ISO 4014/4017 keep their form-level rules). LT is a reference dimension, so a
+derived partial thread length is a drawing guess seeded from it and is never
+printed; an explicit `thread_length` prints. A derived coverage is not
+repeated on the label. Set screws are threaded to the point (B18.3 §1.4).
+`TABLE_LT` for a countersunk screw compares the nominal (overall) length with
+LT; the exact heavy-line cutoff in B18.3 Tables 4 and 9 is not machine
+readable, so a screw between LT and about LT + 1/4 in is classed partial.
+
+### 18.5 Mechanical grades
+
+Geometry is independent of mechanical properties. `grade_scope_t` validates a
+SAE grade against component form and nominal diameter: SAE J429 (bolts and
+screws, sizes to 1 1/2 in) and J995 (nuts, 1/4 to 1 1/2 in, machine screw nuts
+excluded) define their grades from **1/4 in**, so a numbered-size part with a
+grade is rejected, with a hint to omit it; generic numbered hardware without a
+grade is unchanged. Grade 2 additionally applies only to bolts and screws up
+to 6 in long for diameters up to 3/4 in (J429 Jan 1999 Table 1 note; longer
+parts fall under Grade 1). Evidence is the J429 1999 text, California
+Fastener's ranges and the J995:2017 excerpt; the current J429 table and J995
+currency were not obtained. The imperial gallery examples that gave Grade 5 to
+numbered-size screws and nuts are corrected.
+
+Not supported (documented, not catalogued): ASTM A574 (socket head cap, #0–4
+in, 39–45 HRC to 1/2 in), ASTM F835 (button #0–5/8, flat #0–1 1/2, low head),
+ASTM F912 (alloy steel socket set screws, 45–53 HRC, 0.060–2 in), ASTM F880
+(corrosion-resistant set screws). Their scope and size summaries come from
+search and distributor pages, not the standard text. An inch grade is rejected
+for every socket screw form; an ISO property class is rejected for any inch
+thread.
+
+### 18.6 Countersunk geometry
+
+The flat head included angle is **82° ± 2°** (B18.3-2012 Table 8, corroborated
+by Brighton-Best and Global Supply datasheets); ISO 10642 is 90°. The two are
+stored independently (`head_angle_deg`), and a test checks for both that the
+tabulated A, H and shank diameter agree with the stated angle to within 4 %
+(the metric rows agree to better than 1 %). The length L includes the head for
+both (B18.3 Table 8 note 1; ISO convention as §13). The drawing continues to
+use the tabulated A, H and shank diameter, so the angle is a recorded and
+tested property, not a drawing input.
+
+### 18.7 Presentation
+
+`ASME B18.3 Socket Head Cap Screw`, `ASME B18.3 Cup Point Set Screw`,
+`ASME B18.2.1 Hex Head Bolt` (edition omitted, D9). The specification block
+shows the stated series or form and class (`UNRC-3A`, `UNC · Grade 5`).
+Nominal 50 % scale, downward 5 % quantisation, fractional inch dimensions and
+optional secondary views are unchanged. `ASME B18.3 Countersunk Head Socket
+Screw` is the longest name and shrinks on L7144 (4.6 pt secondary text), by
+the existing text-fit rule.
+
+### 18.8 Regression manifest
+
+92 plans: the 84 metric plans are digest-identical to `66157cc`. The four
+plans of `fasteners_imperial.json` changed intentionally: the UNC/UNF external
+minor diameter is now d − 1.082532 P instead of d − 1.190785 P (0.036 P, at
+most 0.0018 in; visible only in thread-detail depth). The new
+`config/examples/fasteners_asme.json` adds four. `out/review/asme.pdf`
+compares all nine forms at eight sizes (#4–1/2; the hex forms from 1/4) on
+all four layouts, and `imperial.pdf` now carries no grade on numbered sizes.
+
+### 18.9 Inch quantities
+
+The configuration accepts an inch quantity only when its millimetre value is a
+terminating decimal (`lengths.parse_length`, `asme.inches`): `1/3 in` is
+rejected rather than rounded. Every tabulated ASME value is a terminating
+decimal or binary fraction. A general rational quantity type is out of scope.
+
+### 18.10 Open for owner review
+
+- Visual acceptance of `out/review/asme.pdf` (particularly L7144).
+- Obtaining B18.3-2026 and B18.2.1-2012 (R2021) tables to register those
+  editions, and the B1.1-2024 body (UNR constant; whether UN basic changed).
+- Whether UNR geometry (explicit UNRC/UNRF only) should adopt the B1.1-2024
+  constant.
+- The heavy-line full-thread cutoff of B18.3 Tables 4 and 9, and the
+  short-screw key engagement (Table 15).
 - Physical print commissioning remains outstanding.
