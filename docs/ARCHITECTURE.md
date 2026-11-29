@@ -2,8 +2,6 @@
 
 Status: production architecture
 
-Revised: 28 November 2026
-
 Historical architecture audit: `git show 9aa1b63:.docs/package-rendering-architecture-audit.md`.
 
 This document defines the implementation boundaries for the production renderer.
@@ -29,7 +27,7 @@ is retained only in Git history; its interfaces are not compatibility contracts.
 ```mermaid
 flowchart TD
     INPUT["JSON job"] --> DECODE["Typed decoding and semantic validation"]
-    DECODE --> RESOLVE["Package, topology, pinout, and symbol resolution"]
+    DECODE --> RESOLVE["Electrical package, pinout and symbol resolution or mechanical geometry resolution"]
     RESOLVE --> PRESENT["Presentation with final visible text"]
     PRESENT --> PREFLIGHT["Measurement, layout, and pure composition"]
     PREFLIGHT --> PLAN["Immutable device-space render plan"]
@@ -37,8 +35,8 @@ flowchart TD
     REPLAY --> PUBLISH["Atomic publish"]
 ```
 
-Each arrow carries immutable typed data after decoding. No later layer reconstructs
-legacy strings or generic dictionaries.
+Each stage after decoding consumes immutable typed data. Electrical and mechanical
+resolution both run at the configuration boundary.
 
 Preflight completes before PARTS creates a temporary PDF. A planning failure is
 reported and never falls back to another renderer.
@@ -61,6 +59,11 @@ and pure functions.
 | Replay | completed plan, geometry, styles, primitives, ReportLab canvas | configuration, presenters, catalogues, components, semantic selectors |
 | Publishing (CLI step) | filesystem and completed plan | component meaning, layout policy |
 
+Preflight is the orchestration entry point for typed jobs. Primitive geometry
+uses the narrow types in `planning/geometry.py`, and replay consumes the
+completed types in `planning/models.py`. Planning constructs those models
+from drawing primitives.
+
 The replay layer maps the closed primitive union to ReportLab operations. It does
 not look up a component, package, symbol, composer, font size, or fallback.
 
@@ -73,12 +76,11 @@ The configuration boundary performs these operations:
 1. Read UTF-8 JSON.
 2. Validate the root and selected kind schema.
 3. Decode exact immutable component records.
-4. Parse electrical quantities once.
+4. Parse quantities once and resolve fastener geometry during decode.
 5. Decode a package reference using its definition-specific typed fields.
 6. Validate semantic selectors and pinout values.
 
-Unknown fields fail. Raw mappings do not pass beyond decoding. Package parameters
-are never stored in a generic dictionary.
+Unknown fields fail. Raw JSON stays within decoding. Electrical records may hold read-only maps of typed specification values. Package parameters and fastener geometry use definition-specific records. Shared electrical units live in `core/units.py`.
 
 Resolution materialises package definitions, terminal topology, pin assignments,
 and explicit symbol choices. It does not select a legacy drawer or canvas callback.
@@ -92,7 +94,7 @@ terminal-role mapping, symbol requests, and specialised illustrations. Generic
 planning resolves a handler through `FAMILY_HANDLERS`; it does not dispatch on
 resistor, diode, transistor, capacitor, SCR, or TRIAC types.
 
-Resistor, diode, transistor, capacitor and thyristor handlers are all registered
+Resistor, diode, transistor, capacitor, thyristor and fastener handlers are all registered
 in production. Integrated circuits are unsupported and fail explicitly during
 preflight. SCR and TRIAC are schema kind `transistor` but resolve to the
 `thyristor` family. Its handler reuses the
@@ -122,31 +124,9 @@ none has its own geometry abstraction.
 in the identity row (capacitors show `Ceramic  C0G`) without the generic
 planner dispatching on component kind.
 
-Mechanical fasteners (`src/families/fastener`) use the same handler boundary
-with a stacked arrangement (`family_layout_t.stacked_illustration_floor`:
-top-aligned content-height text, full-width illustration below taking the
-remaining height; see `docs/mechanical-fasteners.md` §12). Geometry is
-resolved once at decode into an immutable record. Declarative component forms
-(`forms.py`), standards data, dimensional resolution with provenance,
-appearance, reusable head foundations (`heads.py`), side-profile
-composition, and nut resolution (`nuts.py`) and drawing (`nut_drawing.py`)
-live in `src/mechanical`. A decoded fastener holds a screw, nut or washer
-geometry record (washer resolution `washers.py`, drawing `washer_drawing.py`,
-on the same scale rule and dimension resolver, with no thread); nuts reuse the shared hexagon prism, scale rule and
-dimension resolver rather than a separate renderer (`mechanical-fasteners.md`
-§15). Thread identity (`threads.py`: ISO metric and Unified, one
-`nominal_size_t` per size, exact pitch) and exact mm/inch lengths
-(`lengths.py`) are parsed once at decode; standards rows are keyed by the
-typed size within one thread family (§17). Product-standard records
-(`standard_types.py`) are declarative: ISO tables in `standards.py`, ASME inch
-screw tables in `asme.py` and nut and washer tables in
-`asme_nuts_washers.py`. A standard identity can cover several forms and styles.
-The selected profile can supply the effective thread form and class while
-presentation retains the supplied designation. Thread drawing defaults and
-verified complete-thread limits are resolved separately (§18–§19). `src/mechanical` depends only on
-drawing primitives and geometry. It
-does not use the electrical package subsystem. See
-`docs/mechanical-fasteners.md`.
+Fasteners use the family registry. Their typed specification holds a resolved screw, nut or washer geometry. The handler selects stacked layout and delegates to mechanical composers. The mechanical subsystem shares geometry and drawing primitives with the renderer.
+
+`mechanical/standard_types.py` defines standard identities, profiles and four form-specific row types. `standards.py` owns ISO tables, Australian adoptions and the explicit edition defaults. `asme.py` and `asme_nuts_washers.py` own the inch tables. Lookup selects the registered edition, form and style. The resolver checks nominal size and thread applicability and retains supplied identification separately from effective geometry. See the [mechanical contract](mechanical-fasteners.md).
 
 `src/packages` owns physical identity, geometry, topology, fitting, placement, and
 composition. Its appearance records describe generic physical construction such as
@@ -171,7 +151,7 @@ an explicit field policy; presenters do not enumerate generic specification maps
 
 Each family owns its presenter (`src/families/<family>/presentation.py`) and is reached
 only through `FAMILY_HANDLERS`. `src/presentation/` holds generic content models and
-formatting helpers (`formatting.py`) only.
+shared value formatting and text markup. Planning measures and lays out the text.
 
 Capacitor identity is resolved by the capacitor family (`resolve_identity`) before presentation into independent function,
 technology, construction, dielectric, polarisation, safety-class, and application
@@ -344,48 +324,18 @@ No dynamic bridge, compatibility adapter, or renderer fallback is permitted.
 Integrated-circuit rendering is deferred and rejected until an IC family handler and
 its required package and symbol composers are explicitly supported.
 
-## 13. Source structure
+## 13. Module map
 
-```text
-src/
-  config/
-  core/
-  presentation/
-  families/
-    api.py
-    registry.py
-    resistor/
-    diode/
-    transistor/
-    capacitor/
-    thyristor/
-    fastener/
-  mechanical/
-  planning/
-    geometry.py
-    models.py
-    preflight.py
-    paper_layouts.py
-    text_metrics.py
-  drawing/
-    primitives.py
-    replay.py
-    styles.py
-  packages/
-    catalogue.py
-    models.py
-    annotations.py
-    composers/
-    helpers/
-  symbols/
-    catalogue.py
-    models.py
-    composers/
-```
-
-Files live under their current production responsibility. Package algorithms live
-under `packages/composers`; family-specific semantics and presentation live under
-`families`; paper geometry and preflight live under `planning`.
+| Boundary | Ownership |
+| --- | --- |
+| `main.py`, `src/core` | CLI, shared units, fonts, errors and publishing |
+| `src/config`, `src/families/*/models.py` | Schema validation, typed decoding and family value records |
+| `src/families`, `src/presentation` | Handler registry, family policy, shared content, formatting and markup |
+| `src/packages`, `src/symbols` | Electrical package and symbol catalogues, resolution and pure composition |
+| `src/mechanical` | Forms, threads, product data, resolution and mechanical composition |
+| `src/planning` | Paper and cell geometry, text metrics, preflight and immutable plans |
+| `src/drawing` | Device-space primitives, styles and PDF replay |
+| `tools/plan_digests.py`, `tests/fixtures/plan_digests.tsv` | Membership, comparison and expected canonical plan hashes |
 
 ## 14. Output and failure handling
 
@@ -405,8 +355,10 @@ presentation.
 
 Replay tests use synthetic completed plans. They cover primitive replay, page and
 cell replay, and save/clip/restore behaviour, including exception restoration.
-Dependency tests keep configuration, presentation, catalogue, and family imports
-out of replay.
+Dependency tests protect typed decode and replay. The committed regression
+manifest covers 100 plans from 25 named jobs on four layouts. The tool owns
+membership; the fixture owns the expected hashes. See the
+[manifest workflow](development.md#plan-regression-manifest).
 
 Component gates render complete shipped jobs. Owner-review galleries are generated
 through the production route and reviewed enlarged and at print scale. Physical printer alignment and readability remain part of WP-04b commissioning.
@@ -418,7 +370,7 @@ checks family coverage and bounds for the shipped jobs.
 
 Job data is split three ways:
 
-- `config/workshop/`: printed stock
+- `config/workshop/`: owner-reported stock
 - `config/examples/`: user-facing examples, including
   `electrical_coverage.json`, with one label per supported kind, subtype,
   selector and package

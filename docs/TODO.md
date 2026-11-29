@@ -121,80 +121,26 @@ needed and whether it belongs to the stock, printer, or driver.
 
 ## WP-05 Mechanical fasteners
 
-Depends on: WP-04.
-
-- [x] `WP-05a` Architecture and feasibility proposal recorded for owner review:
-  [mechanical fasteners](mechanical-fasteners.md). One planner extension
-  (stacked text/illustration arrangement); no replay or electrical change.
-- [x] `WP-05a` accepted with amendments (mechanical-fasteners.md §10).
-- [ ] `WP-05b` ISO 4762 / AS 1420 socket head cap screws M3–M6 implemented
-  (mechanical-fasteners.md §11); awaiting owner visual and architectural
-  review of `out/review/fasteners.pdf`. Functional slice and visual direction
-  accepted.
-- [ ] `WP-05b.1` Mechanical refinement and correctness (M01–M07) implemented
-  (mechanical-fasteners.md §12); awaiting owner acceptance. Physical print
-  commissioning remains outstanding.
-- [ ] `WP-05c` Metric screw and bolt expansion implemented
-  (mechanical-fasteners.md §13): ISO 7380-1, ISO 7380-2, ISO 10642,
-  ISO 4014 / AS 1110.1, ISO 4017 / AS 1110.2, generic forms, M2–M12 threads
-  and ISO 4762 rows, and the plan regression manifest (`tools/plan_digests`).
-  Awaiting owner review. Primary standards copies and physical print
-  commissioning remain outstanding.
-- [ ] `WP-05d.1` Scale quantisation (5-point steps), redundant coverage lines
-  omitted, and hexagon socket set screws ISO 4026/4027/4028/4029 with generic
-  variants implemented (mechanical-fasteners.md §14). Awaiting owner review.
-- [ ] `WP-05d.2` Metric nuts implemented (mechanical-fasteners.md §15):
-  ISO 4032 / AS 1112.1, ISO 4033, ISO 4035, ISO 7040, ISO 10511 (2012
-  tables) and generic variants, nut property classes, face-view-primary
-  drawing. Awaiting owner visual and architectural acceptance of
-  `out/review/nuts.pdf`. Registering the 2023/2025 editions needs their full
-  tables (M2–M4 annexes; ISO 7040/10511:2025 h and dw).
-- [ ] `WP-05d.3` Plain washers implemented (mechanical-fasteners.md §16):
-  ISO 7089, ISO 7090, ISO 7092, ISO 7093-1 (2000 editions) and generic
-  variants, nominal size independent of the hole, hardness classes,
-  face-view-primary annulus drawing. Awaiting owner visual and architectural
-  acceptance of `out/review/washers.pdf`. No Australian equivalent exists
-  (AS 1237.1 = ISO 887, AS 1237.2 = ISO 4759-3).
-- [ ] `WP-05e.1` Imperial thread architecture and proof slice implemented
-  (mechanical-fasteners.md §17): ASME B1.1 UNC/UNF #0–1/2 in, exact inch
-  lengths, thread classes, SAE J429/J995 grades, inch presentation, generic
-  inch screws, nuts and washers, `out/review/imperial.pdf`; washer A4 200 HV
-  amendment. Awaiting owner architectural and visual acceptance.
-- [ ] `WP-05e.2` ASME screws, bolts and set screws implemented
-  (mechanical-fasteners.md §18): ASME B18.3-2012 socket head cap, button,
-  flat countersunk and flat/cone/half dog/cup set screws; ASME B18.2.1-2010
-  hex bolts and hex cap screws (1/4–1/2 in); UNRC/UNRF thread form and the
-  UN basic minor diameter correction; SAE grade size ranges; 82° flat head
-  angle; standard-defined thread coverage; `out/review/asme.pdf`. Awaiting
-  owner visual and architectural acceptance. Outstanding evidence: B18.3-2026
-  and B18.2.1-2012 (R2021) tables, B1.1-2024 body, J429 current table,
-  B18.3 heavy-line full-thread cutoff and short-screw key engagement.
-- [ ] `WP-05e.3` Verified ASME B18.3 thread requirements, drawing-only
-  coverage defaults, selected B18.2.2-2015 and B18.16.6-2017 nuts and
-  B18.21.1-2009 plain washers implemented (§19). Awaiting owner acceptance
-  of `out/review/asme-nuts.pdf` and `out/review/asme-washers.pdf`. Remaining
-  evidence includes unregistered rows, B18.2.2-2022 table verification and
-  complete cap/flat/hex grip-table validation. Physical print commissioning
-  remains outstanding.
-- [ ] Threads: UNEF, UNS, BSW, BSF, BA, BSP, NPT; current ASME B1.1 edition
-  (2024: UNR constant 1.22686932 P, not yet verified or adopted).
-- [ ] Standoffs and inserts.
-- [ ] Fine-pitch nut standards (ISO 8673, 8674, 8675, 10512); generic fine
-  nuts are supported.
-- [ ] Backlog, outside current scope: split spring washers.
-- [ ] Backlog, outside current scope: internal and external tooth lock
-  washers.
-- [ ] Backlog, outside current scope: other specialised locking washers.
-
-- [x] `WP-05g.2` Bounded fastener geometry fitting, a committed 100-plan
-  regression baseline, and structural catalogue tests. Owner accepted.
-
-- [x] `WP-05g.3` Mechanical catalogue rows split by component family,
-  generic classification data consolidated, and the hex bolt drawing
-  allowance moved into its product profile. Owner accepted.
-
-- [ ] `WP-05g.4` Typed label ownership, validation and formatting consolidation,
-  and explicit standard edition defaults implemented. Awaiting owner acceptance.
+- [x] Engineering implementation through WP-05e.3. Metric and Unified inch
+  jobs cover 19 forms, 48 geometry profiles and 363 dimensional rows.
+  Supported behaviour is in the [mechanical contract](mechanical-fasteners.md).
+- [x] WP-05g.2–05g.4 remediation implemented and owner accepted. See the
+  [close-out record](wp05g-closeout.md) for commit evidence and audit status.
+- [ ] WP-05g.5 documentation consolidation and audit reconciliation await
+  owner acceptance. Dispositions and remaining trade-offs are recorded.
+- [ ] Populate actual workshop fastener jobs from owner-confirmed stock.
+  Shipped fastener examples exercise coverage and do not assert inventory.
+- [ ] Complete physical print commissioning and release acceptance under
+  WP-04b and WP-04c. Screen galleries are available for review.
+- [ ] Verify the remote CI matrix and integrate the fastener branch into the
+  workshop release once accepted. The local workflow includes the committed
+  100-plan comparison.
+- [ ] Obtain outstanding standards evidence where expanded coverage is needed.
+  The [evidence record](data-validation.md) tracks newer editions, incomplete
+  rows, thread and grip limits, and property data.
+- [ ] Future mechanical coverage includes UNEF, UNS, Whitworth, BSF, BA, BSP
+  and NPT threads; standoffs and inserts; fine-pitch nut standards; and split,
+  tooth and other specialised locking washers.
 
 ## WP-06 Expanded passives
 

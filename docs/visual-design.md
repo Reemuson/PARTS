@@ -409,7 +409,7 @@ the historical CLI left that package region empty. See
 
 ## 10. Mechanical fastener labels
 
-Stacked arrangement (see `mechanical-fasteners.md` §12): text uses the legacy
+Stacked arrangement (see the [mechanical contract](mechanical-fasteners.md)): text uses the legacy
 typography, is top-aligned at its content height, and the illustration takes
 the remaining height. The side profile is drawn at 1:2 (otherwise at the largest
 multiple of 5 % that fits, applied to the whole geometry, with an `NN%` mark
@@ -419,8 +419,7 @@ There is no socket-depth hint line. The head end view, when it fits without
 reducing the profile or touching the scale mark, sits immediately left of the
 head at a 2 pt × k gap. Material and finish colours are unchanged.
 
-WP-05c heads (`mechanical-fasteners.md` §13.3), screen-reviewed on all four
-layouts including L7144:
+Head profiles:
 
 - Button: a half-ellipse dome from the bearing face. The flanged form adds a
   collar of dc × c under the dome and an inner dk ring in the end view.
@@ -431,20 +430,16 @@ layouts including L7144:
 - Socket heads share the hexagon recess end view. The envelope height is the
   largest of dk, dc and e.
 
-WP-05d.1 set screws (`mechanical-fasteners.md` §14), screen-reviewed on all four
-layouts in `out/review/set-screws.pdf`:
+Set screw views:
 
 - Headless: the threaded body is the whole side profile; the left end is flat.
 - Flat and cup points end in a 45° chamfer to the tip face; the cup is a dark
-  cutaway recess in the face. The cone is a 90° point (120° when short). The
+  cutaway recess in the face. The cone angle follows the resolved point geometry. The
   dog is a plain cylinder after a 45° chamfer.
 - The end view is a circle of the major diameter, a thin thread-root circle
   and the hexagon socket in the recess colour.
-- Specification lines no longer repeat coverage that follows from the
-  subtype or standard (hexagon bolt, hexagon screw, set screws).
 
-WP-05d.2 nuts (`mechanical-fasteners.md` §15), screen-reviewed on all four
-layouts in `out/review/nuts.pdf`; awaiting owner visual acceptance:
+Nut views:
 
 - The primary view is the face view, corners up and down, right-aligned on
   the datum (its width is s). The across-corners side profile sits
@@ -462,17 +457,9 @@ layouts in `out/review/nuts.pdf`; awaiting owner visual acceptance:
   insert ring left unfilled (paper white) inside a thin outline, then the
   bore. No insert colour is claimed for stock. The side profile adds the
   collar with a crimped lip.
-- Nut property classes print as `Class 8`; the wrench size `s = 10 mm`
-  prints when printable, and a height `m = …` only when supplied.
 
-WP-05d.3 washers (`mechanical-fasteners.md` §16), screen-reviewed on all four
-layouts in `out/review/washers.pdf`; awaiting owner visual acceptance:
+Washer views:
 
-- Text is stacked, content-dependent and top-aligned: the nominal size title
-  (`M6`), `ISO 7089 Plain Washer`, `ID = 6.4 mm · OD = 12 mm`,
-  `Thickness = 1.6 mm`, then `Steel · Clear zinc · 200 HV`. No pitch. With a
-  part number or supplier part number as the title the nominal size leads the
-  first line (`M6 · ID = … · OD = …`).
 - The primary view is the face view, a circle of the outside diameter
   right-aligned on the datum, with a clear open bore (paper white) at d1. The
   edge view (thickness × outside diameter) sits immediately to its left at one
@@ -488,53 +475,9 @@ layouts in `out/review/washers.pdf`; awaiting owner visual acceptance:
   (explicit job values and the standards' nominal d1, d2, h) print;
   illustrative values never do.
 
-WP-05e.1 imperial fasteners (`mechanical-fasteners.md` §17), screen-reviewed
-on all four layouts in `out/review/imperial.pdf`; awaiting owner visual
-acceptance:
+Metric and inch parts share these drawing conventions. Registered profiles may
+supply different head and point proportions. The text-fit rules also apply to
+long standard and style names on L7144.
 
-- Titles `#6-32 × 1/2″`, `1/4-28 × 1″`, `1/4-20` (nut), `1/4″` and `#10`
-  (washers), using the double prime ″ (Arimo covers it). The first line is
-  the series (`UNC`, `UNF`, or `UNC-2A` with a stated class) in place of the
-  metric pitch, then `Grade 5` when stated.
-- Inch dimensions print as exact binary fractions (`s = 7/16″`) or decimal
-  inches (`ID = 0.219″`); metric parts keep millimetres.
-- Drawings reuse the metric composers and illustrative proportions at the
-  same nominal 50 % scale, 5-point steps, right-hand datum and face-first
-  nuts and washers; no new drawing elements.
-
-WP-05e.2 ASME screws and bolts (`mechanical-fasteners.md` §18), screen-reviewed
-on all four layouts in `out/review/asme.pdf`; awaiting owner visual
-acceptance:
-
-- The identity row names the standard and product (`ASME B18.3 Socket Head
-  Cap Screw`, `ASME B18.3 Cup Point Set Screw`, `ASME B18.2.1 Hex Head Bolt`,
-  `ASME B18.2.1 Hex Cap Screw`, `ASME B18.3 Half Dog Point Set Screw`); the
-  edition is not printed.
-- The first specification line shows the supplied series or thread form and
-  class (`UNC`, `UNRC-3A`, `UNC · Grade 5`); the numbered-size parts carry no
-  SAE grade.
-- Illustration scale, 5-point steps, right-hand datum, fractional inch
-  dimensions and optional secondary views are unchanged; no new drawing
-  elements. The longest name (`ASME B18.3 Countersunk Head Socket Screw`)
-  shrinks to 4.6 pt on L7144 by the existing text-fit rule.
-- Standard-derived head and drive proportions replace the illustrative ones
-  for these forms, so inch heads differ visibly from the generic imperial
-  gallery. The four `fasteners_imperial.json` plans changed only by the
-  UN basic minor diameter.
-
-
-WP-05e.3 ASME nuts and washers reuse face-first drawings, optional adjacent
-side or edge views, and the existing 50 % nominal scale with downward
-5-point increments. Product names preserve ASME styles, including Type A
-Narrow and Wide and Type B Narrow, Regular and Wide. Numbered Type A rows
-with no width-series designation print as Type A. Nut labels retain the
-supplied thread series and class, and show a supplied grade when present.
-Washer labels show the nominal compatible size and basic or supplied
-dimensions in inches. Maximum-only locknut wrench dimensions, insert
-proportions and drawing-only thread spans stay out of specification text.
-
-Screen review covered all four layouts in `asme-nuts.pdf` and
-`asme-washers.pdf`, including the L7144 pages at close scale. The L7144
-secondary text uses the existing text-fit reduction for longer style names.
-The largest wide washers step down to 10% on L7144. Physical print
-commissioning and owner acceptance remain open.
+The mechanical galleries cover all four layouts. See the [gallery command](development.md)
+and the [release roadmap](TODO.md) for physical commissioning status.

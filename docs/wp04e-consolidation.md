@@ -19,7 +19,7 @@ The main branch and remote-tracking references remain at their starting revision
 | Production | `main.py`, `src/` | Same typed CLI and render pipeline |
 | Configuration | `config/examples/`, `config/workshop/`, `schema/` | Same ten shipped jobs and v1 schema |
 | Maintained assets | `assets/fonts/`, historical screenshots under `docs/images/` | Bundled fonts and licence in `assets/fonts/`; historical screenshots recoverable from Git |
-| Verification | `tests/`, `tests/fixtures/jobs/`, `.github/workflows/phase1.yml` | Same frozen fixtures, full CLI matrix, private test runner, and `checks.yml` |
+| Verification | `tests/`, `tests/fixtures/jobs/`, historical `.github/workflows/phase1.yml` | Same frozen fixtures, full CLI matrix, private test runner, and `checks.yml` |
 | Tools | `tools/` calibration and gallery generators | Same generators plus `tools/run_tests.py` |
 | Documentation | `README.md`, local `AGENTS.md`, `docs/`, package checklist and tracked audit under `.docs/` | Checked-in instructions at `AGENTS.md`, maintained documentation under `docs/`, historical documents in Git |
 | Generated output | PDFs directly under `out/`, calibration and review subdirectories | `out/labels/`, `out/calibration/`, `out/review/`; older root PDFs moved outside the checkout |

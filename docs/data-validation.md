@@ -146,3 +146,263 @@ editions named; no owner-held copy.
 | B18.21.1 plain washers | [ASME B18.21.1-2009 (R2016)](https://www.asme.org/codes-standards/find-codes-standards/b18-21-1-washers-helical-spring-lock-tooth-lock-plain-washers/2009/print-book) §4, [tables identified in publisher preview](https://www.asme.org/getmedia/9a1bbfb1-e1e5-4b02-b96a-c96f90194dca/22284.pdf), Machinery's Handbook 31st ed. [Table 11 basis](https://online.flippingbook.com/view/954046886/225/) and [Table 12 basis](https://online.flippingbook.com/view/954046886/227/), [Northwest Fastener Type A](https://www.northwestfastener.com/files/sae-uss-washer-dimensions-northwest-fastener.pdf), [ASMC Type B Narrow](https://www.asmc.net/product_images/ASMC_reference_full/washer_tyb_n.pdf), [Regular](https://www.asmc.net/product_images/ASMC_reference_full/washer_tyb_r.pdf) and [Wide](https://www.asmc.net/product_images/ASMC_reference_full/washer_tyb_w.pdf) and [MF Supply Type B Narrow](https://www.mfsupply.com/v/vspfiles/assets/26-WF2X.188X.028ANSIBN-Type-B-Narrow-Washer-Flat.pdf) | Basic bore, outer diameter and thickness plus both tolerance limits. Nominal size identifies a compatible fastener. The selected Type A numbered rows have no width series. Hardware outside the registered profiles and material specifications such as ASTM F844 and F436 remain unregistered. |
 | SAE J995 steel nuts | [SAE J995_201707 publisher](https://saemobilus.sae.org/standards/j995_201707-mechanical-material-requirements-steel-nuts) §5.1 and Table 2, [STS Industrial grade tables](https://www.stsindustrial.com/services-resources/fastener-specifications/sae-j995-technical-data) | Grades 2, 5 and 8 apply to regular, jam and heavy hex nuts within the specified diameter range. Machine screw nuts are excluded. The B18.16.6 grades use a separate system. |
 | B18.3-2012 screw threads and coverage | [ANSI edition preview](https://webstore.ansi.org/preview-pages/asme/preview_b18-3_2012_w_cprt.pdf), Tables 1, 8, 11 and 14 thread notes, and Tables 4 and 9 general note (d), Tables 5 and 10, [RC Fastener cap data](https://www.rcfastener.com/documents/RC_Specs/Socket_Cap_Screw.pdf), [flat data](https://www.rcfastener.com/documents/RC_Specs/Socket_Cap_Screw_Flat_Hd.pdf), [Unbrako cap data](https://www.unbrakousa.com/images/pdf/Socket_Head_Cap%20Screw_1960_Series_%20Inch_Spec_Sheet.pdf), [Innovation Fasteners button lengths](https://www.innovationfasteners.com/products/socket-products/button-cap-screws) and [Machinery's Handbook button notes](https://online.flippingbook.com/view/954046886/385/) | Final populated grip lengths read from the 2012 edition and independently checked. Supplier extracts corroborate selected entries and omit some size and length combinations. The transition gates the verified LT minimum. The heavy-line threshold and applicable grip rows within the table are not implemented. Long button minimum and short button two-pitch condition include their edition-specific applicability. B1.1-2024 UNR geometry remains pending. |
+
+## Supplementary mechanical standards research
+
+The records below preserve the evidence and source limitations from the mechanical design work. See the [current mechanical contract](mechanical-fasteners.md) for supported behaviour. Edition currency statements describe the original review.
+
+### Source assessment at WP-05a
+
+| Source | Content | Reuse limitation |
+|---|---|---|
+| ISO 4762 (current edition believed to be 2004; *verify*) | Normative socket head cap screw dimensions | Copyrighted. Individual dimensional facts may be recorded with citation; do not reproduce tables or figures verbatim. Needs an owner-held copy |
+| AS 1420 (ISO metric hexagon socket head cap screws; edition and current or withdrawn status *to verify*) | Australian equivalent | Standards Australia copyright. Equivalence to ISO 4762 must be confirmed from the AS text itself |
+| ISO 261 / ISO 262 / ISO 68-1 / ISO 965-1 | Metric sizes and pitches, basic profile, tolerances | Copyrighted. Coarse pitches for M3–M6 are widely republished but still need a cited check |
+| ISO 898-1, ISO 3506-1 | Property classes (steel, stainless) | Class names are identifiers, not dimensions, so low risk |
+| Manufacturer and distributor catalogues (for example Bossard, Würth, Fastenal, Unbrako technical pages) | Republished ISO 4762 tables | Secondary sources, which may round values or mix editions. Acceptable as provenance `standard_derived` only with the citation, page and the edition they state. Two independent agreeing sources are preferred where the primary standard is unavailable |
+| Supplier listings (for example Jaycar, Bunnings, McMaster-Carr) | Part numbers, material, finish | Identity and attributes only, not dimensions (consistent with `data-validation.md` practice) |
+| ASME B18.3 (later) | Inch socket screws | Copyrighted. Same policy |
+
+Recommendation: add `docs/data-validation.md` entries for each table row.
+Each entry gives the source, edition, page, the person who checked it and the
+date. CI checks only structural rules; the numeric values are verified by
+people.
+
+### ISO 4762 proof-slice dimensional record
+
+ISO 4762:2004, plain head, M3/M4/M5/M6:
+
+| Dimension | Meaning | M3 | M4 | M5 | M6 |
+|---|---|---|---|---|---|
+| dk | maximum | 5.5 | 7 | 8.5 | 10 |
+| k | maximum | 3 | 4 | 5 | 6 |
+| s | nominal | 2.5 | 3 | 4 | 5 |
+| t | minimum | 1.3 | 2 | 2.5 | 3 |
+| b | reference | 18 | 20 | 22 | 24 |
+
+These values are corroborated by fasten.it (DIN EN ISO 4762, 06-2004),
+torqbolt.com and whole-spec.com, which agree. No owner-held copy of the
+standard was available.
+
+**Not encoded:** the nominal length range per size and the length limit for
+full threading. No reliable corroborated source was found, so neither length
+range nor default thread coverage is validated or claimed. When coverage is
+unspecified, the drawn thread length is illustrative (`min(l, b)`) and is
+never printed.
+
+ISO 261 pitches: coarse 0.5/0.7/0.8/1; fine 0.35/0.5/0.5/0.75. These are
+corroborated by several thread charts.
+
+### ISO 4762 corrected version
+
+ISO lists a corrected version of ISO 4762:2004 dated 2024-08 (edition 4,
+confirmed 2023; the EN adoption is titled "ISO 4762:2004, Corrected version
+2024-08"). The listing marks it "(fr)", which suggests a French-text
+correction, but this is not confirmed and the changed content has not been
+seen. No change is made to the registered dimensional profile or the
+AS 1420-2008 equivalence. Re-check both against a primary copy when one is
+available. Preferred lengths are not encoded as limits.
+
+### Metric headed screw and bolt tables
+
+The threads are ISO 261 coarse pitches and listed fine pitches for M2, M2.5,
+M3, M4, M5, M6, M8, M10 and M12. Fine pitches are catalogue entries
+independent of product standards. All registered standards are coarse only.
+
+| Standard | Edition | Rows | Encoded | Not encoded |
+|---|---|---|---|---|
+| ISO 4762 / AS 1420 | 2004 / 2008 | M2–M12 | dk, k max; s; t min; b ref | length ranges, full-thread limits |
+| ISO 7380-1 | 2022 | M3–M12 | dk, k max; s; t min; b ref | full-thread length rule |
+| ISO 7380-2 | 2022 | M3–M12 | dk, dc, c, k max; s; t min | b (single source) |
+| ISO 10642 | 2004 | M3–M12 | dk theoretical max, k max; s; t min | b (single source); 2019/2026 tables |
+| ISO 4014 / AS 1110.1 | 2011 / 2015 | M3–M12 | s max, k nominal, e min (A) | b (single source); M2, M2.5 |
+| ISO 4017 / AS 1110.2 | 2014 / 2015 | M2–M12 | s max, k nominal, e min (A) | 2022 tables |
+
+- A standard rejects a diameter outside its registered rows. The same
+  diameter as a generic part is accepted.
+- Preferred lengths are never constraints.
+- Later editions exist: ISO 4014:2022, ISO 4017:2022, and ISO 10642:2019 and
+  :2026. Their tables were not seen, so the registered editions are the ones
+  whose tables are corroborated. Re-check against primary copies.
+- The ISO 7380 2022 editions specify reduced loadability, marked with a
+  leading zero (08.8, 010.9). Labels print the class as written in the job.
+- **Property classes.** A class is rejected only where a corroborated list
+  excludes it: ISO 7380-2:2022 (steel only) and ISO 10642:2004 (8.8, 10.9,
+  12.9). The other lists conflict between sources and are not checked.
+  Material is never inferred from geometry, and a standard does not check
+  material without a class.
+- Sources and limitations are listed in `data-validation.md`.
+
+### Metric set screw tables
+
+Table 1 of ISO 4026, 4027, 4028 and 4029 (2003) was read from the iTeh
+previews (text and rendered table) and agrees with fasteners.eu. Encoded: dp,
+dt and dz maxima; s nominal; t minimum (short-screw case, the lower limit); dog
+z long and short minima as references. Not encoded: the shaded short-length
+region, which sets t, the 90°/120° cone angle and the short or long dog. The
+drawing uses 90° for a cone unless the point would exceed half the length, then
+120°, and a long dog when it fits within half the length, else a short dog.
+Those dog lengths are illustrative (sources kept) and never printed. The 2003
+editions were withdrawn 2026-02-18 and replaced by 2026 editions whose tables
+were not seen (backlog in `TODO.md`). Registering the 2026 editions is for the
+owner once tables are available.
+
+### Metric nut editions
+
+The 2012 editions are registered from their ISO preview tables, corroborated
+as recorded in `data-validation.md`. All five are withdrawn: ISO 4032, 4033
+and 4035 by 2023 editions (unchanged s, e, m for M5–M12; changed dw; sizes
+below M5 moved to annexes not seen) and ISO 7040 and 10511 by 2025 editions
+(M5 h and dw changed; tables not seen). AS 1112.1:2015 is registered as an
+identical adoption of ISO 4032:2012. Dimensional agreement with these tables
+is not a claim of full standards compliance.
+
+### Metric washer editions
+
+All four standards are registered as their 2000 editions from the iTeh
+previews (tables read in full from extracted text) and corroborated by
+fasteners.eu (`data-validation.md`). No Australian equivalent is registered:
+AS 1237.1 is ISO 887 and AS 1237.2 is ISO 4759-3. The ISO 7090 chamfer
+geometry was not in readable text, so its size is a drawing proportion.
+Dimensional agreement is not a claim of full standards compliance.
+
+### Washer hardness source amendment
+
+Table 3 of ISO 7089, 7090, 7092 and 7093-1:2000 was re-read from the previews:
+stainless grades A2 F1 C1 / A4 C4 at 200 HV in all four. The generic rule
+(`models.HARDNESS_MATERIALS`: 200 HV for steel, alloy steel, A2, A4; 300 HV
+for steel and alloy steel) is now independent of the edition table
+(`geometry_profile_t.hardness_materials`), which is checked in addition when a
+standard is selected. ISO 3506-7:2024 is recorded in the evidence backlog.
+
+### Candidate ASME evidence
+
+From search summaries only (delegated); no table seen, editions to confirm:
+
+| Forms | Dimensional standard | Properties |
+|---|---|---|
+| Socket cap, button, flat, set screws | ASME B18.3 (2012; a 2026 edition is listed) | ASTM A574, F835, F912 |
+| Hex cap screws, hex bolts | ASME B18.2.1-2012 (R2021) | SAE J429 |
+| Hex, jam, machine screw nuts | ASME B18.2.2-2022 | SAE J995, ASTM A563 |
+| Nylon insert lock nuts | ASME B18.16.6-2017 (R2022) | grades within B18.16.6 |
+| Plain washers (types A N/W, B) | ASME B18.21.1-2009 (R2016), superseding B18.22.1 | ASTM F436 (hardened) |
+
+Needed: head diameter/height, key size and socket depth (B18.3), across flats
+and head/nut heights (B18.2.1/2), washer ID/OD/thickness by series (B18.21.1),
+each corroborated by two public sources, and the current ASME B1.1 (2019 and
+2024 editions are listed; 2003 seen).
+
+### ASME screw dimensional records and coverage
+
+Editions registered are those whose tables were read: **ASME B18.3-2012**
+(Tables 1, 8, 11, 14) and **ASME B18.2.1-2010** (Tables 2 and 6, paras 2.2,
+3.7, 4.7). The current **B18.3-2026** (published 2026-09-08) and
+**B18.2.1-2012 (R2021)** were not obtained and are rejected by name when
+requested; no older table is attributed to them. A table value is encoded
+only when two public sources agree (docs/data-validation.md WP-05e.2).
+
+| Standard | Forms | Rows | Dimensions (meaning) |
+|---|---|---|---|
+| B18.3-2012 | socket cap | #0–#10, 1/4–1/2 | A max, H max, J nominal, T min, LT min, LTT max |
+| | flat countersunk | #0–#10, 1/4–1/2 | A theoretical sharp max, H reference, J, T, LT, LTT (#3 LTT unencoded) |
+| | button head | #0–#10, 1/4, 5/16, 3/8, 1/2 | A max, H max, J, T, longest fully threaded length, 2D + 0.50 in minimum |
+| | flat, cone, half dog, cup point set screws | #0–#10, 1/4–1/2 | J, T min (from length B), C max (flat, cup), P max and Q max/min (dog), cone apex ≤ 0.1 D, angle 90°/118° from Y |
+| B18.2.1-2010 | hex bolt, hex cap screw | 1/4–1/2 | F max, G min, H max, LT (reference) |
+
+Not encoded: #12 (single-source), button 7/16 (single-source), the socket
+cap A minimum (2012 and older catalogues differ), flat head #3 LTT (sources
+conflict), the short-screw key engagement table (Table 15, not cleanly read),
+tolerance and fillet columns, hex bolt body, washer face and fillet
+dimensions, standard length ranges and increments. Normative limits (maximum,
+minimum) reject contradicting explicit values; nominal and reference values do
+not under the mechanical contract. A hex cap screw prints as `ASME B18.2.1 Hex Cap Screw` (the
+form's subtype remains `hex_screw`); ASME standardises only a half dog point.
+The catalogue ends at 1/2 in, though B18.3 and B18.2.1 continue to larger
+sizes.
+
+### ASME thread coverage evidence
+
+| Product | Default drawing | Validation of supplied complete thread span |
+|---|---|---|
+| B18.3 socket cap and flat | Full up to LT, otherwise seeded from LT | Tables 5 and 10 LT minimum after the applicable Table 4 or 9 grip-table range |
+| B18.3 button | Full through the Table 11 nominal length cutoff | Short screws within two pitches, with allowance for nominal length tolerance. Longer screws have minimum span 2D + 0.50 in |
+| B18.2.1 bolt and cap screw | LT reference, including the existing bolt pitch allowance for drawing | Physical span and agreement with explicit coverage |
+
+A drawing default yields to explicit coverage or a supplied span. The B18.3
+heavy-line cutoff for cap and flat screws and B18.2.1 grip relationships remain
+evidence backlog. The cap and flat minima are gated on the final populated
+nominal lengths in Tables 4 and 9 per general note (d). LTT uses the end of
+thread runout, which the job does not measure. For flat heads LT measures from
+the tip to the last complete thread. The physical span is bounded by overall
+length minus head height. Set screws retain full body coverage to the point.
+Default drawing coverage is omitted from the label.
+
+### SAE grade and ASTM scope evidence
+
+Geometry is independent of mechanical properties. `grade_scope_t` validates a
+SAE grade against component form and nominal diameter: SAE J429 (bolts and
+screws, sizes to 1 1/2 in) and J995 (nuts, 1/4 to 1 1/2 in, machine screw nuts
+excluded) define their grades from **1/4 in**, so a numbered-size part with a
+grade is rejected, with a hint to omit it; generic numbered hardware without a
+grade is unchanged. Grade 2 additionally applies only to bolts and screws up
+to 6 in long for diameters up to 3/4 in (J429 Jan 1999 Table 1 note; longer
+parts fall under Grade 1). Evidence is the J429 1999 text, California
+Fastener's ranges and the J995:2017 excerpt; the current J429 table and J995
+currency were not obtained. The imperial gallery examples that gave Grade 5 to
+numbered-size screws and nuts are corrected.
+
+Not supported (documented, not catalogued): ASTM A574 (socket head cap, #0–4
+in, 39–45 HRC to 1/2 in), ASTM F835 (button #0–5/8, flat #0–1 1/2, low head),
+ASTM F912 (alloy steel socket set screws, 45–53 HRC, 0.060–2 in), ASTM F880
+(corrosion-resistant set screws). Their scope and size summaries come from
+search and distributor pages, not the standard text. An inch grade is rejected
+for every socket screw form; an ISO property class is rejected for any inch
+thread.
+
+### Unified thread profile evidence
+
+Evidence: B1.1-2003 (R2008) para 10.1 and Table 5 read in full, with the
+Engineers Edge and ThreadSpec formulae. **B1.1:2024 verification is
+outstanding**: only its front matter was obtained, and its change list states
+that the UNR 2hs constant changed from 1.19078493 P to 1.22686932 P (d3 = d −
+1.226869 P). The UNR value used here is therefore the 2003 one; the
+difference is 0.036 P, below drawing resolution. UN basic 1.08253175 P is not
+in the 2024 change list but the 2024 body was not read. B1.1:2019 was not
+obtained.
+
+ASME B18.3-2012 states **Class 3A UNRC/UNRF** for socket head cap, flat
+head and button head screws (sizes up to 1 in; 2A above) and **Class 3A UNC
+and UNF** for set screws; Stanley Rev2024 still prints UNRC/UNRF for set
+screws (older wording). ASME B18.2.1-2010 states only that threads meet B1.1
+(series UNC, UNF or 8UN, class 2A before coating); 8UN is not registered.
+WP-05e.3 enforces the B18.3-2012 requirements. On headed socket screws,
+`1/4-20 UNC` and `1/4-20 UNRC` both resolve to effective `UNRC-3A` geometry.
+The supplied designation is retained for the label. An explicit class other
+than 3A is incompatible. Set screws resolve to UNC/UNF Class 3A and reject
+an explicit UNR designation under this edition.
+
+### ASME nut and washer dimensional coverage
+
+| Standard | Subtype | Style | Registered sizes |
+|---|---|---|---|
+| B18.2.2-2015 | hex_nut | hex, heavy_hex | 1/4, 5/16, 3/8, 7/16, 1/2 |
+| B18.2.2-2015 | thin_hex_nut | hex_jam | 1/4, 5/16, 3/8, 7/16, 1/2 |
+| B18.2.2-2015 | hex_nut | machine_screw_hex | #6, #8, #10, 1/4, 5/16, 3/8 |
+| B18.16.6-2017 (R2022) | nylon_insert_lock_nut | NE, NU, NM | NE 1/4 and 3/8, NU 3/8, NM #6 and #8 |
+| B18.16.6-2017 (R2022) | thin_nylon_insert_lock_nut | NTE, NTU, NTM | NTE and NTU 1/4 and 3/8, NTM #6 and #8 |
+| B18.21.1-2009 (R2016) | plain_washer | type_a | #6, #8, #10, #12 |
+| B18.21.1-2009 (R2016) | plain_washer | type_a_narrow, type_a_wide | 1/4, 5/16, 3/8, 7/16, 1/2 |
+| B18.21.1-2009 (R2016) | plain_washer | type_b_narrow, type_b_regular, type_b_wide | #6, #8, #10, #12, 1/4, 5/16, 3/8, 7/16, 1/2 |
+
+See the WP-05e.3 evidence above for source limitations.
+
+### Metric nut property clauses
+
+ISO 7040:2012 lists classes 5, 8 and 10. ISO 10511:2012 lists 04 and 05.
+The ISO 4032, 4033 and 4035:2012 lists were not obtained and remain unchecked.
+
+### Countersunk head angle evidence
+
+ASME B18.3-2012 Table 8 gives 82° ± 2°, corroborated by Brighton-Best and
+Global Supply datasheets. ISO 10642 uses 90°. B18.3 Table 8 note 1 gives
+overall length including the head, also used by ISO 10642.

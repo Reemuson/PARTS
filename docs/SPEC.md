@@ -1,12 +1,8 @@
 # PARTS Production Specification
 
-Status: production behaviour and architecture contract
-
-Revised: 28 November 2026
-
-Historical architecture audit: `git show 9aa1b63:.docs/package-rendering-architecture-audit.md`.
-
-This document defines the supported behaviour and architecture of PARTS.
+This document owns product behaviour and the shared job contract. See the
+[architecture](ARCHITECTURE.md) for implementation boundaries and the
+[mechanical contract](mechanical-fasteners.md) for fastener-specific rules.
 
 ## 1. Product definition
 
@@ -34,6 +30,7 @@ interface can use the same typed planning and replay core.
 PARTS does not include:
 
 - inventory, BOM, or ERP functions
+- physical stock conformity assessment or fastener certification
 - datasheet parsing or network access
 - a graphical interface
 - custom paper layouts
@@ -52,7 +49,7 @@ The shipped configurations exercise these families and subtypes:
 | Diode | rectifier, fast-recovery, Schottky, signal, zener, TVS, varactor, dual-series, LED, photodiode |
 | Transistor | BJT, Darlington, MOSFET, JFET, IGBT, SCR, TRIAC |
 | Capacitor | ceramic, monolithic, electrolytic, tantalum, film, polymer, supercapacitor |
-| Fastener | socket_cap_screw, button_head_screw, flanged_button_head_screw, countersunk_screw, hex_bolt, hex_screw, flat/cone/dog/cup_point_set_screw, hex_nut, high_hex_nut, thin_hex_nut, nylon_insert_lock_nut, thin_nylon_insert_lock_nut, plain_washer, chamfered_plain_washer, small_series_plain_washer, large_series_plain_washer; ISO 4762 / AS 1420, ISO 7380-1, ISO 7380-2, ISO 10642, ISO 4014 / AS 1110.1, ISO 4017 / AS 1110.2, ISO 4026–4029, ISO 4032 / AS 1112.1, ISO 4033, ISO 4035, ISO 7040, ISO 10511, ISO 7089, ISO 7090, ISO 7092, ISO 7093-1; ASME B18.3 (2012) and ASME B18.2.1 (2010) for inch screws, bolts and set screws; selected ASME B18.2.2 (2015) hex, jam, machine screw and heavy hex nuts, B18.16.6 (2017) nylon insert locknuts and B18.21.1 (2009) Type A and B plain washers via `standard.style`; ISO metric M2–M12 and Unified UNC/UNF/UNRC/UNRF #0–1/2 in (generic forms, and the ASME standards) (a washer takes `nominal_size`, not a thread); lengths in mm or exact inches; ISO property classes or inch `grade`; see `mechanical-fasteners.md` §13–§19 |
+| Fastener | Screws, bolts, set screws, nuts and plain washers. See the [mechanical contract](mechanical-fasteners.md). |
 
 The production CLI rejects integrated-circuit labels and all other unsupported
 families explicitly. Their future support must use the existing family-handler,
@@ -62,17 +59,10 @@ Every package definition used by the shipped jobs has a registered composer.
 The catalogue also distinguishes explicit text-only package records from drawable
 definitions.
 
-## 3. Fixed architecture decisions
+## 3. Renderer boundary
 
-- The production renderer uses typed data without converting it back to dictionaries.
-- No compatibility renderer or fallback is part of the production architecture.
-- Presenters produce final visible text.
-- Preflight measures text, allocates regions, and invokes package and symbol composers.
-- Composers return immutable primitives with final coordinates.
-- The PDF renderer only replays the completed render plan.
-- Package reuse uses composition, not a deep inheritance hierarchy.
-- Visual acceptance preserves approved component styles and is reviewed at enlarged
-  and actual-print scales.
+The production route validates and plans the whole job before PDF replay.
+See the [runtime flow](ARCHITECTURE.md#2-runtime-flow).
 
 ## 4. Terms
 
@@ -565,274 +555,20 @@ technology visible. The radial and box views draw leads shorter than physical
 (a visual-profile choice). Parametric dimensions come from the job; the
 definition defaults are typical sizes, not claims about a specific part.
 
-## 7. Package architecture
+## 7. Composition and rendering
 
-The package subsystem has four layers:
+Family presenters supply the visible text. Preflight fits required label elements, composes illustrations, validates bounds and completes the immutable plan before PDF creation. Required content that cannot fit fails preflight. Replay draws the completed plan. Publishing replaces the destination after successful rendering.
 
-| Layer | Responsibility |
-|---|---|
-| Catalogue | Identity, designation, aliases, definition lookup, and validation |
-| Typed definition | Geometry record type and constraints, topology, composer ID, defaults, and refinement policy |
-| Resolution | Validate a typed reference and produce one complete immutable instance |
-| Composer | Package-specific fitting and construction inside one planned rectangle |
-| Primitives | Final bodies, leads, pads, holes, tabs, bands, markings, and captions |
+The [architecture](ARCHITECTURE.md) owns the package and symbol composition boundaries, primitive records, replay and module map. The [visual design](visual-design.md) owns layout and appearance.
 
-### 7.1 Package definition
-
-The implementation must provide the equivalent of this immutable model:
-
-```python
-@dataclass(frozen=True)
-class package_definition_t:
-    package_id: package_id_t
-    printable_designation: str
-    geometry_type: type[package_geometry_t]
-    geometry_defaults: package_geometry_defaults_t
-    topology: terminal_topology_t
-    composer_id: package_composer_id_t
-    physical_defaults: package_physical_defaults_t
-    refinement_policy: package_refinement_policy_t
-```
-
-Geometry must use a closed union of narrow records.
-
-`package_reference_t` contains the selected canonical or alias ID and one closed
-typed refinement record permitted by that definition. Resolution combines the
-definition, defaults, and validated refinements without mutating the definition.
-It returns a `resolved_package_instance_t` with complete geometry, material, body colour, finish,
-topology, and composer ID. No unresolved dictionary or default can survive.
-
-Terminal topology must be explicit. The implementation must not infer it from a family name or terminal count.
-
-The catalogue stores a composer ID. It does not store a canvas callback.
-
-Catalogue construction must reject duplicate IDs, aliases, and composer registrations.
-
-### 7.2 Composition levels
-
-The implementation uses three reuse levels:
-
-1. Drawing primitives such as lines, paths, circles, rectangles, and final text runs.
-2. Focused helpers such as lead placement, pad placement, band placement, and terminal-caption placement.
-3. Honest package composers such as axial cylindrical, two-terminal SMD, TO-92, or TO-220.
-
-Code can extract a shared helper after two proven composers use the same algorithm and constraints.
-
-Similar appearance alone does not prove reuse.
-
-The implementation must not create a broad `tabbed_package` composer for dissimilar TO packages.
-
-The implementation must not create one composer per catalogue ID when data is the only difference.
-
-### 7.3 Shared two-terminal SMD construction
-
-Two-terminal SMD resistors, capacitors, and diodes can share one composer when their topology and placement algorithm match.
-
-They do not need to share one package ID.
-
-Each package definition supplies its own geometry and printable designation.
-
-The component kind supplies a typed appearance and annotation:
-
-- resistor: dark body and optional value code
-- ceramic capacitor: tan or brown body
-- diode: moulded body, cathode band, and diode terminal captions
-
-Different lead or termination geometry requires a different definition or composer.
-
-### 7.4 Required composer families
-
-Every drawable package definition in the shipped catalogue has one registered
-composer. The component, package, and symbol review galleries enumerate the
-shipped coverage and use the production plan/replay path. A new package requires
-a typed definition, explicit topology and physical evidence, and a registered
-composer.
-
-### 7.5 Composer contract
-
-A package composer is a pure planning function:
-
-```python
-def compose_package(
-    instance: resolved_package_instance_t,
-    appearance: package_appearance_t,
-    annotation: package_annotation_t,
-    bounds: immutable_rect_t,
-) -> package_primitive_plan_t:
-    ...
-```
-
-The composer can apply package-specific visual exaggeration and uniform fitting inside `bounds`.
-
-The composer must return final device-space primitives.
-
-The composer must not receive raw JSON, a full component, ReportLab canvas objects, or generic parameter mappings.
-
-The composer must not measure text or resolve semantics.
-
-## 8. Symbol architecture
-
-The job does not select a symbol directly.
-
-Typed semantic resolution selects one explicit symbol ID and typed parameter record.
-
-The symbol catalogue maps each supported ID to one pure composer.
-
-A symbol composer receives typed parameters and one planned rectangle. It returns final immutable primitives.
-
-Symbol composers preserve approved symbol conventions and geometry.
-
-The symbol route must not use unknown-subtype defaults.
-
-The transistor route must preserve polarity, channel, and mode through planning.
-
-No family may route through a legacy drawing fallback.
-
-Capacitor symbol selection must distinguish standard, polarised, variable, and trimmer forms explicitly.
-
-## 9. Preflight and rendering
-
-The runtime flow is:
-
-```text
-JSON job
-  -> schema validation and typed decoding
-  -> package, pinout, and symbol resolution
-  -> presentation
-  -> layout preflight and composition
-  -> immutable render plan
-  -> PDF replay
-  -> atomic publish
-```
-
-### 9.1 Preflight responsibilities
-
-Preflight must:
-
-- resolve every identity and semantic selector
-- validate every package dimension and terminal assignment
-- produce final visible text
-- measure and fit all text
-- allocate label, package, symbol, and illustration rectangles
-- invoke package, symbol, and resistor illustration composers
-- validate primitive bounds
-- return deterministic warnings and errors
-
-Preflight must complete before PARTS creates a temporary PDF.
-
-### 9.2 Render plan
-
-The render plan contains:
-
-- page and cell geometry
-- final text, font, size, and baseline data
-- divider geometry
-- clipping rectangles
-- package primitive plans
-- symbol primitive plans
-- package and symbol primitive plans, including specialised family arrangements
-- deterministic warnings
-
-The render plan must not contain:
-
-- raw JSON or source label models
-- unresolved identifiers
-- semantic selectors
-- physical geometry that still needs fitting
-- composer or drawer callbacks
-- unfitted text
-- generic parameter dictionaries
-
-### 9.3 Primitive set
-
-The minimum internal primitive set is:
-
-- line and polyline
-- rectangle and rounded rectangle
-- circle and ellipse
-- open and closed paths with curves and arcs
-- solid fill and required gradient data
-- final text or markup runs
-- clip groups only when an established visual requires them
-
-Primitives use final device-space coordinates and immutable styles.
-
-### 9.4 Replay renderer
-
-The replay renderer saves, clips, and restores canvas state for each label.
-
-It can translate a complete planned cell as a mechanical replay operation.
-
-It must not format, measure, fit, resolve, dispatch, infer, or select.
-
-Only the replay layer can use a ReportLab drawing canvas.
-
-A font metric adapter can use the selected font backend during preflight. It must not draw.
-
-### 9.5 Visual scale
-
-PARTS does not use one universal `PACKAGE_POINTS_PER_MM` constant.
-
-Each composer uses sourced geometry and an explicit visual profile.
-
-The profile can preserve a deliberate miniature-label exaggeration.
-
-Each composer must apply one uniform fit factor to physical geometry unless its tested construction requires a documented exception.
-
-## 10. Production source structure
-
-```text
-src/
-  config/
-  core/
-  presentation/
-  families/
-    api.py
-    registry.py
-    resistor/
-    diode/
-    transistor/
-    capacitor/
-    thyristor/
-  planning/
-    geometry.py
-    models.py
-    preflight.py
-    paper_layouts.py
-    text_metrics.py
-  drawing/
-    primitives.py
-    replay.py
-    styles.py
-  packages/
-    catalogue.py
-    models.py
-    annotations.py
-    composers/
-    helpers/
-  symbols/
-    catalogue.py
-    models.py
-    composers/
-```
-
-The production source follows this structure. Component-specific semantics,
-presentation, symbol selection, package compatibility,
-appearance and annotations, terminal roles, and specialised illustrations belong
-under `families`. Package composers remain reusable physical algorithms, and symbol
-composers remain reusable schematic geometry. Generic preflight obtains implemented
-family behaviour through one typed family registry rather than component-type
-dispatch. The authoritative resistor implementation lives in
-`families/resistor`; there is no parallel resistor namespace.
-
-## 11. Compatibility policy
+## 8. Compatibility policy
 
 The production route is typed decoding, family presentation and composition, immutable
 planning, replay, and atomic publishing. Superseded canvas renderers, duplicate
 registries, conversion code, and compatibility-only tests are removed. Git history
 is the archive for the prior renderer. No fallback or replacement wrapper is allowed.
 
-## 12. Verification policy
+## 9. Verification policy
 
 Use the following verification levels:
 
@@ -849,7 +585,7 @@ enlarged and at actual-print scale. Functional correctness (values, markings,
 polarity, and pinouts) must be preserved. Gallery generation is regression-tested
 through the production planner and replay renderer.
 
-## 13. CLI, output, and layouts
+## 10. CLI, output, and layouts
 
 The established schema-version, CLI, atomic output, font, and layout contracts remain in force unless this specification changes them.
 
@@ -862,7 +598,9 @@ PARTS must support the shipped layouts:
 
 Each label must remain inside its physical cell.
 
-The `AVERY_L7144` layout must fit a detailed title, package designation, divider, and six specification lines.
+The `AVERY_L7144` electrical layout must fit a detailed title, package
+designation, divider and six specification lines. Fasteners use the
+[stacked layout](mechanical-fasteners.md#illustration-and-label-presentation).
 
 When `options.draw_outlines` is true, replay draws a rounded outline for every
 sticker cell on each rendered page, including unoccupied cells. Outlines stay
@@ -877,11 +615,11 @@ cell positions, and replay renderer as label jobs.
 
 PARTS must preserve an existing destination file after any validation, planning, or rendering failure.
 
-## 14. Production acceptance criteria
+## 11. Production acceptance criteria
 
 The production renderer is accepted when all these statements are true:
 
-- Every shipped resistor, diode, transistor, and capacitor job validates and renders through the production CLI.
+- Every shipped resistor, diode, transistor, capacitor and fastener job validates and renders through the production CLI.
 - Resistor four-band and five-band encodings are independent and appear together in the combined label.
 - Diode and transistor symbols use explicit typed selection without fallbacks.
 - Shipped disc, bead, radial, axial, box-film, chip, tantalum, and photodiode packages use the package composer architecture.
@@ -892,7 +630,7 @@ The production renderer is accepted when all these statements are true:
 - Presenters reproduce the approved compact text contract.
 - Preflight creates complete immutable primitive plans.
 - PDF replay performs no semantic or layout decisions.
-- No generic parameter dictionary or compatibility renderer exists.
+- Package parameters use definition-specific records.
 - No superseded drawer registry, component renderer, or conversion adapter remains in production.
 - Unknown and unsupported inputs fail before PARTS creates a PDF.
 - Every supported family has an inspected review gallery and regression coverage.

@@ -2,7 +2,7 @@
 
 The configuration boundary parses quantities as `Decimal` values. Stored electrical quantities do not use binary floating point or implicit unit conversion.
 
-The parser uses the centralised unit definitions in `src/config/models.py`.
+The parser uses the centralised unit definitions in `src/core/units.py`.
 
 | Family | Recognised units |
 |---|---|
@@ -31,5 +31,5 @@ Fastener lengths and dimensions accept millimetres or inches (`1/2 in`,
 converts exactly (1 in = 25.4 mm). A quantity is accepted only when its
 millimetre equivalent is a terminating decimal: `1/3 in` is rejected, never
 rounded. This restriction is current and documented; a general rational
-quantity type is not planned for the fastener family
-(mechanical-fasteners.md §17.2, §18.9).
+quantity type is not planned for the fastener family. See the
+[mechanical contract](mechanical-fasteners.md).

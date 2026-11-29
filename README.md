@@ -1,8 +1,8 @@
 # PARTS
 
-PARTS creates PDF label sheets for electronic components in a workshop. A label
-can include a part identifier, selected electrical ratings, a schematic symbol,
-and a package illustration.
+PARTS creates PDF label sheets for electronic components and mechanical
+fasteners in a workshop. Labels can show a part identifier, selected technical
+data, a schematic symbol and a physical illustration.
 
 ## Run
 
@@ -38,11 +38,12 @@ publishing the PDF. If rendering fails, an existing output file is preserved.
 | Diode | Rectifier, fast-recovery, Schottky, signal, zener, TVS, varactor, dual-series, LED, and photodiode |
 | Transistor | BJT, Darlington, MOSFET, JFET, IGBT, SCR, and TRIAC |
 | Capacitor | Ceramic, monolithic, electrolytic, tantalum, film, polymer, and supercapacitor |
+| Fastener | Metric and Unified inch screws, bolts, set screws, nuts and plain washers |
 
 The shipped package catalogue includes axial, MELF, SMD, leaded transistor,
 LED, photodiode, and capacitor constructions. Unsupported component families
 and unknown package identifiers are rejected explicitly. Integrated-circuit
-labels, fasteners, a GUI, and database integration are not supported yet.
+labels, a GUI, and database integration are not supported yet.
 
 ## Job files and paper
 
@@ -78,9 +79,10 @@ same planner and replay path:
 python -m tools.generate_review_galleries
 ```
 
-See [docs/SPEC.md](docs/SPEC.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
-and [docs/TODO.md](docs/TODO.md) for behaviour, implementation boundaries, and
-the remaining roadmap.
+The [product specification](docs/SPEC.md) owns job behaviour, the
+[mechanical contract](docs/mechanical-fasteners.md) owns fastener behaviour,
+and the [architecture](docs/ARCHITECTURE.md) owns implementation boundaries.
+The [roadmap](docs/TODO.md) tracks pending work and release acceptance.
 
 ## Development
 
