@@ -43,11 +43,13 @@ class thread_rule_t(Enum):
     2D + 0.50 in (B18.3 button head).
     ``HEX_LT``: LT = 2D + 1/4 in (L up to 6 in) or 2D + 1/2 in (longer), a
     reference value used to seed the drawing (B18.2.1).
+    ``ISO_CAP``: ISO 4762 preferred-length illustration, yielding to explicit coverage.
     """
 
     TABLE_LT = "table_lt"
     BUTTON = "button"
     HEX_LT = "hex_lt"
+    ISO_CAP = "iso_cap"
 
 
 @dataclass(frozen=True, slots=True)
@@ -98,6 +100,9 @@ class headed_dimension_row_t:
     thread_length_max: standard_dimension_t | None = None
     thread_length_long: standard_dimension_t | None = None
     full_thread_length: standard_dimension_t | None = None
+    first_partial_length: standard_dimension_t | None = None  # ISO 4762
+    # ISO 4014 reference b for l > 200 mm; thread_length_long is the middle band.
+    thread_length_over_200: standard_dimension_t | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -117,6 +122,9 @@ class set_screw_dimension_row_t:
     point_length_min: standard_dimension_t | None = None
     socket_depth_min_length: standard_dimension_t | None = None
     cone_angle_length: standard_dimension_t | None = None
+    socket_depth_long: standard_dimension_t | None = None
+    point_length_short_max: standard_dimension_t | None = None
+    point_length_long_max: standard_dimension_t | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,6 +139,9 @@ class nut_dimension_row_t:
     nut_height_min: standard_dimension_t | None = None
     bearing_diameter: standard_dimension_t | None = None
     hex_body_height_min: standard_dimension_t | None = None  # m below insert collar
+    wrenching_height_min: standard_dimension_t | None = (
+        None  # m_w, full wrench engagement
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -165,6 +176,14 @@ def dimension_row_type(
 
 
 @dataclass(frozen=True, slots=True)
+class set_screw_length_cases_t:
+    """Nominal lengths in the shaded and longer populated Table 1 cells."""
+
+    shaded: frozenset[Decimal]
+    longer: frozenset[Decimal]
+
+
+@dataclass(frozen=True, slots=True)
 class geometry_profile_t:
     profile_id: str
     form: component_form_t | nut_form_t | washer_form_t
@@ -191,6 +210,9 @@ class geometry_profile_t:
     # Cone point included angles (from the length Y, shorter than Y).
     cone_angles: tuple[float, float] | None = None
     thread_rule: thread_rule_t | None = None
+    set_screw_length_cases: Mapping[nominal_size_t, set_screw_length_cases_t] | None = (
+        None
+    )
     # Drawing allowance above the hex reference length, in coarse pitches.
     hex_grip_allowance_pitches: float = 0.0
     # Printable product name when the standard names the product differently

@@ -11,8 +11,8 @@ All rows are corroborated from independent public technical catalogues
 (docs/data-validation.md "Mechanical fasteners"); no owner-held copy of any
 standard has been consulted. A row exists only for a diameter the standard's
 scope covers *and* the catalogue supports; standard scope beyond M2-M12 is not
-encoded. Nominal length ranges, preferred lengths and fully threaded length
-limits are not corroborated and are therefore not encoded.
+encoded. Verified length-dependent dimensions and illustration defaults are
+recorded with their edition-specific sources.
 """
 
 from __future__ import annotations
@@ -64,12 +64,14 @@ from src.mechanical.standard_types import (
     nut_dimension_row_t,
     headed_dimension_row_t,
     set_screw_dimension_row_t,
+    set_screw_length_cases_t,
     washer_dimension_row_t,
     geometry_profile_t,
     product_standard_t,
     standard_dimension_t,
     standard_equivalence_t,
     standard_identity_t,
+    thread_rule_t,
 )
 
 
@@ -127,11 +129,39 @@ _CAP_ROWS = {
     "10": ("16", "10", "8", "5", "32"),
     "12": ("18", "12", "10", "6", "36"),
 }
+_ISO_4762_COVERAGE_SOURCE = dimensional_source_t(
+    "iso4762-2004-table-1-coverage",
+    "ISO 4762:2004 Table 1 notes (b), (g) and Figure 1, verified in the "
+    "identical GOST adoption.",
+    "Preferred-length transitions; short screws allow incomplete coverage within 3P.",
+)
+_CAP_FULL_TO = (16, 20, 20, 25, 25, 30, 35, 40, 50)
+_CAP_FIRST_PARTIAL = (20, 25, 25, 30, 30, 35, 40, 45, 55)
 ISO_4762_PROFILE = geometry_profile_t(
     "iso-4762-2004",
     SOCKET_CAP_SCREW,
     _COARSE,
-    _table(_ISO_4762_SOURCE, _CAP_COLUMNS, _CAP_ROWS),
+    MappingProxyType(
+        {
+            size: replace(
+                row,
+                full_thread_length=standard_dimension_t(
+                    Decimal(full_to), _M.NOMINAL, _ISO_4762_COVERAGE_SOURCE
+                ),
+                first_partial_length=standard_dimension_t(
+                    Decimal(first_partial), _M.NOMINAL, _ISO_4762_COVERAGE_SOURCE
+                ),
+            )
+            for (size, row), full_to, first_partial in zip(
+                _table(_ISO_4762_SOURCE, _CAP_COLUMNS, _CAP_ROWS).items(),
+                _CAP_FULL_TO,
+                _CAP_FIRST_PARTIAL,
+                strict=True,
+            )
+            if isinstance(row, headed_dimension_row_t)
+        }
+    ),
+    thread_rule=thread_rule_t.ISO_CAP,
 )
 DIN_912_PROFILE = geometry_profile_t(
     "din-912-1983",
@@ -312,15 +342,46 @@ _HEX_ROWS = {
     "10": ("16", "6.4", "17.77"),
     "12": ("18", "7.5", "20.03"),
 }
+_ISO_4014_REFERENCE_SOURCE = dimensional_source_t(
+    "iso4014-2011-table-1-thread-length",
+    "ISO 4014:2011 Table 1, reference b and notes (b), (c), (d).",
+    "Reference values only; the preferred grip grid and grade B envelope are separate.",
+)
 ISO_4014_PROFILE = geometry_profile_t(
     "iso-4014-2011",
     HEX_BOLT,
     _COARSE,
-    # M2 and M2.5 rows and b are not corroborated for ISO 4014.
-    _table(
-        _ISO_HEX_SOURCE,
-        _HEX_COLUMNS,
-        {size: row for size, row in _HEX_ROWS.items() if size not in {"2", "2.5"}},
+    MappingProxyType(
+        {
+            size: replace(
+                row,
+                thread_length=standard_dimension_t(
+                    2 * size.major_diameter_mm + 6,
+                    _M.REFERENCE,
+                    _ISO_4014_REFERENCE_SOURCE,
+                ),
+                thread_length_long=standard_dimension_t(
+                    2 * size.major_diameter_mm + 12,
+                    _M.REFERENCE,
+                    _ISO_4014_REFERENCE_SOURCE,
+                ),
+                thread_length_over_200=standard_dimension_t(
+                    2 * size.major_diameter_mm + 25,
+                    _M.REFERENCE,
+                    _ISO_4014_REFERENCE_SOURCE,
+                ),
+            )
+            for size, row in _table(
+                _ISO_HEX_SOURCE,
+                _HEX_COLUMNS,
+                {
+                    size: row
+                    for size, row in _HEX_ROWS.items()
+                    if size not in {"2", "2.5"}
+                },
+            ).items()
+            if isinstance(row, headed_dimension_row_t)
+        }
     ),
 )
 ISO_4017_PROFILE = geometry_profile_t(
@@ -341,18 +402,17 @@ _SET_SCREW_CLASSES = frozenset(
 def _set_screw_source(number: str, point: str) -> dimensional_source_t:
     return dimensional_source_t(
         f"iso{number}-2003-table-1",
-        f"ISO {number}:2003 Table 1 (iTeh preview text and rendered table) for "
-        f"the {point} set screw, agreeing with fasteners.eu "
+        f"ISO {number}:2003 Figure 1 and Table 1 (rendered identical GOST adoption) "
+        f"for the {point} set screw, agreeing with fasteners.eu "
         "(docs/data-validation.md).",
         "Preview of the third edition, withdrawn 2026-02-18 and replaced by "
         f"ISO {number}:2026, whose tables have not been seen. Socket depth t "
-        "depends on nominal length (shaded table region, graphical): the lower "
-        "(short-screw) minimum is encoded. The cone angle and dog length "
-        "likewise vary with length and are not encoded as limits.",
+        "depends on the shaded nominal-length cases. Length applicability is "
+        "limited to the populated cells for registered diameters.",
     )
 
 
-# Per diameter: s nominal, t min (short lengths), then the point column(s).
+# Per diameter: s nominal and t minimum for shaded lengths.
 _SET_SCREW_SOCKET = {
     "2": ("0.9", "0.8"),
     "2.5": ("1.3", "1.2"),
@@ -363,6 +423,59 @@ _SET_SCREW_SOCKET = {
     "8": ("4", "3"),
     "10": ("5", "4"),
     "12": ("6", "4.8"),
+}
+_SET_LONG_DEPTH = ("1.7", "2", "2", "2.5", "3", "3.5", "5", "6", "8")
+# Shaded lengths followed by the first populated longer length for each size.
+_SET_NOMINAL_LENGTHS = tuple(
+    map(Decimal, "2 2.5 3 4 5 6 8 10 12 16 20 25 30 35 40 45 50 55 60".split())
+)
+# The four tables share the last populated length for the registered diameters.
+_SET_LAST_LENGTHS = (10, 12, 16, 20, 25, 30, 40, 50, 60)
+_SET_LENGTH_CASES = {
+    "4026": (
+        "2 2.5 3 4",
+        "2.5 3 4",
+        "3 4",
+        "4 5",
+        "5 6",
+        "6 8",
+        "8 10",
+        "10 12",
+        "12 16",
+    ),
+    "4027": (
+        "2 2.5 3 4",
+        "2.5 3 4",
+        "3 4 5",
+        "4 5 6",
+        "5 6 8",
+        "6 8",
+        "8 10",
+        "10 12",
+        "12 16",
+    ),
+    "4028": (
+        "2.5 3 4",
+        "3 4 5",
+        "4 5 6",
+        "5 6 8",
+        "6 8",
+        "8 10",
+        "8 10 12",
+        "10 12 16",
+        "12 16 20",
+    ),
+    "4029": (
+        "2 2.5 3",
+        "2.5 3 4",
+        "3 4 5",
+        "4 5 6",
+        "5 6",
+        "6 8",
+        "8 10",
+        "10 12",
+        "12 16",
+    ),
 }
 _FLAT_DP = dict(
     zip(
@@ -413,17 +526,44 @@ def _set_screw_profile(
     point: str,
     diameters: Mapping[str, str],
 ) -> geometry_profile_t:
+    source = _set_screw_source(number, point)
+    table = _table(
+        source,
+        _SET_COLUMNS,
+        {size: _SET_SCREW_SOCKET[size] + (diameters[size],) for size in diameters},
+        row_type=set_screw_dimension_row_t,
+    )
+    rows: dict[nominal_size_t, dimension_row_t] = {}
+    length_cases = {}
+    for (size, row), cases, last_long, depth in zip(
+        table.items(),
+        _SET_LENGTH_CASES[number],
+        _SET_LAST_LENGTHS,
+        _SET_LONG_DEPTH,
+        strict=True,
+    ):
+        assert isinstance(row, set_screw_dimension_row_t)
+        *shaded, first_long = map(Decimal, cases.split())
+        length_cases[size] = set_screw_length_cases_t(
+            frozenset(shaded),
+            frozenset(
+                value
+                for value in _SET_NOMINAL_LENGTHS
+                if first_long <= value <= last_long
+            ),
+        )
+        rows[size] = replace(
+            row,
+            socket_depth_long=standard_dimension_t(Decimal(depth), _M.MINIMUM, source),
+        )
     return geometry_profile_t(
         profile_id,
         form,
         _COARSE,
-        _table(
-            _set_screw_source(number, point),
-            _SET_COLUMNS,
-            {size: _SET_SCREW_SOCKET[size] + (diameters[size],) for size in diameters},
-            row_type=set_screw_dimension_row_t,
-        ),
+        MappingProxyType(rows),
         property_classes=_SET_SCREW_CLASSES,
+        cone_angles=(90.0, 120.0) if form is CONE_POINT_SET_SCREW else None,
+        set_screw_length_cases=MappingProxyType(length_cases),
     )
 
 
@@ -448,16 +588,27 @@ def _dog_profile() -> geometry_profile_t:
     )
     source = _set_screw_source("4028", "dog point")
     rows = {}
-    for size, row in base.rows.items():
+    for (size, row), short_max, long_max in zip(
+        base.rows.items(),
+        ("0.75", "0.88", "1", "1.25", "1.5", "1.75", "2.25", "2.75", "3.25"),
+        ("1.25", "1.50", "1.75", "2.25", "2.75", "3.25", "4.30", "5.30", "6.30"),
+        strict=True,
+    ):
         assert isinstance(row, set_screw_dimension_row_t)
         key = format(size.major_diameter_mm, "f")
         rows[size] = replace(
             row,
             point_length=standard_dimension_t(
-                Decimal(_DOG_Z_LONG[key]), _M.REFERENCE, source
+                Decimal(_DOG_Z_LONG[key]), _M.MINIMUM, source
             ),
             point_length_short=standard_dimension_t(
-                Decimal(_DOG_Z_SHORT[key]), _M.REFERENCE, source
+                Decimal(_DOG_Z_SHORT[key]), _M.MINIMUM, source
+            ),
+            point_length_short_max=standard_dimension_t(
+                Decimal(short_max), _M.MAXIMUM, source
+            ),
+            point_length_long_max=standard_dimension_t(
+                Decimal(long_max), _M.MAXIMUM, source
             ),
         )
     return replace(base, rows=MappingProxyType(rows))
@@ -521,14 +672,15 @@ _M_THIN = {
     "12": "6",
 }
 # ISO 7040 / 10511:2012: s max, e min, dw min, h max. dw differs from 4032.
+# ISO 7040 additionally records h min, m min and m_w min (Clause 3, Table 1).
 _INSERT_REGULAR = {
-    "3": ("5.5", "6.01", "4.57", "4.5"),
-    "4": ("7", "7.66", "5.88", "6"),
-    "5": ("8", "8.79", "6.88", "6.8"),
-    "6": ("10", "11.05", "8.88", "8"),
-    "8": ("13", "14.38", "11.63", "9.5"),
-    "10": ("16", "17.77", "14.63", "11.9"),
-    "12": ("18", "20.03", "16.63", "14.9"),
+    "3": ("5.5", "6.01", "4.57", "4.5", "4.02", "2.15", "1.72"),
+    "4": ("7", "7.66", "5.88", "6", "5.52", "2.90", "2.32"),
+    "5": ("8", "8.79", "6.88", "6.8", "6.22", "4.40", "3.52"),
+    "6": ("10", "11.05", "8.88", "8", "7.42", "4.90", "3.92"),
+    "8": ("13", "14.38", "11.63", "9.5", "8.92", "6.44", "5.15"),
+    "10": ("16", "17.77", "14.63", "11.9", "11.20", "8.04", "6.43"),
+    "12": ("18", "20.03", "16.63", "14.9", "14.20", "10.37", "8.30"),
 }
 _INSERT_THIN = {
     "3": ("5.5", "6.01", "4.56", "3.9"),
@@ -599,7 +751,12 @@ ISO_7040_PROFILE = geometry_profile_t(
         _nut_source(
             "7040", "prevailing torque regular nuts, non-metallic insert", "7040:2025"
         ),
-        _NUT_COLUMNS,
+        _NUT_COLUMNS
+        + (
+            ("nut_height_min", _M.MINIMUM),
+            ("hex_body_height_min", _M.MINIMUM),
+            ("wrenching_height_min", _M.MINIMUM),
+        ),
         _INSERT_REGULAR,
         row_type=nut_dimension_row_t,
     ),

@@ -1047,3 +1047,92 @@ table or supplier declaration.
    French correction, ISO 68-1 Clause 6 and ISO 965 manufacturing root
    limits until materially needed. Use the supplier edition or explicit
    product edition to select which comparison to make.
+
+### O. WP-05j implementation review
+
+WP-05j applies edition-specific data during dimensional resolution.
+The selected standard identity stays on the component and the resolved
+geometry supplies the drawing plan.
+
+| Profile and evidence | Correction | Representative dimensions before → after |
+|---|---|---|
+| ISO 4026–4029:2003, Figure 1 and Table 1 notes (d)/(e), sections I–K. The rendered identical GOST adoptions establish the shaded cells and the populated longer cells for M2–M12. | Nominal length selects minimum key engagement t. Cone angle and dog length share that case. ISO 4027 specifies the angle below the thread root. The drawing continues it to the crest. ISO 4028 dog z uses an illustrative midpoint of the stated minimum and maximum. | M4 first longer case in each form selects t minimum 1.5 → 2.5 mm. M4 × 5 cone 90° → 120°. M4 dog z at 6 mm 2.0 → 1.125 mm and at 8 mm 2.0 → 2.125 mm. |
+| ISO 4762:2004, Figure 1 and Table 1 notes (b)/(g), section E. AS 1420-2008 is an owner-verified identical adoption. | The short illustration reaches the head. The longer one uses reference b. In the short range, an explicit full-coverage declaration can retain an explicit span within the 3P allowance. The drawing simplifies the incomplete-thread region. | ISO M4 × 25 span 20 → 25 mm and M4 × 30 stays 20 mm. AS M5 × 25 span 22 → 25 mm and M5 × 30 stays 22 mm. Supplier 31S580 M5 × 80 retains its explicit 22 mm span. |
+| ISO 4014:2011, Clause 3, Table 1 and notes (b)–(d), section L. The AS 1110.1:2015 identical adoption shares that profile. | Seed the partial-thread drawing with reference b = 2d + 6 for l ≤ 125 mm, 2d + 12 for 125 < l ≤ 200 mm, and 2d + 25 above 200 mm. | ISO M12 × 60 span 36 → 30 mm. AS M8 × 50 span 30 → 22 mm. The three M12 reference spans are 30, 36 and 49 mm. |
+| ISO 7040:2012, Clause 3, Figure 1 and Table 1, section L. The preview supplies the distinct h, m and m_w rows. | Select maximum overall h for the envelope. Keep minimum m (hex body) and minimum m_w (wrenching) distinct. Use h minus minimum m to seed the illustrative collar, capped at half h by the existing illustration rule. | M5 h stays 6.80 mm maximum. Drawn body and collar change from 4.76 / 2.04 to 4.40 / 2.40 mm. Its h minimum is 6.22 mm and m_w minimum is 3.52 mm. |
+
+A non-listed set-screw length uses a fitted illustration without gaining a
+Table 1 length classification. Explicit engagement dimensions retain
+precedence subject to the applicable lower bound. Explicit z is preserved
+within the drawing envelope. The ISO 4762 short illustration extends through
+gaps up to the first preferred partially threaded length. Those defaults
+imply no preferred-length or component conformity claim. The ISO 4014 b
+bands establish reference dimensions only. The preferred grip grid and
+grade B envelope remain outside the implemented scope. Historical DIN 912,
+DIN 934, DIN 985 and legacy ISO 7380 declarations keep their edition-specific
+profiles.
+
+ISO 10511 collar proportions, ISO 7090 chamfer geometry, the ASME B18.3
+flat #3 limit and short set-screw engagement, ASME NU dimensions (later
+addressed in WP-05k), newer
+editions and the presentation and property-policy items remain deferred
+under sections L–N. The August 2024 ISO 4762 French correction was outside
+the accessed source coverage.
+
+#### Regression acceptance proposal
+
+Review the four layouts for each of `fasteners_iso4762.json`,
+`fasteners_metric.json`, `fasteners_nuts.json`, and
+`fasteners_set_screws.json`. These 16 plans changed relative to the pre-edit
+working tree. Relative to the committed manifest, 36 plans differ across
+nine mechanical jobs because of the pre-existing finish-capitalisation
+change. The 16 geometry changes overlap those earlier differences. The 64
+other plans match both references. An isolated check using the committed
+finish spellings reproduced all 100 pre-edit baseline hashes and isolated
+the same 16 WP-05j geometry differences. The comparison TSV includes the
+WP-05j-only hashes and the combined working-tree hashes for review. The
+additional electrical galleries and all four supplier-job layouts have
+identical pre-edit and post-edit plan hashes.
+
+The comparison sheets and galleries are under `out/review/wp05j/`.
+Socket depth is checked on the resolved drive because the accepted end view
+shows the socket across-flats outline without a depth indication. Drawing
+tests measure cone angle, dog length, plain grip and locknut side geometry
+from device-space primitives.
+
+#### Bounded close-out
+
+The M5 ISO 7040 drawing selects h max = 6.80 mm and m min = 4.40 mm
+as its hex-body seed. Subtracting the body from the overall height
+gives a 2.40 mm collar.
+The separately recorded m_w min = 3.52 mm does not set the drawn body.
+
+ISO 4762 full coverage defaults to a nominal drawing span up to the
+head. The tip chamfer is composed separately inside that span. The
+short-range 3P allowance applies to the head-side gap when a full
+coverage declaration supplies an explicit span. The drawing span
+does not quantify complete threads. ISO 4014 b is likewise an
+illustration reference. Non-listed ISO 4762 lengths retain non-printable
+illustrative provenance and the Table 1 source. Non-listed ISO set-screw
+lengths have no shaded/longer classification and retain fitted illustrative
+defaults, with source references for table-seeded values. The explicit
+socket-depth path still checks the short-case lower bound for non-listed
+lengths. That check does not establish a Table 1 classification.
+
+Existing tests cover the hex-body and wrenching dimensions, draw the
+thread/grip boundary, retain explicit set-screw and ISO 7040 dimensions,
+and preserve the M5 × 80 supplier span of 22 mm. The saved comparison
+records unchanged plans for the four supplier-job layouts. Historical
+DIN 912, DIN 934, DIN 985 and ISO 7380 identities remain distinct.
+WP-05j close-out used the existing 1,515-test result and the 16-row
+plan comparison. The owner reviewed and accepted the dimensional
+comparison at WP-05k intake, closing WP-05j.
+
+**Deferred ISO button-head work.** ISO 7380-1 currently uses a
+reference-b illustration without the Table 2 classification. The
+existing two-pitch-plus-inch-tolerance validator belongs to ASME B18.3.
+A future ISO rule requires its own evidence for the tip allowance,
+head-side allowance and measured span. The existing ISO 7380-2:2022
+acceptance of 12.9 is a likely validation mismatch with the corroborated
+Table 3 transcription. Defer a compatibility-sensitive correction until
+the normative row and designation wording are confirmed.

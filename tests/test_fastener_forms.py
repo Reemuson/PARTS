@@ -15,7 +15,7 @@ from src.config.models import decode_schema_v1
 from src.families.fastener.models import fastener_label_t
 from src.core.errors import config_error_t
 from src.core.fonts import load_font_family
-from src.drawing.primitives import curve_to_t, path_t, primitive_bounds
+from src.drawing.primitives import curve_to_t, path_t, primitive_bounds, rectangle_t
 from src.families.fastener.presentation import present_fastener
 from src.mechanical.appearance import UNSPECIFIED
 from src.mechanical.forms import (
@@ -157,7 +157,7 @@ def test_every_standard_dimension_has_a_source_and_meaning(standard_id):
 
 
 def test_uncorroborated_reference_thread_lengths_are_not_encoded():
-    for standard_id in ("ISO 7380", "ISO 7380-2", "ISO 10642", "ISO 4014", "ISO 4017"):
+    for standard_id in ("ISO 7380", "ISO 7380-2", "ISO 10642", "ISO 4017"):
         profile = resolve_standard(standard_id, None).profile
         assert all(row.thread_length is None for row in profile.rows.values())
     rows = resolve_standard("ISO 7380-1", None).profile.rows
@@ -181,10 +181,48 @@ def test_hexagon_head_bolt_and_screw_share_one_head_table():
     screw = resolve_standard("ISO 4017", None).profile
     assert bolt.form.head is screw.form.head is head_shape_t.HEXAGON
     for size, row in bolt.rows.items():
-        assert row == screw.rows[size]
+        other = screw.rows[size]
+        assert row.head_height == other.head_height
+        assert row.across_flats == other.across_flats
+        assert row.across_corners == other.across_corners
     m10 = screw.rows[metric_size(Decimal("10"))]
     assert m10.across_flats.value_mm == Decimal("16")  # ISO, not DIN 933's 17
     assert m10.across_corners.meaning is dimension_meaning_t.MINIMUM
+
+
+@pytest.mark.parametrize(
+    ("length", "span"),
+    [(125, 30), (126, 36), (200, 36), (201, 49)],
+)
+def test_iso_4014_reference_b_bands_seed_the_drawn_grip(length, span):
+    geometry = _decode(
+        "hex_bolt", thread="M12", length=f"{length} mm", standard={"id": "ISO 4014"}
+    ).spec.screw
+    assert geometry.threaded_length.value_mm == span
+    assert geometry.threaded_length.provenance is provenance_t.ILLUSTRATIVE
+    drawing = compose_screw(
+        geometry,
+        UNSPECIFIED,
+        rect_t(0, 0, 500, 60),
+        load_font_family(),
+        reportlab_font_metrics_t(),
+    )
+    grip = next(item for item in drawing.primitives if isinstance(item, rectangle_t))
+    assert grip.bounds.width / (drawing.scale * POINTS_PER_MM) == pytest.approx(
+        length - span
+    )
+
+
+def test_as1110_1_preserves_explicit_thread_length():
+    geometry = _decode(
+        "hex_bolt",
+        thread="M8",
+        length="50 mm",
+        standard={"id": "AS 1110.1", "edition": "2015"},
+        thread_length="19 mm",
+    ).spec.screw
+    assert geometry.threaded_length.value_mm == 19
+    assert geometry.threaded_length.provenance is provenance_t.EXPLICIT
 
 
 @pytest.mark.parametrize(

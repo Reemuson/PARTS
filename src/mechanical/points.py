@@ -27,8 +27,7 @@ CONE_ANGLE = 90.0  # included angle, degrees
 SHORT_CONE_ANGLE = 120.0  # ISO 4027 for short screws
 CHAMFER_HALF_ANGLE = 45.0
 # A cone point drawn at 90° that would take more than this share of the screw
-# length is drawn at 120° instead (ISO 4027 specifies 120° for short screws;
-# its shaded length table is graphical and not encoded).
+# length is drawn at 120° when a verified length case is unavailable.
 SHORT_POINT_SHARE = 0.5
 # Cup recess drawn as a cutaway: depth as a fraction of its diameter.
 CUP_DEPTH_SHARE = 0.3

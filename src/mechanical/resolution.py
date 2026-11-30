@@ -195,7 +195,11 @@ class point_geometry_t:
     diameter: resolved_dimension_t
     length: resolved_dimension_t | None
     included_angle_deg: float | None
-    extent_mm: float
+    half_profile_mm: tuple[tuple[float, float], ...]
+
+    @property
+    def extent_mm(self) -> float:
+        return self.half_profile_mm[-1][0]
 
 
 @dataclass(frozen=True, slots=True)
@@ -358,22 +362,43 @@ def resolve_screw(request: screw_request_t) -> screw_geometry_t:
         if given not in form.overrides:
             raise ValueError(f"{given} does not apply to a {form.designation}")
 
+    point_row = row if isinstance(row, set_screw_dimension_row_t) else None
+    length_cases = None if standard is None else standard.profile.set_screw_length_cases
+    short_set_screw = None
+    if length_cases is not None:
+        cases = length_cases[request.thread.size]
+        if request.length in cases.shaded:
+            short_set_screw = True
+        elif request.length in cases.longer:
+            short_set_screw = False
+
     def dimension(name: str) -> resolved_dimension_t:
         table = None if row is None else getattr(row, name)
-        if name == "socket_depth" and not _depth_applies(row, length):
-            table = None  # key engagement only from the tabulated length B
-        return resolve_dimension(
-            getattr(request.overrides, name),
-            table,
-            form.illustrative[name] * d,
-            name,
-        )
+        explicit = getattr(request.overrides, name)
+        if name == "socket_depth":
+            if short_set_screw is False:
+                assert point_row is not None
+                table = point_row.socket_depth_long
+            elif not _depth_applies(row, length):
+                table = None  # ASME engagement applies from tabulated length B
+        if name == "point_length" and length_cases is not None:
+            table = None  # the ISO z range seeds the illustration
+        resolved = resolve_dimension(explicit, table, form.illustrative[name] * d, name)
+        if (
+            name == "socket_depth"
+            and length_cases is not None
+            and explicit is None
+            and short_set_screw is None
+        ):
+            return illustrative_dimension(resolved.value_mm, resolved)
+        return resolved
 
     head, drive = _resolve_head(form, d, length, dimension, request.thread_length)
     if standard is not None and head.shape is head_shape_t.COUNTERSUNK:
         head = replace(head, included_angle_deg=standard.profile.head_angle_deg)
-    point_row = row if isinstance(row, set_screw_dimension_row_t) else None
-    point = _resolve_point(form, d, length, dimension, point_row, standard)
+    point = _resolve_point(
+        form, d, length, dimension, point_row, standard, short_set_screw
+    )
     shank = (
         length - head.height.value_mm
         if form.length_convention is length_convention_t.OVERALL
@@ -393,7 +418,14 @@ def resolve_screw(request: screw_request_t) -> screw_geometry_t:
         length, provenance_t.EXPLICIT, dimension_meaning_t.NOMINAL
     )
     rule = None if standard is None else standard.profile.thread_rule
-    reference = row.thread_length if isinstance(row, headed_dimension_row_t) else None
+    reference = None
+    if isinstance(row, headed_dimension_row_t):
+        reference = row.thread_length
+        if row.thread_length_over_200 is not None:
+            if request.length > 200:
+                reference = row.thread_length_over_200
+            elif request.length > 125:
+                reference = row.thread_length_long
     if rule is None:
         coverage = _coverage(form, request.coverage)
         inherent = (
@@ -415,14 +447,35 @@ def resolve_screw(request: screw_request_t) -> screw_geometry_t:
         source = standard.profile.thread_source
         assert source is not None
         minor = replace(minor, sources=(*minor.sources, source))
+    short_cap_gap = 0.0
+    cap_full_to = None
+    if rule is thread_rule_t.ISO_CAP:
+        assert (
+            isinstance(row, headed_dimension_row_t)
+            and row.full_thread_length is not None
+        )
+        cap_full_to = row.full_thread_length
+        if request.length <= cap_full_to.value_mm:
+            short_cap_gap = 3 * pitch.value_mm
     threaded = _threaded_length(
-        request, coverage, explicit_length, head.height, reference
+        request, coverage, explicit_length, head.height, reference, short_cap_gap
     )
     if not 0.0 < threaded.value_mm <= shank:
         raise ValueError(
             "thread_length must be positive and fit within the available shank"
         )
-    if rule is not None and inherent and request.thread_length is None:
+    if (
+        rule is not None
+        and request.thread_length is None
+        and (inherent or rule is thread_rule_t.ISO_CAP)
+    ):
+        if cap_full_to is not None:
+            source = cap_full_to.source
+            threaded = replace(
+                threaded,
+                sources=tuple(dict.fromkeys((*threaded.sources, source))),
+                basis="ISO 4762 Table 1 preferred-length illustration",
+            )
         threaded = replace(threaded, provenance=provenance_t.ILLUSTRATIVE)
     return screw_geometry_t(
         form=form,
@@ -633,14 +686,13 @@ def _resolve_point(
     dimension: Callable[[str], resolved_dimension_t],
     row: set_screw_dimension_row_t | None,
     standard: product_standard_t | None = None,
+    short_set_screw: bool | None = None,
 ) -> point_geometry_t | None:
     """Resolve a set screw point and fit it inside the screw length.
 
     Printable values that leave a point longer than the screw are rejected;
-    an illustrative tip or dog length yields. The cone angle and the dog
-    length case follow the length (ISO 4027 and 4028 shade short screws), but
-    the shaded lengths are graphical and not encoded, so a drawing rule picks
-    between the cases (``points.SHORT_POINT_SHARE``).
+    an illustrative tip or dog length yields. Socket and point defaults share
+    the resolved ISO 4027 and 4028 length case.
     """
     shape = form.point
     if shape is point_shape_t.CHAMFER:
@@ -656,20 +708,24 @@ def _resolve_point(
     dog = None
     angle = points.CHAMFER_HALF_ANGLE * 2.0
     if shape is point_shape_t.DOG:
-        dog = _dog_length(form, d, length, tip, dimension, row)
+        dog = _dog_length(form, d, length, tip, dimension, row, short_set_screw)
     elif shape is point_shape_t.CONE:
-        angle = points.cone_angle(radius, tip.value_mm / 2.0, length)
-        stated = _standard_cone_angle(standard, row, length)
-        if stated is not None:
-            angle = stated
+        stated = _standard_cone_angle(standard, row, length, short_set_screw)
+        angle = (
+            points.cone_angle(radius, tip.value_mm / 2.0, length)
+            if stated is None
+            else stated
+        )
     dog_mm = 0.0 if dog is None else dog.value_mm
-    extent = points.extent(shape, radius, tip.value_mm / 2.0, dog_mm, angle)
+    profile = points.profile(shape, radius, tip.value_mm / 2.0, dog_mm, angle)
+    extent = profile[-1][0]
     if extent >= length and dog is not None and not dog.printable:
         chamfer_run = extent - dog_mm
         if chamfer_run < length:
             dog = illustrative_dimension((length - chamfer_run) / 2.0, dog)
             dog_mm = dog.value_mm
-            extent = chamfer_run + dog_mm
+            profile = points.profile(shape, radius, tip.value_mm / 2.0, dog_mm, angle)
+            extent = profile[-1][0]
         elif not tip.printable:
             dog = illustrative_dimension(length / 4.0, dog)
             dog_mm = dog.value_mm
@@ -685,9 +741,9 @@ def _resolve_point(
             run = (length - dog_mm) / 2.0
         tip_radius = radius - run * math.tan(math.radians(angle / 2.0))
         tip = illustrative_dimension(2.0 * tip_radius, tip)
-        extent = points.extent(shape, radius, tip_radius, dog_mm, angle)
+        profile = points.profile(shape, radius, tip_radius, dog_mm, angle)
     return point_geometry_t(
-        shape, tip, dog, angle if shape is point_shape_t.CONE else None, extent
+        shape, tip, dog, angle if shape is point_shape_t.CONE else None, profile
     )
 
 
@@ -698,13 +754,9 @@ def _dog_length(
     tip: resolved_dimension_t,
     dimension: Callable[[str], resolved_dimension_t],
     row: set_screw_dimension_row_t | None,
+    short_set_screw: bool | None,
 ) -> resolved_dimension_t:
-    """Dog length z: explicit, else seeded from the table and fitted.
-
-    Whether the standard's long- or short-dog minimum applies depends on a
-    graphical length table, so a seeded value is illustrative with its
-    sources kept.
-    """
+    """Use explicit z, an illustration within the known range, or a fitted seed."""
     explicit = dimension("point_length")
     if row is not None and row.point_length_min is not None:
         # A standard that tabulates the dog length limits (ASME B18.3 Q).
@@ -717,6 +769,18 @@ def _dog_length(
         return explicit
     if explicit.provenance is provenance_t.EXPLICIT:
         return explicit
+    if row is not None and short_set_screw is not None:
+        lower = row.point_length_short if short_set_screw else row.point_length
+        upper = (
+            row.point_length_short_max if short_set_screw else row.point_length_long_max
+        )
+        assert lower is not None and upper is not None
+        return resolved_dimension_t(
+            float((lower.value_mm + upper.value_mm) / 2),
+            provenance_t.ILLUSTRATIVE,
+            sources=(lower.source,),
+            basis="midpoint of the Table 1 dog length limits",
+        )
     room = points.SHORT_POINT_SHARE * length - (d - tip.value_mm) / 2.0
     candidates: list[tuple[float, tuple[dimensional_source_t, ...]]] = []
     if row is not None:
@@ -753,15 +817,19 @@ def _standard_cone_angle(
     standard: product_standard_t | None,
     row: set_screw_dimension_row_t | None,
     length: float,
+    short_set_screw: bool | None,
 ) -> float | None:
-    """The cone angle a standard states for the length: the long-screw angle
-    from the tabulated length Y, the short-screw angle below it."""
-    if standard is None or row is None or row.cone_angle_length is None:
+    """Select the ISO length case or the ASME transition length Y."""
+    if standard is None or row is None:
         return None
     angles = standard.profile.cone_angles
     if angles is None:
         return None
     long_angle, short_angle = angles
+    if short_set_screw is not None:
+        return short_angle if short_set_screw else long_angle
+    if row.cone_angle_length is None:
+        return None
     if length >= float(row.cone_angle_length.value_mm) - 1e-9:
         return long_angle
     return short_angle
@@ -780,6 +848,19 @@ def _rule_coverage(
     inch = float(MM_PER_INCH)
     minimum = None
     reference: standard_dimension_t | None
+    if rule is thread_rule_t.ISO_CAP:
+        assert row.thread_length is not None and row.first_partial_length is not None
+        if request.coverage is not thread_coverage_t.UNSPECIFIED:
+            return request.coverage, row.thread_length
+        # Extend the short illustration to the first preferred partial length.
+        full = (
+            request.length < row.first_partial_length.value_mm
+            if request.thread_length is None
+            else request.thread_length == request.length
+        )
+        return (
+            thread_coverage_t.FULL if full else thread_coverage_t.PARTIAL
+        ), row.thread_length
     if rule is thread_rule_t.TABLE_LT:
         assert row.thread_length_min is not None
         full_to = float(row.thread_length_min.value_mm)
@@ -988,6 +1069,7 @@ def _threaded_length(
     length: resolved_dimension_t,
     head_height: resolved_dimension_t,
     reference_dimension: standard_dimension_t | None,
+    short_cap_gap: float,
 ) -> resolved_dimension_t:
     """Actual threaded length; a standard's reference b is never actual.
 
@@ -1016,18 +1098,22 @@ def _threaded_length(
         rule = (
             None if request.standard is None else request.standard.profile.thread_rule
         )
-        full_gap = (
-            _button_full_gap(request.thread, total)
-            if rule is thread_rule_t.BUTTON
-            else 0.0
-        )
-        if coverage is thread_coverage_t.FULL and total - value > full_gap + 1e-9:
-            raise ValueError(
-                f"a fully threaded button screw needs thread_length within two "
+        full_gap = 0.0
+        full_error = f"a fully threaded screw has thread_length equal to {bound}"
+        if rule is thread_rule_t.BUTTON:
+            full_gap = _button_full_gap(request.thread, total)
+            full_error = (
+                "a fully threaded button screw needs thread_length within two "
                 f"pitches of {bound}, allowing for its nominal length tolerance"
-                if full_gap
-                else f"a fully threaded screw has thread_length equal to {bound}"
             )
+        elif short_cap_gap:
+            full_gap = short_cap_gap
+            full_error = (
+                "a fully threaded socket cap screw needs thread_length "
+                f"within three pitches of {bound}"
+            )
+        if coverage is thread_coverage_t.FULL and total - value > full_gap + 1e-9:
+            raise ValueError(full_error)
         if coverage is thread_coverage_t.PARTIAL and abs(value - total) <= 1e-9:
             raise ValueError(
                 f"a partially threaded screw needs thread_length < {bound}"

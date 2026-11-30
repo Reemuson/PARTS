@@ -14,7 +14,7 @@ from src.config.models import decode_schema_v1
 from src.families.fastener.models import fastener_label_t
 from src.core.errors import config_error_t
 from src.core.fonts import load_font_family
-from src.drawing.primitives import primitive_bounds
+from src.drawing.primitives import line_to_t, move_to_t, path_t, primitive_bounds
 from src.families.fastener.presentation import present_fastener
 from src.mechanical import points
 from src.mechanical.appearance import UNSPECIFIED
@@ -242,11 +242,17 @@ def test_socket_dimensions_match_across_the_four_standards():
     assert (m12.socket_size.value_mm, m12.socket_depth.value_mm) == (6, Decimal("4.8"))
 
 
-def test_dog_length_rows_hold_both_cases_as_references():
+def test_dog_length_rows_hold_both_cases_as_limits():
     row = resolve_standard("ISO 4028", None).profile.rows[metric_size(Decimal("6"))]
     assert row.point_length.value_mm == Decimal("3")
     assert row.point_length_short.value_mm == Decimal("1.5")
-    assert row.point_length.meaning.value == "reference"
+    assert (
+        row.point_length.meaning.value
+        == row.point_length_short.meaning.value
+        == "minimum"
+    )
+    assert row.point_length_long_max.value_mm == Decimal("3.25")
+    assert row.point_length_short_max.value_mm == Decimal("1.75")
 
 
 @pytest.mark.parametrize("subtype", SET_SCREWS)
@@ -279,6 +285,7 @@ def test_unsupported_diameter_is_distinct_from_an_invalid_configuration():
         "socket_depth",
         thread="M12",
         length="4 mm",
+        dimensions={"socket_depth": "4.8 mm"},
         standard={"id": "ISO 4026"},
     )
 
@@ -365,7 +372,7 @@ def test_cone_angle_follows_the_length():
     [
         ("flat_point_set_screw", 4.0, None, None),
         ("cone_point_set_screw", 1.5, None, 90.0),
-        ("dog_point_set_screw", 4.0, 3.0, None),
+        ("dog_point_set_screw", 4.0, 3.125, None),
         ("cup_point_set_screw", 3.0, None, None),
     ],
 )
@@ -420,6 +427,148 @@ def test_end_view_shows_the_internal_drive(subtype):
         if getattr(getattr(item, "fill", None), "colour", None) == UNSPECIFIED.recess
     ]
     assert recess, "the hexagon socket is drawn in the end view"
+
+
+@pytest.mark.parametrize(
+    ("subtype", "last_short", "first_long"),
+    [
+        ("flat_point_set_screw", 4, 5),
+        ("cone_point_set_screw", 5, 6),
+        ("dog_point_set_screw", 6, 8),
+        ("cup_point_set_screw", 5, 6),
+    ],
+)
+def test_m4_set_screw_uses_one_length_case_for_drive_and_point(
+    subtype, last_short, first_long
+):
+    for length, depth, angle, dog in (
+        (last_short, 1.5, 120, 1.125),
+        (first_long, 2.5, 90, 2.125),
+    ):
+        geometry, drawing = _compose(
+            subtype,
+            rect_t(0, 0, 400, 80),
+            thread="M4",
+            length=f"{length} mm",
+            standard={"id": SET_SCREWS[subtype], "edition": "2003"},
+        )
+        assert geometry.drive.depth.value_mm == depth
+        assert geometry.drive.depth.meaning.value == "minimum"
+        point = geometry.point
+        outline = next(
+            item
+            for item in drawing.primitives
+            if isinstance(item, path_t)
+            and item.fill is not None
+            and item.fill.colour == UNSPECIFIED.thread
+        )
+        vertices = [
+            command.point
+            for command in outline.commands
+            if isinstance(command, (move_to_t, line_to_t))
+        ]
+        tip_x = max(vertex.x for vertex in vertices)
+        axis = (
+            max(vertex.y for vertex in vertices) + min(vertex.y for vertex in vertices)
+        ) / 2
+        upper_tip = next(
+            vertex for vertex in vertices if vertex.x == tip_x and vertex.y > axis
+        )
+        index = vertices.index(upper_tip)
+        scale = drawing.scale * POINTS_PER_MM
+        if subtype == "cone_point_set_screw":
+            shoulder = vertices[index - 1]
+            drawn_angle = math.degrees(
+                2 * math.atan2(shoulder.y - upper_tip.y, tip_x - shoulder.x)
+            )
+            assert point.included_angle_deg == angle
+            assert drawn_angle == pytest.approx(angle)
+        if subtype == "dog_point_set_screw":
+            assert point.length.value_mm == dog
+            assert not point.length.printable
+            assert (tip_x - vertices[index - 1].x) / scale == pytest.approx(dog)
+
+
+@pytest.mark.parametrize(
+    ("subtype", "last_short", "first_long"),
+    [
+        (
+            "flat_point_set_screw",
+            (3, 3, 3, 4, 5, 6, 8, 10, 12),
+            (4, 4, 4, 5, 6, 8, 10, 12, 16),
+        ),
+        (
+            "cone_point_set_screw",
+            (3, 3, 4, 5, 6, 6, 8, 10, 12),
+            (4, 4, 5, 6, 8, 8, 10, 12, 16),
+        ),
+        (
+            "dog_point_set_screw",
+            (3, 4, 5, 6, 6, 8, 10, 12, 16),
+            (4, 5, 6, 8, 8, 10, 12, 16, 20),
+        ),
+        (
+            "cup_point_set_screw",
+            (2.5, 3, 4, 5, 5, 6, 8, 10, 12),
+            (3, 4, 5, 6, 6, 8, 10, 12, 16),
+        ),
+    ],
+)
+def test_every_set_screw_engagement_transition(subtype, last_short, first_long):
+    for lengths, depths in (
+        (last_short, (0.8, 1.2, 1.2, 1.5, 2, 2, 3, 4, 4.8)),
+        (first_long, (1.7, 2, 2, 2.5, 3, 3.5, 5, 6, 8)),
+    ):
+        for size, length, depth in zip(SIZES, lengths, depths, strict=True):
+            geometry = _decode(
+                subtype,
+                thread=f"M{size}",
+                length=f"{length} mm",
+                standard={"id": SET_SCREWS[subtype]},
+            ).spec.screw
+            assert geometry.drive.depth.value_mm == depth
+            assert geometry.drive.depth.printable
+
+
+def test_explicit_engagement_above_the_long_minimum_is_preserved():
+    spec = {"thread": "M4", "length": "5 mm", "standard": {"id": "ISO 4026"}}
+    geometry = _decode(
+        "flat_point_set_screw",
+        dimensions={"socket_depth": "2.8 mm"},
+        **spec,
+    ).spec.screw
+    assert geometry.drive.depth.value_mm == 2.8
+    assert geometry.drive.depth.provenance is provenance_t.EXPLICIT
+    _rejects(
+        "flat_point_set_screw",
+        "below the standard minimum",
+        dimensions={"socket_depth": "2.4 mm"},
+        **spec,
+    )
+
+
+def test_unlisted_length_and_explicit_z_keep_their_provenance():
+    geometry = _decode(
+        "dog_point_set_screw",
+        length="11 mm",
+        standard={"id": "ISO 4028"},
+    ).spec.screw
+    assert not geometry.drive.depth.printable
+    assert geometry.drive.depth.sources
+    listed = _decode(
+        "dog_point_set_screw", length="12 mm", standard={"id": "ISO 4028"}
+    ).spec.screw
+    assert listed.drive.depth.printable and listed.drive.depth.value_mm == 3.5
+    explicit = _decode(
+        "dog_point_set_screw",
+        length="8 mm",
+        standard={"id": "ISO 4028"},
+        dimensions={"point_length": "1.6 mm", "socket_depth": "2.4 mm"},
+    ).spec.screw
+    assert explicit.point.length.value_mm == 1.6
+    assert explicit.drive.depth.value_mm == 2.4
+    assert explicit.point.length.provenance is provenance_t.EXPLICIT
+    assert explicit.drive.depth.provenance is provenance_t.EXPLICIT
 
 
 # Property classes and materials ----------------------------------------------

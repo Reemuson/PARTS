@@ -61,6 +61,11 @@ THREAD_RULE_FIELDS = {
     ),
     thread_rule_t.BUTTON: ("full_thread_length", "thread_length_min"),
     thread_rule_t.HEX_LT: ("thread_length", "thread_length_long"),
+    thread_rule_t.ISO_CAP: (
+        "thread_length",
+        "full_thread_length",
+        "first_partial_length",
+    ),
 }
 
 
@@ -156,8 +161,10 @@ FIELD_MEANINGS = {
     "across_flats": {meaning_t.BASIC, meaning_t.MAXIMUM},
     "across_corners": {meaning_t.MINIMUM},
     "point_diameter": {meaning_t.MAXIMUM},
-    "point_length": {meaning_t.REFERENCE, meaning_t.MAXIMUM},
-    "point_length_short": {meaning_t.REFERENCE},
+    "point_length": {meaning_t.MINIMUM, meaning_t.MAXIMUM},
+    "point_length_short": {meaning_t.MINIMUM},
+    "socket_depth_long": {meaning_t.MINIMUM},
+    "first_partial_length": {meaning_t.NOMINAL},
     "nut_height": {meaning_t.MAXIMUM},
     "bearing_diameter": {meaning_t.MINIMUM},
     "hex_body_height_min": {meaning_t.MINIMUM},
@@ -167,7 +174,8 @@ FIELD_MEANINGS = {
     "thread_length": {meaning_t.REFERENCE},
     "thread_length_long": {meaning_t.REFERENCE},
     "grip_table_end": {meaning_t.REFERENCE},
-    "full_thread_length": {meaning_t.MAXIMUM},
+    "full_thread_length": {meaning_t.MAXIMUM, meaning_t.NOMINAL},
+    "thread_length_over_200": {meaning_t.REFERENCE},
     "socket_depth_min_length": {meaning_t.MINIMUM},
     "cone_angle_length": {meaning_t.MINIMUM},
 }
@@ -176,12 +184,20 @@ ORDERED_DIMENSIONS = (
     ("across_flats_min", "across_flats_max"),
     ("nut_height_min", "nut_height"),
     ("point_length_min", "point_length"),
-    ("point_length_short", "point_length"),
+    (
+        "point_length_short",
+        "point_length_short_max",
+        "point_length",
+        "point_length_long_max",
+    ),
+    ("wrenching_height_min", "hex_body_height_min", "nut_height"),
+    ("full_thread_length", "first_partial_length"),
+    ("socket_depth", "socket_depth_long"),
     ("inner_diameter_min", "inner_diameter", "inner_diameter_max"),
     ("outer_diameter_min", "outer_diameter", "outer_diameter_max"),
     ("thickness_min", "thickness", "thickness_max"),
     ("thread_length_min", "thread_length_max"),
-    ("thread_length", "thread_length_long"),
+    ("thread_length", "thread_length_long", "thread_length_over_200"),
 )
 
 
@@ -232,10 +248,9 @@ def test_registered_rows_have_dimensions_and_resolve(standard):
                 continue
             assert getattr(row, name) is not None, (size.text, name)
         for field in fields(row):
-            dimension = getattr(row, field.name)
-            if dimension is None:
+            item = getattr(row, field.name)
+            if item is None:
                 continue
-            assert dimension.value_mm.is_finite() and dimension.value_mm > 0
             meanings = FIELD_MEANINGS.get(field.name)
             if meanings is None:
                 meanings = {
@@ -243,8 +258,9 @@ def test_registered_rows_have_dimensions_and_resolve(standard):
                         field.name.rsplit("_", 1)[1]
                     ]
                 }
-            assert dimension.meaning in meanings, (size.text, field.name)
-            assert_source(dimension.source)
+            assert item.value_mm.is_finite() and item.value_mm > 0
+            assert item.meaning in meanings, (size.text, field.name)
+            assert_source(item.source)
         for names in ORDERED_DIMENSIONS:
             values = [
                 dimension.value_mm

@@ -178,6 +178,7 @@ def resolve_nut(request: nut_request_t) -> nut_geometry_t:
             across_flats,
             d,
             None if row is None else row.hex_body_height_min,
+            illustrative_body=row is not None and row.wrenching_height_min is not None,
         )
     if not 0.0 < minor.value_mm < d < across_flats.value_mm < math.inf:
         raise ValueError("the nut bore must fit inside across_flats")
@@ -249,6 +250,8 @@ def _insert(
     across_flats: resolved_dimension_t,
     d: float,
     hex_body_height_min: standard_dimension_t | None,
+    *,
+    illustrative_body: bool,
 ) -> tuple[resolved_dimension_t, insert_geometry_t]:
     """The collar must be shorter than the nut. A printable contradiction is
     rejected; an illustrative height or collar yields."""
@@ -279,6 +282,8 @@ def _insert(
             height,
             body,
         )
+        if illustrative_body:
+            collar = illustrative_dimension(collar.value_mm, collar)
     else:
         collar = resolved_dimension_t(
             _ILLUSTRATIVE_INSERT_SHARE * total,

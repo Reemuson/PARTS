@@ -141,6 +141,8 @@ needed and whether it belongs to the stock, printer, or driver.
 - [x] WP-05i supplementary research reconciled and closed. Consult the
   [residual evidence checklist](data-validation.md#n-prioritised-checklist-for-remaining-owner-evidence)
   when a specific implementation needs it.
+- [x] WP-05j closed. The owner accepted the
+  [dimensional comparisons](data-validation.md#bounded-close-out).
 - [ ] Future mechanical coverage includes UNEF, UNS, Whitworth, BSF, BA, BSP
   and NPT threads; standoffs and inserts; fine-pitch nut standards; and split,
   tooth and other specialised locking washers.

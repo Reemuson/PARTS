@@ -273,11 +273,7 @@ def _tip_profile(
         r_minor = geometry.external_minor_diameter.value_mm * scale / 2.0
         chamfer = min(_CHAMFER_PITCHES * pitch, threaded / 2.0)
         return ((0.0, r_minor), (chamfer, r))
-    angle = point.included_angle_deg or 2.0 * points.CHAMFER_HALF_ANGLE
-    dog = 0.0 if point.length is None else point.length.value_mm * scale
-    return points.profile(
-        point.shape, r, point.diameter.value_mm * scale / 2.0, dog, angle
-    )
+    return tuple((x * scale, radius * scale) for x, radius in point.half_profile_mm)
 
 
 def _cup_recess(point, appearance, edge, datum, axis, scale) -> primitive_t:

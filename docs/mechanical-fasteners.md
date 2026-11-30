@@ -212,9 +212,11 @@ omit the standard.
   overall and must leave positive shank after subtracting head height.
   Headless length is measured over the whole screw. Complete thread span
   must fit the available shank and agree with applicable coverage rules.
-  Explicit coverage or span takes precedence over drawing-only ASME cutoffs,
-  subject to enforced complete-thread limits. Runout is distinct from the
-  supplied complete thread span.
+  Explicit coverage or span takes precedence over illustration defaults,
+  subject to applicable complete-thread limits. ISO 4762:2004 and AS 1420-2008
+  depict the preferred short lengths threaded to the head. ISO 4014:2011 and
+  AS 1110.1:2015 use the applicable reference b to seed the thread span.
+  Runout is distinct from the supplied complete thread span.
 - A nut’s minor diameter is below its major diameter, which is below the
   wrench width. The bearing diameter lies above the minor diameter and at
   or below the wrench width. Height is positive; the insert is shorter
@@ -243,7 +245,12 @@ view appears only when it fits without reducing the primary view's scale.
 Nominal scale is 50% of actual size on every layout. The composition scales
 uniformly down in five-percentage-point steps, with a percentage mark when
 reduced. The minimum is 10%; a primary view that cannot fit fails preflight.
-Drawing detail simplifies with size. See [mechanical visual design](visual-design.md#10-mechanical-fastener-labels).
+Drawing detail simplifies with size. The ISO 4026–4029:2003 profiles select
+engagement and point defaults from the same nominal-length case. ISO 7040:2012
+uses the minimum hex-body height to seed the illustrated collar and records
+the overall and wrenching heights separately. See the
+[mechanical visual design](visual-design.md#10-mechanical-fastener-labels) and
+[WP-05j evidence record](data-validation.md#o-wp-05j-implementation-review).
 
 Title precedence is manufacturer part number, supplier part number, then
 intrinsic identity. Intrinsic identity is thread and length for screws,

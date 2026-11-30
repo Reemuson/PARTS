@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
+
 import math
 from dataclasses import replace
 
@@ -12,7 +14,14 @@ from src.config.models import decode_schema_v1
 from src.families.fastener.models import fastener_label_t
 from src.core.errors import config_error_t
 from src.core.fonts import load_font_family
-from src.drawing.primitives import circle_t, path_t, primitive_bounds, text_run_t
+from src.drawing.primitives import (
+    circle_t,
+    line_to_t,
+    move_to_t,
+    path_t,
+    primitive_bounds,
+    text_run_t,
+)
 from src.families.fastener.presentation import present_fastener
 from src.mechanical.appearance import INSERT_UNSPECIFIED, UNSPECIFIED
 from src.mechanical.forms import (
@@ -302,6 +311,72 @@ def test_part_number_precedence():
     assert content.title == "MPN-1"
     assert content.specification_lines[0] == "M6 · P = 1 mm"
     assert content.specification_lines[-1] == "Supply SPN-1"
+
+
+@pytest.mark.parametrize(
+    ("size", "total", "height_min", "body_min", "wrenching_min", "drawn_body"),
+    [
+        ("M3", 4.5, "4.02", "2.15", "1.72", 2.25),
+        ("M4", 6, "5.52", "2.90", "2.32", 3),
+        ("M5", 6.8, "6.22", "4.40", "3.52", 4.4),
+        ("M6", 8, "7.42", "4.90", "3.92", 4.9),
+        ("M8", 9.5, "8.92", "6.44", "5.15", 6.44),
+        ("M10", 11.9, "11.20", "8.04", "6.43", 8.04),
+        ("M12", 14.9, "14.20", "10.37", "8.30", 10.37),
+    ],
+)
+def test_iso_7040_distinguishes_overall_body_and_wrenching_heights(
+    size, total, height_min, body_min, wrenching_min, drawn_body
+):
+    geometry, drawing = _compose(
+        WIDE,
+        "nylon_insert_lock_nut",
+        thread=size,
+        standard={"id": "ISO 7040", "edition": "2012"},
+    )
+    row = resolve_standard("ISO 7040", "2012").profile.rows[parse_thread(size).size]
+    assert row.nut_height_min.value_mm == Decimal(height_min)
+    assert row.hex_body_height_min.value_mm == Decimal(body_min)
+    assert row.wrenching_height_min.value_mm == Decimal(wrenching_min)
+    assert geometry.height.value_mm == total
+    assert geometry.height.meaning.value == "maximum"
+    assert geometry.hexagon_height_mm == pytest.approx(drawn_body)
+    assert geometry.insert.height.value_mm == pytest.approx(total - drawn_body)
+    assert not geometry.insert.height.printable
+    assert drawing.side_view
+    body, _, _, collar = drawing.primitives[:4]
+    assert isinstance(body, path_t) and isinstance(collar, path_t)
+    body_points = [
+        command.point
+        for command in body.commands
+        if isinstance(command, (move_to_t, line_to_t))
+    ]
+    collar_points = [
+        command.point
+        for command in collar.commands
+        if isinstance(command, (move_to_t, line_to_t))
+    ]
+    scale = drawing.scale * 72 / 25.4
+    left = min(point.x for point in body_points)
+    assert (max(point.x for point in body_points) - left) / scale == pytest.approx(
+        drawn_body
+    )
+    assert (max(point.x for point in collar_points) - left) / scale == pytest.approx(
+        total
+    )
+    assert (body_points[1].x - body_points[0].x) / scale >= float(wrenching_min)
+
+
+def test_iso_7040_preserves_explicit_height_and_insert():
+    geometry = _decode(
+        "nylon_insert_lock_nut",
+        thread="M5",
+        standard={"id": "ISO 7040"},
+        dimensions={"nut_height": "6.5 mm", "insert_height": "1.5 mm"},
+    ).spec.geometry
+    assert geometry.height.value_mm == 6.5
+    assert geometry.insert.height.value_mm == 1.5
+    assert geometry.insert.height.provenance is provenance_t.EXPLICIT
 
 
 # Drawing ---------------------------------------------------------------------

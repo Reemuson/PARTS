@@ -177,9 +177,111 @@ def test_thread_coverage_presentation(spec, line, printable):
 
 def test_unspecified_coverage_never_prints_a_thread_length():
     label = _decode(standard={"id": "ISO 4762"}, length="40 mm")
-    assert label.spec.geometry.coverage is thread_coverage_t.UNSPECIFIED
+    assert label.spec.geometry.coverage is thread_coverage_t.PARTIAL
+    assert label.spec.geometry.coverage_inherent
+    assert not label.spec.geometry.threaded_length.printable
     lines = present_fastener(None, label.spec).specification_lines
     assert not any("hread" in line for line in lines)
+
+
+@pytest.mark.parametrize(
+    ("size", "last_full", "first_partial", "reference"),
+    [
+        ("M2", 16, 20, 16),
+        ("M2.5", 20, 25, 17),
+        ("M3", 20, 25, 18),
+        ("M4", 25, 30, 20),
+        ("M5", 25, 30, 22),
+        ("M6", 30, 35, 24),
+        ("M8", 35, 40, 28),
+        ("M10", 40, 45, 32),
+        ("M12", 50, 55, 36),
+    ],
+)
+def test_iso4762_preferred_thread_coverage(size, last_full, first_partial, reference):
+    from src.drawing.primitives import rectangle_t
+    from src.mechanical.side_profile import POINTS_PER_MM
+
+    for length, coverage, span in (
+        (last_full, thread_coverage_t.FULL, last_full),
+        (first_partial, thread_coverage_t.PARTIAL, reference),
+    ):
+        geometry = _decode(
+            standard={"id": "ISO 4762", "edition": "2004"},
+            thread=size,
+            length=f"{length} mm",
+        ).spec.screw
+        assert geometry.coverage is coverage
+        assert geometry.threaded_length.value_mm == span
+        assert geometry.threaded_length.provenance is provenance_t.ILLUSTRATIVE
+        drawing = _profile(f"{length} mm", rect_t(0, 0, 400, 80), thread=size)
+        grips = [
+            item.bounds.width
+            for item in drawing.primitives
+            if isinstance(item, rectangle_t)
+        ]
+        assert grips == pytest.approx(
+            [] if span == length else [(length - span) * drawing.scale * POINTS_PER_MM]
+        )
+
+
+def test_as1420_and_historical_din912_have_separate_illustrations():
+    for standard, edition, span in (
+        ("AS 1420", "2008", 27),
+        ("DIN 912", "1983", 22),
+    ):
+        geometry = _decode(
+            standard={"id": standard, "edition": edition},
+            thread="M5",
+            length="27 mm",
+        ).spec.screw
+        assert geometry.standard.identity.designation == standard
+        assert geometry.threaded_length.value_mm == span
+        assert not geometry.threaded_length.printable
+
+
+def test_explicit_full_socket_cap_can_allow_three_incomplete_pitches():
+    geometry = _decode(
+        standard={"id": "ISO 4762"},
+        thread="M5",
+        length="25 mm",
+        thread_length="22.6 mm",
+        thread_coverage="full",
+    ).spec.screw
+    assert geometry.coverage is thread_coverage_t.FULL
+    assert geometry.threaded_length.value_mm == 22.6
+    assert geometry.threaded_length.provenance is provenance_t.EXPLICIT
+
+
+def test_explicit_full_long_socket_cap_uses_the_supplied_span():
+    geometry = _decode(
+        standard={"id": "ISO 4762"},
+        thread="M5",
+        length="30 mm",
+        thread_length="30 mm",
+        thread_coverage="full",
+    ).spec.screw
+    assert geometry.coverage is thread_coverage_t.FULL
+    assert geometry.threaded_length.value_mm == 30
+    assert geometry.threaded_length.provenance is provenance_t.EXPLICIT
+
+
+def test_supplier_31s580_retains_its_measured_thread_span():
+    from src.config.config_loader import load_job_config
+
+    job = load_job_config("config/workshop/metric_supplier_identified.json")
+    spec = next(
+        label.spec
+        for label in job.labels
+        if isinstance(label, fastener_label_t)
+        and label.spec.supplier_part_number == "31S580"
+    )
+    assert spec.screw.standard.identity.designation == "ISO 4762"
+    assert spec.screw.length.value_mm == 80
+    assert spec.screw.coverage is thread_coverage_t.PARTIAL
+    assert spec.screw.threaded_length.value_mm == 22
+    assert spec.screw.threaded_length.provenance is provenance_t.EXPLICIT
+    assert "Thread Length = 22 mm" in present_fastener(None, spec).specification_lines
 
 
 # M03 socket geometry --------------------------------------------------------
