@@ -147,6 +147,11 @@ needed and whether it belongs to the stock, printer, or driver.
   geometry. Declared standards select applicable profiles and validation.
   Explicit dimensions retain precedence within applicable limits.
   See the [mechanical contract](mechanical-fasteners.md#product-standards-and-catalogue).
+- [x] WP-05k Style NU 1/4-inch dimensional correction implemented and
+  accepted. The illustration uses the recorded minimum hex height.
+- [ ] Review the [WP-05k print candidate and plan comparison](data-validation.md#p-wp-05k-implementation-review).
+  Final visual and physical print acceptance of the provisional thread
+  settings and regression baseline approval remain pending.
 - [ ] Future mechanical coverage includes UNEF, UNS, Whitworth, BSF, BA, BSP
   and NPT threads; standoffs and inserts; fine-pitch nut standards; and split,
   tooth and other specialised locking washers.

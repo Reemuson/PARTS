@@ -136,22 +136,31 @@ _LOCK_COLUMNS = (
 
 
 def _locknut(
-    style: str, table: int, rows: Mapping[str, tuple[str, ...]]
+    style: str, table: int, rows: Mapping[str, tuple[str | None, ...]]
 ) -> geometry_profile_t:
     thin = style in {"NTE", "NTU", "NTM"}
     form = THIN_NYLON_INSERT_LOCK_NUT if thin else NYLON_INSERT_LOCK_NUT
+    columns: tuple[tuple[str, meaning_t], ...] = _LOCK_COLUMNS
+    limitation = (
+        "Selected dimensional limits. The drawing uses the maximum across "
+        "flats and total height. Insert proportions remain illustrative."
+    )
+    if style == "NU":
+        columns += (("hex_body_height_min", meaning_t.MINIMUM),)
+        limitation += (
+            " The 1/4 in row was inspected on a third-party mirror of Table 5."
+        )
     source = dimensional_source_t(
         f"asme-b18.16.6-2017-{style.lower()}",
         f"ASME B18.16.6-2017 Table {table}, §9 and Tables 12–13 "
         "(docs/data-validation.md).",
-        "Selected dimensional limits. The drawing uses the maximum across "
-        "flats and total height. Insert proportions remain illustrative.",
+        limitation,
     )
     return _profile(
         source.source_id,
         form,
         source,
-        _LOCK_COLUMNS,
+        columns,
         rows,
         style=style,
         title=f"{style} Nylon Insert Locknut",
@@ -182,7 +191,8 @@ _LOCKNUTS = (
         "NU",
         5,
         {
-            "3/8": (".675", ".691", ".763", ".532", ".562"),
+            "1/4": (".489", ".506", ".556", ".360", ".390", ".290"),
+            "3/8": (".675", ".691", ".763", ".532", ".562", None),
         },
     ),
     _locknut(

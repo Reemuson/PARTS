@@ -1,16 +1,24 @@
 """Imperial nut and washer styles through production decoding and planning."""
 
+from decimal import Decimal
 from math import ceil
 
 import pytest
 
+from src.core.fonts import load_font_family
+from src.core.units import POINTS_PER_MM
+from src.drawing.primitives import line_to_t, move_to_t, path_t
 from src.families.fastener.decode import decode_fastener_spec
 from src.families.fastener.presentation import present_fastener
 from src.mechanical.resolution import provenance_t
 from src.mechanical.asme_nuts_washers import ASME_NUT_WASHER_STANDARDS
+from src.mechanical.appearance import UNSPECIFIED
 from src.mechanical.forms import washer_form_t
+from src.mechanical.nut_drawing import compose_nut
 from src.mechanical.sources import dimension_meaning_t
+from src.planning.geometry import rect_t
 from src.planning.paper_layouts import get_paper_layouts
+from src.planning.text_metrics import reportlab_font_metrics_t
 from tools.generate_review_galleries import asme_nut_washer_gallery
 
 
@@ -99,6 +107,93 @@ def test_style_and_grade_applicability():
     assert label.secondary_text == "ASME B18.16.6 NTM Nylon Insert Locknut"
     assert label.specification_lines == ("UNF · Grade N5", "Steel")
     assert _lock("NE").grade is None
+
+
+def test_nu_quarter_inch_dimensions_and_fitted_drawing():
+    nut = _lock("NU").nut
+    assert nut.standard.identity.edition == "2017"
+    row = nut.standard.profile.rows[nut.thread.size]
+    for dimension, inches, meaning in (
+        (row.across_flats_min, "0.489", dimension_meaning_t.MINIMUM),
+        (row.across_flats, "0.506", dimension_meaning_t.MAXIMUM),
+        (row.across_corners, "0.556", dimension_meaning_t.MINIMUM),
+        (row.nut_height_min, "0.360", dimension_meaning_t.MINIMUM),
+        (row.nut_height, "0.390", dimension_meaning_t.MAXIMUM),
+        (row.hex_body_height_min, "0.290", dimension_meaning_t.MINIMUM),
+    ):
+        assert dimension.value_mm == Decimal(inches) * Decimal("25.4")
+        assert dimension.meaning is meaning
+        assert "Table 5" in dimension.source.citation
+        assert "third-party mirror" in dimension.source.limitation
+    assert row.wrenching_height_min is None
+    assert nut.height.value_mm == pytest.approx(0.390 * 25.4)
+    assert nut.across_flats.value_mm == pytest.approx(0.506 * 25.4)
+    assert nut.hexagon_height_mm == pytest.approx(0.290 * 25.4)
+    assert nut.insert.height.value_mm == pytest.approx(0.100 * 25.4)
+    assert nut.insert.height.meaning is dimension_meaning_t.REFERENCE
+    assert row.hex_body_height_min.source in nut.insert.height.sources
+
+    drawing = compose_nut(
+        nut,
+        UNSPECIFIED,
+        rect_t(0.0, 0.0, 100.0, 18.0),
+        load_font_family(),
+        reportlab_font_metrics_t(),
+    )
+    assert drawing.scale < 0.5
+    assert drawing.side_view
+    body, _, _, collar = drawing.primitives[:4]
+    assert isinstance(body, path_t) and isinstance(collar, path_t)
+
+    def axial_span(profile):
+        positions = [
+            item.point.x
+            for item in profile.commands
+            if isinstance(item, (line_to_t, move_to_t))
+        ]
+        return (max(positions) - min(positions)) / (drawing.scale * POINTS_PER_MM)
+
+    assert axial_span(body) == pytest.approx(0.290 * 25.4)
+    assert axial_span(collar) == pytest.approx(0.100 * 25.4)
+
+
+def test_nu_hex_height_bounds_explicit_dimensions_only_for_the_declared_standard():
+    nut = _lock(
+        "NU", dimensions={"nut_height": "0.360 in", "insert_height": "0.070 in"}
+    ).nut
+    assert nut.height.provenance is provenance_t.EXPLICIT
+    assert nut.insert.height.provenance is provenance_t.EXPLICIT
+    assert nut.hexagon_height_mm == pytest.approx(0.290 * 25.4)
+
+    dimensions = {"nut_height": "0.360 in", "insert_height": "0.071 in"}
+    with pytest.raises(ValueError, match="leave the minimum hex body height"):
+        _lock("NU", dimensions=dimensions)
+
+    generic = decode_fastener_spec(
+        "nylon_insert_lock_nut",
+        {"thread": "1/4-20 UNC", "dimensions": dimensions},
+        "spec",
+    ).nut
+    assert generic.standard is None
+    assert generic.insert.height.value_mm == pytest.approx(0.071 * 25.4)
+
+
+@pytest.mark.parametrize(
+    ("style", "subtype", "thread", "flats", "height"),
+    [
+        ("NU", "nylon_insert_lock_nut", "3/8-16 UNC", 0.691, 0.562),
+        ("NE", "nylon_insert_lock_nut", "1/4-20 UNC", 0.439, 0.328),
+        ("NTE", "thin_nylon_insert_lock_nut", "1/4-20 UNC", 0.439, 0.218),
+    ],
+)
+def test_nu_completion_preserves_neighbouring_locknut_records(
+    style, subtype, thread, flats, height
+):
+    nut = _lock(style, subtype, thread).nut
+    assert nut.across_flats.value_mm == pytest.approx(flats * 25.4)
+    assert nut.height.value_mm == pytest.approx(height * 25.4)
+    assert nut.insert.height.value_mm == pytest.approx(height * 25.4 * 0.30)
+    assert nut.standard.profile.rows[nut.thread.size].hex_body_height_min is None
 
 
 def test_washer_nominal_size_and_bands_are_independent_of_bore():

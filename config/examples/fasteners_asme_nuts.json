@@ -102,6 +102,18 @@
 			"kind": "fastener",
 			"subtype": "nylon_insert_lock_nut",
 			"spec": {
+				"thread": "1/4-20 UNC",
+				"standard": {
+					"id": "ASME B18.16.6",
+					"edition": "2017",
+					"style": "NU"
+				}
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "nylon_insert_lock_nut",
+			"spec": {
 				"thread": "3/8-16 UNC",
 				"standard": {
 					"id": "ASME B18.16.6",

@@ -1138,3 +1138,21 @@ head-side allowance and measured span. The existing ISO 7380-2:2022
 acceptance of 12.9 is a likely validation mismatch with the corroborated
 Table 3 transcription. Defer a compatibility-sensitive correction until
 the normative row and designation wording are confirmed.
+
+### P. WP-05k implementation review
+
+**Style NU 1/4-inch.** The ASME B18.16.6-2017 (R2022) Table 5 row maps
+A to across-flats limits, B to minimum across corners, C to overall
+thickness limits and D to minimum hex height. The table's runout is
+recorded in section L for evidence only. The drawing uses 0.506 in
+across flats and 0.390 in overall thickness. The shared resolver now
+uses D to draw a 0.290 in axial hex body and derives a 0.100 in collar as
+a drawing reference. The earlier generic 30% collar yielded a 0.273 in
+body, below D. A compatible explicit collar still takes precedence.
+Rows without a known minimum retain the generic collar proportion.
+The seven ISO 7040:2012 rows and DIN 985 M5 already meet their recorded
+minimum body heights. Style NU 1/4 was the only registered exception.
+The Table 5 source retains its third-party mirror caveat.
+
+The accepted dimensional change affects all four layouts of the ASME nuts
+example. The committed regression manifest is unchanged.

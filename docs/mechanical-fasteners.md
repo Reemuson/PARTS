@@ -179,7 +179,7 @@ B18.16.6 uses `NE`, `NU`, `NM` for regular and `NTE`, `NTU`,
 Each profile covers only its registered sizes. The
 [validation records](data-validation.md) give table coverage and sources.
 
-The catalogue contains 52 geometry profiles and 371 dimensional rows. Product
+The catalogue contains 52 geometry profiles and 372 dimensional rows. Product
 standard records associate identities and evidenced equivalences with profiles.
 A profile binds one form, the applicable thread family, series and rules,
 and a map from typed nominal size to typed headed screw, set screw, nut or
