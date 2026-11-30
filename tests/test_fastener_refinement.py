@@ -588,7 +588,7 @@ def test_socket_depth_hint_line_is_removed():
 
 @pytest.mark.parametrize(
     ("drawn_pitch", "detailed"),
-    [(1.0, False), (1.19, False), (1.2 - 1e-9, False), (1.2, True), (1.21, True)],
+    [(0.9 - 1e-9, False), (0.9, True), (0.9 + 1e-9, True)],
 )
 def test_detailed_thread_threshold(drawn_pitch, detailed):
     assert uses_detailed_thread(drawn_pitch) is detailed
@@ -602,24 +602,25 @@ def test_rendering_follows_the_physical_drawn_pitch_not_the_designation():
     bounds = rect_t(0.0, 0.0, 120.0, 20.0)
     for thread, expected in (
         ("M3", False),  # 0.5 mm
-        ("M4", False),  # 0.7 mm
-        ("M5", False),  # 0.8 mm
+        ("M4", True),  # 0.7 mm
+        ("M5", True),  # 0.8 mm
         ("M6", True),  # 1.0 mm
     ):
         profile = _profile("10 mm", bounds, thread=thread)
         drawn = float(parse_thread(thread).pitch_mm) * profile.scale * POINTS_PER_MM
         assert uses_detailed_thread(drawn) is expected
         assert (_vertex_count(profile) > 12) is expected
-    # A reduced scale simplifies a thread that was detailed at nominal scale.
-    reduced = _profile("60 mm", rect_t(0.0, 0.0, 60.0, 20.0))
-    drawn = 1.0 * reduced.scale * POINTS_PER_MM
-    assert reduced.scale < NOMINAL_SCALE
-    assert not uses_detailed_thread(drawn) or (_vertex_count(reduced) > 12)
+    for width, expected in ((60.0, False), (85.0, True)):
+        reduced = _profile("60 mm", rect_t(0.0, 0.0, width, 20.0))
+        drawn = reduced.scale * POINTS_PER_MM  # M6 coarse has 1 mm pitch
+        assert reduced.scale < NOMINAL_SCALE
+        assert uses_detailed_thread(drawn) is expected
+        assert (_vertex_count(reduced) > 12) is expected
 
 
 def test_fine_pitch_is_drawn_from_its_own_physical_pitch():
-    coarse = _profile("10 mm", rect_t(0.0, 0.0, 120.0, 20.0), thread="M6")
-    label = _decode(thread="M6x0.75", length="10 mm")
+    coarse = _profile("10 mm", rect_t(0.0, 0.0, 120.0, 20.0), thread="M5")
+    label = _decode(thread="M5x0.5", length="10 mm")
     fine = compose_screw(
         label.spec.screw,
         UNSPECIFIED,
@@ -628,7 +629,52 @@ def test_fine_pitch_is_drawn_from_its_own_physical_pitch():
         reportlab_font_metrics_t(),
     )
     assert _vertex_count(coarse) > 12
-    assert _vertex_count(fine) <= 12  # 0.75 mm at 1:2 is below the threshold
+    assert _vertex_count(fine) <= 12  # 0.5 mm at 1:2 is below the threshold
+
+
+@pytest.mark.parametrize("thread", ["M3", "M6"])
+@pytest.mark.parametrize("layout_scale", [1.0, 1.3])
+def test_thread_strokes_are_local_to_the_side_thread(thread, layout_scale):
+    from src.drawing.primitives import line_t, rounded_rectangle_t
+
+    profile = _profile("12 mm", rect_t(0.0, 0.0, 100.0, 30.0), thread, layout_scale)
+    outline = next(
+        item
+        for item in profile.primitives
+        if isinstance(item, path_t)
+        and item.fill is not None
+        and item.fill.colour == UNSPECIFIED.thread
+    )
+    assert outline.stroke.width == pytest.approx(0.20 * layout_scale)
+    thread_lines = [item for item in profile.primitives if isinstance(item, line_t)]
+    assert thread_lines
+    assert all(
+        item.stroke.width == pytest.approx(0.14 * layout_scale) for item in thread_lines
+    )
+    head = next(
+        item for item in profile.primitives if isinstance(item, rounded_rectangle_t)
+    )
+    assert head.stroke.width == pytest.approx(0.30 * layout_scale)
+
+
+def test_detailed_thread_keeps_three_quarters_of_the_reference_depth():
+    from src.drawing.primitives import line_to_t
+
+    bounds = rect_t(0.0, 0.0, 120.0, 20.0)
+    profile = _profile("10 mm", bounds)
+    outline = max(
+        (item for item in profile.primitives if isinstance(item, path_t)),
+        key=lambda item: len(item.commands),
+    )
+    first_root = outline.commands[1]
+    first_crest = outline.commands[2]
+    assert isinstance(first_root, line_to_t) and isinstance(first_crest, line_to_t)
+    screw = _decode(thread="M6", length="10 mm").spec.screw
+    radial_depth = (
+        screw.major_diameter.value_mm - screw.external_minor_diameter.value_mm
+    ) / 2.0
+    drawn_depth = radial_depth * profile.scale * POINTS_PER_MM
+    assert first_crest.point.y - first_root.point.y == pytest.approx(0.75 * drawn_depth)
 
 
 # Bounds, uniform scale and datum --------------------------------------------

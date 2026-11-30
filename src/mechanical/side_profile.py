@@ -47,10 +47,12 @@ GAP = 2.0  # pt at layout scale 1, between end view / mark and profile
 DATUM_CLEARANCE = 0.5  # pt at layout scale 1
 # Drawn pitch (pt) at or above which the V profile is drawn; below it the
 # thread is simplified to a band with crest lines at a legible spacing.
-_PROFILE_PITCH = 1.2
+_PROFILE_PITCH = 0.9
+_THREAD_OUTLINE_WIDTH = 0.20  # pt at layout scale 1
+_THREAD_INTERNAL_WIDTH = 0.14  # pt at layout scale 1
 _MINIMUM_CREST_SPACING = 1.0
 _CHAMFER_PITCHES = 1.0
-_MARK_WIDTH = 0.7  # thread crest and recess lines, fraction of the edge width
+_MARK_WIDTH = 0.7  # cup recess line, fraction of the edge width
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,7 +95,9 @@ def compose_screw(
         primitives.extend(
             _head_end_view(geometry, appearance, edge, end_box.left, axis, scale)
         )
-    primitives.extend(_shank(geometry, appearance, edge, datum, axis, scale))
+    primitives.extend(
+        _shank(geometry, appearance, edge, datum, axis, scale, layout_scale)
+    )
     primitives.extend(side_head(geometry, appearance, edge, profile_left, axis, scale))
     if mark is not None:
         primitives.append(mark)
@@ -198,7 +202,9 @@ def _scale_mark(text, bounds, font, size, metrics, appearance) -> text_run_t:
     )
 
 
-def _shank(geometry, appearance, edge, datum, axis, scale) -> list[primitive_t]:
+def _shank(
+    geometry, appearance, edge, datum, axis, scale, layout_scale
+) -> list[primitive_t]:
     length = geometry.shank_length_mm * scale
     r = geometry.major_diameter.value_mm * scale / 2.0
     r_minor = geometry.external_minor_diameter.value_mm * scale / 2.0
@@ -227,11 +233,18 @@ def _shank(geometry, appearance, edge, datum, axis, scale) -> list[primitive_t]:
     commands.extend(line_to_t(point_t(x, axis - y)) for x, y in reversed(approach))
     commands.extend(line_to_t(point_t(x, axis - y)) for x, y in reversed(top))
     commands.append(close_path_t())
-    result.append(path_t(tuple(commands), stroke=edge, fill=fill_t(appearance.thread)))
+    outline = stroke_t(
+        appearance.edge,
+        _THREAD_OUTLINE_WIDTH * layout_scale,
+        line_join=line_join_t.ROUND,
+    )
+    result.append(
+        path_t(tuple(commands), stroke=outline, fill=fill_t(appearance.thread))
+    )
     point = geometry.point
     if point is not None and point.shape is point_shape_t.CUP:
         result.append(_cup_recess(point, appearance, edge, datum, axis, scale))
-    mark = stroke_t(appearance.edge, edge.width * 0.7)
+    mark = stroke_t(appearance.edge, _THREAD_INTERNAL_WIDTH * layout_scale)
     spacing = pitch if profile else pitch * math.ceil(_MINIMUM_CREST_SPACING / pitch)
     if not profile:
         # Simplified thread: conventional minor-diameter lines.

@@ -414,7 +414,11 @@ typography, is top-aligned at its content height, and the illustration takes
 the remaining height. The side profile is drawn at 1:2 (otherwise at the largest
 multiple of 5 % that fits, applied to the whole geometry, with an `NN%` mark
 naming the actual scale; none at 50 %) on a common right-hand tip datum, with a V
-thread profile at or above 1.2 pt drawn pitch and a simplified thread below.
+thread profile at or above 0.9 pt of actual drawn pitch after illustration
+fitting and a simplified thread below. The accepted WP-05k side-thread
+outline is 0.20 pt and its internal marks are 0.14 pt at layout scale 1.
+The V notch uses 75% of the radial crest-to-root depth. Final physical
+print verification is part of consolidated v0.3.0 release acceptance.
 There is no socket-depth hint line. The head end view, when it fits without
 reducing the profile or touching the scale mark, sits immediately left of the
 head at a 2 pt × k gap. Material and finish colours are unchanged.

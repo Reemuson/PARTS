@@ -142,7 +142,7 @@ editions named; no owner-held copy.
 | Evidence | Published basis and corroboration | Scope of registration |
 |---|---|---|
 | B18.2.2 nuts | [B18.2.2-2015 incorporated edition](https://law.resource.org/pub/us/cfr/ibr/inc/asme/asme.b18.2.2.2015.pdf) §3.10, Tables 1-1, 4, 10 and A-1, [regular and jam technical table](https://www.globalfastener.com/standards/detail_4547.html), [machine screw nut catalogue](https://www.fasteneref.com/custom/hex-nuts/asme-b18-2-2), [heavy hex manufacturer table](https://www.aftfasteners.com/heavy-hex-nuts-dimensions-technical-information/) | Selected 2015 rows. The [2022 publisher preview](https://www.asme.org/getmedia/a5d59a0e-7d26-4b87-aa17-d45e8fcf48e4/B18-2-2_2022_ToC.pdf) confirms scope and style names. Full dimensional verification is pending. Small-pattern machine screw nuts have multiple wrench widths at the same thread size and are deferred. A basic wrench fraction may differ from the rounded decimal maximum. For #6 standard-pattern machine screw nuts these are 5/16 in and .312 in respectively. |
-| B18.16.6 nylon insert locknuts | [ASME B18.16.6-2017 (R2022)](https://www.asme.org/codes-standards/find-codes-standards/b18-16-6-prevailing-torque-locknuts/2017/pdf), §5.1, §9 and Tables 3–8 and 12–13, [Lindstrom Technical Manual](https://www.lindstromfasteners.com/wp-content/uploads/2018/01/Updated-Lindstrom-Technical-Manual-2017.pdf) pp. 84–86 (2014 basis), [Fastenal NM](https://www.fastenal.com/content/product_specifications/NYLK.NM.N2.Z.04.pdf) and [2017 NTU](https://www.globalfastener.com/standards/detail_4856.html), [NTE](https://www.globalfastener.com/standards/detail_4858.html) and [NTM](https://www.globalfastener.com/standards/detail_4854.html) catalogue rows | Only corroborated size families in §19. NU 1/4 differs in maximum across flats between editions or catalogue sources and is deferred. Total height and across flats are limits. Wrenching height minima do not specify the collar height. Grades N2, N5 and N8 are carbon steel classifications with different loads by style. Other prevailing-torque products and property values are unregistered. |
+| B18.16.6 nylon insert locknuts | [ASME B18.16.6-2017 (R2022)](https://www.asme.org/codes-standards/find-codes-standards/b18-16-6-prevailing-torque-locknuts/2017/pdf), §5.1, §9 and Tables 3–8 and 12–13, [Lindstrom Technical Manual](https://www.lindstromfasteners.com/wp-content/uploads/2018/01/Updated-Lindstrom-Technical-Manual-2017.pdf) pp. 84–86 (2014 basis), [Fastenal NM](https://www.fastenal.com/content/product_specifications/NYLK.NM.N2.Z.04.pdf) and [2017 NTU](https://www.globalfastener.com/standards/detail_4856.html), [NTE](https://www.globalfastener.com/standards/detail_4858.html) and [NTM](https://www.globalfastener.com/standards/detail_4854.html) catalogue rows | Selected sizes only. WP-05k adds NU 1/4 using the Table 5 reproduction reconciled in section L. Overall thickness, across flats and minimum hex height retain their table meanings. Insert proportions are illustrative. Grades N2, N5 and N8 are carbon steel classifications with different loads by style. Other prevailing-torque products and property values are unregistered. |
 | B18.21.1 plain washers | [ASME B18.21.1-2009 (R2016)](https://www.asme.org/codes-standards/find-codes-standards/b18-21-1-washers-helical-spring-lock-tooth-lock-plain-washers/2009/print-book) §4, [tables identified in publisher preview](https://www.asme.org/getmedia/9a1bbfb1-e1e5-4b02-b96a-c96f90194dca/22284.pdf), Machinery's Handbook 31st ed. [Table 11 basis](https://online.flippingbook.com/view/954046886/225/) and [Table 12 basis](https://online.flippingbook.com/view/954046886/227/), [Northwest Fastener Type A](https://www.northwestfastener.com/files/sae-uss-washer-dimensions-northwest-fastener.pdf), [ASMC Type B Narrow](https://www.asmc.net/product_images/ASMC_reference_full/washer_tyb_n.pdf), [Regular](https://www.asmc.net/product_images/ASMC_reference_full/washer_tyb_r.pdf) and [Wide](https://www.asmc.net/product_images/ASMC_reference_full/washer_tyb_w.pdf) and [MF Supply Type B Narrow](https://www.mfsupply.com/v/vspfiles/assets/26-WF2X.188X.028ANSIBN-Type-B-Narrow-Washer-Flat.pdf) | Basic bore, outer diameter and thickness plus both tolerance limits. Nominal size identifies a compatible fastener. The selected Type A numbered rows have no width series. Hardware outside the registered profiles and material specifications such as ASTM F844 and F436 remain unregistered. |
 | SAE J995 steel nuts | [SAE J995_201707 publisher](https://saemobilus.sae.org/standards/j995_201707-mechanical-material-requirements-steel-nuts) §5.1 and Table 2, [STS Industrial grade tables](https://www.stsindustrial.com/services-resources/fastener-specifications/sae-j995-technical-data) | Grades 2, 5 and 8 apply to regular, jam and heavy hex nuts within the specified diameter range. Machine screw nuts are excluded. The B18.16.6 grades use a separate system. |
 | B18.3-2012 screw threads and coverage | [ANSI edition preview](https://webstore.ansi.org/preview-pages/asme/preview_b18-3_2012_w_cprt.pdf), Tables 1, 8, 11 and 14 thread notes, and Tables 4 and 9 general note (d), Tables 5 and 10, [RC Fastener cap data](https://www.rcfastener.com/documents/RC_Specs/Socket_Cap_Screw.pdf), [flat data](https://www.rcfastener.com/documents/RC_Specs/Socket_Cap_Screw_Flat_Hd.pdf), [Unbrako cap data](https://www.unbrakousa.com/images/pdf/Socket_Head_Cap%20Screw_1960_Series_%20Inch_Spec_Sheet.pdf), [Innovation Fasteners button lengths](https://www.innovationfasteners.com/products/socket-products/button-cap-screws) and [Machinery's Handbook button notes](https://online.flippingbook.com/view/954046886/385/) | Final populated grip lengths read from the 2012 edition and independently checked. Supplier extracts corroborate selected entries and omit some size and length combinations. The transition gates the verified LT minimum. The heavy-line threshold and applicable grip rows within the table are not implemented. Long button minimum and short button two-pitch condition include their edition-specific applicability. B1.1-2024 UNR geometry remains pending. |
@@ -388,7 +388,7 @@ an explicit UNR designation under this edition.
 | B18.2.2-2015 | hex_nut | hex, heavy_hex | 1/4, 5/16, 3/8, 7/16, 1/2 |
 | B18.2.2-2015 | thin_hex_nut | hex_jam | 1/4, 5/16, 3/8, 7/16, 1/2 |
 | B18.2.2-2015 | hex_nut | machine_screw_hex | #6, #8, #10, 1/4, 5/16, 3/8 |
-| B18.16.6-2017 (R2022) | nylon_insert_lock_nut | NE, NU, NM | NE 1/4 and 3/8, NU 3/8, NM #6 and #8 |
+| B18.16.6-2017 (R2022) | nylon_insert_lock_nut | NE, NU, NM | NE and NU 1/4 and 3/8, NM #6 and #8 |
 | B18.16.6-2017 (R2022) | thin_nylon_insert_lock_nut | NTE, NTU, NTM | NTE and NTU 1/4 and 3/8, NTM #6 and #8 |
 | B18.21.1-2009 (R2016) | plain_washer | type_a | #6, #8, #10, #12 |
 | B18.21.1-2009 (R2016) | plain_washer | type_a_narrow, type_a_wide | 1/4, 5/16, 3/8, 7/16, 1/2 |
@@ -531,7 +531,7 @@ only after the evidence supports a specific change.
   applicable product standards govern manufacturing limits.
   [Supplementary research](deep-research-report.md#iso-68-12023--basic-and-design-metric-profiles)
 
-The screw side view switches to a stylised V at 1.2 pt drawn pitch and places
+The screw side view switches to a stylised V at 0.9 pt actual drawn pitch and places
 its valley 25% of the radial depth above the calculated root, measured toward
 the crest. The simplified representation uses the calculated minor radius.
 The ordinary screw tip chamfer is drawn over one pitch, capped at half the
@@ -1154,5 +1154,25 @@ The seven ISO 7040:2012 rows and DIN 985 M5 already meet their recorded
 minimum body heights. Style NU 1/4 was the only registered exception.
 The Table 5 source retains its third-party mirror caveat.
 
-The accepted dimensional change affects all four layouts of the ASME nuts
-example. The committed regression manifest is unchanged.
+**Side-thread illustration.** The accepted setting selects detail at
+0.9 pt of actual pitch after fitting. The side-thread silhouette and its internal marks use 0.20 pt
+and 0.14 pt at layout scale 1, respectively. The drawing retains its
+75% V-notch depth, simplified fallback, nominal 50% illustration scale
+and existing fit reductions. The metric and Unified normative
+profile calculations are unchanged.
+
+The owner accepted WP-05k, including the corrected Style NU geometry
+and the implemented thread settings. The before/after sheets and L7144
+workshop print candidate are in out/review/wp05k/. Final physical print
+verification and regression baseline approval are deferred to consolidated
+v0.3.0 release acceptance.
+
+The saved plan comparison covers the same 100 curated plans and includes
+the pre-correction hashes. The hex-height correction changes only the four
+layouts of the ASME nuts example. Relative to the pre-WP-05k tree, those
+four plans cover the NU dimensional change and 20 other plans across five
+screw jobs cover the thread settings. The final tree differs from the
+committed manifest on 36 plans, the same set already differing before
+WP-05k. The committed manifest remains unchanged. The corrected workshop
+sheet includes 25% and 30% thread fallback examples. Its three locknut
+labels fit using the existing secondary-text reduction.
