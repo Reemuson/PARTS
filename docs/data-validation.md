@@ -406,3 +406,20 @@ The ISO 4032, 4033 and 4035:2012 lists were not obtained and remain unchecked.
 ASME B18.3-2012 Table 8 gives 82° ± 2°, corroborated by Brighton-Best and
 Global Supply datasheets. ISO 10642 uses 90°. B18.3 Table 8 note 1 gives
 overall length including the head, also used by ISO 10642.
+
+### Workshop supplier fastener dimensions
+
+The invoice supplies the product designation without an edition. The
+reference editions below supply drawing geometry for the covered coarse
+sizes. Supplier material and property class stay independent of these tables.
+
+| Reference and coverage | Dimensions used and limitations |
+| --- | --- |
+| ISO 7380:2004, M3–M5 | Table 1 agrees with the 1997 and ISO 7380-1:2022 tables for the four reused fields. In M3/M4/M5 order, head diameter maximum is 5.7/7.6/9.5 mm, head height maximum is 1.65/2.20/2.75 mm, nominal socket size is 2/2.5/3 mm, and socket depth minimum is 1.04/1.30/1.56 mm. The separate legacy profile carries no successor reference thread length, reduced-loadability rules, or socket tolerance assumptions. [2004 preview](https://cdn.standards.iteh.ai/samples/34453/fd30e1ad4e5a4bc7af268c2f57c8d783/ISO-7380-2004.pdf) · [1997 preview](https://cdn.standards.iteh.ai/samples/14081/24316d2d94e14b74884f5612cc2207b5/ISO-7380-1997.pdf) · [2022 Part 1 preview](https://cdn.standards.iteh.ai/samples/78699/a175805085534f98983d6c8aa583a5b0/ISO-7380-1-2022.pdf) |
+| DIN 912:1983-12, M4/M5 | The plain-head rows agree with the five fields used by the ISO 4762 profile at these sizes. Head diameter maxima are 7/8.5 mm, head height maxima 4/5 mm, nominal socket sizes 3/4 mm, socket depth minima 2/2.5 mm and reference thread lengths 20/22 mm. The drawing uses the plain-head envelope. The larger diameter limits in the historical table apply to the alternate head surface. Actual grip and thread coverage remain unverified. DIN Media describes this edition as a modified version of ISO 4762. [DIN catalogue](https://www.dinmedia.de/en/standard/din-912/1078263) · [Historical table copy](https://www.scribd.com/document/891840182/Din-912-Decembre-1983) · [Böllhoff A2 dimensional sheet](https://de.misumi-ec.com/pdf/ds/AAU1/AAU1_DIN_912_Edelstahl_A2_data_sheet_de1.pdf) |
+| DIN 985:1987-05, M5 | Böllhoff A2 and Nufast agree on 7.78–8 mm width across flats, 8.79 mm minimum across corners, 6.9 mm minimum bearing diameter, 4.7–5 mm overall height and 3.2 mm minimum hex body height. Hobson confirms the nominal wrench size for NN04PCM05. The 1.8 mm drawing collar is calculated from the selected 5 mm overall height and 3.2 mm minimum body height. Its ring and collar diameters remain illustrative. [DIN catalogue](https://www.dinmedia.de/en/standard/din-985/1347121) · [Böllhoff A2 sheet](https://eshop.boellhoff.de/out/media/pdf/DIN_985_Edelstahl_A2___de.pdf) · [Nufast drawing](https://www.nufast.co.uk/uploads/DIN985.pdf) · [Hobson M5 stock code](https://www.hobson.com.au/part/NN04PCM05) |
+| DIN 934:1987-10, M4/M5 | Table 1 and Böllhoff agree on 7/8 mm maximum across flats, 7.66/8.79 mm minimum across corners, 5.8/6.8 mm minimum bearing diameter and 2.9–3.2/3.7–4 mm nut height. The 4 mm M5 maximum differs from the registered ISO 4032 value of 4.7 mm. The DIN drawing retains the supplier's regular hex form and declared A2-70. [DIN catalogue](https://www.dinmedia.de/en/standard/din-934/3074472) · [DIN Table 1 copy](https://www.plaraditaly.it/sites/default/files/download/DIN934.pdf) · [Böllhoff dimensional sheet](https://eshop.boellhoff.de/out/media/pdf/DIN_934_Stahl_10_gv___en.pdf) |
+
+The existing composers continue to draw their established head and chamfer
+outlines. Catalogue limits are drawing inputs and do not establish the
+actual dimensions or manufacturing tolerances of the purchased parts.

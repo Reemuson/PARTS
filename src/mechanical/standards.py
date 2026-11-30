@@ -51,6 +51,8 @@ from src.mechanical.sources import dimension_meaning_t, dimensional_source_t
 from src.mechanical.threads import (
     metric_size,
     nominal_size_t,
+    thread_designation_t,
+    thread_family_t,
     thread_series_t,
 )
 
@@ -106,30 +108,45 @@ _ISO_4762_SOURCE = dimensional_source_t(
 )
 ISO_4762_2004 = standard_identity_t("ISO", "4762", "2004")
 AS_1420_2008 = standard_identity_t("AS", "1420", "2008")
+DIN_912_1983 = standard_identity_t("DIN", "912", "1983")
+_CAP_COLUMNS = (
+    ("head_diameter", _M.MAXIMUM),
+    ("head_height", _M.MAXIMUM),
+    ("socket_size", _M.NOMINAL),
+    ("socket_depth", _M.MINIMUM),
+    ("thread_length", _M.REFERENCE),
+)
+_CAP_ROWS = {
+    "2": ("3.8", "2", "1.5", "1", "16"),
+    "2.5": ("4.5", "2.5", "2", "1.1", "17"),
+    "3": ("5.5", "3", "2.5", "1.3", "18"),
+    "4": ("7", "4", "3", "2", "20"),
+    "5": ("8.5", "5", "4", "2.5", "22"),
+    "6": ("10", "6", "5", "3", "24"),
+    "8": ("13", "8", "6", "4", "28"),
+    "10": ("16", "10", "8", "5", "32"),
+    "12": ("18", "12", "10", "6", "36"),
+}
 ISO_4762_PROFILE = geometry_profile_t(
     "iso-4762-2004",
     SOCKET_CAP_SCREW,
     _COARSE,
+    _table(_ISO_4762_SOURCE, _CAP_COLUMNS, _CAP_ROWS),
+)
+DIN_912_PROFILE = geometry_profile_t(
+    "din-912-1983",
+    SOCKET_CAP_SCREW,
+    _COARSE,
     _table(
-        _ISO_4762_SOURCE,
-        (
-            ("head_diameter", _M.MAXIMUM),
-            ("head_height", _M.MAXIMUM),
-            ("socket_size", _M.NOMINAL),
-            ("socket_depth", _M.MINIMUM),
-            ("thread_length", _M.REFERENCE),
+        dimensional_source_t(
+            "din912-1983-cap",
+            "DIN 912:1983-12 Table 1 and Böllhoff DIN 912 stainless A2 data "
+            "sheet (docs/data-validation.md).",
+            "Plain-head dimensions; only the registered M4 and M5 columns "
+            "are compared. Reference b does not establish actual coverage.",
         ),
-        {
-            "2": ("3.8", "2", "1.5", "1", "16"),
-            "2.5": ("4.5", "2.5", "2", "1.1", "17"),
-            "3": ("5.5", "3", "2.5", "1.3", "18"),
-            "4": ("7", "4", "3", "2", "20"),
-            "5": ("8.5", "5", "4", "2.5", "22"),
-            "6": ("10", "6", "5", "3", "24"),
-            "8": ("13", "8", "6", "4", "28"),
-            "10": ("16", "10", "8", "5", "32"),
-            "12": ("18", "12", "10", "6", "36"),
-        },
+        _CAP_COLUMNS,
+        {size: _CAP_ROWS[size] for size in ("4", "5")},
     ),
 )
 
@@ -144,6 +161,7 @@ _ISO_7380_SOURCE = dimensional_source_t(
 )
 ISO_7380_1_2022 = standard_identity_t("ISO", "7380-1", "2022")
 ISO_7380_2_2022 = standard_identity_t("ISO", "7380-2", "2022")
+ISO_7380_2004 = standard_identity_t("ISO", "7380", "2004")
 # k max, s nominal, t min: shared by both parts. dk differs between parts.
 _BUTTON_ROWS = {
     "3": ("1.65", "2", "1.04"),
@@ -178,6 +196,22 @@ ISO_7380_1_PROFILE = geometry_profile_t(
         _BUTTON_COLUMNS
         + (("head_diameter", _M.MAXIMUM), ("thread_length", _M.REFERENCE)),
         {size: _BUTTON_ROWS[size] + _BUTTON_1[size] for size in _BUTTON_1},
+    ),
+)
+ISO_7380_PROFILE = geometry_profile_t(
+    "iso-7380-2004",
+    BUTTON_HEAD_SCREW,
+    _COARSE,
+    _table(
+        dimensional_source_t(
+            "iso7380-2004-table-1",
+            "ISO 7380:2004 Table 1 preview, cross-checked with ISO 7380:1997 "
+            "and ISO 7380-1:2022 (docs/data-validation.md).",
+            "Only matching M3–M5 head and socket values are reused. "
+            "Thread coverage and newer property rules are outside this profile.",
+        ),
+        _BUTTON_COLUMNS + (("head_diameter", _M.MAXIMUM),),
+        {size: _BUTTON_ROWS[size] + (_BUTTON_1[size][0],) for size in ("3", "4", "5")},
     ),
 )
 # ISO 7380-2 dk max, dc max, c max. No b: only one source tabulates it.
@@ -586,6 +620,50 @@ ISO_10511_PROFILE = geometry_profile_t(
     property_classes=frozenset({"04", "05"}),
 )
 
+DIN_934_1987 = standard_identity_t("DIN", "934", "1987")
+DIN_985_1987 = standard_identity_t("DIN", "985", "1987")
+_DIN_NUT_LIMITS = (
+    ("across_flats_min", _M.MINIMUM),
+    ("nut_height_min", _M.MINIMUM),
+)
+DIN_934_PROFILE = geometry_profile_t(
+    "din-934-1987",
+    HEX_NUT,
+    _COARSE,
+    _table(
+        dimensional_source_t(
+            "din934-1987-table-1",
+            "DIN 934:1987-10 Table 1, corroborated by Böllhoff's DIN 934 "
+            "data sheet (docs/data-validation.md).",
+            "M4 and M5 coarse only. Supplier property class is independent "
+            "of this dimensional reference.",
+        ),
+        _NUT_COLUMNS + _DIN_NUT_LIMITS,
+        {
+            "4": ("7", "7.66", "5.8", "3.2", "6.78", "2.9"),
+            "5": ("8", "8.79", "6.8", "4", "7.78", "3.7"),
+        },
+        row_type=nut_dimension_row_t,
+    ),
+)
+DIN_985_PROFILE = geometry_profile_t(
+    "din-985-1987",
+    THIN_NYLON_INSERT_LOCK_NUT,
+    _COARSE,
+    _table(
+        dimensional_source_t(
+            "din985-1987-a2-m5",
+            "DIN 985:1987-05 M5 as tabulated by Böllhoff (A2) and Nufast; "
+            "Hobson NN04PCM05 confirms 8 mm across flats (docs/data-validation.md).",
+            "Insert ring and collar diameters are unresolved. Wrenching height "
+            "m is a minimum, not a measured body height.",
+        ),
+        _NUT_COLUMNS + _DIN_NUT_LIMITS + (("hex_body_height_min", _M.MINIMUM),),
+        {"5": ("8", "8.79", "6.9", "5", "7.78", "4.7", "3.2")},
+        row_type=nut_dimension_row_t,
+    ),
+)
+
 
 # --- ISO 7089 / 7090 / 7092 / 7093-1:2000 plain washers ---------------------
 
@@ -739,6 +817,10 @@ def _adopted(
 PRODUCT_STANDARDS: Mapping[str, tuple[product_standard_t, ...]] = MappingProxyType(
     {
         "ISO 4762": _only(ISO_4762_2004, ISO_4762_PROFILE),
+        "ISO 7380": _only(ISO_7380_2004, ISO_7380_PROFILE),
+        "DIN 912": _only(DIN_912_1983, DIN_912_PROFILE),
+        "DIN 934": _only(DIN_934_1987, DIN_934_PROFILE),
+        "DIN 985": _only(DIN_985_1987, DIN_985_PROFILE),
         "AS 1420": (
             product_standard_t(
                 AS_1420_2008,
@@ -787,6 +869,10 @@ _DEFAULT_EDITIONS = MappingProxyType(
             identity.designation: identity.edition
             for identity in (
                 ISO_4762_2004,
+                ISO_7380_2004,
+                DIN_912_1983,
+                DIN_934_1987,
+                DIN_985_1987,
                 AS_1420_2008,
                 ISO_7380_1_2022,
                 ISO_7380_2_2022,
@@ -825,6 +911,30 @@ _FORMLESS_PROFILES = {
     "ASME B18.3": CUP_POINT_SET_SCREW,
     "ASME B18.2.1": HEX_SCREW,
 }
+
+
+_SUPPLIER_REFERENCE_STANDARDS = frozenset({"ISO 7380", "DIN 912", "DIN 985", "DIN 934"})
+
+
+def resolve_standard_selection(
+    standard_id: str,
+    edition: str | None,
+    form: component_form_t | nut_form_t | washer_form_t,
+    style: str | None,
+    thread: thread_designation_t | None,
+) -> tuple[product_standard_t | None, str | None]:
+    """Resolve a dimensional profile or a known designation for identification."""
+    standard = resolve_standard(standard_id, edition, form, style)
+    if standard_id not in _SUPPLIER_REFERENCE_STANDARDS:
+        return standard, None
+    if thread is None or thread.family is not thread_family_t.ISO_METRIC:
+        raise ValueError(f"{standard_id} requires an ISO metric thread")
+    if edition is None and (
+        thread.size not in standard.profile.rows
+        or thread.series not in standard.profile.thread_series
+    ):
+        return None, standard_id
+    return standard, None
 
 
 def resolve_standard(

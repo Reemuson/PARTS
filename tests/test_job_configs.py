@@ -6,6 +6,8 @@ import pytest
 from src.config.config_loader import load_job_config
 from src.config.models import decode_schema_v1
 from src.core.errors import config_error_t
+from src.families.fastener.models import fastener_label_t
+from src.mechanical.resolution import provenance_t
 
 
 ROOT = Path(__file__).parents[1]
@@ -38,6 +40,63 @@ def test_decoding_preserves_null_positions_and_is_deterministic():
     first = decode_schema_v1(data)
     second = decode_schema_v1(data)
     assert first == second
+
+
+@pytest.mark.parametrize(
+    ("standard", "thread", "diagnostic"),
+    [
+        ({"id": "DIN 985"}, "M4", "does not cover socket_cap_screw"),
+        ({"id": "DIN 912"}, "#8-32 UNC", "requires an ISO metric thread"),
+        (
+            {"id": "DIN 912", "edition": "1979"},
+            "M4",
+            "edition '1979' is not registered",
+        ),
+        ({"id": "DIN 912", "style": "cap"}, "M4", "does not take standard.style"),
+        ({"id": "DIN 9999"}, "M4", "Invalid schema-v1 configuration"),
+    ],
+)
+def test_supplier_declarations_are_validated(standard, thread, diagnostic):
+    data = {
+        "schema_version": 1,
+        "title": "Standard validation",
+        "layout": "AVERY_L7144",
+        "labels": [
+            {
+                "kind": "fastener",
+                "subtype": "socket_cap_screw",
+                "spec": {"thread": thread, "length": "10 mm", "standard": standard},
+            }
+        ],
+    }
+    with pytest.raises(config_error_t) as error:
+        decode_schema_v1(data)
+    assert diagnostic in f"{error.value.message} {error.value.detail}"
+
+
+def test_unversioned_supplier_declaration_keeps_unregistered_size_illustrative():
+    label = decode_schema_v1(
+        {
+            "schema_version": 1,
+            "title": "Unregistered DIN size",
+            "layout": "AVERY_L7144",
+            "labels": [
+                {
+                    "kind": "fastener",
+                    "subtype": "socket_cap_screw",
+                    "spec": {
+                        "thread": "M6",
+                        "length": "16 mm",
+                        "standard": {"id": "DIN 912"},
+                    },
+                }
+            ],
+        }
+    ).labels[0]
+    assert isinstance(label, fastener_label_t)
+    assert label.spec.standard is None
+    assert label.spec.declared_standard == "DIN 912"
+    assert label.spec.screw.head.height.provenance is provenance_t.ILLUSTRATIVE
 
 
 def test_configuration_without_schema_version_is_rejected():

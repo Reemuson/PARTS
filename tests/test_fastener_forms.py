@@ -105,6 +105,10 @@ SCREW_FORMS = {
 }
 EXPECTED_COVERAGE = {
     "ISO 4762": WORKSHOP_DIAMETERS,
+    "ISO 7380": ("3", "4", "5"),
+    "DIN 912": ("4", "5"),
+    "DIN 934": ("4", "5"),
+    "DIN 985": ("5",),
     "AS 1420": WORKSHOP_DIAMETERS,
     "ISO 7380-1": WORKSHOP_DIAMETERS[2:],
     "ISO 7380-2": WORKSHOP_DIAMETERS[2:],
@@ -138,8 +142,8 @@ def test_registered_rows_are_exactly_the_corroborated_coverage(standard_id, size
 
 def test_catalogue_registers_every_standard_once():
     # ASME inch standards are covered by tests/test_asme.py.
-    iso_and_as = {key for key in PRODUCT_STANDARDS if not key.startswith("ASME")}
-    assert iso_and_as == set(EXPECTED_COVERAGE)
+    metric_standards = {key for key in PRODUCT_STANDARDS if not key.startswith("ASME")}
+    assert metric_standards == set(EXPECTED_COVERAGE)
 
 
 @pytest.mark.parametrize("standard_id", EXPECTED_COVERAGE)
@@ -153,7 +157,7 @@ def test_every_standard_dimension_has_a_source_and_meaning(standard_id):
 
 
 def test_uncorroborated_reference_thread_lengths_are_not_encoded():
-    for standard_id in ("ISO 7380-2", "ISO 10642", "ISO 4014", "ISO 4017"):
+    for standard_id in ("ISO 7380", "ISO 7380-2", "ISO 10642", "ISO 4014", "ISO 4017"):
         profile = resolve_standard(standard_id, None).profile
         assert all(row.thread_length is None for row in profile.rows.values())
     rows = resolve_standard("ISO 7380-1", None).profile.rows

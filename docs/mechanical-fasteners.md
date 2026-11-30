@@ -128,14 +128,21 @@ do not admit these ISO hardness classes.
 
 ## Product standards and catalogue
 
-Set `standard.id` to an exact registered identifier and optionally specify a
-year string in `standard.edition`. Omission uses the explicit default below.
-Unsupported editions and identifier spellings are rejected. There are no
-free-form aliases. An evidenced Australian adoption is a separate standard
-identity that shares a geometry profile with the source ISO edition. The job
-retains the selected identity and edition.
+Set `standard.id` to an exact supported identifier. For registered dimensional
+profiles, optionally specify a year string in `standard.edition`. Omission uses
+the explicit default below. Unsupported editions and identifier spellings are
+rejected. There are no free-form aliases. An evidenced Australian adoption is
+a separate standard identity that shares a geometry profile with the source
+ISO edition. The job retains the selected identity and edition.
 
-| Form | Registered identities and default editions |
+Four supplier designations have targeted dimensional profiles. They require
+a metric thread and the corresponding form below. For an unversioned
+designation, the default edition is the drawing reference. If the size or
+pitch is outside the registered profile, the label retains the designation
+with generic geometry. An explicit edition requires a covered row. These
+profiles do not establish stock conformity or inherit successor property rules.
+
+| Supplier designation | Form | Registered identities and default editions |
 | --- | --- |
 | Socket cap | ISO 4762:2004 and identical adoption AS 1420:2008 |
 | Button, flanged button, countersunk | ISO 7380-1:2022, ISO 7380-2:2022, ISO 10642:2004, respectively |
@@ -157,7 +164,7 @@ B18.16.6 uses `NE`, `NU`, `NM` for regular and `NTE`, `NTU`,
 Each profile covers only its registered sizes. The
 [validation records](data-validation.md) give table coverage and sources.
 
-The catalogue contains 48 geometry profiles and 363 dimensional rows. Product
+The catalogue contains 52 geometry profiles and 371 dimensional rows. Product
 standard records associate identities and evidenced equivalences with profiles.
 A profile binds one form, the applicable thread family, series and rules,
 and a map from typed nominal size to typed headed screw, set screw, nut or

@@ -37,7 +37,7 @@ from src.mechanical.resolution import (
     thread_coverage_t,
 )
 from src.mechanical.standard_types import product_standard_t
-from src.mechanical.standards import resolve_standard
+from src.mechanical.standards import resolve_standard_selection
 from src.mechanical.threads import (
     nominal_size_t,
     parse_nominal_size,
@@ -71,14 +71,16 @@ def decode_fastener_spec(
     kind = fastener_subtype_t(subtype)
     thread, size = _identify(kind, spec, path)
     standard = None
+    declared_standard = None
     raw_standard = spec.get("standard")
     if raw_standard is not None:
         try:
-            standard = resolve_standard(
+            standard, declared_standard = resolve_standard_selection(
                 raw_standard["id"],
                 raw_standard.get("edition"),
                 kind.form,
                 raw_standard.get("style"),
+                thread,
             )
         except ValueError as error:
             raise ValueError(f"{path}.standard: {error}") from error
@@ -177,6 +179,7 @@ def decode_fastener_spec(
         manufacturer=spec.get("manufacturer"),
         supplier=spec.get("supplier"),
         supplier_part_number=spec.get("supplier_part_number"),
+        declared_standard=declared_standard,
     )
 
 

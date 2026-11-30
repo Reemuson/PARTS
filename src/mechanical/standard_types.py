@@ -130,6 +130,7 @@ class nut_dimension_row_t:
     across_flats_max: standard_dimension_t | None = None
     nut_height_min: standard_dimension_t | None = None
     bearing_diameter: standard_dimension_t | None = None
+    hex_body_height_min: standard_dimension_t | None = None  # m below insert collar
 
 
 @dataclass(frozen=True, slots=True)

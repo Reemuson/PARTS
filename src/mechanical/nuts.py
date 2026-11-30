@@ -31,7 +31,11 @@ from src.mechanical.resolution import (
     standard_row,
 )
 from src.mechanical.sources import dimension_meaning_t
-from src.mechanical.standard_types import product_standard_t, nut_dimension_row_t
+from src.mechanical.standard_types import (
+    nut_dimension_row_t,
+    product_standard_t,
+    standard_dimension_t,
+)
 from src.mechanical.threads import (
     thread_designation_t,
     thread_geometry,
@@ -169,7 +173,11 @@ def resolve_nut(request: nut_request_t) -> nut_geometry_t:
     insert = None
     if form.locking is locking_t.NYLON_INSERT:
         height, insert = _insert(
-            request.overrides.insert_height, height, across_flats, d
+            request.overrides.insert_height,
+            height,
+            across_flats,
+            d,
+            None if row is None else row.hex_body_height_min,
         )
     if not 0.0 < minor.value_mm < d < across_flats.value_mm < math.inf:
         raise ValueError("the nut bore must fit inside across_flats")
@@ -240,10 +248,16 @@ def _insert(
     height: resolved_dimension_t,
     across_flats: resolved_dimension_t,
     d: float,
+    hex_body_height_min: standard_dimension_t | None,
 ) -> tuple[resolved_dimension_t, insert_geometry_t]:
     """The collar must be shorter than the nut. A printable contradiction is
     rejected; an illustrative height or collar yields."""
     total = height.value_mm
+    if hex_body_height_min is not None:
+        body = resolve_dimension(None, hex_body_height_min, 0.0, "hex body height")
+        allowance = Decimal(str(total)) - hex_body_height_min.value_mm
+        if allowance <= 0 or (explicit is not None and explicit > allowance):
+            raise ValueError("insert_height must leave the minimum hex body height")
     if explicit is not None:
         value = float(explicit)
         if not math.isfinite(value) or value <= 0.0:
@@ -257,6 +271,14 @@ def _insert(
             total = value / _ILLUSTRATIVE_MAX_INSERT_SHARE
             height = illustrative_dimension(total, height)
         collar = resolved_dimension_t(value, provenance_t.EXPLICIT)
+    elif hex_body_height_min is not None:
+        collar = calculated_dimension(
+            float(allowance),
+            dimension_meaning_t.REFERENCE,
+            "overall height minus minimum hex body height",
+            height,
+            body,
+        )
     else:
         collar = resolved_dimension_t(
             _ILLUSTRATIVE_INSERT_SHARE * total,

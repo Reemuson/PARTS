@@ -201,6 +201,7 @@
         "length": {"$ref": "#/$defs/fastener_length"},
         "standard": {
           "type": "object",
+          "description": "Select a registered dimensional profile. Unversioned ISO 7380, DIN 912, DIN 985 and DIN 934 retain their designations with illustrative geometry outside registered dimensional coverage.",
           "required": ["id"],
           "additionalProperties": false,
           "properties": {
@@ -211,7 +212,8 @@
                 "ISO 4026", "ISO 4027", "ISO 4028", "ISO 4029",
                 "ISO 4032", "AS 1112.1", "ISO 4033", "ISO 4035", "ISO 7040", "ISO 10511",
                 "ISO 7089", "ISO 7090", "ISO 7092", "ISO 7093-1",
-                "ASME B18.3", "ASME B18.2.1", "ASME B18.2.2", "ASME B18.16.6", "ASME B18.21.1"
+                "ASME B18.3", "ASME B18.2.1", "ASME B18.2.2", "ASME B18.16.6", "ASME B18.21.1",
+                "ISO 7380", "DIN 912", "DIN 985", "DIN 934"
               ]
             },
             "edition": {"$ref": "#/$defs/non_empty_string"},

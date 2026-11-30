@@ -81,6 +81,7 @@ class fastener_spec_t:
     manufacturer: str | None = None
     supplier: str | None = None
     supplier_part_number: str | None = None
+    declared_standard: str | None = None
 
     @property
     def screw(self) -> screw_geometry_t:
@@ -105,7 +106,7 @@ class fastener_spec_t:
 
     @property
     def standard(self) -> product_standard_t | None:
-        """The one selected standard; held by the resolved geometry."""
+        """The registered profile selection held by the resolved geometry."""
         return self.geometry.standard
 
 

@@ -160,6 +160,7 @@ FIELD_MEANINGS = {
     "point_length_short": {meaning_t.REFERENCE},
     "nut_height": {meaning_t.MAXIMUM},
     "bearing_diameter": {meaning_t.MINIMUM},
+    "hex_body_height_min": {meaning_t.MINIMUM},
     "inner_diameter": {meaning_t.BASIC, meaning_t.NOMINAL},
     "outer_diameter": {meaning_t.BASIC, meaning_t.NOMINAL},
     "thickness": {meaning_t.BASIC, meaning_t.NOMINAL},
