@@ -31,6 +31,7 @@ def _profile(body: tuple[float, float, float], edge: float) -> appearance_t:
 
 
 BLACK_OXIDE = _profile((0.24, 0.24, 0.26), 0.05)
+ZINC_PLATED = _profile((0.83, 0.83, 0.83), 0.30)
 ZINC_CLEAR = _profile((0.80, 0.83, 0.87), 0.30)
 ZINC_YELLOW = _profile((0.87, 0.79, 0.47), 0.32)
 STAINLESS = _profile((0.80, 0.80, 0.79), 0.30)
@@ -47,6 +48,7 @@ OPEN_BORE = colour_t(1.0, 1.0, 1.0)
 
 _FINISHES = {
     finish_t.BLACK_OXIDE: BLACK_OXIDE,
+    finish_t.ZINC_PLATED: ZINC_PLATED,
     finish_t.ZINC_CLEAR: ZINC_CLEAR,
     finish_t.ZINC_YELLOW: ZINC_YELLOW,
 }

@@ -227,7 +227,10 @@
           "ASME B18.16.6 Grade N2", "ASME B18.16.6 Grade N5", "ASME B18.16.6 Grade N8"]},
         "hardness_class": {"enum": ["200 HV", "300 HV"]},
         "material": {"enum": ["steel", "alloy_steel", "stainless_a2", "stainless_a4", "brass", "nylon"]},
-        "finish": {"enum": ["plain", "black_oxide", "zinc_clear", "zinc_yellow"]},
+        "finish": {
+          "description": "Use zinc_plated for documented zinc plating with unspecified colour or passivation.",
+          "enum": ["plain", "black_oxide", "zinc_plated", "zinc_clear", "zinc_yellow"]
+        },
         "thread_coverage": {"enum": ["full", "partial", "unspecified"]},
         "thread_length": {"$ref": "#/$defs/fastener_length"},
         "dimensions": {

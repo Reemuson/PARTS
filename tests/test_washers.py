@@ -14,9 +14,11 @@ from src.families.fastener.models import fastener_label_t
 from src.core.errors import config_error_t
 from src.core.fonts import load_font_family
 from src.drawing.primitives import circle_t, path_t, primitive_bounds, text_run_t
+from src.drawing.replay import render_pdf
 from src.families.fastener.presentation import present_fastener
-from src.mechanical.appearance import OPEN_BORE, UNSPECIFIED
+from src.mechanical.appearance import OPEN_BORE, UNSPECIFIED, ZINC_PLATED
 from src.mechanical.forms import FORMS, washer_edge_t, washer_form_t, washer_series_t
+from src.mechanical.properties import finish_t
 from src.mechanical.resolution import provenance_t
 from src.mechanical.side_profile import (
     DATUM_CLEARANCE,
@@ -399,6 +401,61 @@ def test_illustrative_dimensions_are_not_printed_and_explicit_ones_are():
         None, _decode(dimensions={"thickness": "1.2 mm"}, material="brass").spec
     )
     assert partial.specification_lines == ("Thickness = 1.2 mm", "Brass")
+
+
+@pytest.mark.parametrize(
+    ("subtype", "size", "expected_lines"),
+    [
+        ("hex_nut", {"thread": "M4"}, ("P = 0.7 mm", "Steel · Zinc-plated")),
+        ("plain_washer", {"nominal_size": "M4"}, ("Steel · Zinc-plated",)),
+        (
+            "plain_washer",
+            {
+                "nominal_size": "M4",
+                "dimensions": {"inner_diameter": "4 mm", "outer_diameter": "8 mm"},
+                "supplier": "Core Electronics",
+                "supplier_part_number": "GB-2801-0004-0008",
+            },
+            ("M4 · ID = 4 mm · OD = 8 mm", "Steel · Zinc-plated", "Core Electronics"),
+        ),
+    ],
+)
+def test_generic_zinc_finish_validates_presents_and_renders(
+    subtype, size, expected_lines, tmp_path
+):
+    job = decode_schema_v1(
+        {
+            "schema_version": 1,
+            "title": "Zinc-plated fastener",
+            "layout": "AVERY_L7144",
+            "labels": [
+                {
+                    "kind": "fastener",
+                    "subtype": subtype,
+                    "spec": {**size, "material": "steel", "finish": "zinc_plated"},
+                }
+            ],
+        }
+    )
+    label = job.labels[0]
+    assert isinstance(label, fastener_label_t)
+    assert label.spec.finish is finish_t.ZINC_PLATED
+    content = present_fastener(label.part_number, label.spec)
+    assert content.specification_lines == expected_lines
+
+    plan = preflight_job(job)
+    illustration = plan.pages[0].labels[0].illustrations[0]
+    body = ZINC_PLATED.body
+    assert body.red == body.green == body.blue
+    assert any(
+        isinstance(primitive, (circle_t, path_t))
+        and primitive.fill is not None
+        and primitive.fill.colour == body
+        for primitive in illustration.primitives
+    )
+    output = tmp_path / "zinc-plated.pdf"
+    render_pdf(output, plan)
+    assert output.read_bytes().startswith(b"%PDF-")
 
 
 def test_part_number_precedence():

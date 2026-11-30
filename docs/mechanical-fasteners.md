@@ -114,8 +114,12 @@ ISO and inch classifications are separate systems.
 
 Material and finish are independent. Materials are `steel`, `alloy_steel`,
 `stainless_a2`, `stainless_a4`, `brass` and `nylon`. Finishes are
-`plain`, `black_oxide`, `zinc_clear` and `zinc_yellow`. A classification
-may infer a supported broad material where the mapping is unambiguous.
+`plain`, `black_oxide`, `zinc_plated`, `zinc_clear` and `zinc_yellow`.
+Use `zinc_plated` for documented zinc plating with unspecified colour or
+passivation. It prints “Zinc-plated” and uses a neutral metallic illustration.
+Use the specific zinc finishes when supported by the stock identification.
+A classification may infer a supported broad material where the mapping is
+unambiguous.
 The decoded specification records the inference. Exact alloy and finish are
 never inferred. Generic 200 HV applies to steel, alloy steel, A2 and A4;
 300 HV applies to steel and alloy steel. Selected ISO washer profiles apply

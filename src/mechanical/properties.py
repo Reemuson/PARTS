@@ -21,6 +21,7 @@ class material_t(Enum):
 class finish_t(Enum):
     PLAIN = "plain"
     BLACK_OXIDE = "black_oxide"
+    ZINC_PLATED = "zinc_plated"
     ZINC_CLEAR = "zinc_clear"
     ZINC_YELLOW = "zinc_yellow"
 
