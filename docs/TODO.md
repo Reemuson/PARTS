@@ -138,9 +138,9 @@ needed and whether it belongs to the stock, printer, or driver.
 - [ ] Verify the remote CI matrix and integrate the fastener branch into the
   workshop release once accepted. The local workflow includes the committed
   100-plan comparison.
-- [ ] Obtain outstanding standards evidence where expanded coverage is needed.
-  The [evidence record](data-validation.md) tracks newer editions, incomplete
-  rows, thread and grip limits, and property data.
+- [x] WP-05i supplementary research reconciled and closed. Consult the
+  [residual evidence checklist](data-validation.md#n-prioritised-checklist-for-remaining-owner-evidence)
+  when a specific implementation needs it.
 - [ ] Future mechanical coverage includes UNEF, UNS, Whitworth, BSF, BA, BSP
   and NPT threads; standoffs and inserts; fine-pitch nut standards; and split,
   tooth and other specialised locking washers.

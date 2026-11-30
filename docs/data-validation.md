@@ -423,3 +423,627 @@ sizes. Supplier material and property class stay independent of these tables.
 The existing composers continue to draw their established head and chamfer
 outlines. Catalogue limits are drawing inputs and do not establish the
 actual dimensions or manufacturing tolerances of the purchased parts.
+
+## WP-05i primary-source verification
+
+### Prioritised backlog
+
+The queue starts with rules shared across the catalogue, then targets known conflicts,
+rules that can accept or reject a job, and edition changes relevant to workshop stock.
+The editions below are the registered or comparison editions recorded in the catalogue
+and evidence entries above. Check the exact edition in the authorised viewer before
+starting each worksheet. Treat the paired and grouped entries as queues of individual
+documents.
+
+| Order | Standard and evidence gap | Verification target |
+|---|---|---|
+| 1 | ISO 68-1:2023, then ISO 724:2023. The current formula citation conflates basic and design profiles and has no edition. | Basic profile, diameter equations and spot checks confirmed below. Carry Clause 6 radius and root-form applicability forward. |
+| 2 | ASME B1.1-2024 against B1.1-2003 (R2008). The foreword confirms the revised UNR factor. | Verify the remaining normative details and which edition the product standard invokes before changing the illustration basis. |
+| 3 | ISO 261:1998, ISO 262:2023, then the applicable ISO 965 parts. The JIS adoptions establish the historical distinction. The public previews confirm the registered ISO 261 pairs and ISO 262:2023 subset. | Use ISO 965 where a product rule depends on thread class or root limits. |
+| 4 | ISO 4762:2004 and AS 1420-2008. The adoption already has owner-reviewed evidence. | Registered staircase transitions and product requirements verified via the identical adoption. Assess preferred-length policy separately and establish whether the French correction affects relevant fields. |
+| 5 | ISO 10642:2004 before any 2019/2026 comparison, then ISO 7380-1:2022 and ISO 7380-2:2022. | Base countersunk geometry and disputed depths reconciled below. For button heads check full-thread thresholds, flange diameter limits and detailed material and marking conditions. |
+| 6 | ISO 4026/4027/4028/4029:2003, with 2026 comparison where used. Then ISO 898-5:2012 and ISO 3506-3. | Check length-dependent socket engagement, cone angle and short/long dog-point cases. Confirm 45H and modelled stainless classes, size limits and material exceptions, including the accepted A1/A3/A5 hardness designations without matching material entries. |
+| 7 | ISO 898-1 and ISO 3506-1 for headed fasteners, ISO 898-2:2022 and ISO 3506-2:2020 for nuts. | Check accepted tensile, proof-load and thin-nut classes against size, material, style and reduced-loadability restrictions. Establish which product tables impose narrower limits than the generic class lists. |
+| 8 | ISO 4032/4033/4035:2012 before 2023 comparisons, then ISO 7040/10511:2012 before 2025 comparisons. | Check nut across-flats maxima, height maxima, across-corners and bearing minima, the small-size annex, and class/style applicability. Prioritise M5 locknut height, bearing diameter changes and wrenching height. Keep the collar and insert proportions illustrative where only envelope limits are given. |
+| 9 | ISO 4014:2011 and ISO 4017:2014 before 2022 comparisons, then AS 1110.1/.2:2015 and AS/NZS 1110.1/.2:2026 where applicable. AS 1112 adoptions follow their ISO nut checks. | Confirm M10/M12 wrench widths, product grades, hex bolt reference thread length by length band, and each adoption's edition and equivalence. |
+| 10 | ASME B18.3-2012 before the successor edition, then B18.2.1-2010 before the 2012 comparison. | Confirm UNR/UN product notes, 3A applicability, the disputed flat-head fully threaded threshold, grip table boundaries, short-screw engagement, bolt/cap-screw lengths and class defaults. |
+| 11 | ASME B18.2.2, B18.16.6 and B18.21.1, then SAE J429 and J995. | Check selected nut/washer rows and dimension meanings, disputed NU 1/4 width, style-specific N2/N5/N8 classes, and SAE grade restrictions. Prioritise the Grade 2 length exception and numbered-size exclusions. ASTM material standards follow only where a registered product or classification depends on them. |
+| 12 | ISO 7089/7090/7092/7093-1:2000, then ISO 3506-7:2024. | Check nominal versus limiting bore/outer diameter/thickness, size scope, ISO 7090 chamfer and Table 3 material and hardness applicability, including 200 HV A2/A4 and 300 HV steel. |
+| Stock-triggered | ISO 7380:2004, DIN 912:1983-12, DIN 934:1987-10 and DIN 985:1987-05. | Keep the edition-specific profiles and supplier declarations. Check the cited stock sizes first, especially DIN 934 M5 height and DIN 985 M5 wrenching height. Earlier ISO 68-1 and ISO 724 editions enter the queue if a relevant product or supplier cites them. |
+
+### Historical metric-thread findings from JIS B 0205:2001
+
+The owner supplied targeted primary-source findings from four identical
+national adoptions. These findings are scoped to the adopted editions shown.
+
+| JIS adoption and ISO edition | Locator (printed page) | Owner-confirmed finding |
+|---|---|---|
+| JIS B 0205-1:2001, ISO 68-1:1998 | Figure 1 and Clause 4 (96) | 60° included angle; fundamental triangle height H = (√3/2)P ≈ 0.866025404P; basic profile height 5H/8; crest truncation H/8; root truncation H/4; pitch diameter offset 3H/8 radially from the major diameter. |
+| JIS B 0205-2:2001, ISO 261:1998 | Table 2 (100) | General diameter/pitch combinations. See worksheet D for the public-preview cross-check of registered pairs. |
+| JIS B 0205-3:2001, ISO 262:1998 | Table 1 (104) | Selected fastener subset. Absence from this subset does not invalidate an ISO 261 combination. Product-specific permission is a separate check. |
+| JIS B 0205-4:2001, ISO 724:1993 | Figure 1 and Table 1 (106) | Basic pitch diameters D2 = D − 3H/4 and d2 = d − 3H/4. Basic minor diameters D1 = D − 5H/4 and d1 = d − 5H/4. The internal deduction 5H/4 agrees with the implemented 1.082532P coefficient to its stated precision. |
+
+| Owner-checked sample | Basic pitch diameter (mm) | Basic minor diameter (mm) |
+|---|---:|---:|
+| M3 × 0.5 | 2.675 | 2.459 |
+| M4 × 0.7 | 3.545 | 3.242 |
+| M5 × 0.8 | 4.480 | 4.134 |
+
+The historical external basic minor diameter is d1. PARTS draws an external
+design root using d3 = d − 1.226869P. The JIS findings establish d1. The current ISO 724 preview below confirms
+the d3 coefficient. Keep each finding tied to its edition.
+
+### Evidence and decision record
+
+Start with one document. Ask for a correction or confirmation and the closest
+clause, figure, equation or table locator. If access is pending, record that and
+move to the next available document. Store only targeted findings and locators
+from the authorised viewer. A public publisher listing establishes edition and scope.
+The earlier evidence rows separately identify preview, secondary and owner-reviewed
+evidence. Use the following record for each result.
+
+| Standard, edition and correction if any | Item and locator | Owner finding and date | Applicability and remaining uncertainty | Decision |
+|---|---|---|---|---|
+| ISO 68-1:2023 | Clauses 4–5 and Figure 1, pp. 1–2 | Owner findings checked against public primary-source preview | Symbols and basic profile confirmed. Clause 6, R1 and applicability open | Partial |
+| ISO 724:2023 | Clause 5, Figure 1 and Table 1, pp. 2–4 | Owner findings checked against public primary-source preview | Design-profile dimensions and rounding confirmed. Five sampled rows agree | Retain numeric coefficients |
+| ASME B1.1-2019 | Section 10, Figure 8 and Table 5 notes | Owner-verified primary source | Historic UN/UNR geometry and Class 3A root bounds | Retain historical coefficient and provenance |
+| ASME B1.1-2024 | Foreword (c), (e), (j), pp. vi–vii | Coefficient change confirmed against preview | Figure 8, Tables 2A, 5 and 6, Section 10 and product edition applicability open | Retain historical illustration basis pending edition resolution |
+| ISO 4762:2004 via GOST R ISO 4762-2012 (IDT) | Table 1, notes (b), (g) and staircase, Clause 4 Table 2 | M4/M5 owner-confirmed and remaining registered sizes checked against rendered table | Preferred-length transitions, grip and class rules established. French correction and historical DIN 912 separate | Worksheet closed |
+| ISO 10642:2004 and Amd 1:2012 | Base Table 1, printed p. 4; amendment p. 1 | Owner verified rendered original for M6/M8 and amendment | Socket depths agree with PARTS. Amendment applies to M20 actual minimum head diameter | Discrepancy closed |
+| ISO 7380-1:2022 | Figure 1, p. 2; Table 2 transcription, p. 5 | Figure owner-verified from primary preview; transitions supported by secondary transcription and grip calculation | Rendered Table 2 staircase pending. Fully threaded alternatives by agreement | Provisional; rendered check deferred |
+| ISO 7380-2:2022 | Clause 5 Tables 3–4 transcription and foreword p. v | Owner findings corroborated by catalogue summary and secondary reference | 8.8 and 10.9 with reduced-loadability symbols; rendered Table 3 pending | Candidate correction recorded |
+| ISO 4027:2003 via GOST R ISO 4027-2013 (IDT) | Figure 1 and rendered Table 1 | Shaded length cases and both socket minima checked | Applies to listed 2003 configurations | Evidence established |
+
+Record partial findings by item. Mark sampled rows as sampled and identify any
+exception that needs a follow-up. Keep historical supplier evidence attached to
+the identified stock and edition. A verified standard dimension does not establish
+that a particular stock item meets it. Update catalogue data and regression fixtures
+only after the evidence supports a specific change.
+
+### A. ISO 68-1:2023, edition 2, October 2023
+
+- **Primary-source preview.** Clause 4 (printed pp. 1–2) distinguishes d1
+  (external basic minor diameter) from d3 (external design minor diameter),
+  and H1 (internal or external basic-profile height) from h3 (external
+  design-profile height). R denotes the full root radius and R1 the
+  root-corner radius. Clause 5 and Figure 1 (printed p. 2) confirm the
+  basic-profile relationships H, 5H/8, 3H/8, H/4 and H/8.
+  [ISO 68-1:2023 preview](https://cdn.standards.iteh.ai/samples/85107/2562fb7b223244f5a95c287e78f257a6/ISO-68-1-2023.pdf)
+- **Geometric derivation.** For the fully rounded design profile in ISO 724
+  Figure 1, h3 = 17H/24 ≈ 0.613434661P. A circular arc tangent to the 60° V
+  places the root one radius above the sharp apex, so R = 7H/8 − 17H/24 =
+  H/6 ≈ 0.144337567P. These describe design geometry.
+  [ISO 724:2023 preview](https://cdn.standards.iteh.ai/samples/85104/9815392ad8904c9aa23cf7727e7b1dde/ISO-724-2023.pdf)
+- **Secondary corroboration for the standard.** Andó reports the same
+  fully rounded height and radius in equations (1) and (2).
+  [Scientific Reports manuscript](https://www.nature.com/articles/s41598-026-53095-1_reference.pdf)
+- **Clause 6 corroboration.** The supplementary report records a fully
+  rounded external design root and a partially rounded alternative with
+  R1 corner arcs tangent to the flank and root flat. Its technical sources
+  and the modified GB/T 192 adoption support a default minimum R1 of
+  0.125P subject to the applicable product specification. ISO 68-1
+  distinguishes external basic-profile d1 = d − 5H/4 from fully rounded
+  design-profile d3 = d − 17H/12. The report also records the French
+  correction from internal to external threads in Clause 6.
+- **Residual limitation.** The complete Clause 6 text and figures were
+  unavailable in the ISO or identical adoption previews. Exact R1
+  wording, exceptions and applicability remain deferred. ISO 965 and
+  applicable product standards govern manufacturing limits.
+  [Supplementary research](deep-research-report.md#iso-68-12023--basic-and-design-metric-profiles)
+
+The screw side view switches to a stylised V at 1.2 pt drawn pitch and places
+its valley 25% of the radial depth above the calculated root, measured toward
+the crest. The simplified representation uses the calculated minor radius.
+The ordinary screw tip chamfer is drawn over one pitch, capped at half the
+drawn threaded span. The nut face uses a D1 bore and a three-quarter arc at D
+when legible. These are drawing choices, including use of D1 for the insert
+bore. A1–A3 concern the underlying geometry. See [side_profile.py](../src/mechanical/side_profile.py)
+and [nut_drawing.py](../src/mechanical/nut_drawing.py).
+
+### B. ISO 724:2023, edition 3, April 2023
+
+**B1 — Confirmed directly from the public primary-source preview.** Clause 5
+and Figure 1 (printed p. 2) give basic dimensions on the design profiles.
+D and d denote the nominal major diameter. D2 = d2 = d − 0.649519P is the
+basic pitch diameter. D1 = d − 1.082532P is the basic internal minor
+diameter at the flat crest. d3 = d − 1.226869P is the basic external minor
+diameter at the rounded design root. Both minor-diameter coefficients match
+PARTS, which uses them as illustration references. PARTS does not compute
+pitch diameter or manufacturing limits.
+[ISO 724:2023 preview](https://cdn.standards.iteh.ai/samples/85104/9815392ad8904c9aa23cf7727e7b1dde/ISO-724-2023.pdf)
+
+**B2 — Confirmed spot checks.** Table 1 (printed pp. 3–4), in mm. Clause 5
+specifies rounding calculated diameters to three decimal places. The first
+three rows are the owner-supplied checks. The last two retain cases from the
+original worksheet, checked against the same preview.
+
+| Sample | D = d | D2 = d2 | D1 | d3 | Printed page |
+|---|---:|---:|---:|---:|---:|
+| M3 × 0.5 | 3 | 2.675 | 2.459 | 2.387 | 3 |
+| M4 × 0.7 | 4 | 3.545 | 3.242 | 3.141 | 3 |
+| M5 × 0.8 | 5 | 4.480 | 4.134 | 4.019 | 3 |
+| M6 × 0.75 | 6 | 5.513 | 5.188 | 5.080 | 3 |
+| M12 × 1.75 | 12 | 10.863 | 10.106 | 9.853 | 4 |
+
+**B3 — Scope.** ISO 724 covers basic dimensions for ISO 261 metric fastening
+threads. Pitch selection, product permission, tolerance limits and root-form
+applicability remain distinct backlog items. The equations and sampled rows
+support retaining the current PARTS coefficients.
+
+### C. ASME B1.1 — Unified external UNR design root
+
+**Owner-verified primary source — ASME B1.1-2019.** These findings confirm
+the historical basis alongside the implemented B1.1-2003 (R2008) source.
+
+| Locator | Verified finding | Meaning |
+|---|---|---|
+| Section 10(a), (d) | Included angle 60° and H = 0.86602540P | Fundamental profile geometry |
+| Section 10(e) | External UNR height hs = 0.59539247P = 11H/16 | Radial design height, consistent with the historical diametrical factor 1.19078493P at the stated precision |
+| Section 10(f) | External and internal UN height = 0.54126588P = 5H/8 | Radial basic-profile height |
+| Section 10(j) | External UNR root truncation Srs = 0.16237976P = 3H/16 | Design geometry measured from the fundamental profile |
+| Figure 8 | Class 3A external UNR root has a continuous rounded contour. Minimum radius 0.10825318P and theoretical maximum full radius 0.14433757P. | Edition- and class-specific contour requirement and minimum, plus theoretical full-radius bound |
+| Table 5 notes | Use the pitch-based constants in calculations. H-based relationships are provided for reference. | Use the published diametrical factor at its stated precision rather than doubling the separately rounded hs value. |
+
+The Figure 8 minimum radius is a manufacturing requirement in its stated
+2019 context. The ideal full radius and calculated design diameter serve
+different purposes. The applicability of these provisions in 2024 remains
+open pending the revised normative text.
+
+**Confirmed from the published foreword, printed pp. vi–vii.** Change item
+(j) records the revision of UNR hs in paragraph 10(f) from 0.59539247P to
+0.61343466P, and of 2hs in paragraph 10(r) from 1.19078493P to 1.22686932P.
+Item (c) records consequential changes to the maximum UNR minor diameters
+in Table 2A, column 13. Item (e) identifies revised UNR notes in Figure 8.
+[Published foreword preview](https://www.stdhive.com/pdf_preview/asme-b11-2024-pdf/)
+
+| 1/4-20 UNRC arithmetic comparison | Diametrical deduction | Diameter before allowance (in) |
+|---|---:|---:|
+| Implemented B1.1-2003 (R2008) | 1.19078493P | 0.1904607535 |
+| B1.1-2024 coefficient | 1.22686932P | 0.1886565340 |
+
+Both values are calculated as 0.2500 in less the deduction at P = 0.05 in,
+before allowance or tolerance. The change is about 0.00180422 in
+(0.04583 mm) in diameter. Figure 8, Table 2A, Table 5 (printed p. 106),
+Table 6 (printed p. 126) and Section 10 remain pending full-document access.
+The 2024 foreword ties the revised coefficient to the UNR external maximum
+minor-diameter calculation. The supplementary report records that ASME
+B1.30-2024 describes the constants as corrected. The calculation alone
+leaves the drawable root contour and radius undetermined. The revised
+Figure 8 notes, class-specific radius limits and the governing B18.3
+product reference remain deferred. The arithmetic above omits allowance
+and tolerance and establishes no acceptance limit.
+[Supplementary research](deep-research-report.md#asme-b11-2024--unr-external-root-geometry) [ASME public contents](https://www.asme.org/wwwasmeorg/media/codes-standards/find-codes/c-t_b1_1_2024.pdf)
+
+**Edition-aware assessment.** The resolver currently selects the effective
+UN/UNR form and class, then passes the designation to thread geometry,
+where the UNR factor is shared across all UNR jobs. Replacing that factor
+globally would change explicit UNRC/UNRF jobs and the illustrations for
+registered B18.3-2012 headed socket screws whose effective form is UNR.
+Keep the existing 2003 (R2008) drawing basis for those jobs pending the
+product reference check. If an explicit 2024 basis is established, resolve
+the thread geometry edition alongside the effective form before preflight
+and carry the selected source with the calculated diameter. Any use of the
+2024 dimensional-limit coefficient as a drawing input requires a separate
+illustration decision.
+The thread form and nominal dimensions alone do not identify the edition.
+The UN basic factor is outside the confirmed foreword change. The stylised V uses a single vertex per valley, raised 25% of the radial
+depth above the calculated root. The simplified lines use the calculated
+minor radius. Neither representation depicts the Figure 8 contour or its
+radius. Retain the label illustration. If a detailed profile is needed,
+resolve the edition and verified contour first and use a continuous arc
+in the drawing without introducing tolerance modelling into preflight.
+
+### D. ISO 261:1998 and ISO 262:2023 — Pitch applicability
+
+**ISO 261:1998.** Table 2 (printed p. 3) supports all currently registered
+M2–M12 coarse and fine pairs. It also lists M6 × 0.5 and M12 × 0.75,
+which PARTS does not register. Clause 5.1 ranks nominal diameter columns.
+Coarse and fine are separate pitch headings. Clause 5.4 addresses still
+finer pitches where needed, subject to its listed pitches and diameter
+guidance. Preserve PARTS' explicit supported subset.
+[ISO 261:1998 preview](https://cdn.standards.iteh.ai/samples/4165/ec50482690954e82931c52fdce3bc8bb/ISO-261-1998.pdf)
+
+**ISO 262:2023.** Clause 4 and Table 1 (printed pp. 1–2) show all nine
+registered coarse pairs in the selected commercial fastener subset. Among
+registered fine pairs, the subset includes M8 × 1, M10 × 1.25 and M12 ×
+1.5. The remaining registered fine pairs are supported by ISO 261 Table 2.
+Keep the 1998 JIS adoption evidence tied to its historical edition. Product
+permission and tolerance applicability remain product-specific checks.
+[ISO 262:2023 preview](https://cdn.standards.iteh.ai/samples/85105/41945f5384e447fe8c9492f4e23251a3/ISO-262-2023.pdf)
+
+### E. ISO 4762:2004, edition 4 — Socket cap screw thread coverage
+
+The public ISO preview covers Clause 1, Figure 1 and the M2–M12 head
+rows and part of the grip grid in Table 1 (printed pp. 4–5). The
+catalogue's plain-head dimensions are supported. AS 1420-2008 remains an
+owner-verified identical adoption. Its public preview was inaccessible
+during this pass. GOST R ISO 4762-2012 explicitly adopts ISO 4762:2004
+identically and supplies the Table 1 notes and Clause 4, Table 2. The
+Russian adoption is evidence for the 2004 technical provisions. It
+does not establish the contents of the August 2024 French correction.
+[ISO 4762:2004 preview](https://cdn.standards.iteh.ai/samples/34460/06335046afaf46fb8e84d91a3eda001d/ISO-4762-2004.pdf) · [GOST R ISO 4762-2012 text](https://meganorm.ru/mega_doc/norm/gost-r_gosudarstvennyj-standart/3/gost_r_iso_4762-2012_natsionalnyy_standart_rossiyskoy.html) · [Rosstandart catalogue](https://protect.gost.ru/gost/details/8b9ac7c2-f4a8-4d12-8bd8-12cc2919db9f)
+
+| Sample | P | dk max, plain | k max | s nominal | t min | b reference |
+|---|---:|---:|---:|---:|---:|---:|
+| M4 | 0.7 | 7 | 4 | 3 | 2 | 20 |
+| M5 | 0.8 | 8.5 | 5 | 4 | 2.5 | 22 |
+
+Dimensions are in mm. The nominal socket designation s and the socket's
+permitted width interval are separate. PARTS depicts unspecified coverage
+using the lesser of nominal under-head length and reference b.
+
+**E1 — Coverage rule established through the identical adoption.**
+Table 1 notes (b) and (g) tie reference b to the preferred-length region
+below the heavy dashed staircase. The shorter lengths above the dashed
+boundary have thread to within 3P of the head. For lengths below it,
+the note gives maximum grip l_g,max = l_nom − b and minimum plain shank
+l_s,min = l_g,max − 5P. These are two different limits around the
+incomplete-thread region. Figure 1 note (c) also identifies the incomplete
+thread dimension u and caps it at 2P in the depicted case.
+
+**E2 — Product requirements established through the identical adoption.**
+Clause 4, Table 2 specifies thread tolerance 5g6g for steel class 12.9
+and 6g for the other listed steel and stainless classes. At M4 and M5 the
+listed steel classes are 8.8, 10.9 and 12.9, and the listed stainless
+classes are A2-70, A3-70, A4-70 and A5-70. Footnote (a) permits A1-70
+for these sizes when made by machining stainless bar and marked
+accordingly. Steel below M3 is by agreement, as are the non-ferrous
+requirements identified in the table. PARTS' generic tensile-class
+validation alone does not encode those product conditions. Assess a
+product-specific class check separately from any thread illustration work.
+
+**E3 — Staircase transitions verified.** The owner confirmed M4 and M5
+against rendered Table 1 in GOST R ISO 4762-2012 (IDT ISO 4762:2004).
+The 30 mm grip entries also agree with the ISO preview, Table 1, printed
+p. 5. Direct inspection of the rendered adoption's same table established
+the other seven registered boundaries. The last thread-to-head row still
+allows incomplete coverage near the head under the 3P rule.
+
+| Size | Last listed thread-to-head length (mm) | First longer preferred length (mm) | First longer l_s,min / l_g,max (mm) |
+|---|---:|---:|---:|
+| M2 | 16 | 20 | 2 / 4 |
+| M2.5 | 20 | 25 | 5.75 / 8 |
+| M3 | 20 | 25 | 4.5 / 7 |
+| M4 | 25 | 30 | 6.5 / 10 |
+| M5 | 25 | 30 | 4 / 8 |
+| M6 | 30 | 35 | 6 / 11 |
+| M8 | 35 | 40 | 5.75 / 12 |
+| M10 | 40 | 45 | 5.5 / 13 |
+| M12 | 50 | 55 | 10.25 / 19 |
+
+These are transitions within the preferred lengths. They do not by
+themselves establish rejection rules for nonpreferred or special-order
+lengths. Apply this evidence only to ISO 4762:2004 and its identical
+adoptions. Historical DIN 912 requires its own edition-specific evidence
+before any coverage rule is assigned.
+[Owner's adoption source](https://internet-law.ru/documents/prod/gost-r_gosudarstvennyj-standart/8/gost_56836.html) ·
+[Owner's table image](https://internet-law.ru/documents/prod/gost-r_gosudarstvennyj-standart/8/gost_56836_/normprod_405053.png) ·
+[Rendered table inspected for all registered sizes](https://meganorm.ru/mega_doc/norm/gost-r_gosudarstvennyj-standart/3/gost_r_iso_4762-2012_natsionalnyy_standart_rossiyskoy_/meganorm_262683.png)
+
+### F. ISO 10642:2004, edition 2 — Countersunk socket depth
+
+The ISO preview and the identical GOST R ISO 10642-2012 adoption agree
+on the disputed M4, M5 and M10 minimum socket depths of 1.5, 1.9 and
+3.6 mm. Figure 1 note (d) specifies a 90°–92° head angle and Figure 1
+shows overall length including the head. Table 1 distinguishes the
+theoretical sharp-edge maximum head diameter from the actual minimum.
+The 90° PARTS illustration uses the lower endpoint. Clause 4, Table 2
+in the adoption lists steel classes 8.8, 10.9 and 12.9, with 6g for
+8.8 and 10.9 and 5g6g for 12.9. Reduced loadability is a product
+requirement in Tables 2 and 3. Treat the 2004 base edition, later
+amendment and successor editions separately.
+[ISO 10642:2004 preview](https://cdn.standards.iteh.ai/samples/34454/32dec7e84d974361b85f744935ab2175/ISO-10642-2004.pdf) ·
+[Identical adoption and Table 2](https://meganorm.ru/mega_doc/norm/gost-r_gosudarstvennyj-standart/18/gost_r_iso_10642-2012_natsionalnyy_standart_rossiyskoy.html)
+
+**Socket-depth discrepancy closed.** The owner visually checked the
+rendered original ISO 10642:2004 Table 1, printed p. 4. It gives
+t minimum = 2.2 mm for M6 and 3.0 mm for M8. Both agree with the
+identical adoption and PARTS. The extracted 2.1 and 3.1 mm values
+were transcription errors in the text extraction.
+[ISO 10642:2004 preview](https://cdn.standards.iteh.ai/samples/34454/32dec7e84d974361b85f744935ab2175/ISO-10642-2004.pdf)
+
+**Amendment scope verified.** ISO 10642:2004/Amd 1:2012, printed p. 1,
+amends Table 1 on base-edition p. 4. Its only technical change reduces
+the M20 actual minimum head diameter dk from 36.05 mm to 35.4 mm.
+M20 is outside the PARTS profile. The amendment leaves the registered
+socket depths intact, and the evidence supports retaining their values.
+[Amendment 1 preview](https://cdn.standards.iteh.ai/samples/61325/60bafad4da5d4f269d963874f84417a5/ISO-10642-2004-Amd-1-2012.pdf)
+
+### G. ISO 7380-1:2022, edition 2 — Button-head coverage
+
+The current PARTS profile covers coarse-pitch M3–M12. ISO Clause 1
+covers coarse-pitch M3–M16, product grade A, in steel and stainless
+steel. Its scope note establishes the leading-zero reduced-loadability
+marking. PARTS has no separate reduced-loadability marking field.
+The DS/ISO 7380-1:2022 preview explicitly identifies its adoption as
+identical and its foreword records changes to the shortest and longest
+standard lengths in Table 2. The ISO preview reaches Table 1 on printed
+p. 4 and confirms the distinction between reference b and the shank/grip
+limits. Figure 1 gives l_g,max = l_nom − b and l_s,min = l_g,max − 5P
+where applicable. The ISO and Danish previews consulted do not show the
+rendered Table 2 grid. The 2011 edition and draft cannot establish that
+grid for the 2022 edition.
+[ISO 7380-1:2022 preview](https://cdn.standards.iteh.ai/samples/78699/a175805085534f98983d6c8aa583a5b0/ISO-7380-1-2022.pdf) ·
+[Identical Danish adoption preview](https://webstore.ansi.org/preview-pages/DS/preview_M356606CURES.pdf)
+
+| Sample | Coarse P (mm) | Implemented b reference (mm) | Current drawing when coverage is unspecified |
+|---|---:|---:|---|
+| M4 | 0.7 | 20 | min(l_nom, 20 mm) |
+| M5 | 0.8 | 22 | min(l_nom, 22 mm) |
+
+**G1 — Provisional.** The owner supplied a secondary transcription of
+Table 2 (printed p. 5). It supports the following transitions. The
+rendered primary-source staircase remains outstanding. Owner access through
+UON is unavailable, so visual confirmation is deferred.
+
+| Size | Last listed thread-to-head length (mm) | First listed partly threaded length (mm) | At 30 mm, l_s,min / l_g,max (mm) |
+|---|---:|---:|---:|
+| M4 | 25 | 30 | 6.5 / 10 |
+| M5 | 25 | 30 | 4.0 / 8 |
+
+The owner visually checked Figure 1 (printed p. 2) in the public ISO
+preview. Its formulas independently reproduce both 30 mm grip and shank
+pairs using the implemented b and P. That agreement supports the
+transcription without establishing the staircase placement.
+
+Figure 1 places incomplete thread u ≤ 2P at the tip of the partially
+threaded form. The separate Table 2 note allows a fully threaded screw to
+reach the head within 3P. The 5P term in the shank/grip relationship is
+another independent quantity. The existing ISO button-head profile uses
+a reference-b illustration and has no Table 2 coverage classifier.
+
+The Table 2 transcription describes b as informative for partially
+threaded screws, allows fully threaded alternatives by purchaser–supplier
+agreement, and permits incomplete coverage within 3P of the head for fully
+threaded screws. Treat the boundary as a description of listed
+configurations. A longer, fully threaded configuration can still be agreed.
+[Owner-supplied secondary transcription](https://www.studocu.com/row/document/donghua-university/iso-7380-12022e/112906636) ·
+[ISO 7380-1:2022 Figure 1 preview](https://cdn.standards.iteh.ai/samples/78699/a175805085534f98983d6c8aa583a5b0/ISO-7380-1-2022.pdf)
+
+### H. ISO 7380-2:2022, edition 2 — Collar dimensions and property classes
+
+The ISO public preview confirms coarse-pitch M3–M16 steel scope, product
+grade A and the leading-zero marking principle for reduced loadability.
+The scope gives head loadability as 80% of thread loadability. This
+statement, underlying ISO 898-1 class, reduced-loadability symbol and
+Table 4 tensile loads serve distinct purposes. PARTS covers M3–M12.
+Table 1 (printed p. 4) confirms that the registered
+collar diameter and thickness values are maxima. The collar diameter
+also has its own minimum, and Table 1 gives the bearing-face minimum as
+0.90 times the collar minimum. The collar and bearing face are separate
+dimensions. PARTS uses the specified maxima for the drawn envelope.
+
+| Example | PARTS collar diameter maximum (mm) | ISO collar diameter minimum (mm) | ISO bearing-face diameter minimum (mm) |
+|---|---:|---:|---:|
+| M4 | 9.4 | 8.82 | 7.94 |
+| M5 | 11.8 | 11.10 | 9.99 |
+
+The iTeh and ANSI previews consulted do not supply the normative
+property-class row. The NSAI catalogue lists DS/ISO 7380-2:2022 as
+identical. Its normative table was not available in the public material
+consulted. A secondary transcription of Table 3 lists 8.8 and 10.9
+with reduced-loadability symbols 08.8 and 010.9. PARTS presently accepts
+8.8, 10.9 and 12.9, based in part on secondary catalogue data. The
+disagreement could affect job validation.
+[ISO 7380-2:2022 preview](https://cdn.standards.iteh.ai/samples/78700/6911ac6c6b9a46d7b3dfbc7da3b63459/ISO-7380-2-2022.pdf) ·
+[ANSI preview](https://webstore.ansi.org/preview-pages/iso/preview_iso%2B7380-2-2022.pdf) ·
+[NSAI adoption listing](https://shop.standards.ie/en-ie/standards/iso-7380-2-2022-599075_saig_iso_iso_3209096/) ·
+[Secondary transcription](https://www.scribd.com/document/744036093/ISO-7380-2-Hexagon-Socket-Button-Head-Screws-With-Collar)
+
+**H1 — Strongly corroborated, pending rendered Table 3.** The supplied
+Clause 5 transcription lists steel classes 8.8 and 10.9, with
+reduced-loadability symbols 08.8 and 010.9. The footnote points to the
+reduced ultimate tensile loads in Table 4. The owner found no provision
+for 12.9. The publisher catalogue summary corroborates the two classes,
+and the owner inspected the original preview foreword (printed p. v),
+which discusses revised loads for them. The owner also supplied an
+independent engineering reference. The foreword alone does not establish
+the exhaustive normative class list. Direct inspection of rendered
+Table 3 and its footnote remains pending. The supplementary report records
+an identical EN/SIST adoption route, with the relevant table still
+unseen. The two listed classes and symbols are strongly corroborated.
+Authorised Table 3 and Clause 7 inspection remain the gates for changing
+accepted classes or printed designations.
+[Supplementary research](deep-research-report.md#iso-7380-22022--button-head-screws-with-collar)
+[ISO preview](https://cdn.standards.iteh.ai/samples/78700/6911ac6c6b9a46d7b3dfbc7da3b63459/ISO-7380-2-2022.pdf) ·
+[Catalogue summary](https://www.iteh.asia/catalog/standards/iso/4b5e82e4-6e22-42c9-acab-2eefc6b2d60f/iso-7380-2-2022) ·
+[Secondary transcription](https://www.scribd.com/document/744036093/ISO-7380-2-Hexagon-Socket-Button-Head-Screws-With-Collar) ·
+[Engineering reference](https://www.globalfastener.com/standards/detail.php?sid=MjQ2Nzk%3D)
+
+**Candidate correction.** Once the normative row is established,
+restrict conformity validation for the ISO 7380-2:2022 profile to the
+verified steel classes. Preserve generic collar-screw identification
+and the original supplier declaration. Model reduced loadability
+independently of the underlying property class and derive the printed
+designation from both. An existing supplier-declared 12.9 requires
+explicit reconciliation. Verify ISO 7380-1 and ISO 10642 independently
+before extending this policy to either profile.
+
+### I. ISO 4027:2003, edition 3 — Cone-point length cases
+
+Figure 1, printed p. 2, specifies a 120° included cone angle for the
+shaded nominal-length cases and 90° for other lengths. The point-angle
+requirement applies to the portion below the thread root. Table 1,
+printed p. 3, assigns the two socket depth minima by shading. The
+rendered Table 1 of GOST R ISO 4027-2013, which declares identical
+adoption of ISO 4027:2003, was inspected directly for the registered
+sizes. The limits below are scoped to the listed configurations.
+
+| Size | Shaded listed lengths (mm) | First listed below shading (mm) | Shaded / below-shading t minimum (mm) |
+|---|---:|---:|---:|
+| M2 | 2, 2.5, 3 | 4 | 0.8 / 1.7 |
+| M2.5 | 2.5, 3 | 4 | 1.2 / 2 |
+| M3 | 3, 4 | 5 | 1.2 / 2 |
+| M4 | 4, 5 | 6 | 1.5 / 2.5 |
+| M5 | 5, 6 | 8 | 2 / 3 |
+| M6 | 6 | 8 | 2 / 3.5 |
+| M8 | 8 | 10 | 3 / 5 |
+| M10 | 10 | 12 | 4 / 6 |
+| M12 | 12 | 16 | 4.8 / 8 |
+
+The current cone-point profile uses the short-case socket minima and
+a representative 90° point. An edition-specific update would need to
+resolve angle and socket depth together by listed nominal length. The
+commercial-length grid does not independently establish rejection
+rules for non-listed lengths. Table 2 lists 45H steel and stainless
+A1-12H, A2-21H, A3-21H, A4-21H and A5-21H. Keep the 2003 geometry
+separate from the 2026 successor and from the other point styles.
+Sections J and K record the related dog, flat and cup cases.
+[ISO 4027:2003 preview](https://cdn.standards.iteh.ai/samples/36430/dfcea24c694e460ea6b659cfc216c6c1/ISO-4027-2003.pdf) ·
+[Identical adoption](https://base.garant.ru/71100874/) ·
+[Rendered adoption Table 1](https://meganorm.ru/mega_doc/norm/gost-r_gosudarstvennyj-standart/3/gost_r_iso_4027-2013_natsionalnyy_standart_rossiyskoy_/meganorm_535569.png)
+
+### J. ISO 4028:2003, edition 3 — Dog-point length and socket engagement
+
+ISO Table 1, printed p. 3, labels the short dog and short socket minimum
+with note (d) for shaded cells. Note (e) applies to the case below the
+shading. GOST R ISO 4028-2013 declares identical adoption. Its rendered
+Table 1 was read directly. Each entry below is in mm. The z ranges are
+manufacturing minima and maxima. A drawing may use a representative
+length selected within the verified case.
+
+| Size | Shaded listed lengths | First listed longer | Socket t min, shaded / longer | Dog z, short / long |
+|---|---|---:|---:|---|
+| M2 | 2.5, 3 | 4 | 0.8 / 1.7 | 0.50–0.75 / 1.00–1.25 |
+| M2.5 | 3, 4 | 5 | 1.2 / 2 | 0.63–0.88 / 1.25–1.50 |
+| M3 | 4, 5 | 6 | 1.2 / 2 | 0.75–1.00 / 1.50–1.75 |
+| M4 | 5, 6 | 8 | 1.5 / 2.5 | 1.00–1.25 / 2.00–2.25 |
+| M5 | 6 | 8 | 2 / 3 | 1.25–1.50 / 2.50–2.75 |
+| M6 | 8 | 10 | 2 / 3.5 | 1.50–1.75 / 3.00–3.25 |
+| M8 | 8, 10 | 12 | 3 / 5 | 2.00–2.25 / 4.00–4.30 |
+| M10 | 10, 12 | 16 | 4 / 6 | 2.50–2.75 / 5.00–5.30 |
+| M12 | 12, 16 | 20 | 4.8 / 8 | 3.00–3.25 / 6.00–6.30 |
+
+PARTS currently chooses an illustrative dog length to fit and uses the
+short socket data. Resolve both dimensions from the same edition and
+listed length case in a future change. Keep out-of-grid cases explicit
+as unsupported by this table or illustrative under the generic form.
+
+[ISO preview](https://cdn.standards.iteh.ai/samples/36432/747ac323337a46f7a02c6211e6675ce6/ISO-4028-2003.pdf) ·
+[Identical adoption](https://base.garant.ru/71100864/) ·
+[Rendered Table 1](https://meganorm.ru/mega_doc/norm/gost-r_gosudarstvennyj-standart/3/gost_r_iso_4028-2013_natsionalnyy_standart_rossiyskoy_/meganorm_939179.png)
+
+### K. ISO 4026:2003 and ISO 4029:2003 — Flat and cup socket depth
+
+Rendered Table 1 of each identical adoption confirms the shaded cases
+below. The two minimum engagement rows agree with J for the registered
+sizes. The shading differs by form. First longer values below refer to
+the first populated row below the shaded cells.
+
+| Size | ISO 4026 shaded → first longer (mm) | ISO 4029 shaded → first longer (mm) |
+|---|---|---|
+| M2 | 2, 2.5, 3 → 4 | 2, 2.5 → 3 |
+| M2.5 | 2.5, 3 → 4 | 2.5, 3 → 4 |
+| M3 | 3 → 4 | 3, 4 → 5 |
+| M4 | 4 → 5 | 4, 5 → 6 |
+| M5 | 5 → 6 | 5 → 6 |
+| M6 | 6 → 8 | 6 → 8 |
+| M8 | 8 → 10 | 8 → 10 |
+| M10 | 10 → 12 | 10 → 12 |
+| M12 | 12 → 16 | 12 → 16 |
+
+[ISO 4026 rendered adoption Table 1](https://meganorm.ru/mega_doc/norm/gost-r_gosudarstvennyj-standart/3/gost_r_iso_4026-2013_natsionalnyy_standart_rossiyskoy_/meganorm_564236.png) ·
+[ISO 4029 rendered adoption Table 1](https://meganorm.ru/mega_doc/norm/gost-r_gosudarstvennyj-standart/3/gost_r_iso_4029-2013_natsionalnyy_standart_rossiyskoy_/meganorm_803259.png)
+
+### L. Remaining registered profile audit
+
+| Scope | Confirmed or corroborated | Pending and disposition |
+|---|---|---|
+| ISO 68-1, 724, 261, 262 and 965 | Sections A, B and D establish basic geometry and registered pitch applicability. The ISO 965-1:2026 preview establishes edition and scope. | Detailed ISO 68-1 Clause 6 and applicable ISO 965 root/class limits remain open. Defer manufacturing-limit modelling. |
+| ISO 4762:2004 / AS 1420-2008 and DIN 912 | E establishes the preferred-length staircase and class rules. The supplier job already gives explicit coverage for the ISO M5 × 80 entry. | Determine if the French correction changes a relevant field only if that language edition is used. Historical DIN coverage remains stock-triggered. |
+| ISO 10642:2004, ISO 7380:2004, ISO 7380-1/-2:2022 | F–H track the original countersunk data, legacy button provenance and separate 2022 evidence. ISO 10642:2026 preview now shows selected M2–M6 head rows and describes corrections relative to 2019. | Keep successor editions separate. Defer 7380-1 rendered grid and 7380-2 property-class enforcement and coverage. No class inference from the legacy supplier label. |
+| ISO 4014:2011 / ISO 4017:2014 and AS 1110.1/.2:2015 | ISO 4014 Table 1 supports reference b = 2d+6, 2d+12 and 2d+25 in its ≤125, >125–200 and >200 mm bands, subject to listed size/length scope. Across-flats maximum and nominal, head height nominal and grade A across-corners minimum are separate. The 4017 scope confirms grade A through the shorter of 10d and 150 mm for sizes in scope through M24, then grade B. | Reconcile the rendered grip grid and grade-dependent e before enforcing any limits. Preserve existing AS adoption mappings and check 2026 mappings only for a requested successor profile. |
+| ISO 4026–4029:2003; ISO 898-5:2012 and ISO 3506-3 | I–K establish the four length cases. The product tables provide the 45H and stainless lists. ISO 898-5 Tables 1–3 verify the four generic hardness designations and that 45H has 450 HV minimum. ISO 3506-3:2009 preview confirms 12H and 21H designations. | Use the product table for socket set screw acceptance. ISO 3506-3:2025 adds material grades and does not retroactively change the 2003 product profiles. The ISO 4028:2026 foreword confirms dimensional tolerance changes for small points. Defer 2026 registration to a separate edition review. |
+| ISO 4032/4033/4035:2012 and AS 1112.1:2015; ISO 898-2 / ISO 3506-2 | Existing Table 1 values and dimension meanings remain documented above. The 2023 previews establish changed bearing basis and ISO 4032 small-size annex structure. Stainless nut classes and thin-nut scope must be checked separately from screw classes. | Defer missing 2012 per-product class tables and 2023 annex/edition migration until evidence is available. Do not replace a DIN 934 stock declaration with ISO geometry. |
+| ISO 7040/10511:2012 and DIN 985 | ISO 7040 Table 1 lists m minimum separately from m_w minimum. For M5, m min is 4.40 mm and m_w min is 3.52 mm. Table 2 gives steel 5/8/10 at M5 and larger, with classes by agreement below M5. The 2025 preview gives M5 h max 6.95 and d_w min 7.20, versus 6.80 and 6.88 in 2012. ISO 10511 uses reduced-loadability thin-nut classes as documented above. | Review ISO 10511 m and m_w independently for any collar drawing. Keep 2025 dimensions separate and retain the supplier-declared DIN 985 identity and illustration caveat. |
+| ISO 7089/7090/7092/7093-1:2000 and ISO 3506-7:2024 | Existing Table 1 and Table 3 evidence establishes nominal/bound meanings and steel/A2/A4 hardness applicability. ISO 7090 Figure 1 public preview identifies chamfer callouts with h/2, h/4, 45° and 30°. ISO 3506-7 scope covers stainless flat washers 0.2–6 mm thick. | Verify Figure 1 callout placement before changing the chamfer. Apply ISO 3506-7 grade/class and thickness rules only where that separate specification is claimed. Supplier spacer with explicit 4/8 mm dimensions remains generic. |
+| ASME B1.1-2003/2019/2024 | C establishes historical 2019 geometry and 2024 foreword coefficient revision. | Defer limited normative clauses and edition selection. The 2024 root illustration is a separate proposal. |
+| ASME B18.3-2012 and B18.2.1-2010 | Historical product rows and already implemented coverage evidence remain in WP-05e.2/e.3. Official B18.3 2012 and 2026 publisher records confirm distinct editions. ANSI lists B18.2.1-2012 (R2021), and the distributor lists 2013 errata. | Defer the 2012 B18.2.1 replacement and the 2026 B18.3 replacement. For the registered profiles target the flat #3 fully threaded conflict, B18.3 Table 15 short engagement and the applicable B1.1 reference. |
+| ASME B18.2.2-2015, B18.16.6-2017 and B18.21.1-2009 | ASME lists the 2015/2022 nut editions, confirms 2017 locknut styles/grades and confirms 2009 washers incorporate B18.22.1. A reproduced B18.16.6-2017 Table 5 indicates NU 1/4 width 0.489–0.506 in, corners min 0.556 in, thickness 0.360–0.390 in, and hex height min 0.290 in. Existing 3/8 NU row agrees with the reproduced source. | See the rendered Table 5 reconciliation below. Authorised-copy provenance and grade applicability remain separate. Verify B18.2.2 basic wrench size versus decimal maximum and washer type/width classifications from authorised tables before registrations change. |
+| SAE J429_201405 and J995 JUL2017 | J429 public sample Table 1 note (5) confirms the 6 in Grade 2 boundary for 1/4–3/4 in bolts and screws. The 2017 J995 source specifies steel nuts 1/4–1½ in and excludes machine screw nuts. | Current Grade 2 boundary agrees. Confirm any additional J429 series and grade restrictions before expanding coverage. Keep J995 and ASME insert-nut grade identities separate. |
+
+Supplementary sources checked in this pass:
+
+- [ISO 4014:2011 preview](https://cdn.standards.iteh.ai/samples/56447/63b5e00f45d043e6a27a45ae955b88f9/ISO-4014-2011.pdf) · [ISO 4017:2014 preview](https://cdn.standards.iteh.ai/samples/63206/dd63a69c4be3432aac1914bccda73b2c/ISO-4017-2014.pdf)
+- [ISO 898-5:2012 preview](https://cdn.standards.iteh.ai/samples/54038/34d7bbacf4154d689f1aa6532c649246/ISO-898-5-2012.pdf) · [ISO 3506-3:2009 preview](https://preview.sist.si/sist-preview/46231/2310b782cd124cde8e5259d94dc0926f/ISO-3506-3-2009.pdf) · [ISO 4028:2026 preview](https://cdn.standards.iteh.ai/samples/iso/iso-4028-2026/3dc77d2eb6bd471c8c90d418fc2f3195/iso-4028-2026.pdf)
+- [ISO 7040:2012 preview](https://cdn.standards.iteh.ai/samples/61363/a60b58fa5c3b449e81910d0a4b47c7e4/ISO-7040-2012.pdf) · [ISO 7040:2025 preview](https://standards.theiteh.com/catalog/standards/iso/a3b63e8a-5c1a-4aff-8122-47124d4dc067/iso-7040-2025) · [ISO 7090:2000 preview](https://cdn.standards.iteh.ai/samples/13669/55fc98ca900d4f729ce2e7e0092c58e1/ISO-7090-2000.pdf) · [ISO 3506-7 scope](https://www.iso.org/standard/82018.html)
+- [ASME locknut scope](https://www.asme.org/codes-standards/find-codes-standards/b18-16-6-prevailing-torque-locknuts/2017/pdf) · [ASME B18.2.2 editions](https://www.asme.org/codes-standards/find-codes-standards?query=B18.2.2) · [ASME washer scope](https://www.asme.org/codes-standards/find-codes-standards/b18-21-1-washers-helical-spring-lock-tooth-lock-plain-washers)
+- [SAE J429 publisher record](https://saemobilus.sae.org/standards/j429_201405-mechanical-material-requirements-externally-threaded-fasteners) · [SAE J429 sample](https://www.normsplash.com/Samples/SAE/131526949/SAE-J-429-2014-en.pdf) · [SAE J995 excerpt](https://i7.antpedia.com/standard/files/pdfs_ora/20221211/sae/SAE%20J995-2017.pdf)
+
+**Style NU 1/4-in, ASME B18.16.6-2017 (R2022), Table 5.** The supplementary
+report inspected the rendered normative row on a third-party host. The
+ASME catalogue independently confirms the edition and Style NU size
+range. The row gives 0.489–0.506 in across flats, 0.556 in minimum across
+corners, 0.360–0.390 in thickness (C), 0.290 in minimum hex height (D),
+and 0.010 in maximum bearing-surface runout relative to thread pitch
+diameter (FIM). The 2014 row corroborates the dimensions. Style NTE uses
+a separate table (0.439 in maximum across flats at 1/4 in). Residual
+limitations are the public mirror's provenance and separate grade-table
+applicability. The row supports a narrowly scoped illustration proposal.
+[ASME scope](https://www.asme.org/codes-standards/find-codes-standards/b18-16-6-prevailing-torque-locknuts/2017/pdf) ·
+[Rendered Table 5 reproduction](https://previewnorm.com/asme/ASME%20B18.16.6%202017.pdf)
+
+### M. Consolidated implementation proposal for owner review
+
+| Order | Candidate and affected profiles | Evidence and decision | Anticipated regression coverage |
+|---|---|---|---|
+| 1 | ISO 4026/4027/4028/4029:2003. Resolve socket t from form, size and listed length. Apply cone angle and dog length in the same resolution. | Confirmed by rendered identical adoptions. Approve an explicit policy for unlisted lengths before introducing any hard validation. | Short/first longer for all four forms, M4/M5 examples with different classifications, dog length, cone contour, illustrations and printability. Compare set-screw gallery and affected plans. |
+| 2 | ISO 4762:2004 and AS 1420-2008. Use the verified coverage ranges for illustration defaults, preserving allowable incomplete coverage and explicit stock data. | Confirmed in E. Keep commercial lengths and conformance checks separate. Keep DIN 912 identity and its evidence separate. | M4/M5 at 25/30 mm and all other boundaries, explicit full/partial coverage, unlisted lengths, and supplier 31S580 M5 × 80 with explicit 22 mm. Compare fastener/gallery plans. |
+| 3 | ISO 4762/AS 1420 class applicability; ISO 7040:2012 small sizes; ISO 4014/AS 1110.1 thread reference. | Product-class and b evidence established at the stated scope. Decide how to represent by-agreement cases and grade B before restricting jobs. | M2/M2.5 cap steel conditions, M3/M4 versus M5 locknut classes, representative bolt band breakpoints, and existing explicit standard aliases. |
+| 4 | ISO 7380-2:2022 class validation and printed designation. | Strongly corroborated. Gate on rendered Table 3. Preserve supplier text, generic job path, and underlying class independently of reduced-loadability presentation. Part 1 and ISO 10642 require individual decisions. | Generic versus ISO collar screw, 8.8/10.9 printing, explicit existing 12.9, rejected unsupported claims, old decoded jobs and label fitting. |
+| 5 | Unified UNR and B18.3-2012. Add edition selection only when a downstream product or explicit source establishes B1.1-2024 applicability. | Historical basis verified, new coefficient foreword-confirmed. Normative scope and edition mapping pending. | Explicit UN/UNR, internal/external separation, same-labelled historical socket screws, 1/4-20 reference diameter and affected imperial plans. |
+| 6 | ISO 7040/10511 and DIN 985 geometry, ISO 7090 chamfer and ASME NU 1/4 expansion. | Preserve current illustrative collar and chamfer where evidence is partial. NU 1/4 Table 5 row inspected through a third-party mirror. Treat geometry and coverage expansion independently. | M5 nut height and face/side fit, thin vs regular collar, chamfer washer silhouette, positive NU 1/4 profile and unchanged neighbouring styles. |
+| 7 | ISO 10642:2004, ISO metric pitch/diameter sources, SAE J429/J995. | Refresh provenance. Current affected values and grade validation supported. | Documentation-only update. Existing regression baselines expected to match. |
+
+**Stock review.** The four general metric workshop jobs contain 393
+generic labels with no explicit product standard in their spec. The
+separate supplier-identified job contains ten labels, including legacy
+ISO 7380, DIN 912, DIN 985, DIN 934, the explicitly partial ISO 4762
+M5 × 80, and a generic spacer. Review those exact configurations before
+any supplier job change. Do not assign a modern equivalent or a material
+class from resemblance.
+
+**Implementation sequence.** Start with the confirmed, edition-specific
+drawing changes in items 1 and 2. Review validation and designation changes
+as separate decisions. The resolved plan carries geometry and printability to
+PDF replay. After approval and
+implementation, run the repository checks, inspect rendered affected PDFs
+and review intentional plan changes before updating a baseline.
+
+### N. Prioritised checklist for remaining owner evidence
+
+WP-05i research is closed at the evidence levels recorded above. These
+items become relevant when a proposed change depends on the cited clause,
+table or supplier declaration.
+
+1. **ISO 7380-2:2022 Table 3.** Confirm the two steel classes, reduced
+   symbols, and any exception for 12.9. This can affect validation and
+   printed designation.
+2. **ASME B1.1-2024 and ASME B18.3-2012.** Confirm the 2024 UNR symbol and
+   conditions in Figure 8, Section 10 and Table 5, with one 1/4-20 row in
+   Tables 6/2A if available. Separately confirm the B1.1 edition reference
+   governing registered headed socket screws. Keep acceptance limits out
+   of the illustration calculation.
+3. **Supplier declarations.** If a change is requested for the actual
+   stock, confirm the cited standard edition and thread coverage for the
+   legacy M4/M5 DIN 912 stock, and the supplier's classification or
+   marking for any conflicting reduced-loadability screw. Keep the
+   current owner-supplied names in the meantime.
+4. **ISO 7380-1:2022 Table 2.** Access deferred. If access becomes
+   available, confirm only the M4/M5 staircase and qualifications in G.
+   For Part 2 coverage, check its own table only if implementation is
+   planned.
+5. **ASME product tables.** Verify B18.3-2012 flat #3 full-thread limit
+   and short set screw Table 15 first. For NU 1/4, confirm authorised-copy
+   provenance or the grade table only if the proposed change needs it.
+   For other coverage, check B18.2.2-2015 representative #6
+   machine nut and B18.21.1-2009 registered Type A/B dimensional rows.
+   Compare B18.2.1 and B18.3 successor editions only before adopting them.
+6. **Metric nuts and washers.** Confirm ISO 4032/4033/4035:2012
+   product-class exceptions, ISO 10511:2012 m versus m_w at M5,
+   ISO 7090 Figure 1 callout placement, and ISO 3506-7 grade/thickness
+   mapping only if the corresponding validation or drawing is planned.
+7. **Edition expansion.** Defer unregistered editions, the ISO 4762
+   French correction, ISO 68-1 Clause 6 and ISO 965 manufacturing root
+   limits until materially needed. Use the supplier edition or explicit
+   product edition to select which comparison to make.
