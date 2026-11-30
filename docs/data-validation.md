@@ -1005,8 +1005,10 @@ class from resemblance.
 
 **Implementation sequence.** Start with the confirmed, edition-specific
 drawing changes in items 1 and 2. Review validation and designation changes
-as separate decisions. The resolved plan carries geometry and printability to
-PDF replay. After approval and
+as separate decisions. Generic components use generic geometry. An explicit
+product standard selects applicable dimensions and validation, with explicit
+dimensions retaining precedence within those limits. The resolved plan
+carries the resulting geometry and printability to PDF replay. After approval and
 implementation, run the repository checks, inspect rendered affected PDFs
 and review intentional plan changes before updating a baseline.
 

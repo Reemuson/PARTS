@@ -128,6 +128,12 @@ do not admit these ISO hardness classes.
 
 ## Product standards and catalogue
 
+Generic components use the geometry defaults for their form. An explicitly
+declared product standard selects its applicable profile and dimensional
+validation. Explicit component dimensions take precedence within the
+applicable limits. PARTS does not infer a product standard or assign a
+separate reference standard to a generic component.
+
 Set `standard.id` to an exact supported identifier. For registered dimensional
 profiles, optionally specify a year string in `standard.edition`. Omission uses
 the explicit default below. Unsupported editions and identifier spellings are

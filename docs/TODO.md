@@ -143,6 +143,10 @@ needed and whether it belongs to the stock, printer, or driver.
   when a specific implementation needs it.
 - [x] WP-05j closed. The owner accepted the
   [dimensional comparisons](data-validation.md#bounded-close-out).
+- [x] Mechanical geometry policy settled. Generic components use generic
+  geometry. Declared standards select applicable profiles and validation.
+  Explicit dimensions retain precedence within applicable limits.
+  See the [mechanical contract](mechanical-fasteners.md#product-standards-and-catalogue).
 - [ ] Future mechanical coverage includes UNEF, UNS, Whitworth, BSF, BA, BSP
   and NPT threads; standoffs and inserts; fine-pitch nut standards; and split,
   tooth and other specialised locking washers.
