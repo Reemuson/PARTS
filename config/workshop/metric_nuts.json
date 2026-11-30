@@ -1,0 +1,511 @@
+{
+	"$schema": "../../schema/parts-job-v1.schema.json",
+	"schema_version": 1,
+	"title": "Metric Nuts",
+	"layout": "AVERY_L7144",
+	"metadata": {
+		"purpose": "Reusable workshop label library. Stock quantities are unspecified."
+	},
+	"labels": [
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "M2.5",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "M3",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "M4",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "M5",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "M6",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "high_hex_nut",
+			"spec": {
+				"thread": "M2.5",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "high_hex_nut",
+			"spec": {
+				"thread": "M3",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "high_hex_nut",
+			"spec": {
+				"thread": "M4",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "high_hex_nut",
+			"spec": {
+				"thread": "M5",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "high_hex_nut",
+			"spec": {
+				"thread": "M6",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "thin_hex_nut",
+			"spec": {
+				"thread": "M2.5",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "thin_hex_nut",
+			"spec": {
+				"thread": "M3",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "thin_hex_nut",
+			"spec": {
+				"thread": "M4",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "thin_hex_nut",
+			"spec": {
+				"thread": "M5",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "thin_hex_nut",
+			"spec": {
+				"thread": "M6",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "nylon_insert_lock_nut",
+			"spec": {
+				"thread": "M2.5",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "nylon_insert_lock_nut",
+			"spec": {
+				"thread": "M3",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "nylon_insert_lock_nut",
+			"spec": {
+				"thread": "M4",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "nylon_insert_lock_nut",
+			"spec": {
+				"thread": "M5",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "nylon_insert_lock_nut",
+			"spec": {
+				"thread": "M6",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "M2.5",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "M3",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "M4",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "M5",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "M6",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "high_hex_nut",
+			"spec": {
+				"thread": "M2.5",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "high_hex_nut",
+			"spec": {
+				"thread": "M3",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "high_hex_nut",
+			"spec": {
+				"thread": "M4",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "high_hex_nut",
+			"spec": {
+				"thread": "M5",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "high_hex_nut",
+			"spec": {
+				"thread": "M6",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "thin_hex_nut",
+			"spec": {
+				"thread": "M2.5",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "thin_hex_nut",
+			"spec": {
+				"thread": "M3",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "thin_hex_nut",
+			"spec": {
+				"thread": "M4",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "thin_hex_nut",
+			"spec": {
+				"thread": "M5",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "thin_hex_nut",
+			"spec": {
+				"thread": "M6",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "nylon_insert_lock_nut",
+			"spec": {
+				"thread": "M2.5",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "nylon_insert_lock_nut",
+			"spec": {
+				"thread": "M3",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "nylon_insert_lock_nut",
+			"spec": {
+				"thread": "M4",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "nylon_insert_lock_nut",
+			"spec": {
+				"thread": "M5",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "nylon_insert_lock_nut",
+			"spec": {
+				"thread": "M6",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "M2.5",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "M3",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "M4",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "M5",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "M6",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "high_hex_nut",
+			"spec": {
+				"thread": "M2.5",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "high_hex_nut",
+			"spec": {
+				"thread": "M3",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "high_hex_nut",
+			"spec": {
+				"thread": "M4",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "high_hex_nut",
+			"spec": {
+				"thread": "M5",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "high_hex_nut",
+			"spec": {
+				"thread": "M6",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "thin_hex_nut",
+			"spec": {
+				"thread": "M2.5",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "thin_hex_nut",
+			"spec": {
+				"thread": "M3",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "thin_hex_nut",
+			"spec": {
+				"thread": "M4",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "thin_hex_nut",
+			"spec": {
+				"thread": "M5",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "thin_hex_nut",
+			"spec": {
+				"thread": "M6",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "nylon_insert_lock_nut",
+			"spec": {
+				"thread": "M2.5",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "nylon_insert_lock_nut",
+			"spec": {
+				"thread": "M3",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "nylon_insert_lock_nut",
+			"spec": {
+				"thread": "M4",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "nylon_insert_lock_nut",
+			"spec": {
+				"thread": "M5",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "nylon_insert_lock_nut",
+			"spec": {
+				"thread": "M6",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		}
+	]
+}

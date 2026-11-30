@@ -89,7 +89,9 @@ def job_paths(source_root: Path) -> tuple[Path, ...]:
                 f"{relative}: cannot read configuration JSON: {exc}"
             ) from exc
         if relative in expected or (
-            isinstance(data, dict) and ("schema_version" in data or "labels" in data)
+            isinstance(data, dict)
+            and ("schema_version" in data or "labels" in data)
+            and not path.is_relative_to(source_root / "config" / "workshop")
         ):
             found.add(relative)
     missing, unexpected = sorted(expected - found), sorted(found - expected)

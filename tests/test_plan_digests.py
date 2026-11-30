@@ -49,3 +49,19 @@ def test_configured_json_without_job_fields_reaches_the_loader(tmp_path, monkeyp
     expected: Path = plan_digests.job_paths(tmp_path)[0]
     with pytest.raises(config_error_t):
         load_job_config(expected)
+
+
+def test_workshop_jobs_are_outside_manifest_unless_already_curated(
+    tmp_path, monkeypatch
+):
+    relative = "config/workshop/curated.json"
+    monkeypatch.setattr(plan_digests, "EXPECTED_JOBS", (relative,))
+    curated = tmp_path / relative
+    curated.parent.mkdir(parents=True)
+    curated.write_text('{"labels": []}', encoding="utf-8")
+    new = curated.with_name("new.json")
+    new.write_text('{"labels": []}', encoding="utf-8")
+    assert plan_digests.job_paths(tmp_path) == (curated,)
+    curated.unlink()
+    with pytest.raises(ValueError, match="missing.*curated.json"):
+        plan_digests.job_paths(tmp_path)

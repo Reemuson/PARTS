@@ -1,0 +1,1307 @@
+{
+	"$schema": "../../schema/parts-job-v1.schema.json",
+	"schema_version": 1,
+	"title": "Metric Socket Screws A4",
+	"layout": "AVERY_L7144",
+	"metadata": {
+		"purpose": "Reusable workshop label library. Stock quantities are unspecified."
+	},
+	"labels": [
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "6 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "8 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "10 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "12 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "16 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "20 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "25 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "30 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "35 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "40 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "45 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "50 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "55 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "60 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "65 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "70 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "6 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "8 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "10 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "12 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "16 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "20 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "25 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "30 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "35 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "40 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "45 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "50 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "55 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "60 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "65 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "70 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "6 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "8 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "10 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "12 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "16 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "20 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "25 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "30 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "35 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "40 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "45 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "50 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "55 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "60 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "65 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "70 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "6 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "8 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "10 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "12 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "16 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "20 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "25 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "30 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "35 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "40 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "45 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "50 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "55 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "60 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "65 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "70 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "6 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "8 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "10 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "12 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "16 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "20 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "25 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "30 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "35 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "40 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "45 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "50 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "55 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "60 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "65 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "70 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "6 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "8 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "10 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "12 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "16 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "20 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "25 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "30 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "35 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "40 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "45 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "50 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "55 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "60 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "65 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "70 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "6 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "8 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "10 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "12 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "16 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "20 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "25 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "30 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "35 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "40 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "45 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "50 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "55 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "60 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "65 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "70 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "6 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "8 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "10 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "12 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "16 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "20 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "25 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "30 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "35 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "40 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "45 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "50 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "55 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "60 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "65 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "70 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "6 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "8 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "10 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "12 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "16 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "20 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "25 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "30 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "35 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "40 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "45 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "50 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "55 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "60 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "65 mm",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "countersunk_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "70 mm",
+				"material": "stainless_a4"
+			}
+		}
+	]
+}

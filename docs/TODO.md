@@ -128,8 +128,11 @@ needed and whether it belongs to the stock, printer, or driver.
   [close-out record](wp05g-closeout.md) for commit evidence and audit status.
 - [ ] WP-05g.5 documentation consolidation and audit reconciliation await
   owner acceptance. Dispositions and remaining trade-offs are recorded.
-- [ ] Populate actual workshop fastener jobs from owner-confirmed stock.
-  Shipped fastener examples exercise coverage and do not assert inventory.
+- [ ] The 403-label WP-05f workshop fastener library, including the WP-05f.1
+  zinc-plated stock, awaits owner visual acceptance.
+  See the [workshop stock record](workshop-fasteners.md) for supplied labels,
+  source details and remaining identification limits. The imperial assortment
+  and Jaycar HP0649 kit remain pending identification.
 - [ ] Complete physical print commissioning and release acceptance under
   WP-04b and WP-04c. Screen galleries are available for review.
 - [ ] Verify the remote CI matrix and integrate the fastener branch into the

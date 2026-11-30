@@ -41,9 +41,11 @@ Run `python -m tools.plan_digests` to compare the current plans with
 `tests/fixtures/plan_digests.tsv`. CI runs the same check across every
 supported Python and operating system in its matrix. The tool expects 25
 named shipped and fixture jobs and four named layouts, for 100 plans.
-Configured jobs are decoded even if their contents lack job fields. Extra
-JSON objects with a job marker fail the membership check. Other valid JSON
-is ignored, and unreadable or malformed JSON fails with its path.
+All 25 listed jobs remain mandatory and are decoded even if their contents
+lack job fields. Additional jobs in `config/workshop/` are covered by the
+shipped-job schema and CLI tests. Extra JSON objects with a job marker outside
+that directory fail the manifest membership check. Other valid JSON is ignored,
+and unreadable or malformed JSON fails with its path.
 
 Each SHA-256 covers the canonical JSON for one immutable plan, including its
 record types, field names, ordered primitives, layout and warnings. Floating

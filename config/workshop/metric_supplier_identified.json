@@ -1,0 +1,204 @@
+{
+	"$schema": "../../schema/parts-job-v1.schema.json",
+	"schema_version": 1,
+	"title": "Supplier-Identified Metric Fasteners",
+	"layout": "AVERY_L7144",
+	"metadata": {
+		"purpose": "Reusable workshop label library. Stock quantities are unspecified."
+	},
+	"labels": [
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M3",
+				"length": "16 mm",
+				"material": "stainless_a2",
+				"supplier": "Fastener Warehouse",
+				"supplier_part_number": "SB04PCM030016",
+				"standard": {
+					"id": "ISO 7380"
+				}
+			},
+			"metadata": {
+				"invoice": "RYA1133",
+				"supplier_declared_standard": "ISO 7380",
+				"supplier_declared_material": "304 stainless steel"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "25 mm",
+				"material": "stainless_a2",
+				"supplier": "Fastener Warehouse",
+				"supplier_part_number": "SB04PCM040025",
+				"standard": {
+					"id": "ISO 7380"
+				}
+			},
+			"metadata": {
+				"invoice": "RYA1133",
+				"supplier_declared_standard": "ISO 7380",
+				"supplier_declared_material": "304 stainless steel"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "button_head_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "8 mm",
+				"material": "stainless_a2",
+				"supplier": "Fastener Warehouse",
+				"supplier_part_number": "SB04PCM050008",
+				"standard": {
+					"id": "ISO 7380"
+				}
+			},
+			"metadata": {
+				"invoice": "RYA1133",
+				"supplier_declared_standard": "ISO 7380",
+				"supplier_declared_material": "304 stainless steel"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M4",
+				"length": "10 mm",
+				"material": "stainless_a2",
+				"supplier": "Fastener Warehouse",
+				"supplier_part_number": "SH04PCM040010",
+				"standard": {
+					"id": "DIN 912"
+				}
+			},
+			"metadata": {
+				"invoice": "RYA1133",
+				"supplier_declared_standard": "DIN 912",
+				"supplier_declared_material": "304 stainless steel"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M5",
+				"length": "30 mm",
+				"material": "stainless_a2",
+				"supplier": "Fastener Warehouse",
+				"supplier_part_number": "SH04PCM050030",
+				"standard": {
+					"id": "DIN 912"
+				}
+			},
+			"metadata": {
+				"invoice": "RYA1133",
+				"supplier_declared_standard": "DIN 912",
+				"supplier_declared_material": "304 stainless steel"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "thin_nylon_insert_lock_nut",
+			"spec": {
+				"thread": "M5",
+				"material": "stainless_a2",
+				"supplier": "Fastener Warehouse",
+				"supplier_part_number": "NN04PCM05",
+				"standard": {
+					"id": "DIN 985"
+				}
+			},
+			"metadata": {
+				"invoice": "RYA1133",
+				"supplier_declared_standard": "DIN 985",
+				"supplier_declared_material": "304 stainless steel"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "socket_cap_screw",
+			"spec": {
+				"thread": "M5x0.8",
+				"length": "80 mm",
+				"thread_coverage": "partial",
+				"thread_length": "22 mm",
+				"material": "stainless_a2",
+				"property_class": "A2-70",
+				"standard": {
+					"id": "ISO 4762"
+				},
+				"supplier": "Bolt & Nut",
+				"supplier_part_number": "31S580"
+			},
+			"metadata": {
+				"invoice": "1100379540",
+				"supplier_declared_standard": "DIN 912 / ISO 4762",
+				"supplier_declared_material": "A2-70 stainless steel, grade 304"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "M4",
+				"material": "stainless_a2",
+				"property_class": "A2-70",
+				"supplier": "Fastener Warehouse",
+				"supplier_part_number": "NH04PCM04",
+				"standard": {
+					"id": "DIN 934"
+				}
+			},
+			"metadata": {
+				"invoice": "RYA1133",
+				"supplier_declared_standard": "DIN 934",
+				"supplier_declared_material": "A2-70"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "hex_nut",
+			"spec": {
+				"thread": "M5",
+				"material": "stainless_a2",
+				"property_class": "A2-70",
+				"supplier": "Fastener Warehouse",
+				"supplier_part_number": "NH04PCM05",
+				"standard": {
+					"id": "DIN 934"
+				}
+			},
+			"metadata": {
+				"invoice": "RYA1133",
+				"supplier_declared_standard": "DIN 934",
+				"supplier_declared_material": "A2-70"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "M4",
+				"material": "steel",
+				"finish": "zinc_clear",
+				"dimensions": {
+					"inner_diameter": "4 mm",
+					"outer_diameter": "8 mm"
+				},
+				"supplier": "Core Electronics",
+				"supplier_part_number": "GB-2801-0004-0008"
+			},
+			"metadata": {
+				"invoice": "1000718800",
+				"supplier_declared_material": "Zinc-plated steel",
+				"supplier_product_page": "https://core-electronics.com.au/2801-series-zinc-plated-steel-washer-4mm-id-x-8mm-od-25-pack.html"
+			}
+		}
+	]
+}

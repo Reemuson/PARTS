@@ -1,0 +1,386 @@
+{
+	"$schema": "../../schema/parts-job-v1.schema.json",
+	"schema_version": 1,
+	"title": "Metric Washers",
+	"layout": "AVERY_L7144",
+	"metadata": {
+		"purpose": "Reusable workshop label library. Stock quantities are unspecified."
+	},
+	"labels": [
+		{
+			"kind": "fastener",
+			"subtype": "small_series_plain_washer",
+			"spec": {
+				"nominal_size": "M2.5",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "small_series_plain_washer",
+			"spec": {
+				"nominal_size": "M3",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "small_series_plain_washer",
+			"spec": {
+				"nominal_size": "M4",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "small_series_plain_washer",
+			"spec": {
+				"nominal_size": "M5",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "small_series_plain_washer",
+			"spec": {
+				"nominal_size": "M6",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "M2.5",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "M3",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "M4",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "M5",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "M6",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "large_series_plain_washer",
+			"spec": {
+				"nominal_size": "M2.5",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "large_series_plain_washer",
+			"spec": {
+				"nominal_size": "M3",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "large_series_plain_washer",
+			"spec": {
+				"nominal_size": "M4",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "large_series_plain_washer",
+			"spec": {
+				"nominal_size": "M5",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "large_series_plain_washer",
+			"spec": {
+				"nominal_size": "M6",
+				"material": "stainless_a2"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "small_series_plain_washer",
+			"spec": {
+				"nominal_size": "M2.5",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "small_series_plain_washer",
+			"spec": {
+				"nominal_size": "M3",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "small_series_plain_washer",
+			"spec": {
+				"nominal_size": "M4",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "small_series_plain_washer",
+			"spec": {
+				"nominal_size": "M5",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "small_series_plain_washer",
+			"spec": {
+				"nominal_size": "M6",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "M2.5",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "M3",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "M4",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "M5",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "M6",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "large_series_plain_washer",
+			"spec": {
+				"nominal_size": "M2.5",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "large_series_plain_washer",
+			"spec": {
+				"nominal_size": "M3",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "large_series_plain_washer",
+			"spec": {
+				"nominal_size": "M4",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "large_series_plain_washer",
+			"spec": {
+				"nominal_size": "M5",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "large_series_plain_washer",
+			"spec": {
+				"nominal_size": "M6",
+				"material": "stainless_a4"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "small_series_plain_washer",
+			"spec": {
+				"nominal_size": "M2.5",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "small_series_plain_washer",
+			"spec": {
+				"nominal_size": "M3",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "small_series_plain_washer",
+			"spec": {
+				"nominal_size": "M4",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "small_series_plain_washer",
+			"spec": {
+				"nominal_size": "M5",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "small_series_plain_washer",
+			"spec": {
+				"nominal_size": "M6",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "M2.5",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "M3",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "M4",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "M5",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "plain_washer",
+			"spec": {
+				"nominal_size": "M6",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "large_series_plain_washer",
+			"spec": {
+				"nominal_size": "M2.5",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "large_series_plain_washer",
+			"spec": {
+				"nominal_size": "M3",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "large_series_plain_washer",
+			"spec": {
+				"nominal_size": "M4",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "large_series_plain_washer",
+			"spec": {
+				"nominal_size": "M5",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		},
+		{
+			"kind": "fastener",
+			"subtype": "large_series_plain_washer",
+			"spec": {
+				"nominal_size": "M6",
+				"material": "steel",
+				"finish": "zinc_plated"
+			}
+		}
+	]
+}

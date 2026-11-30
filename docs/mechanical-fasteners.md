@@ -142,7 +142,16 @@ pitch is outside the registered profile, the label retains the designation
 with generic geometry. An explicit edition requires a covered row. These
 profiles do not establish stock conformity or inherit successor property rules.
 
-| Supplier designation | Form | Registered identities and default editions |
+| Supplier designation | Form | Drawing reference coverage |
+| --- | --- | --- |
+| ISO 7380 | Button head socket screw | 2004, coarse M3–M5 |
+| DIN 912 | Socket head cap screw | 1983-12, coarse M4 and M5, plain head |
+| DIN 985 | Thin nylon-insert locknut | 1987-05, coarse M5 |
+| DIN 934 | Regular hex nut | 1987-10, coarse M4 and M5 |
+
+See [supplier dimensional evidence](data-validation.md#workshop-supplier-fastener-dimensions).
+
+| Form | Registered identities and default editions |
 | --- | --- |
 | Socket cap | ISO 4762:2004 and identical adoption AS 1420:2008 |
 | Button, flanged button, countersunk | ISO 7380-1:2022, ISO 7380-2:2022, ISO 10642:2004, respectively |
