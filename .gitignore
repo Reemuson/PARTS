@@ -10,3 +10,5 @@ __pycache__/
 /.docs/
 *.zip
 /.vscode/
+/.claude/
+AGENTS.md

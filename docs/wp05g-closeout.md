@@ -42,7 +42,7 @@ numbers below follow the delivered sequence.
 
 ## Release readiness
 
-The owner accepted WP-05g.2–05g.4. WP-05g.5 is submitted for owner
-acceptance. The [roadmap](TODO.md) tracks actual workshop inventory entry,
+The owner accepted WP-05g.2–05g.4. WP-05g.5 was accepted for the v0.3.0
+release. The [roadmap](TODO.md) tracks actual workshop inventory entry,
 physical print commissioning, standards evidence, remote CI and release
 integration, and future family expansion.

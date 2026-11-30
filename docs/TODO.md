@@ -126,18 +126,20 @@ needed and whether it belongs to the stock, printer, or driver.
   Supported behaviour is in the [mechanical contract](mechanical-fasteners.md).
 - [x] WP-05g.2–05g.4 remediation implemented and owner accepted. See the
   [close-out record](wp05g-closeout.md) for commit evidence and audit status.
-- [ ] WP-05g.5 documentation consolidation and audit reconciliation await
-  owner acceptance. Dispositions and remaining trade-offs are recorded.
-- [ ] The 403-label WP-05f workshop fastener library, including the WP-05f.1
-  zinc-plated stock, awaits owner visual acceptance.
+- [x] WP-05g.5 documentation consolidation and audit reconciliation owner
+  accepted. Dispositions and remaining trade-offs are recorded.
+- [x] The 403-label WP-05f workshop fastener library, including the WP-05f.1
+  zinc-plated stock, is owner accepted for v0.3.0.
   See the [workshop stock record](workshop-fasteners.md) for supplied labels,
   source details and remaining identification limits. The imperial assortment
   and Jaycar HP0649 kit remain pending identification.
-- [ ] Complete physical print commissioning and release acceptance under
-  WP-04b and WP-04c. Screen galleries are available for review.
-- [ ] Verify the remote CI matrix and integrate the fastener branch into the
-  workshop release once accepted. The local workflow includes the committed
-  100-plan comparison.
+- [ ] Owner-confirmed mechanical backlog includes ISO 7379 and generic
+  shoulder screws, hammerhead nuts, sliding T-slot nuts, brass heat-set
+  threaded inserts, spacers and standoffs, wood screws, and other specialised
+  mechanical hardware.
+- [ ] Complete physical print commissioning under WP-04b and WP-04c. The
+  mechanical workshop labels have not yet been physically printed.
+- [x] Fastener branch released as v0.3.0 after remote CI verification.
 - [x] WP-05i supplementary research reconciled and closed. Consult the
   [residual evidence checklist](data-validation.md#n-prioritised-checklist-for-remaining-owner-evidence)
   when a specific implementation needs it.
@@ -150,8 +152,9 @@ needed and whether it belongs to the stock, printer, or driver.
 - [x] WP-05k closed. The owner accepted the corrected Style NU 1/4-inch
   geometry and thread-rendering settings. See the
   [acceptance record](data-validation.md#p-wp-05k-implementation-review).
-- [ ] Complete final physical print verification and regression baseline
-  approval at consolidated v0.3.0 release acceptance.
+- [x] Regression baseline approved and regenerated for v0.3.0 (36 intentional
+  plan differences across nine mechanical jobs).
+- [ ] Final physical print verification of the mechanical workshop labels.
 - [ ] Future mechanical coverage includes UNEF, UNS, Whitworth, BSF, BA, BSP
   and NPT threads; standoffs and inserts; fine-pitch nut standards; and split,
   tooth and other specialised locking washers.

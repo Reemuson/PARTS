@@ -1163,9 +1163,9 @@ profile calculations are unchanged.
 
 The owner accepted WP-05k, including the corrected Style NU geometry
 and the implemented thread settings. The before/after sheets and L7144
-workshop print candidate are in out/review/wp05k/. Final physical print
-verification and regression baseline approval are deferred to consolidated
-v0.3.0 release acceptance.
+workshop print candidate are in out/review/wp05k/. The regression baseline was
+approved and regenerated for v0.3.0. Physical print verification of the
+mechanical workshop labels remains outstanding.
 
 The saved plan comparison covers the same 100 curated plans and includes
 the pre-correction hashes. The hex-height correction changes only the four

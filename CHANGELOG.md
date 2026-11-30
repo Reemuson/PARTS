@@ -1,22 +1,30 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 — 2026-11-30
 
-The fastener branch includes generic metric and Unified inch hardware plus
-selected ISO, Australian and ASME product profiles for screws, bolts, set
-screws, nuts and plain washers.
+Mechanical fastener library and workshop label set. The mechanical workshop
+labels have not yet been physically printed, so this release makes no physical
+print acceptance claim. See the [roadmap](docs/TODO.md).
 
+- Generic metric and Unified inch hardware plus selected ISO, Australian and
+  ASME product profiles for screws, bolts, set screws, nuts and plain washers.
 - Bounded fastener geometry fitting, structural catalogue checks and a
   committed 100-plan regression baseline.
 - Form-specific catalogue rows, consolidated classification rules and
   explicit evidence-backed standard edition defaults.
+- Accepted dimension corrections (WP-05j), including corrected ASME Style NU
+  1/4-inch nuts, and thread rendering (WP-05k). 36 curated plans changed
+  intentionally across nine mechanical jobs and the baseline was regenerated.
 - Typed family label ownership and shared validation and formatting boundaries.
+- 403-label workshop fastener library in `config/workshop/` (A4 Avery L7144),
+  including supplier-identified items and zinc-plated stock. The Core
+  Electronics washer is labelled with unspecified zinc plating.
 - Current documentation consolidated by subject. See the
   [mechanical contract](docs/mechanical-fasteners.md) and
   [remediation record](docs/wp05g-closeout.md).
 
-Actual workshop inventory entry, physical print commissioning, remote CI
-verification and workshop release acceptance remain pending.
+Standards evidence gaps and unsupported component families remain documented
+backlog items in the [roadmap](docs/TODO.md).
 
 ## 0.2.0 â€” 2026-11-28
 
