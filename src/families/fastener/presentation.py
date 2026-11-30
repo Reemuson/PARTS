@@ -39,10 +39,10 @@ _MATERIALS = {
 }
 _FINISHES = {
     finish_t.PLAIN: "Plain",
-    finish_t.BLACK_OXIDE: "Black oxide",
+    finish_t.BLACK_OXIDE: "Black Oxide",
     finish_t.ZINC_PLATED: "Zinc-plated",
-    finish_t.ZINC_CLEAR: "Clear zinc",
-    finish_t.ZINC_YELLOW: "Yellow zinc",
+    finish_t.ZINC_CLEAR: "Clear Zinc",
+    finish_t.ZINC_YELLOW: "Yellow Zinc",
 }
 SEPARATOR = " · "
 

@@ -281,7 +281,7 @@ def test_example_presentation_matches_the_contract():
     assert content.secondary_text == "ISO 4032 Hex Nut"
     assert content.specification_lines == (
         "P = 1 mm · Class 8",
-        "Steel · Clear zinc",
+        "Steel · Clear Zinc",
         "s = 10 mm",
     )
 

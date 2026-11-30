@@ -388,7 +388,7 @@ def test_example_presentation_matches_the_contract():
     assert content.specification_lines == (
         "ID = 6.4 mm · OD = 12 mm",
         "Thickness = 1.6 mm",
-        "Steel · Clear zinc · 200 HV",
+        "Steel · Clear Zinc · 200 HV",
     )
     assert "P =" not in " ".join(content.specification_lines)
 
