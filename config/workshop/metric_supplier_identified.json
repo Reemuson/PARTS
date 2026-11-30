@@ -186,7 +186,7 @@
 			"spec": {
 				"nominal_size": "M4",
 				"material": "steel",
-				"finish": "zinc_clear",
+				"finish": "zinc_plated",
 				"dimensions": {
 					"inner_diameter": "4 mm",
 					"outer_diameter": "8 mm"
