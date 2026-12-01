@@ -243,6 +243,7 @@ CAPACITOR_DEFAULT_REQUIRED_FIELDS = ("capacitance",)
 # composer, and then requires a tolerance (see ``_decode_label``).
 BAND_COUNT_SUBTYPE = "fixed"
 BAND_COUNT_COMPOSER_ID = "axial-cylindrical"
+BAND_COUNT_REQUIRED_SPEC_FIELDS = ("tolerance",)
 
 
 def capacitor_required_fields(subtype: str) -> tuple[str, ...]:
@@ -353,11 +354,12 @@ def _decode_label(raw: Mapping[str, Any], index: int) -> label_t:
                     f"labels[{index}].spec.band_count",
                     "a band count requires a fixed axial resistor package",
                 )
-            if "tolerance" not in spec:
-                raise _quantity_error(
-                    f"labels[{index}].spec.band_count",
-                    "an explicit band count requires a tolerance",
-                )
+            for required in BAND_COUNT_REQUIRED_SPEC_FIELDS:
+                if required not in spec:
+                    raise _quantity_error(
+                        f"labels[{index}].spec.band_count",
+                        f"an explicit band count requires a {required}",
+                    )
         return resistor_label_t(
             **common,
             spec=resistor_spec_t(

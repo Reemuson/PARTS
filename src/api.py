@@ -108,9 +108,34 @@ def analyze_job(
     Raises ``ValueError`` when ``sheets`` is empty or names a sheet outside the
     job. Other problems with the job are reported, not raised.
     """
+    issues = collect_schema_issues(data)
+    labels = data.get("labels") if isinstance(data, Mapping) else None
+    context = _context_for(data)
+    in_scope: set[int] | None = None
+    count = None
+    if context is not None and isinstance(labels, list) and labels:
+        count = context.sheet_count(len(labels))
+        selected = _select_sheets(sheets, count)
+        capacity = context.capacity
+        if sheets is not None:
+            in_scope = {
+                index
+                for sheet in selected
+                for index in range(
+                    sheet * capacity, min((sheet + 1) * capacity, len(labels))
+                )
+            }
+    else:
+        _reject_sheets_without_layout(sheets)
     diagnostics: list[diagnostic_t] = []
     label_failures: set[int] = set()
-    for issue in collect_schema_issues(data):
+    for issue in issues:
+        if (
+            issue.label_index is not None
+            and in_scope is not None
+            and issue.label_index not in in_scope
+        ):
+            continue
         diagnostics.append(
             diagnostic_from_error(
                 config_error_t(issue.message, detail=issue.detail),
@@ -120,14 +145,8 @@ def analyze_job(
         )
         if issue.label_index is not None:
             label_failures.add(issue.label_index)
-    labels = data.get("labels") if isinstance(data, Mapping) else None
-    context = _context_for(data)
-    if context is None or not isinstance(labels, list) or not labels:
-        _reject_sheets_without_layout(sheets)
+    if count is None or context is None or not isinstance(labels, list):
         return job_analysis_t(validation_report_t(tuple(diagnostics)), None)
-    count = context.sheet_count(len(labels))
-    selected = _select_sheets(sheets, count)
-    capacity = context.capacity
     decoded: list[Any] = [None] * len(labels)
     for sheet in selected:
         for index in range(sheet * capacity, min((sheet + 1) * capacity, len(labels))):

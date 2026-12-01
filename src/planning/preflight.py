@@ -166,7 +166,9 @@ def plan_labels(
         warning = _text_only_warning(label, index)
         if warning is not None:
             found.append(warning)
-    total = len(indices)
+    total = sum(
+        1 for index in indices if labels[index] is not None and index not in unplannable
+    )
     done = 0
     pages: list[page_plan_t] = []
     for page_index in selected:

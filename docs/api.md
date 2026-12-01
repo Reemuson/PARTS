@@ -36,13 +36,17 @@ never changes ReportLab's global configuration.
 | `analyze_label(label, *, layout, options, index)` | `label_analysis_t` |
 
 `data` is a job already parsed from JSON (`dict`). Problems with the job are
-reported, never raised; the only exceptions are `ValueError` for an invalid
-`sheets` or `index` argument.
+reported, not raised. Argument misuse raises: `ValueError` for an empty or
+out-of-range `sheets` or a negative `index`, and `TypeError` for a non-integer
+sheet. `sheets` is not range-checked when the job's layout is unusable (only
+job-wide errors are reported then). An unreadable schema file or font raises the
+engine's `config_error_t` or `io_error_t`.
 
 Validation runs three stages and collects every independent failure:
 
-1. **schema** - one error per failing label and one per job-wide failure. Each
-   is the error the CLI would raise for that part alone.
+1. **schema** - one error per failing label, and the first job-wide error. Each
+   is the error the CLI would raise for that part alone; further job-wide
+   schema errors appear once the first is fixed.
 2. **decode** - each label that passed the schema is decoded on its own.
 3. **preflight** - each decoded label is planned in its sheet cell.
 
@@ -125,7 +129,8 @@ document identifiers). It is a per-call option and does not change
 `reportlab.rl_config`. Without it, output is unchanged: each render carries the
 current time.
 
-`progress(stage, done, total)` is called with `"plan"` per planned label and
+`progress(stage, done, total)` is called with `"plan"` per label that is planned
+(empty cells and labels that failed an earlier stage are not counted) and
 `"render"` per page. Callbacks run in the calling thread. There is no
 interruption mechanism; a callback may raise to abandon the call.
 
@@ -158,7 +163,7 @@ list, so none is invented.
 
 ## Performance
 
-Measured natively (CPython 3.13, mixed resistor, diode, transistor and capacitor
+Measured natively on a development machine, not asserted by the test suite (CPython 3.13, mixed resistor, diode, transistor and capacitor
 labels, `EJ_RANGE_24`):
 
 | Labels | Validate and plan | One sheet only | Render all | Render one sheet |

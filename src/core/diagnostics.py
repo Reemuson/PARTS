@@ -154,6 +154,9 @@ class validation_error_t(config_error_t):
         )
         self.report = report
 
+    def __reduce__(self) -> tuple[Any, ...]:
+        return (type(self), (self.report,))
+
 
 def _title_for(item: diagnostic_t) -> str:
     if item.code == E_JOB_EMPTY:

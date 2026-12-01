@@ -263,7 +263,7 @@ def _rules() -> dict[str, Any]:
         "resistor_band_count": {
             "subtype": models.BAND_COUNT_SUBTYPE,
             "package_composer": models.BAND_COUNT_COMPOSER_ID,
-            "requires_spec_fields": ["tolerance"],
+            "requires_spec_fields": list(models.BAND_COUNT_REQUIRED_SPEC_FIELDS),
         },
         "polarised_capacitor_subtypes": sorted(POLARISED_SUBTYPES),
     }

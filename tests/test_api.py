@@ -395,3 +395,31 @@ def test_large_job_validates_and_renders_in_reasonable_time() -> None:
     assert len(analysis.plan.pages) == 42
     assert planned < 30  # generous bound; typical native time is about 1 s
     assert api.render_job_pdf(analysis.plan).startswith(b"%PDF")
+
+
+def test_selected_sheet_ignores_schema_errors_on_other_sheets() -> None:
+    data = _many()
+    data["labels"][0] = {**_resistor(), "bogus": 1}
+    assert api.validate_job(data, sheets=[1]).ok
+    assert api.validate_job(data, sheets=[0]).label_errors.keys() == {0}
+    assert not api.validate_job(data).ok
+
+
+def test_progress_reaches_its_total_when_labels_are_invalid_or_empty() -> None:
+    data = _many(30)
+    data["labels"][3] = _resistor("5 furlongs")
+    data["labels"][4] = None
+    events: list[tuple[str, int, int]] = []
+    api.analyze_job(data, progress=lambda *a: events.append(a))
+    assert events[-1] == ("plan", 28, 28)
+
+
+def test_validation_error_survives_copy_and_pickle() -> None:
+    import copy
+    import pickle
+
+    with pytest.raises(api.validation_error_t) as raised:
+        api.plan_label(_resistor("x"))
+    for clone in (copy.copy(raised.value), pickle.loads(pickle.dumps(raised.value))):
+        assert clone.report == raised.value.report
+        assert clone.message == raised.value.message
