@@ -187,8 +187,8 @@ Scope and audit record: [v0.4.0-scope.md](v0.4.0-scope.md). Contract:
 - [x] Native tests and plan-digest gate.
 - [x] Pyodide, Chrome and Firefox verification of the candidate
   ([record](release-v0.4.0.md)).
-- [ ] Owner review of the release candidate.
-- [ ] Merge, tag and publish v0.4.0 (not yet authorised).
+- [x] Owner review and acceptance of the release candidate.
+- [x] v0.4.0 merged, tagged and published after remote CI verification.
 - [ ] Follow-up: validate only the selected sheets' labels against the schema
   for sheet previews of very large jobs (schema validation is currently the
   dominant cost of a one-sheet analysis).

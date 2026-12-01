@@ -1,6 +1,7 @@
-# PARTS v0.4.0 release candidate
+# PARTS v0.4.0 release
 
-Status: release candidate; not merged, tagged or published.
+Status: released as v0.4.0. The verification below was performed on the
+accepted release candidate `58f9635`; the release commit changes documentation only.
 
 Branch `feature/v0.4.0-interactive-api`, based on v0.3.0 (`59efc12`). The
 source verified below is identical to `27c0f34` (the final review fixes);
@@ -29,7 +30,7 @@ Contract and examples: [api.md](api.md). Scope and audit: [v0.4.0-scope.md](v0.4
 
 Native acceptance gate (CPython 3.13): full test suite, `ruff check`,
 `ruff format --check`, `mypy`, `git diff --check` and the 100-plan digest
-comparison all pass on the release-candidate commit: 1,612 tests passed, 183
+comparison all pass on the accepted release-candidate commit: 1,612 tests passed, 183
 files checked by `ruff` and `mypy`, and 100 plan digests unchanged.
 
 Pyodide 314.0.8 (Python 3.14.2) under Node, using a scratch copy of the Ryan

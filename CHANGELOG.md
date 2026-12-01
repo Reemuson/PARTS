@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 — release candidate
+## 0.4.0 — 2026-12-01
 
 Interactive API and rendering capabilities. The CLI, job schema, artwork and
 component data are unchanged; all 100 regression plan digests are identical.
