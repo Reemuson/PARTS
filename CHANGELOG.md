@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased (0.4.0)
+
+Interactive API and rendering capabilities. The CLI, job schema, artwork and
+component data are unchanged; all 100 regression plan digests are identical.
+See [the API reference](docs/api.md) and [scope](docs/v0.4.0-scope.md).
+
+- Public `src/api.py`: collect-all validation of jobs and labels with
+  structured diagnostics (stable codes, severity, stage, path, label index),
+  structured warnings, and public job and label planning.
+- Selective rendering: single-label and selected-sheet planning and PDFs,
+  in-memory PDF bytes, opt-in reproducible output without changing
+  `reportlab.rl_config`, and optional progress callbacks.
+- `capabilities()`: versioned JSON description of kinds, packages and
+  aliases, layouts, units, conditional rules and fastener standards, read from
+  the schema and engine registries. Package applicability and supported
+  fastener lengths are reported as unknown; integrated circuits are reported
+  as schema-defined but unsupported.
+
 ## 0.3.0 — 2026-11-30
 
 Mechanical fastener library and workshop label set. The mechanical workshop

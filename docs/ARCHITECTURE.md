@@ -335,6 +335,7 @@ its required package and symbol composers are explicitly supported.
 | `src/mechanical` | Forms, threads, product data, resolution and mechanical composition |
 | `src/planning` | Paper and cell geometry, text metrics, preflight and immutable plans |
 | `src/drawing` | Device-space primitives, styles and PDF replay |
+| `src/api.py`, `src/capabilities.py`, `src/core/diagnostics.py` | Public programmatic API, capability description and structured diagnostics over the same stages ([API](api.md)) |
 | `tools/plan_digests.py`, `tests/fixtures/plan_digests.tsv` | Membership, comparison and expected canonical plan hashes |
 
 ## 14. Output and failure handling

@@ -175,6 +175,22 @@ Depends on: WP-04.
 - [ ] Specialised IC labels (logic, MCU, regulators) as presentation policies
   over the generic outlines.
 
+## WP-08 Interactive API (v0.4.0)
+
+Scope and audit record: [v0.4.0-scope.md](v0.4.0-scope.md). Contract:
+[api.md](api.md).
+
+- [x] Public API, collect-all validation and structured diagnostics.
+- [x] Single-label and selected-sheet planning and PDFs, in-memory bytes,
+  opt-in reproducible output and progress callbacks.
+- [x] Capability interface.
+- [x] Native tests and plan-digest gate.
+- [ ] Browser (Pyodide) verification of the candidate and owner review.
+- [ ] Release v0.4.0 (not yet authorised).
+- [ ] Follow-up: validate only the selected sheets' labels against the schema
+  for sheet previews of very large jobs (schema validation is currently the
+  dominant cost of a one-sheet analysis).
+
 ## Backlog
 
 - [ ] Unsupported `crossover` capacitor subtype: capacitor identity maps it to
