@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (0.4.0)
+## 0.4.0 — release candidate
 
 Interactive API and rendering capabilities. The CLI, job schema, artwork and
 component data are unchanged; all 100 regression plan digests are identical.

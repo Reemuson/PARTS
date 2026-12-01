@@ -208,17 +208,78 @@ defines them and the engine rejects them. Diode and transistor subtypes are
 free text in the schema and are reported as `unknown`; the engine publishes no
 list, so none is invented.
 
+## Examples
+
+The blocks below are executed by `tests/test_api_examples.py`.
+
+Validate a job and read every problem:
+
+```python
+import json
+import src.api as parts
+
+job = json.loads(open("config/examples/mixed_components.json", encoding="utf-8").read())
+job["labels"][1] = {
+    "kind": "resistor",
+    "subtype": "fixed",
+    "spec": {"resistance": "10 furlongs"},
+}
+report = parts.validate_job(job)
+if not report.ok:
+    for item in report.errors:
+        print(item.code, item.stage, item.label_index, item.path, item.message)
+```
+
+Preview one label and one sheet, with reproducible bytes:
+
+```python
+job["labels"][1]["spec"]["resistance"] = "10 kΩ"
+label_pdf = parts.render_label_pdf(
+    {"kind": "resistor", "subtype": "fixed", "spec": {"resistance": "4.7 kΩ"}},
+    layout="AVERY_L7144",
+    reproducible=True,
+)
+analysis = parts.analyze_job(job, sheets=[0])
+print(analysis.sheet_count, analysis.labels_per_sheet, len(analysis.plan.pages))
+```
+
+Export the whole job only after complete validation:
+
+```python
+assert parts.validate_job(job).ok  # complete-job validity, not a preview check
+pdf = parts.render_job_pdf(job, reproducible=True)
+caps = parts.capabilities()
+print(len(pdf), caps["kinds"]["schema_only_unsupported"])
+```
+
 ## Performance
 
-Measured natively on a development machine, not asserted by the test suite (CPython 3.13, mixed resistor, diode, transistor and capacitor
-labels, `EJ_RANGE_24`):
+Reproduce with `python -m tools.benchmark_api --sizes 50 1000 5000`; the tool
+labels what each timing includes. Figures are medians in milliseconds on one
+Windows development machine (CPython 3.13, native; Pyodide 314.0.8 under Node),
+for resistor, diode, transistor and capacitor labels on `EJ_RANGE_24` (24
+labels per sheet). They are measurements, not guarantees, and no test asserts
+them.
 
-| Labels | Validate and plan | One sheet only | Render all | Render one sheet |
-| --- | --- | --- | --- | --- |
-| 1,000 | 0.83 s | 0.57 s | 0.41 s | 12 ms |
-| 5,000 | 4.4 s | 2.7 s | 2.0 s | 12 ms |
+| Measurement (what it includes) | 50 labels | 1,000 | 5,000 |
+| --- | --- | --- | --- |
+| Whole-job schema validation only | 27 | 549 | 2,730 |
+| `analyze_job`: schema, decode and plan, all sheets | 42 | 862 | 4,928 |
+| `analyze_job(sheets=[0])`: whole-job schema, decode and plan of one sheet | 34 | 561 | 2,730 |
+| `render_job_pdf(plan)`: replay an existing plan | 22 | 407 | 2,073 |
+| `render_job_pdf(data, sheets=[0])`: analyze and render one sheet | 45 | 568 | 2,791 |
+| `render_job_pdf(data)`: analyze and render all sheets | 63 | 1,283 | 6,945 |
 
-Planning one label takes about 1.3 ms and a single-label PDF about 4 ms. Schema
-validation of the whole job (about 0.55 ms per label) is still required and
-accounts for most of a one-sheet analysis; only decode and preflight skip the
-unselected sheets. Rendering one sheet is independent of job size.
+Single label: `analyze_label` about 1.0 ms; `render_label_pdf` (validate, plan and
+PDF bytes) about 4.0 ms.
+
+- Whole-job schema validation (about 0.55 ms per label) is required for
+  job-wide errors and dominates a one-sheet analysis. Selecting sheets skips
+  only decode and planning of the others, so a one-sheet analysis of a large job
+  costs about as much as schema validation alone. Replaying one sheet is
+  independent of job size (about 12 ms).
+- Under Pyodide the same operations take 1.5 to 2.0 times as long (median about
+  1.8): for example 1,000-label `analyze_job` 1,489 ms and one-sheet analysis
+  991 ms, and a single-label PDF 7.2 ms. Measurements from different job sizes
+  must not be compared: a 50-label one-sheet analysis is 34 ms native and 61 ms
+  under Pyodide, while the same call on a 1,000-label job is 561 ms and 991 ms.

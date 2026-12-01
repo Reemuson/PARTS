@@ -84,6 +84,12 @@ The [product specification](docs/SPEC.md) owns job behaviour, the
 and the [architecture](docs/ARCHITECTURE.md) owns implementation boundaries.
 The [roadmap](docs/TODO.md) tracks pending work and release acceptance.
 
+## Embedding
+
+Applications can validate, plan and render jobs, individual labels and selected
+sheets through a small public API, and query what the engine supports. See the
+[API reference](docs/api.md).
+
 ## Development
 
 Install the pinned development environment and run the same checks as CI.
