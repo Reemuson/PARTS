@@ -76,6 +76,53 @@ decode, then preflight), `errors`, `warnings`, `ok`, `job_errors`,
 `validation_error_t` (a `config_error_t`): raised by `plan_*` and `render_*`.
 `report` holds all diagnostics; `message` and `detail` describe the first.
 
+### Collect-all versus fail-first
+
+The CLI and `plan_job` stop at the first error (`parts_error_t`). The `analyze_*`
+and `validate_*` functions instead report one error per independent part:
+
+- **Label errors** (`label_index` set): one per failing label, at the first stage
+  that failed it. Labels are independent, so the result does not depend on
+  which other labels are present.
+- **Job-wide errors** (`label_index is None`): only the *first* schema-level
+  job-wide error is reported, in the validator's path-text order (with a bad
+  `layout` and a bad `title`, `layout` is reported and `title` appears once it
+  is fixed). When the layout is unusable, decode and preflight are skipped
+  rather than guessed, so label errors may be absent until it is fixed.
+
+The first error the CLI would raise is always among the reported errors
+(tested), but the CLI may raise a different label's error first because it
+orders schema errors by path text.
+
+### Which fields to rely on
+
+| Field | Status |
+| --- | --- |
+| `code`, `severity`, `stage`, `label_index` | Authoritative and stable. |
+| `path` | Authoritative for schema errors (taken from the schema validator). For decode and preflight errors it is parsed from the engine's message text and is best-effort: it is `None` when the engine reported none. |
+| `label_index` when `path` is `None` | Attribution by the stage that found the error. |
+| `message` | For people; wording can change. |
+
+Codes are mapped from the engine's error titles: stage `schema` gives
+`E_SCHEMA_INVALID`, and an engine title such as "Invalid schema-v1
+configuration" raised while decoding gives `E_VALUE_INVALID`. An unrecognised
+title gives `E_INVALID`.
+
+### Preview validity and export validity
+
+`sheets=` checks only what a preview of those sheets needs: the whole job is
+schema-validated for job-wide errors, but label-level schema, decode and
+preflight errors are reported only for labels on the selected sheets. A report
+that is `ok` for `sheets=[1]` therefore says sheet 1 can be drawn, **not** that
+the job can be exported. A complete export must pass `validate_job(data)` (or
+`plan_job(data)` / `render_job_pdf(data)` without `sheets`). A single-label
+check (`validate_label`) is likewise independent of the rest of the job. Do not
+treat a selected-sheet or single-label result as job validity.
+
+Selected-sheet analysis does validate the *whole* job against the schema (the
+only way to find job-wide errors); it skips decode and preflight for other
+sheets, and reports no label-level schema errors for them.
+
 ### Codes
 
 Errors: `E_SCHEMA_INVALID`, `E_VALUE_INVALID`, `E_SEMANTIC_INVALID`,
