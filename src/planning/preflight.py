@@ -2,8 +2,19 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+from typing import AbstractSet, Any, Callable, Mapping, Sequence
+
 from src.core.units import MM_PER_INCH, POINTS_PER_INCH
 
+from src.core.diagnostics import (
+    SEVERITY_WARNING,
+    STAGE_PREFLIGHT,
+    W_PACKAGE_TEXT_ONLY,
+    W_TEXT_REDUCED,
+    diagnostic_from_error,
+    diagnostic_t,
+)
 from src.core.errors import config_error_t
 from src.config.models import job_t
 from src.core.fonts import load_font_family
@@ -29,6 +40,48 @@ OUTLINE_STROKE = stroke_t(colour_t(0.0, 0.0, 0.0, 0.5), 0.1)
 OUTLINE_INSET = 0.05
 
 
+progress_callback_t = Callable[[str, int, int], None]
+"""Called as ``callback(stage, done, total)``; ``stage`` is ``"plan"``."""
+
+
+@dataclass(frozen=True, slots=True)
+class plan_context_t:
+    """Layout, scale, font and options shared by every label of one plan."""
+
+    layout: paper_config_t
+    scale: float
+    font: str
+    metrics: font_metrics_t
+    draw_outlines: bool
+
+    @property
+    def capacity(self) -> int:
+        return self.layout.num_stickers_horizontal * self.layout.num_stickers_vertical
+
+    def sheet_count(self, label_count: int) -> int:
+        return -(-label_count // self.capacity)
+
+
+def make_plan_context(
+    layout_name: str,
+    options: Mapping[str, bool],
+    *,
+    metrics: font_metrics_t | None = None,
+    font_name: str | None = None,
+) -> plan_context_t:
+    """Resolve a layout name and options; reject an unsupported layout."""
+    layout = get_paper_layouts().get(layout_name)
+    if layout is None:
+        raise config_error_t("Unsupported paper layout", detail=layout_name)
+    return plan_context_t(
+        layout,
+        layout_scale(layout),
+        font_name or load_font_family(),
+        metrics or reportlab_font_metrics_t(),
+        bool(options.get("draw_outlines", False)),
+    )
+
+
 def preflight_job(
     job: job_t,
     *,
@@ -40,68 +93,202 @@ def preflight_job(
         raise config_error_t(
             "Invalid job", detail="job must be a decoded schema-v1 job"
         )
-    layout = get_paper_layouts().get(job.layout)
-    if layout is None:
+    if get_paper_layouts().get(job.layout) is None:
         raise config_error_t("Unsupported paper layout", detail=job.layout)
     if not job.labels:
         raise config_error_t(
             "Invalid job", detail="labels must contain at least one cell"
         )
-    resolved_font = font_name or load_font_family()
-    resolved_metrics = metrics or reportlab_font_metrics_t()
-    capacity = layout.num_stickers_horizontal * layout.num_stickers_vertical
-    scale = layout_scale(layout)
-    pages: list[page_plan_t] = []
-    warnings: list[str] = []
-    draw_outlines = job.options.get("draw_outlines", False)
-    for index, label in enumerate(job.labels):
-        if label is None:
+    context = make_plan_context(
+        job.layout, job.options, metrics=metrics, font_name=font_name
+    )
+    plan, _ = plan_labels(job.labels, job.title, context, strict=True)
+    assert plan is not None
+    return plan
+
+
+def plan_labels(
+    labels: Sequence[Any],
+    title: str,
+    context: plan_context_t,
+    *,
+    strict: bool,
+    sheets: Sequence[int] | None = None,
+    skip: AbstractSet[int] = frozenset(),
+    progress: progress_callback_t | None = None,
+) -> tuple[job_plan_t | None, tuple[diagnostic_t, ...]]:
+    """Plan decoded labels sheet by sheet.
+
+    ``strict`` raises the first ``config_error_t`` exactly as the CLI path
+    does. Otherwise every independent failure is collected, a label that fails
+    is left out of later steps, and the plan is ``None`` when any error was
+    found. ``sheets`` (zero-based) restricts planning to those sheets, and
+    ``skip`` names labels that failed an earlier stage and are not planned.
+    Warnings concern only the planned labels.
+    """
+    capacity = context.capacity
+    count = context.sheet_count(len(labels))
+    selected = range(count) if sheets is None else sorted(set(sheets))
+    if not selected:
+        raise ValueError("at least one sheet must be selected")
+    if selected[0] < 0 or selected[-1] >= count:
+        raise ValueError(f"sheet index out of range for {count} sheets")
+    found: list[diagnostic_t] = []
+    unplannable: set[int] = set(skip)
+
+    def fail(error: config_error_t, index: int) -> None:
+        if strict:
+            raise error
+        found.append(
+            diagnostic_from_error(error, stage=STAGE_PREFLIGHT, label_index=index)
+        )
+        unplannable.add(index)
+
+    indices = [
+        index
+        for page in selected
+        for index in range(page * capacity, min((page + 1) * capacity, len(labels)))
+    ]
+    for index in indices:
+        label = labels[index]
+        if label is None or index in skip:
             continue
         try:
             FAMILY_HANDLERS.resolve(label)
         except ValueError as error:
-            raise config_error_t(
+            failure = config_error_t(
                 "Unsupported component family", detail=f"labels[{index}]: {error}"
-            ) from error
-        if isinstance(label.package_instance, text_only_package_t):
-            designation = label.package_instance.printable_designation.value
-            warnings.append(
-                f"W_PACKAGE_TEXT_ONLY labels[{index}].package: {designation}"
             )
-    for page_start in range(0, len(job.labels), capacity):
+            if strict:
+                raise failure from error
+            fail(failure, index)
+            continue
+        warning = _text_only_warning(label, index)
+        if warning is not None:
+            found.append(warning)
+    total = len(indices)
+    done = 0
+    pages: list[page_plan_t] = []
+    for page_index in selected:
+        page_start = page_index * capacity
         plans: list[label_plan_t] = []
-        page_labels = job.labels[page_start : page_start + capacity]
-        page_length = capacity if draw_outlines else len(page_labels)
+        page_labels = labels[page_start : page_start + capacity]
+        page_length = capacity if context.draw_outlines else len(page_labels)
         for offset in range(page_length):
             label = page_labels[offset] if offset < len(page_labels) else None
-            cell = _cell(layout, offset)
-            try:
-                if label is None:
-                    plan = label_plan_t(cell, cell)
-                else:
-                    plan, reductions = _plan_label(
-                        label, cell, resolved_font, resolved_metrics, scale
-                    )
-                    label_index = page_start + offset
-                    if reductions:
-                        warnings.append(
-                            f"W_TEXT_REDUCED labels[{label_index}]: "
-                            + ", ".join(reductions)
-                        )
-            except config_error_t:
-                raise
-            except (TypeError, ValueError) as error:
-                label_index = page_start + offset
-                raise config_error_t(
-                    "Invalid job content", detail=f"labels[{label_index}]: {error}"
-                ) from error
-            plans.append(_with_outline(plan, layout) if draw_outlines else plan)
+            index = page_start + offset
+            if index in unplannable:
+                label = None
+            plan, reductions = _plan_cell(context, label, index, strict, fail)
+            if reductions:
+                found.append(_reduction_warning(index, reductions))
+            plans.append(plan)
+            if label is not None:
+                done += 1
+                if progress is not None:
+                    progress("plan", done, total)
+        layout = context.layout
         pages.append(
             page_plan_t(
                 float(layout.pagesize[0]), float(layout.pagesize[1]), tuple(plans)
             )
         )
-    return job_plan_t(job.title, tuple(pages), tuple(warnings))
+    if any(item.is_error for item in found):
+        return None, tuple(found)
+    warnings = tuple(item.legacy_text for item in found)
+    return job_plan_t(title, tuple(pages), warnings), tuple(found)
+
+
+def _text_only_warning(label: Any, index: int) -> diagnostic_t | None:
+    if not isinstance(label.package_instance, text_only_package_t):
+        return None
+    return diagnostic_t(
+        W_PACKAGE_TEXT_ONLY,
+        SEVERITY_WARNING,
+        STAGE_PREFLIGHT,
+        label.package_instance.printable_designation.value,
+        f"labels[{index}].package",
+        index,
+    )
+
+
+def _reduction_warning(index: int, reductions: tuple[str, ...]) -> diagnostic_t:
+    return diagnostic_t(
+        W_TEXT_REDUCED,
+        SEVERITY_WARNING,
+        STAGE_PREFLIGHT,
+        ", ".join(reductions),
+        f"labels[{index}]",
+        index,
+    )
+
+
+def _plan_cell(
+    context: plan_context_t,
+    label: Any,
+    index: int,
+    strict: bool,
+    fail: Callable[[config_error_t, int], None],
+) -> tuple[label_plan_t, tuple[str, ...]]:
+    """Plan the cell at ``index``; an empty or failed cell is a blank plan."""
+    cell = _cell(context.layout, index % context.capacity)
+    plan = label_plan_t(cell, cell)
+    reductions: tuple[str, ...] = ()
+    if label is not None:
+        try:
+            plan, reductions = _plan_label(
+                label, cell, context.font, context.metrics, context.scale
+            )
+        except config_error_t as error:
+            fail(error, index)
+            plan = label_plan_t(cell, cell)
+        except (TypeError, ValueError) as error:
+            wrapped = config_error_t(
+                "Invalid job content", detail=f"labels[{index}]: {error}"
+            )
+            if strict:
+                raise wrapped from error
+            fail(wrapped, index)
+            plan = label_plan_t(cell, cell)
+    if context.draw_outlines:
+        plan = _with_outline(plan, context.layout)
+    return plan, reductions
+
+
+def plan_label_in_context(
+    context: plan_context_t, label: Any, index: int = 0
+) -> tuple[label_plan_t | None, tuple[diagnostic_t, ...]]:
+    """Plan one decoded label in the cell it would occupy at ``index``.
+
+    Returns ``(None, diagnostics)`` when the label cannot be planned. The label
+    plan equals the plan the same label receives inside a full job.
+    """
+    found: list[diagnostic_t] = []
+
+    def fail(error: config_error_t, label_index: int) -> None:
+        found.append(
+            diagnostic_from_error(error, stage=STAGE_PREFLIGHT, label_index=label_index)
+        )
+
+    try:
+        FAMILY_HANDLERS.resolve(label)
+    except ValueError as error:
+        fail(
+            config_error_t(
+                "Unsupported component family", detail=f"labels[{index}]: {error}"
+            ),
+            index,
+        )
+        return None, tuple(found)
+    warning = _text_only_warning(label, index)
+    if warning is not None:
+        found.append(warning)
+    plan, reductions = _plan_cell(context, label, index, False, fail)
+    if reductions:
+        found.append(_reduction_warning(index, reductions))
+    if any(item.is_error for item in found):
+        return None, tuple(found)
+    return plan, tuple(found)
 
 
 def _with_outline(plan: label_plan_t, layout: paper_config_t) -> label_plan_t:

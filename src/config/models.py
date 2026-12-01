@@ -122,6 +122,8 @@ _UNITS = {
     "ppm/°C": ("temperature_coefficient", "ppm/°C"),
     "ppm/K": ("temperature_coefficient", "ppm/K"),
 }
+# Read-only views for the capability interface.
+ACCEPTED_UNITS: Mapping[str, tuple[str, str]] = MappingProxyType(_UNITS)
 _FIELD_CATEGORY = {
     "resistance": "resistance",
     "drain_source_on_resistance": "resistance",
@@ -136,6 +138,7 @@ _FIELD_CATEGORY = {
     "gate_charge": "charge",
     "gate_source_cutoff_voltage": "voltage",
 }
+QUANTITY_FIELD_CATEGORIES = MappingProxyType(_FIELD_CATEGORY)
 _ELECTRICAL = {
     "resistance",
     "current",
@@ -228,22 +231,53 @@ def decode_schema_v1(data: Any) -> job_t:
     )
 
 
+# Capacitor spec fields required by subtype: variable and trimmer capacitors
+# state a capacitance range; every other subtype states one capacitance. The
+# decoder and the capability interface both read this table.
+CAPACITOR_RANGE_SUBTYPES = frozenset({"variable", "trimmer"})
+CAPACITOR_RANGE_REQUIRED_FIELDS = ("minimum_capacitance", "maximum_capacitance")
+CAPACITOR_DEFAULT_REQUIRED_FIELDS = ("capacitance",)
+
+
+# A resistor ``band_count`` is accepted only for this subtype on this package
+# composer, and then requires a tolerance (see ``_decode_label``).
+BAND_COUNT_SUBTYPE = "fixed"
+BAND_COUNT_COMPOSER_ID = "axial-cylindrical"
+
+
+def capacitor_required_fields(subtype: str) -> tuple[str, ...]:
+    if subtype in CAPACITOR_RANGE_SUBTYPES:
+        return CAPACITOR_RANGE_REQUIRED_FIELDS
+    return CAPACITOR_DEFAULT_REQUIRED_FIELDS
+
+
 def _validate_capacitor_fields(data: Mapping[str, Any]) -> None:
     for index, label in enumerate(data["labels"]):
-        if label is None or label["kind"] != "capacitor":
-            continue
-        spec = label.get("spec", {})
-        path = f"labels[{index}].spec"
-        if label["subtype"] in {"variable", "trimmer"}:
-            required = {"minimum_capacitance", "maximum_capacitance"}
-        else:
-            required = {"capacitance"}
-        missing = sorted(required - spec.keys())
-        if missing:
-            raise config_error_t(
-                "Invalid schema-v1 configuration",
-                detail=f"{path}.{missing[0]}: required for subtype {label['subtype']}",
-            )
+        _check_capacitor_label(label, index)
+
+
+def _check_capacitor_label(label: Mapping[str, Any] | None, index: int) -> None:
+    if label is None or label["kind"] != "capacitor":
+        return
+    spec = label.get("spec", {})
+    path = f"labels[{index}].spec"
+    missing = sorted(set(capacitor_required_fields(label["subtype"])) - spec.keys())
+    if missing:
+        raise config_error_t(
+            "Invalid schema-v1 configuration",
+            detail=f"{path}.{missing[0]}: required for subtype {label['subtype']}",
+        )
+
+
+def decode_label_checked(raw: Mapping[str, Any], index: int) -> label_t:
+    """Decode one label that already passed schema validation.
+
+    Applies the same per-label checks, in the same order, as
+    ``decode_schema_v1`` and raises the same ``config_error_t``. Labels decode
+    independently of each other and of the job-level fields.
+    """
+    _check_capacitor_label(raw, index)
+    return _decode_label(raw, index)
 
 
 def _decode_label(raw: Mapping[str, Any], index: int) -> label_t:
@@ -311,9 +345,9 @@ def _decode_label(raw: Mapping[str, Any], index: int) -> label_t:
         band_count = spec.get("band_count")
         if band_count is not None:
             if (
-                raw["subtype"] != "fixed"
+                raw["subtype"] != BAND_COUNT_SUBTYPE
                 or renderable_package is None
-                or renderable_package.composer_id.value != "axial-cylindrical"
+                or renderable_package.composer_id.value != BAND_COUNT_COMPOSER_ID
             ):
                 raise _quantity_error(
                     f"labels[{index}].spec.band_count",

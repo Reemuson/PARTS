@@ -28,6 +28,14 @@ class family_registry_t:
         if len(identities) != len(set(identities)):
             raise ValueError("duplicate component-family registration")
 
+    @property
+    def kinds(self) -> frozenset[str]:
+        """Component kinds this registry can render (a thyristor is a transistor)."""
+        return frozenset(
+            "transistor" if item.family_id == "thyristor" else item.family_id
+            for item in self.registrations
+        )
+
     def resolve(self, label: family_label_t) -> family_handler_t:
         family_id = _family_id(label.kind, label.subtype)
         for registration in self.registrations:

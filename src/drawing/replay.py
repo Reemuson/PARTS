@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from io import BytesIO
 from os import PathLike
+from typing import BinaryIO, Callable, Iterable
 
 from reportlab.lib.colors import Color
 from reportlab.pdfgen.canvas import Canvas
@@ -32,34 +34,100 @@ from src.planning.geometry import rect_t
 from src.planning.models import job_plan_t, label_plan_t
 
 
-def render_pdf(destination: str | PathLike[str], plan: job_plan_t) -> None:
+def render_pdf(
+    destination: str | PathLike[str] | BinaryIO,
+    plan: job_plan_t,
+    *,
+    reproducible: bool = False,
+    progress: Callable[[str, int, int], None] | None = None,
+) -> None:
+    """Write ``plan`` as a PDF to a path or a binary file object.
+
+    ``reproducible`` makes the output byte-identical for identical plans by
+    fixing the document timestamp and identifiers; it applies to this call
+    only and leaves ReportLab's global configuration untouched.
+    """
     # Start the canvas on a font the plan already uses so the PDF carries no
     # unembedded base-14 font reference (ReportLab's Helvetica default).
     canvas = Canvas(
-        str(destination),
+        _target(destination),
         pagesize=(plan.pages[0].width, plan.pages[0].height),
+        **_canvas_options(reproducible),
         **_initial_font(plan),
     )
-    replay_job(canvas, plan)
+    replay_job(canvas, plan, progress=progress)
     canvas.save()
 
 
+def render_pdf_bytes(
+    plan: job_plan_t,
+    *,
+    reproducible: bool = False,
+    progress: Callable[[str, int, int], None] | None = None,
+) -> bytes:
+    """Return ``plan`` as in-memory PDF bytes."""
+    buffer = BytesIO()
+    render_pdf(buffer, plan, reproducible=reproducible, progress=progress)
+    return buffer.getvalue()
+
+
+def render_label_pdf_bytes(label: label_plan_t, *, reproducible: bool = False) -> bytes:
+    """Return one label as a PDF page of exactly the label's physical size.
+
+    The label replays through the same code as a sheet, translated so its
+    cell sits at the page origin.
+    """
+    buffer = BytesIO()
+    cell = label.cell
+    canvas = Canvas(
+        buffer,
+        pagesize=(cell.width, cell.height),
+        **_canvas_options(reproducible),
+        **_initial_font_for((label,)),
+    )
+    canvas.setTitle("PARTS label")
+    canvas.translate(-cell.left, -cell.bottom)
+    _replay_label(canvas, label)
+    canvas.showPage()
+    canvas.save()
+    return buffer.getvalue()
+
+
+def _target(destination: str | PathLike[str] | BinaryIO) -> str | BinaryIO:
+    return str(destination) if isinstance(destination, (str, PathLike)) else destination
+
+
+def _canvas_options(reproducible: bool) -> dict[str, int]:
+    return {"invariant": 1} if reproducible else {}
+
+
 def _initial_font(plan: job_plan_t) -> dict[str, str]:
-    for page in plan.pages:
-        for label in page.labels:
-            for primitive in label.primitives:
-                if isinstance(primitive, text_run_t):
-                    return {"initialFontName": primitive.style.font_name}
+    return _initial_font_for(label for page in plan.pages for label in page.labels)
+
+
+def _initial_font_for(labels: Iterable[label_plan_t]) -> dict[str, str]:
+    for label in labels:
+        for primitive in label.primitives:
+            if isinstance(primitive, text_run_t):
+                return {"initialFontName": primitive.style.font_name}
     return {}
 
 
-def replay_job(canvas: Canvas, plan: job_plan_t) -> None:
+def replay_job(
+    canvas: Canvas,
+    plan: job_plan_t,
+    *,
+    progress: Callable[[str, int, int], None] | None = None,
+) -> None:
     canvas.setTitle(plan.title)
-    for page in plan.pages:
+    total = len(plan.pages)
+    for done, page in enumerate(plan.pages, start=1):
         canvas.setPageSize((page.width, page.height))
         for label in page.labels:
             _replay_label(canvas, label)
         canvas.showPage()
+        if progress is not None:
+            progress("render", done, total)
 
 
 def _replay_label(canvas: Canvas, label: label_plan_t) -> None:
