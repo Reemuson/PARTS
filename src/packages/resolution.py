@@ -41,7 +41,7 @@ def decode_package_reference(
         allowed.add("finish")
     allowed_geometry: set[str] = set()
     if policy.allow_geometry:
-        allowed_geometry = _geometry_field_names(definition.geometry_kind)
+        allowed_geometry = package_geometry_fields(definition.geometry_kind)
         allowed.update(allowed_geometry)
     unknown = set(raw).difference(allowed)
     if unknown:
@@ -272,7 +272,7 @@ def _decode_finish(value: Any) -> package_finish_t:
         raise ValueError(f"unsupported package finish: {value}") from error
 
 
-def _geometry_field_names(kind: package_geometry_kind_t) -> set[str]:
+def package_geometry_fields(kind: package_geometry_kind_t) -> set[str]:
     if kind is package_geometry_kind_t.AXIAL_CYLINDRICAL:
         return {"body_length_mm", "body_diameter_mm"}
     if kind is package_geometry_kind_t.RADIAL_DISC:

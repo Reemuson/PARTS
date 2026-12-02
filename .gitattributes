@@ -9,3 +9,13 @@
 *.jpg binary
 *.ttf binary
 *.zip binary
+
+/AGENTS.md export-ignore
+/PARTS-Internal export-ignore
+/config/workshop export-ignore
+/docs/licensing-closeout.md export-ignore
+/docs/deep-research-report.md export-ignore
+/docs/v0.4.0-scope.md export-ignore
+/docs/workshop-fasteners.md export-ignore
+/docs/wp04e-consolidation.md export-ignore
+/docs/wp05g-closeout.md export-ignore

@@ -155,7 +155,7 @@ profiles do not establish stock conformity or inherit successor property rules.
 | DIN 985 | Thin nylon-insert locknut | 1987-05, coarse M5 |
 | DIN 934 | Regular hex nut | 1987-10, coarse M4 and M5 |
 
-See [supplier dimensional evidence](data-validation.md#workshop-supplier-fastener-dimensions).
+See [supplier dimensional evidence](data-validation.md#supplier-dimensions).
 
 | Form | Registered identities and default editions |
 | --- | --- |
@@ -256,7 +256,7 @@ engagement and point defaults from the same nominal-length case. ISO 7040:2012
 uses the minimum hex-body height to seed the illustrated collar and records
 the overall and wrenching heights separately. See the
 [mechanical visual design](visual-design.md#10-mechanical-fastener-labels) and
-[WP-05j evidence record](data-validation.md#o-wp-05j-implementation-review).
+[WP-05j evidence record](data-validation.md#mechanical-fasteners).
 
 Title precedence is manufacturer part number, supplier part number, then
 intrinsic identity. Intrinsic identity is thread and length for screws,

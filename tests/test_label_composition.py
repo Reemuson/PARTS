@@ -268,7 +268,7 @@ def _left(primitive) -> float:
 
 
 def test_generic_resistor_shows_one_large_centred_value():
-    job = load_job_config("config/workshop/resistors_e12.json")
+    job = load_job_config("config/fixtures/resistors_e12.json")
     plan = preflight_job(job)
     label = plan.pages[0].labels[5]
     values = [item for item in label.primitives if isinstance(item, text_run_t)]
@@ -281,7 +281,7 @@ def test_generic_resistor_shows_one_large_centred_value():
 
 
 def test_six_line_labels_record_their_uniform_reduction():
-    plan = preflight_job(load_job_config("config/workshop/transistors.json"))
+    plan = preflight_job(load_job_config("config/fixtures/transistors.json"))
     reduced = [item for item in plan.warnings if item.startswith("W_TEXT_REDUCED")]
     assert reduced
     assert all("specification" in item for item in reduced)

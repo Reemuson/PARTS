@@ -438,7 +438,7 @@ def test_2n3053_terminal_functions_follow_their_physical_pins():
 
     label = next(
         item
-        for item in load_job_config("config/workshop/transistors.json").labels
+        for item in load_job_config("config/fixtures/transistors.json").labels
         if item is not None and item.part_number == "2N3053"
     )
     functions = {item.terminal: item.function.upper() for item in label.pinout}
@@ -488,7 +488,7 @@ def test_axial_diode_leads_are_metallic_tin_not_black():
 
     label = next(
         item
-        for item in load_job_config("config/workshop/diodes.json").labels
+        for item in load_job_config("config/fixtures/diodes.json").labels
         if item is not None and item.part_number == "1N4007"
     )
     package = DIODE_FAMILY.compose_illustrations(

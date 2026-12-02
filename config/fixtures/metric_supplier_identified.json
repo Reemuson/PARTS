@@ -1,10 +1,10 @@
 {
 	"$schema": "../../schema/parts-job-v1.schema.json",
 	"schema_version": 1,
-	"title": "Supplier-Identified Metric Fasteners",
+	"title": "Supplier declaration regression samples",
 	"layout": "AVERY_L7144",
 	"metadata": {
-		"purpose": "Reusable workshop label library. Stock quantities are unspecified."
+		"purpose": "Synthetic suppliers and order codes exercise declared standards and measured geometry."
 	},
 	"labels": [
 		{
@@ -14,16 +14,14 @@
 				"thread": "M3",
 				"length": "16 mm",
 				"material": "stainless_a2",
-				"supplier": "Fastener Warehouse",
-				"supplier_part_number": "SB04PCM030016",
+				"supplier": "Example Supplier A",
+				"supplier_part_number": "CASE-01",
 				"standard": {
 					"id": "ISO 7380"
 				}
 			},
 			"metadata": {
-				"invoice": "RYA1133",
-				"supplier_declared_standard": "ISO 7380",
-				"supplier_declared_material": "304 stainless steel"
+				"supplier_declared_standard": "ISO 7380"
 			}
 		},
 		{
@@ -33,16 +31,14 @@
 				"thread": "M4",
 				"length": "25 mm",
 				"material": "stainless_a2",
-				"supplier": "Fastener Warehouse",
-				"supplier_part_number": "SB04PCM040025",
+				"supplier": "Example Supplier A",
+				"supplier_part_number": "CASE-02",
 				"standard": {
 					"id": "ISO 7380"
 				}
 			},
 			"metadata": {
-				"invoice": "RYA1133",
-				"supplier_declared_standard": "ISO 7380",
-				"supplier_declared_material": "304 stainless steel"
+				"supplier_declared_standard": "ISO 7380"
 			}
 		},
 		{
@@ -52,16 +48,14 @@
 				"thread": "M5",
 				"length": "8 mm",
 				"material": "stainless_a2",
-				"supplier": "Fastener Warehouse",
-				"supplier_part_number": "SB04PCM050008",
+				"supplier": "Example Supplier A",
+				"supplier_part_number": "CASE-03",
 				"standard": {
 					"id": "ISO 7380"
 				}
 			},
 			"metadata": {
-				"invoice": "RYA1133",
-				"supplier_declared_standard": "ISO 7380",
-				"supplier_declared_material": "304 stainless steel"
+				"supplier_declared_standard": "ISO 7380"
 			}
 		},
 		{
@@ -71,16 +65,14 @@
 				"thread": "M4",
 				"length": "10 mm",
 				"material": "stainless_a2",
-				"supplier": "Fastener Warehouse",
-				"supplier_part_number": "SH04PCM040010",
+				"supplier": "Example Supplier A",
+				"supplier_part_number": "CASE-04",
 				"standard": {
 					"id": "DIN 912"
 				}
 			},
 			"metadata": {
-				"invoice": "RYA1133",
-				"supplier_declared_standard": "DIN 912",
-				"supplier_declared_material": "304 stainless steel"
+				"supplier_declared_standard": "DIN 912"
 			}
 		},
 		{
@@ -90,16 +82,14 @@
 				"thread": "M5",
 				"length": "30 mm",
 				"material": "stainless_a2",
-				"supplier": "Fastener Warehouse",
-				"supplier_part_number": "SH04PCM050030",
+				"supplier": "Example Supplier A",
+				"supplier_part_number": "CASE-05",
 				"standard": {
 					"id": "DIN 912"
 				}
 			},
 			"metadata": {
-				"invoice": "RYA1133",
-				"supplier_declared_standard": "DIN 912",
-				"supplier_declared_material": "304 stainless steel"
+				"supplier_declared_standard": "DIN 912"
 			}
 		},
 		{
@@ -108,16 +98,14 @@
 			"spec": {
 				"thread": "M5",
 				"material": "stainless_a2",
-				"supplier": "Fastener Warehouse",
-				"supplier_part_number": "NN04PCM05",
+				"supplier": "Example Supplier A",
+				"supplier_part_number": "CASE-06",
 				"standard": {
 					"id": "DIN 985"
 				}
 			},
 			"metadata": {
-				"invoice": "RYA1133",
-				"supplier_declared_standard": "DIN 985",
-				"supplier_declared_material": "304 stainless steel"
+				"supplier_declared_standard": "DIN 985"
 			}
 		},
 		{
@@ -133,13 +121,11 @@
 				"standard": {
 					"id": "ISO 4762"
 				},
-				"supplier": "Bolt & Nut",
-				"supplier_part_number": "31S580"
+				"supplier": "Example Supplier B",
+				"supplier_part_number": "CASE-07"
 			},
 			"metadata": {
-				"invoice": "1100379540",
-				"supplier_declared_standard": "DIN 912 / ISO 4762",
-				"supplier_declared_material": "A2-70 stainless steel, grade 304"
+				"supplier_declared_standard": "DIN 912 / ISO 4762"
 			}
 		},
 		{
@@ -149,16 +135,14 @@
 				"thread": "M4",
 				"material": "stainless_a2",
 				"property_class": "A2-70",
-				"supplier": "Fastener Warehouse",
-				"supplier_part_number": "NH04PCM04",
+				"supplier": "Example Supplier A",
+				"supplier_part_number": "CASE-08",
 				"standard": {
 					"id": "DIN 934"
 				}
 			},
 			"metadata": {
-				"invoice": "RYA1133",
-				"supplier_declared_standard": "DIN 934",
-				"supplier_declared_material": "A2-70"
+				"supplier_declared_standard": "DIN 934"
 			}
 		},
 		{
@@ -168,16 +152,14 @@
 				"thread": "M5",
 				"material": "stainless_a2",
 				"property_class": "A2-70",
-				"supplier": "Fastener Warehouse",
-				"supplier_part_number": "NH04PCM05",
+				"supplier": "Example Supplier A",
+				"supplier_part_number": "CASE-09",
 				"standard": {
 					"id": "DIN 934"
 				}
 			},
 			"metadata": {
-				"invoice": "RYA1133",
-				"supplier_declared_standard": "DIN 934",
-				"supplier_declared_material": "A2-70"
+				"supplier_declared_standard": "DIN 934"
 			}
 		},
 		{
@@ -191,13 +173,8 @@
 					"inner_diameter": "4 mm",
 					"outer_diameter": "8 mm"
 				},
-				"supplier": "Core Electronics",
-				"supplier_part_number": "GB-2801-0004-0008"
-			},
-			"metadata": {
-				"invoice": "1000718800",
-				"supplier_declared_material": "Zinc-plated steel",
-				"supplier_product_page": "https://core-electronics.com.au/2801-series-zinc-plated-steel-washer-4mm-id-x-8mm-od-25-pack.html"
+				"supplier": "Example Supplier B",
+				"supplier_part_number": "CASE-10"
 			}
 		}
 	]

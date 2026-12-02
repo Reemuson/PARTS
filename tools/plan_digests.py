@@ -31,11 +31,11 @@ EXPECTED_JOBS = (
     "config/examples/mixed_components.json",
     "config/examples/print_acceptance.json",
     "config/examples/smd_resistors.json",
-    "config/workshop/capacitors.json",
-    "config/workshop/diodes.json",
-    "config/workshop/leds.json",
-    "config/workshop/resistors_e12.json",
-    "config/workshop/transistors.json",
+    "config/fixtures/capacitors.json",
+    "config/fixtures/diodes.json",
+    "config/fixtures/leds.json",
+    "config/fixtures/resistors_e12.json",
+    "config/fixtures/transistors.json",
     "tests/fixtures/jobs/capacitors_config.json",
     "tests/fixtures/jobs/diodes_config.json",
     "tests/fixtures/jobs/example_config.json",
@@ -91,7 +91,7 @@ def job_paths(source_root: Path) -> tuple[Path, ...]:
         if relative in expected or (
             isinstance(data, dict)
             and ("schema_version" in data or "labels" in data)
-            and not path.is_relative_to(source_root / "config" / "workshop")
+            and not path.is_relative_to(source_root / "config" / "fixtures")
         ):
             found.add(relative)
     missing, unexpected = sorted(expected - found), sorted(found - expected)

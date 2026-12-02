@@ -71,37 +71,3 @@ The four layouts have automated page and cell geometry checks. Physical
 commissioning of one printer/stock combination is sufficient for the first
 release; the other layouts must be reported as physically unverified until
 checked.
-
-## Commissioning record
-
-Copy this template for the combination tested:
-
-```text
-PARTS physical print commissioning
-Date / operator:
-PARTS commit:
-Printer model:
-Operating system / driver version:
-Tray / feed orientation:
-Label stock manufacturer / SKU:
-Layout / nominal paper dimensions:
-PDF filename:
-Print setting (must be Actual size / 100%):
-Automatic scaling disabled (yes/no):
-Measured horizontal reference (target 25 mm):
-Measured vertical reference (target 15 mm):
-Measured page margins (left / right / top / bottom):
-Measured cell width / height:
-Measured horizontal / vertical stride:
-First-to-last-cell drift (horizontal / vertical):
-Repeated feed results (at least three):
-Error classification (registration / scale or stride / feed variation):
-Sample label inspection notes:
-Disposition (pass / fail / repeat required):
-Evidence filenames or location:
-Known limitations / follow-up:
-Owner sign-off:
-```
-
-No physical print acceptance is claimed by the software checks or this
-preparation document.

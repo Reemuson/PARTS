@@ -19,7 +19,7 @@ from src.planning.preflight import preflight_job
 from src.planning.text_metrics import reportlab_font_metrics_t
 
 ROOT = Path(__file__).resolve().parents[1]
-WORKSHOP = ROOT / "config" / "workshop" / "capacitors.json"
+WORKSHOP = ROOT / "config" / "fixtures" / "capacitors.json"
 METRICS = reportlab_font_metrics_t()
 BOUNDS = rect_t(0.0, 0.0, 40.0, 60.0)
 

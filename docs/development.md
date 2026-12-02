@@ -42,7 +42,7 @@ Run `python -m tools.plan_digests` to compare the current plans with
 supported Python and operating system in its matrix. The tool expects 25
 named shipped and fixture jobs and four named layouts, for 100 plans.
 All 25 listed jobs remain mandatory and are decoded even if their contents
-lack job fields. Additional jobs in `config/workshop/` are covered by the
+lack job fields. Additional jobs in `config/fixtures/` are covered by the
 shipped-job schema and CLI tests. Extra JSON objects with a job marker outside
 that directory fail the manifest membership check. Other valid JSON is ignored,
 and unreadable or malformed JSON fails with its path.
@@ -78,11 +78,8 @@ py -3.13 -m venv .venv
 
 Alternatively, export with `git archive --format=zip -o parts-9aa1b63.zip 9aa1b63`
 and extract into a dedicated scratch directory. For the accepted production
-version select `c741c85` and use `config/workshop/diodes.json` with its lock.
+version select `c741c85` and use the diode job and lock from that revision.
 The historical LED comparisons included an overlay described in the
 [visual design](visual-design.md).
 
 The annotated local tag `legacy-renderer-baseline` points to `9aa1b63`.
-The owner reference PDFs, close-out materials, and audit records are in the
-sibling directory `../PARTS-WP04e-archive-2026-11-28-verified/`.
-Its `SHA256.tsv` records the verified relocation.

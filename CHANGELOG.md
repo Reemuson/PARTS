@@ -1,10 +1,21 @@
 # Changelog
 
+## 0.5.0 (candidate)
+
+- Add standalone package and schematic symbol discovery and SVG artwork, with
+  reference and configured rendering, fit scaling and selected physical
+  projections. A browser helper produces PNG derivatives.
+- Switch the current PARTS release to PolyForm Shield 1.0.0 with alternative
+  commercial licensing by written agreement. Preserve historical MIT grants
+  and upstream notices.
+- Move public regression inputs to `config/fixtures/`. Existing schema-v1 job
+  files and the existing job API remain supported.
+
 ## 0.4.0 — 2026-12-01
 
 Interactive API and rendering capabilities. The CLI, job schema, artwork and
 component data are unchanged; all 100 regression plan digests are identical.
-See [the API reference](docs/api.md) and [scope](docs/v0.4.0-scope.md).
+See [the API reference](docs/api.md) and [release notes](docs/release-v0.4.0.md).
 
 - Public `src/api.py`: collect-all validation of jobs and labels with
   structured diagnostics (stable codes, severity, stage, path, label index),
@@ -34,12 +45,12 @@ print acceptance claim. See the [roadmap](docs/TODO.md).
   1/4-inch nuts, and thread rendering (WP-05k). 36 curated plans changed
   intentionally across nine mechanical jobs and the baseline was regenerated.
 - Typed family label ownership and shared validation and formatting boundaries.
-- 403-label workshop fastener library in `config/workshop/` (A4 Avery L7144),
+- 403-label workshop fastener library in the v0.3.0 source tree (A4 Avery L7144),
   including supplier-identified items and zinc-plated stock. The Core
   Electronics washer is labelled with unspecified zinc plating.
 - Current documentation consolidated by subject. See the
   [mechanical contract](docs/mechanical-fasteners.md) and
-  [remediation record](docs/wp05g-closeout.md).
+  [engineering references](docs/data-validation.md).
 
 Standards evidence gaps and unsupported component families remain documented
 backlog items in the [roadmap](docs/TODO.md).

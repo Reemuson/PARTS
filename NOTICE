@@ -1,0 +1,25 @@
+PARTS licensing and upstream notices
+
+Required Notice: Copyright (c) 2025 Ryan Hicks
+
+The terms for PARTS v0.5.0 are in LICENSE. Alternative commercial rights may be
+obtained by separate written agreement. Include the Shield terms or their URL
+and the Required Notice line with copies distributed under Shield. Preserve all
+applicable upstream notices and terms.
+
+Previously distributed MIT copies remain available under their historical terms.
+The historical PARTS MIT grant in LICENSES/PARTS-v0.4.0-MIT.txt documents that
+grant for entitled material, including v0.4.0 at commit
+fccaa884abcdfd8aa46cd9d822bc5034cd8009c2. The historical grant does not extend to
+new material first released under Shield.
+
+Portions of PARTS are based on or derived from ResistorLabels by Finomnis
+(Martin Stumpf), copyright (c) 2020 Martin Stumpf, under MIT.
+Source: https://github.com/Finomnis/ResistorLabels
+Full upstream terms: LICENSES/ResistorLabels-MIT.txt
+
+The bundled Arimo fonts are under the SIL Open Font License 1.1.
+Terms and attribution: assets/fonts/OFL.txt
+Upstream revision and provenance: assets/fonts/PROVENANCE.md
+Keep the OFL copyright and licence with copies of those fonts, including when
+redistributed separately. Artwork SVGs that embed the fonts carry the OFL text.

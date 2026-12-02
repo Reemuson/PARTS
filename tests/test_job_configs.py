@@ -29,9 +29,9 @@ SHIPPED_JOBS = sorted((ROOT / "config").rglob("*.json"))
 CONFIG_DIR = ROOT / "tests" / "fixtures" / "jobs"
 
 
-def test_shipped_jobs_are_split_into_workshop_and_examples():
+def test_shipped_jobs_are_split_into_fixtures_and_examples():
     groups = {path.parent.name for path in SHIPPED_JOBS}
-    assert groups == {"workshop", "examples"}
+    assert groups == {"fixtures", "examples"}
 
 
 @pytest.mark.parametrize(
@@ -57,17 +57,17 @@ def test_decoding_preserves_null_positions_and_is_deterministic():
 
 
 def test_supplier_declarations_print_with_registered_reference_geometry():
-    path = ROOT / "config" / "workshop" / "metric_supplier_identified.json"
+    path = ROOT / "config" / "fixtures" / "metric_supplier_identified.json"
     data = json.loads(path.read_text(encoding="utf-8"))
     declarations = {
-        "SB04PCM030016": ("ISO 7380", "2004", 5.7, 1.65),
-        "SB04PCM040025": ("ISO 7380", "2004", 7.6, 2.2),
-        "SB04PCM050008": ("ISO 7380", "2004", 9.5, 2.75),
-        "SH04PCM040010": ("DIN 912", "1983", 7.0, 4.0),
-        "SH04PCM050030": ("DIN 912", "1983", 8.5, 5.0),
-        "NN04PCM05": ("DIN 985", "1987", 8.0, 5.0),
-        "NH04PCM04": ("DIN 934", "1987", 7.0, 3.2),
-        "NH04PCM05": ("DIN 934", "1987", 8.0, 4.0),
+        "CASE-01": ("ISO 7380", "2004", 5.7, 1.65),
+        "CASE-02": ("ISO 7380", "2004", 7.6, 2.2),
+        "CASE-03": ("ISO 7380", "2004", 9.5, 2.75),
+        "CASE-04": ("DIN 912", "1983", 7.0, 4.0),
+        "CASE-05": ("DIN 912", "1983", 8.5, 5.0),
+        "CASE-06": ("DIN 985", "1987", 8.0, 5.0),
+        "CASE-08": ("DIN 934", "1987", 7.0, 3.2),
+        "CASE-09": ("DIN 934", "1987", 8.0, 4.0),
     }
     found = {}
     for raw, label in zip(data["labels"], decode_schema_v1(data).labels, strict=True):
@@ -86,7 +86,7 @@ def test_supplier_declarations_print_with_registered_reference_geometry():
         if label.spec.subtype.is_nut:
             nut = label.spec.nut
             bounds = (nut.across_flats, nut.height)
-            if part == "NN04PCM05":
+            if part == "CASE-06":
                 assert nut.insert is not None
                 assert nut.insert.height.value_mm == pytest.approx(1.8)
                 assert nut.insert.height.provenance is provenance_t.CALCULATED
@@ -103,14 +103,14 @@ def test_supplier_declarations_print_with_registered_reference_geometry():
 
 
 def test_supplier_reference_dimensions_reach_the_l7144_illustration_primitives():
-    job = load_job_config(ROOT / "config/workshop/metric_supplier_identified.json")
+    job = load_job_config(ROOT / "config/fixtures/metric_supplier_identified.json")
     page = preflight_job(job).pages[0]
     scale = POINTS_PER_MM / 2
     checked = 0
     for label, cell in zip(job.labels, page.labels, strict=True):
         assert isinstance(label, fastener_label_t)
         spec = label.spec
-        if spec.supplier != "Fastener Warehouse":
+        if spec.supplier != "Example Supplier A":
             continue
         assert spec.standard is not None
         checked += 1

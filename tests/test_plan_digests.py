@@ -51,10 +51,8 @@ def test_configured_json_without_job_fields_reaches_the_loader(tmp_path, monkeyp
         load_job_config(expected)
 
 
-def test_workshop_jobs_are_outside_manifest_unless_already_curated(
-    tmp_path, monkeypatch
-):
-    relative = "config/workshop/curated.json"
+def test_fixture_jobs_are_outside_manifest_unless_curated(tmp_path, monkeypatch):
+    relative = "config/fixtures/curated.json"
     monkeypatch.setattr(plan_digests, "EXPECTED_JOBS", (relative,))
     curated = tmp_path / relative
     curated.parent.mkdir(parents=True)

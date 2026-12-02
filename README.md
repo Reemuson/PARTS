@@ -12,7 +12,7 @@ and render a shipped job. On Windows PowerShell:
 ```powershell
 py -3.13 -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements.txt -c requirements.lock
-.venv/Scripts/python.exe main.py config/workshop/diodes.json
+.venv/Scripts/python.exe main.py config/examples/print_acceptance.json
 ```
 
 The commands below assume the virtual environment is active. In PowerShell use
@@ -23,7 +23,7 @@ Choose the output PDF or machine-readable status when needed:
 
 ```powershell
 python main.py config/examples/mixed_components.json --output out/labels/mixed.pdf
-python main.py --config config/workshop/resistors_e12.json --json
+python main.py --config config/examples/smd_resistors.json --json
 ```
 
 Default PDFs go under `out/labels/` relative to the working directory.
@@ -48,10 +48,9 @@ labels, a GUI, and database integration are not supported yet.
 ## Job files and paper
 
 Jobs use [schema/parts-job-v1.schema.json](schema/parts-job-v1.schema.json).
-`config/workshop/` records owner-reported stock; it is not a verified bill of
-materials. `config/examples/` contains illustrative samples and does not claim
-to represent held inventory. Source notes and unresolved identity questions
-are in [docs/data-validation.md](docs/data-validation.md).
+`config/examples/` contains user-facing samples. `config/fixtures/` contains
+regression jobs. See the [engineering references](docs/data-validation.md)
+for sources and validation limits.
 
 Supported sheets are Avery 5260, Avery L7157, Avery L7144, and EJ Range 24.
 Set `options.draw_outlines` to `true` to print a rounded outline around every
@@ -64,7 +63,7 @@ python -m tools.generate_calibration_sheets --output out/calibration
 
 The output contains one PDF per supported layout. Print at 100% / actual size,
 turn off automatic scaling, and select the matching paper dimensions. The
-commissioning procedure and record template are in
+commissioning procedure is in
 [docs/commissioning.md](docs/commissioning.md). A representative sample label
 job is [print_acceptance.json](config/examples/print_acceptance.json); it is not
 an inventory list.
@@ -88,7 +87,7 @@ The [roadmap](docs/TODO.md) tracks pending work and release acceptance.
 
 Applications can validate, plan and render jobs, individual labels and selected
 sheets through a small public API, and query what the engine supports. See the
-[API reference](docs/api.md).
+[job API reference](docs/api.md) and [standalone artwork API](docs/artwork-api.md).
 
 ## Development
 
@@ -109,4 +108,8 @@ test workspaces, output locations and historical reproduction. See
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+PARTS v0.5.0 is source-available under the
+[PolyForm Shield License 1.0.0](LICENSE). Alternative commercial licensing is
+available by separate written agreement with the PARTS copyright holder.
+See [NOTICE](NOTICE) for historical MIT grants, upstream notices and distribution
+requirements.

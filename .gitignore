@@ -12,3 +12,11 @@ __pycache__/
 /.vscode/
 /.claude/
 AGENTS.md
+/PARTS-Internal/
+/config/workshop/
+/docs/licensing-closeout.md
+/docs/deep-research-report.md
+/docs/v0.4.0-scope.md
+/docs/workshop-fasteners.md
+/docs/wp04e-consolidation.md
+/docs/wp05g-closeout.md

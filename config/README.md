@@ -1,12 +1,11 @@
 # Job configurations
 
-| Directory | Contents | Changes |
-|---|---|---|
-| `workshop/` | Workshop print jobs and reusable label libraries. | Edit as workshop needs change. |
-| `examples/` | User-facing examples that demonstrate features (for example SMD resistor markings, mixed component kinds). | Keep small and illustrative. |
-| `../tests/fixtures/jobs/` | Frozen copies used by automated tests that depend on exact labels and indexes. | Change only together with the tests. |
+- `examples/` contains user-facing jobs demonstrating supported electrical
+  components, fasteners, layouts and print acceptance.
+- `fixtures/` contains representative jobs for CLI, API and plan regression
+  coverage. Supplier identifiers in the declaration fixture are synthetic.
+- `../tests/fixtures/jobs/` contains test inputs with fixed labels and indexes.
 
-Every job in `workshop/` and `examples/` must validate and render through the
-production CLI (`tests/test_production_cli.py`). The
-[metric fastener library](../docs/workshop-fasteners.md) records provenance,
-coverage gaps and the combined print workflow.
+The CLI smoke tests validate and render the examples and regression fixtures
+on all four sheet layouts. See the [schema](../schema/parts-job-v1.schema.json)
+and the [specification](../docs/SPEC.md) for job fields.

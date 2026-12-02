@@ -62,7 +62,7 @@ def test_rendered_pdf_references_no_unembedded_base_font(tmp_path):
     from src.drawing.replay import render_pdf
     from src.planning.preflight import preflight_job
 
-    job = load_job_config("config/workshop/transistors.json")
+    job = load_job_config("config/fixtures/transistors.json")
     output = tmp_path / "fonts.pdf"
     render_pdf(output, preflight_job(job))
     data = output.read_bytes()

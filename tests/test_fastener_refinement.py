@@ -266,15 +266,15 @@ def test_explicit_full_long_socket_cap_uses_the_supplied_span():
     assert geometry.threaded_length.provenance is provenance_t.EXPLICIT
 
 
-def test_supplier_31s580_retains_its_measured_thread_span():
+def test_supplier_sample_retains_its_measured_thread_span():
     from src.config.config_loader import load_job_config
 
-    job = load_job_config("config/workshop/metric_supplier_identified.json")
+    job = load_job_config("config/fixtures/metric_supplier_identified.json")
     spec = next(
         label.spec
         for label in job.labels
         if isinstance(label, fastener_label_t)
-        and label.spec.supplier_part_number == "31S580"
+        and label.spec.supplier_part_number == "CASE-07"
     )
     assert spec.screw.standard.identity.designation == "ISO 4762"
     assert spec.screw.length.value_mm == 80

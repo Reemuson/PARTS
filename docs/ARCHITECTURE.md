@@ -223,6 +223,11 @@ resolution, semantic routing, composer selection, inference, or fallback.
 Only `src/drawing/replay.py` imports the ReportLab canvas. Planning, package,
 symbol, family, and presentation modules cannot depend on canvas objects.
 
+The [standalone artwork API](artwork-api.md) reuses the package and symbol
+catalogues and extracts a single illustration from production package planning
+or symbol composition. Its SVG replay in `src/drawing/svg.py` consumes the same
+immutable primitives. The browser PNG helper rasterizes that SVG.
+
 ## 10. Package subsystem
 
 The package subsystem separates four concerns:
@@ -371,7 +376,7 @@ checks family coverage and bounds for the shipped jobs.
 
 Job data is split three ways:
 
-- `config/workshop/`: owner-reported stock
+- `config/fixtures/`: representative regression jobs
 - `config/examples/`: user-facing examples, including
   `electrical_coverage.json`, with one label per supported kind, subtype,
   selector and package

@@ -1,5 +1,8 @@
 # PARTS public API
 
+For standalone package and symbol illustrations, see the
+[standalone artwork API](artwork-api.md).
+
 `src/api.py` is the supported programmatic entry point for applications that
 embed PARTS. It wraps the engine's own decode, preflight and replay stages and
 adds no second implementation of any rule. The CLI is unchanged and keeps its

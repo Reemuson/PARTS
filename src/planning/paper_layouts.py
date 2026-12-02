@@ -1,7 +1,8 @@
 """Supported paper layouts used by job preflight and immutable planning."""
 
 # Paper layout definitions for Avery 5260 and L7157 are adapted from
-# ResistorLabels, Copyright (c) 2020 Martin Stumpf (MIT). See LICENSE.
+# ResistorLabels, Copyright (c) 2020 Martin Stumpf (MIT).
+# See LICENSES/ResistorLabels-MIT.txt.
 
 from dataclasses import dataclass
 

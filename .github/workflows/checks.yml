@@ -18,6 +18,18 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Check public source tree
+        shell: bash
+        run: |
+          private_paths=$(git ls-files -- AGENTS.md PARTS-Internal config/workshop \
+            docs/licensing-closeout.md docs/deep-research-report.md \
+            docs/v0.4.0-scope.md docs/workshop-fasteners.md \
+            docs/wp04e-consolidation.md docs/wp05g-closeout.md)
+          if [ -n "$private_paths" ]; then
+            printf 'Private paths tracked in public source:\n%s\n' "$private_paths"
+            exit 1
+          fi
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:

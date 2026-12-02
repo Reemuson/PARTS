@@ -468,7 +468,7 @@ def test_workshop_mbr20100ct_resolves_to_a_common_cathode_dual_schottky():
 
     label = next(
         item
-        for item in load_job_config("config/workshop/diodes.json").labels
+        for item in load_job_config("config/fixtures/diodes.json").labels
         if item is not None and item.part_number == "MBR20100CT"
     )
     assert label.symbol.symbol_id.value == "diode.dual_common_cathode"

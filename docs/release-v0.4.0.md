@@ -1,11 +1,6 @@
 # PARTS v0.4.0 release
 
-Status: released as v0.4.0. The verification below was performed on the
-accepted release candidate `58f9635`; the release commit changes documentation only.
-
-Branch `feature/v0.4.0-interactive-api`, based on v0.3.0 (`59efc12`). The
-source verified below is identical to `27c0f34` (the final review fixes);
-later commits change only documentation, the version, one tool and tests.
+Released as v0.4.0.
 
 ## Release notes
 
@@ -24,42 +19,14 @@ digests and all 24 shipped jobs render byte-identically to v0.3.0.
   fastener lengths are reported as unknown; integrated circuits are reported as
   schema-defined but unsupported.
 
-Contract and examples: [api.md](api.md). Scope and audit: [v0.4.0-scope.md](v0.4.0-scope.md).
+See the [API reference](api.md) for the contract and examples.
 
-## Verification record
+## Verification
 
-Native acceptance gate (CPython 3.13): full test suite, `ruff check`,
-`ruff format --check`, `mypy`, `git diff --check` and the 100-plan digest
-comparison all pass on the accepted release-candidate commit: 1,612 tests passed, 183
-files checked by `ruff` and `mypy`, and 100 plan digests unchanged.
-
-Pyodide 314.0.8 (Python 3.14.2) under Node, using a scratch copy of the Ryan
-Dynamics Tools runtime with the candidate source overlaid:
-
-- 24 of 24 shipped jobs: `render_job_pdf(reproducible=True)` bytes equal the
-  v0.3.0 path (`decode_schema_v1`, `preflight_job`, `render_pdf` with ReportLab
-  invariant mode); repeats and a second instance equal.
-- Native CPython against Pyodide: 24 of 24 jobs, 37 of 37 single-label PDFs of
-  `mixed_components.json`, and a selected-sheet PDF of a 60-label job are
-  byte-identical.
-- Public API under Pyodide: capabilities round trip, structured diagnostics
-  for a broken job and for an invalid layout, single-label validation with an
-  index, label PDF page size equal to the label size, selected-sheet plans equal
-  to the same pages of the full plan, unselected-sheet errors ignored while
-  job-wide errors are reported, progress totals, `copy` and `pickle` of
-  `validation_error_t`, and the documented `ValueError` cases.
-
-Real browsers (headless, via puppeteer-core, scratch copy of the runtime in a
-module Web Worker, candidate overlaid after the runtime's integrity checks):
-Chrome 158.0.8127.89 and Firefox 128.0 both passed boot, capabilities,
-validation diagnostics, label PDF, whole-job and selected-sheet PDFs, with PDF
-hashes identical to native CPython, and the PDFs opened in pdf.js. Boot took
-2.5 s (Chrome) and 3.1 s (Firefox); single runs.
-
-Performance is in [api.md](api.md#performance). The apparent difference between
-a native one-sheet analysis of 570 ms and a Pyodide figure of 57 ms came from
-different job sizes (a 1,000-label job against a 50-label job). On equal jobs
-Pyodide is about 1.8 times slower than native.
+The release passed 1,612 tests and 100 plan digests on native CPython.
+The 24 jobs from the release tree rendered byte-identically under native
+CPython and Pyodide. The browser harness verified rendering in Chrome and
+Firefox. See [development](development.md) for the public verification workflow.
 
 ## Limitations
 
