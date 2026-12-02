@@ -179,14 +179,21 @@ def test_insert_height_resolves_and_is_bounded_by_the_nut():
     assert grown.spec.nut.height.value_mm > 9.0
 
 
-def test_overrides_respect_standard_limits_and_the_thread():
+def test_standard_nut_overrides_must_fit_the_thread():
+    standard = {"id": "ISO 4032"}
+    nut = _decode(
+        standard=standard,
+        dimensions={"across_flats": "11 mm", "nut_height": "6 mm"},
+    ).spec.nut
+    assert nut.across_flats.value_mm == 11.0
+    assert nut.height.value_mm == 6.0
+    assert nut.across_flats.provenance is nut.height.provenance is provenance_t.EXPLICIT
     _rejects(
         "hex_nut",
-        "exceeds the standard maximum",
-        standard={"id": "ISO 4032"},
-        dimensions={"nut_height": "6 mm"},
+        "must exceed the thread",
+        standard=standard,
+        dimensions={"across_flats": "6 mm"},
     )
-    _rejects("hex_nut", "must exceed the thread", dimensions={"across_flats": "6 mm"})
 
 
 # Validation --------------------------------------------------------------------
@@ -314,19 +321,19 @@ def test_part_number_precedence():
 
 
 @pytest.mark.parametrize(
-    ("size", "total", "height_min", "body_min", "drawn_body"),
+    ("size", "total", "body_min", "drawn_body"),
     [
-        ("M3", 4.5, "4.02", "2.15", 2.25),
-        ("M4", 6, "5.52", "2.90", 3),
-        ("M5", 6.8, "6.22", "4.40", 4.4),
-        ("M6", 8, "7.42", "4.90", 4.9),
-        ("M8", 9.5, "8.92", "6.44", 6.44),
-        ("M10", 11.9, "11.20", "8.04", 8.04),
-        ("M12", 14.9, "14.20", "10.37", 10.37),
+        ("M3", 4.5, "2.15", 2.25),
+        ("M4", 6, "2.90", 3),
+        ("M5", 6.8, "4.40", 4.4),
+        ("M6", 8, "4.90", 4.9),
+        ("M8", 9.5, "6.44", 6.44),
+        ("M10", 11.9, "8.04", 8.04),
+        ("M12", 14.9, "10.37", 10.37),
     ],
 )
 def test_iso_7040_resolves_illustrative_collar_from_hex_body_height(
-    size, total, height_min, body_min, drawn_body
+    size, total, body_min, drawn_body
 ):
     geometry, drawing = _compose(
         WIDE,
@@ -335,7 +342,6 @@ def test_iso_7040_resolves_illustrative_collar_from_hex_body_height(
         standard={"id": "ISO 7040", "edition": "2012"},
     )
     row = resolve_standard("ISO 7040", "2012").profile.rows[parse_thread(size).size]
-    assert row.nut_height_min.value_mm == Decimal(height_min)
     assert row.hex_body_height_min.value_mm == Decimal(body_min)
     assert geometry.height.value_mm == total
     assert geometry.height.meaning.value == "maximum"

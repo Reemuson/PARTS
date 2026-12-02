@@ -758,16 +758,11 @@ def _dog_length(
 ) -> resolved_dimension_t:
     """Use explicit z, an illustration within the known range, or a fitted seed."""
     explicit = dimension("point_length")
-    if row is not None and row.point_length_min is not None:
-        # A standard that tabulates the dog length limits (ASME B18.3 Q).
-        minimum = float(row.point_length_min.value_mm)
-        if explicit.value_mm < minimum:
-            raise ValueError(
-                f"point_length {explicit.value_mm:g} mm is below the standard "
-                f"minimum {minimum:g} mm"
-            )
-        return explicit
-    if explicit.provenance is provenance_t.EXPLICIT:
+    # ASME Q maximum directly seeds the half-dog length.
+    if (
+        explicit.provenance is provenance_t.EXPLICIT
+        or explicit.meaning is dimension_meaning_t.MAXIMUM
+    ):
         return explicit
     if row is not None and short_set_screw is not None:
         lower = row.point_length_short if short_set_screw else row.point_length

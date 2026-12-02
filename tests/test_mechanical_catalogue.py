@@ -19,7 +19,6 @@ from src.mechanical.resolution import resolve_screw, screw_request_t, standard_r
 from src.mechanical.sources import dimension_meaning_t as meaning_t
 from src.mechanical.standard_types import (
     geometry_profile_t,
-    nut_dimension_row_t,
     thread_rule_t,
 )
 from src.mechanical.standards import ISO_4032_PROFILE, ISO_7089_PROFILE
@@ -102,39 +101,21 @@ def required_dimensions(profile: geometry_profile_t) -> tuple[str, ...]:
     form = profile.form
     common: tuple[str, ...]
     if isinstance(form, washer_form_t):
-        common = (
-            "inner_diameter",
-            "outer_diameter",
-            "thickness",
-            "inner_diameter_max",
-            "outer_diameter_min",
-            "thickness_min",
-            "thickness_max",
-        )
-        return common + (
-            ("inner_diameter_min", "outer_diameter_max")
-            if profile.thread_family is thread_family_t.UNIFIED
-            else ()
-        )
+        return ("inner_diameter", "outer_diameter", "thickness")
     if isinstance(form, nut_form_t):
         common = ("across_flats", "nut_height")
         if profile.thread_family is thread_family_t.ISO_METRIC:
             return common + ("bearing_diameter",)
-        return (
-            common
-            + ("across_flats_min", "nut_height_min")
-            + (("across_flats_max",) if profile.thread_class is None else ())
-        )
+        return common
     if form.head is head_shape_t.HEADLESS:
         common = ("socket_size", "socket_depth", "point_diameter")
         unified = profile.thread_family is thread_family_t.UNIFIED
         if unified:
             common += ("socket_depth_min_length",)
         if form.point is point_shape_t.DOG:
-            common += (
-                "point_length",
-                "point_length_min" if unified else "point_length_short",
-            )
+            common += ("point_length",)
+            if not unified:
+                common += ("point_length_short",)
         if unified and form.point is point_shape_t.CONE:
             common += ("cone_angle_length",)
         return common
@@ -178,9 +159,6 @@ FIELD_MEANINGS = {
 }
 
 ORDERED_DIMENSIONS = (
-    ("across_flats_min", "across_flats_max"),
-    ("nut_height_min", "nut_height"),
-    ("point_length_min", "point_length"),
     (
         "point_length_short",
         "point_length_short_max",
@@ -189,9 +167,6 @@ ORDERED_DIMENSIONS = (
     ),
     ("full_thread_length", "first_partial_length"),
     ("socket_depth", "socket_depth_long"),
-    ("inner_diameter_min", "inner_diameter", "inner_diameter_max"),
-    ("outer_diameter_min", "outer_diameter", "outer_diameter_max"),
-    ("thickness_min", "thickness", "thickness_max"),
     ("thread_length", "thread_length_long", "thread_length_over_200"),
 )
 
@@ -258,14 +233,6 @@ def test_registered_rows_have_dimensions_and_resolve(standard):
             ]
             assert values == sorted(values), (size.text, names, values)
 
-        if (
-            isinstance(row, nut_dimension_row_t)
-            and row.across_flats_min is not None
-            and row.across_flats_max is None
-        ):
-            assert row.across_flats is not None
-            assert row.across_flats.meaning is meaning_t.MAXIMUM
-            assert row.across_flats_min.value_mm <= row.across_flats.value_mm
         if isinstance(form, washer_form_t):
             assert profile.thread_rule is None and profile.thread_class is None
             resolve_washer(washer_request_t(form, size, standard))

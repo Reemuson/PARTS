@@ -1,8 +1,10 @@
 # Mechanical fasteners
 
-PARTS identifies and labels workshop components. Selecting a standard records
-the job's identification and applies verified, applicable constraints in the
-registered profile. PARTS does not certify fasteners. Conformity of physical stock requires separate evidence.
+PARTS mechanical illustrations are intended for identification and reference.
+Selecting a standard records the job's identification and selects a registered
+profile. Geometric validation of overrides does not establish
+manufacturing-standard conformity. Manufacturing inspection and certification
+require separate evidence.
 A preferred length, reference value or nominal dimension does not by itself
 establish a mandatory limit. Unverified requirements remain evidence gaps.
 Illustrative geometry is never a factual specification.
@@ -129,10 +131,10 @@ do not admit these ISO hardness classes.
 ## Product standards and catalogue
 
 Generic components use the geometry defaults for their form. An explicitly
-declared product standard selects its applicable profile and dimensional
-validation. Explicit component dimensions take precedence within the
-applicable limits. PARTS does not infer a product standard or assign a
-separate reference standard to a generic component.
+declared product standard selects representative dimensions and applicable
+rules. Explicit component dimensions take precedence when they satisfy the
+geometry and applicable profile checks. PARTS does not infer a product
+standard or assign a separate reference standard to a generic component.
 
 Set `standard.id` to an exact supported identifier. For registered dimensional
 profiles, optionally specify a year string in `standard.edition`. Omission uses
@@ -179,12 +181,13 @@ B18.16.6 uses `NE`, `NU`, `NM` for regular and `NTE`, `NTU`,
 Each profile covers only its registered sizes. The
 [validation records](data-validation.md) give table coverage and sources.
 
-The catalogue contains 48 geometry profiles and 338 dimensional rows. Product
-standard records associate identities and evidenced equivalences with profiles.
+The catalogue contains 48 distinct geometry profiles and 338 dimensional rows.
+Product standard records associate identities and evidenced equivalences with
+profiles, and identical adoptions share their source profile.
 A profile binds one form, the applicable thread family, series and rules,
 and a map from typed nominal size to typed headed screw, set screw, nut or
-washer rows. Each stored value retains its meaning (nominal, basic, minimum,
-maximum or reference) and source. For example, screw `b` is a reference
+washer rows. Each catalogue dimension retains its meaning (nominal, basic,
+minimum, maximum or reference) and source. For example, screw `b` is a reference
 thread length, nut `s` is wrench width across flats, and washer `d1`, `d2`
 and `h` refer to bore, outside diameter and thickness. Table limits retain
 their meaning when used to seed a drawing.
@@ -194,8 +197,8 @@ their meaning when used to seed a drawing.
 Decode resolves geometry once into an immutable screw, nut or washer record.
 The resolver checks standard identity, form, thread/size applicability and
 the registered row. Applicable explicit overrides take precedence within
-verified limits and the final geometry envelope. Standard-derived values
-retain meaning and source; calculated values retain their basis and input
+the final geometry envelope and any applicable profile rules. Standard-derived
+values retain meaning and source; calculated values retain their basis and input
 sources. Calculations seeded by illustrative values remain illustrative.
 Missing drawing dimensions may use proportions or a drawing default.
 The owner preference is to use primary tables when available and corroborated
@@ -204,10 +207,12 @@ technical sources otherwise, with limitations recorded beside the evidence.
 `dimensions` admits form-specific subsets of head diameter and height, socket
 size and depth, flange diameter and thickness, across-flats width, point
 diameter and length, nut and insert heights, and washer bore, outside diameter
-and thickness. All supplied dimensions must be positive and finite. An
-override outside an applicable registered limit fails with a diagnostic.
-A different nominal or reference value can be valid. Generic hardware can
-omit the standard.
+and thickness. All supplied dimensions must be positive and finite. Washer
+bore, outside diameter and thickness, and nut across-flats width and overall
+height, can be overridden within the geometry checks below. Other applicable
+profile rules still apply, including minimum hex-body height below an insert
+collar and the recorded limits on screw dimensions. Generic hardware can omit
+the standard.
 
 - Headed screws have positive head height and a head wider than the thread
   major diameter. A flange exceeds the head diameter and is thinner than

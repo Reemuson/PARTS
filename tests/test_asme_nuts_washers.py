@@ -66,7 +66,7 @@ def test_asme_nut_geometry_and_supplied_thread():
     assert _nut("hex", "1/4-20 UNC-3B").nut.effective_thread.pitch_text == "UNC-3B"
 
 
-def test_machine_screw_basic_dimension_and_override_limits():
+def test_asme_nut_override_uses_job_dimensions():
     spec = _nut("machine_screw_hex", "#6-32 UNC")
     assert spec.grade is None
     assert "s = 5/16″" in present_fastener(None, spec).specification_lines
@@ -74,10 +74,11 @@ def test_machine_screw_basic_dimension_and_override_limits():
         "machine_screw_hex", "#6-32 UNC", dimensions={"across_flats": "0.312 in"}
     )
     assert measured.nut.across_flats.provenance is provenance_t.EXPLICIT
-    with pytest.raises(ValueError, match="exceeds the standard maximum"):
-        _nut("machine_screw_hex", "#6-32 UNC", dimensions={"across_flats": "5/16 in"})
-    with pytest.raises(ValueError, match="below the standard minimum"):
-        _nut("hex", dimensions={"nut_height": "0.2 in"})
+    measured = _nut(
+        "machine_screw_hex", "#6-32 UNC", dimensions={"across_flats": "5/16 in"}
+    ).nut
+    assert measured.across_flats.value_mm == pytest.approx(25.4 * 5 / 16)
+    assert _nut("hex", dimensions={"nut_height": "0.2 in"}).nut.height.value_mm == 5.08
 
 
 def test_style_and_grade_applicability():
@@ -114,9 +115,7 @@ def test_nu_quarter_inch_dimensions_and_fitted_drawing():
     assert nut.standard.identity.edition == "2017"
     row = nut.standard.profile.rows[nut.thread.size]
     for dimension, inches, meaning in (
-        (row.across_flats_min, "0.489", dimension_meaning_t.MINIMUM),
         (row.across_flats, "0.506", dimension_meaning_t.MAXIMUM),
-        (row.nut_height_min, "0.360", dimension_meaning_t.MINIMUM),
         (row.nut_height, "0.390", dimension_meaning_t.MAXIMUM),
         (row.hex_body_height_min, "0.290", dimension_meaning_t.MINIMUM),
     ):
@@ -194,7 +193,7 @@ def test_nu_completion_preserves_neighbouring_locknut_records(
     assert nut.standard.profile.rows[nut.thread.size].hex_body_height_min is None
 
 
-def test_washer_nominal_size_and_bands_are_independent_of_bore():
+def test_asme_washer_nominal_size_and_dimension_overrides():
     narrow = _washer("type_a_narrow", dimensions={"inner_diameter": "0.278 in"})
     wide = _washer("type_a_wide")
     assert narrow.washer.nominal_size == wide.washer.nominal_size
@@ -205,8 +204,13 @@ def test_washer_nominal_size_and_bands_are_independent_of_bore():
     assert label.title == "1/4″"
     assert label.secondary_text == "ASME B18.21.1 Type A Wide Plain Washer"
     assert label.specification_lines[0] == "ID = 0.312″ · OD = 0.734″"
-    with pytest.raises(ValueError, match="outside the standard limits"):
-        _washer("type_b_regular", dimensions={"outer_diameter": "0.75 in"})
+    measured = _washer(
+        "type_b_regular", dimensions={"outer_diameter": "0.75 in"}
+    ).washer
+    assert measured.outer_diameter.value_mm == pytest.approx(0.75 * 25.4)
+    assert measured.outer_diameter.provenance is provenance_t.EXPLICIT
+    with pytest.raises(ValueError, match="could not pass the fastener"):
+        _washer("type_b_regular", dimensions={"inner_diameter": "0.24 in"})
     with pytest.raises(ValueError, match="no registered row"):
         _washer("type_a_wide", "#6")
     with pytest.raises(ValueError, match="nominal_size, not a thread"):

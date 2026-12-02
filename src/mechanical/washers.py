@@ -6,10 +6,8 @@ compatible fastener (M6) and is kept separate from the actual hole d1, which
 is larger. Resolution follows ``resolution.py``: explicit override, selected
 standard, illustrative proportion of the nominal size, each with provenance.
 
-The standard tables give nominal d1, d2 and h with tolerance limits (d1 max,
-d2 min, h max and min). The nominal values are what is resolved and printed;
-the limits only bound explicit job values. A chamfer (ISO 7090) is a drawing
-detail whose size is illustrative and never printed.
+The registered nominal or basic dimensions seed the drawing and label.
+A chamfer (ISO 7090) is illustrative.
 """
 
 from __future__ import annotations
@@ -88,7 +86,6 @@ def resolve_washer(request: washer_request_t) -> washer_geometry_t:
     for given in request.overrides.given():
         if given not in form.overrides:
             raise ValueError(f"{given} does not apply to a {form.designation}")
-    _check_bands(request.overrides, row, name)
 
     def dimension(field: str) -> resolved_dimension_t:
         return resolve_dimension(
@@ -182,38 +179,6 @@ def _annulus(
         return illustrative_dimension(value, inner), outer
     ratio = form.illustrative["outer_diameter"] / form.illustrative["inner_diameter"]
     return inner, illustrative_dimension(ratio * inner.value_mm, outer)
-
-
-def _check_bands(
-    overrides: dimension_overrides_t, row: washer_dimension_row_t | None, name: str
-) -> None:
-    """Explicit values must lie within the standard's tolerance limits."""
-    if row is None:
-        return
-    bands = (
-        (
-            "inner_diameter",
-            row.inner_diameter_min or row.inner_diameter,
-            row.inner_diameter_max,
-        ),
-        (
-            "outer_diameter",
-            row.outer_diameter_min,
-            row.outer_diameter_max or row.outer_diameter,
-        ),
-        ("thickness", row.thickness_min, row.thickness_max),
-    )
-    for field, low, high in bands:
-        value = getattr(overrides, field)
-        if value is None or low is None or high is None:
-            continue
-        if not low.value_mm <= value <= high.value_mm:
-            raise ValueError(
-                f"{field} {value.normalize():f} mm is outside the standard "
-                f"limits {low.value_mm.normalize():f} to "
-                f"{high.value_mm.normalize():f} mm for {name}; remove the "
-                "standard for a non-standard part"
-            )
 
 
 __all__ = ("resolve_washer", "washer_geometry_t", "washer_request_t")

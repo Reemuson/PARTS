@@ -108,11 +108,10 @@ class set_screw_dimension_row_t:
     # ISO dog length z has two references selected by nominal length.
     point_length: standard_dimension_t | None = None
     point_length_short: standard_dimension_t | None = None
-    # ASME set screws: the dog length Q minimum (``point_length`` is the
-    # maximum); the shortest nominal length B to which the tabulated key
+    # ASME set screws: ``point_length`` is the dog length Q maximum.
+    # The shortest nominal length B to which the tabulated key
     # engagement applies; the nominal length Y from which a cone point is 90
     # degrees rather than the short-screw angle.
-    point_length_min: standard_dimension_t | None = None
     socket_depth_min_length: standard_dimension_t | None = None
     cone_angle_length: standard_dimension_t | None = None
     socket_depth_long: standard_dimension_t | None = None
@@ -126,26 +125,17 @@ class nut_dimension_row_t:
 
     across_flats: standard_dimension_t
     nut_height: standard_dimension_t
-    across_flats_min: standard_dimension_t | None = None
-    across_flats_max: standard_dimension_t | None = None
-    nut_height_min: standard_dimension_t | None = None
     bearing_diameter: standard_dimension_t | None = None
     hex_body_height_min: standard_dimension_t | None = None  # m below insert collar
 
 
 @dataclass(frozen=True, slots=True)
 class washer_dimension_row_t:
-    """Nominal bore, outside diameter and thickness, with separate limits."""
+    """Representative bore, outside diameter and thickness."""
 
     inner_diameter: standard_dimension_t
     outer_diameter: standard_dimension_t
     thickness: standard_dimension_t
-    inner_diameter_min: standard_dimension_t | None = None
-    inner_diameter_max: standard_dimension_t | None = None
-    outer_diameter_max: standard_dimension_t | None = None
-    outer_diameter_min: standard_dimension_t | None = None
-    thickness_max: standard_dimension_t | None = None
-    thickness_min: standard_dimension_t | None = None
 
 
 screw_dimension_row_t = headed_dimension_row_t | set_screw_dimension_row_t

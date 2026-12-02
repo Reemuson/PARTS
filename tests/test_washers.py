@@ -179,27 +179,22 @@ def test_explicit_dimensions_override_and_are_printable():
     assert geometry.thickness.provenance is provenance_t.STANDARD_DERIVED
 
 
-def test_explicit_values_respect_the_standard_tolerance_limits():
-    _rejects(
-        "plain_washer",
-        "outside the standard limits",
+def test_standard_washer_accepts_overrides_outside_the_tolerance_band():
+    geometry = _decode(
         **_std("plain_washer"),
-        dimensions={"inner_diameter": "7 mm"},
-    )
-    _rejects(
-        "plain_washer",
-        "outside the standard limits",
-        **_std("plain_washer"),
-        dimensions={"outer_diameter": "13 mm"},
-    )
-    _rejects(
-        "plain_washer",
-        "outside the standard limits",
-        **_std("plain_washer"),
-        dimensions={"thickness": "2 mm"},
-    )
-    # Non-standard parts are free of the limits.
-    assert _decode(dimensions={"outer_diameter": "13 mm"}).spec.washer
+        dimensions={
+            "inner_diameter": "7 mm",
+            "outer_diameter": "13 mm",
+            "thickness": "2 mm",
+        },
+    ).spec.washer
+    for dimension, expected in (
+        (geometry.inner_diameter, 7.0),
+        (geometry.outer_diameter, 13.0),
+        (geometry.thickness, 2.0),
+    ):
+        assert dimension.value_mm == expected
+        assert dimension.provenance is provenance_t.EXPLICIT
 
 
 @pytest.mark.parametrize(
@@ -212,8 +207,9 @@ def test_explicit_values_respect_the_standard_tolerance_limits():
         ({"thickness": "12 mm", "outer_diameter": "12 mm"}, "thickness"),
     ],
 )
-def test_impossible_dimensions_are_rejected(dimensions, match):
-    _rejects("plain_washer", match, dimensions=dimensions)
+@pytest.mark.parametrize("spec", [{}, _std("plain_washer")])
+def test_impossible_dimensions_are_rejected(dimensions, match, spec):
+    _rejects("plain_washer", match, dimensions=dimensions, **spec)
 
 
 def test_an_illustrative_outer_diameter_yields_to_a_large_explicit_hole():

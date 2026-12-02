@@ -124,17 +124,9 @@ def resolve_nut(request: nut_request_t) -> nut_geometry_t:
 
     def dimension(name: str, illustrative: float) -> resolved_dimension_t:
         explicit = getattr(request.overrides, name)
-        if row is not None and explicit is not None:
-            limits = {
-                "across_flats": (row.across_flats_min, row.across_flats_max),
-                "nut_height": (row.nut_height_min,),
-            }
-            for limit in limits[name]:
-                if limit is not None:
-                    resolve_dimension(explicit, limit, illustrative, name)
         return resolve_dimension(
             explicit,
-            None if row is None else getattr(row, name),
+            None if row is None or explicit is not None else getattr(row, name),
             illustrative,
             name,
         )

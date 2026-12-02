@@ -86,6 +86,27 @@ def test_report_is_json_serialisable() -> None:
 # --- validation --------------------------------------------------------------
 
 
+def test_mechanical_override_uses_job_schema_and_geometry_validation() -> None:
+    dimensions = {"inner_diameter": "7 mm"}
+    label = {
+        "kind": "fastener",
+        "subtype": "plain_washer",
+        "spec": {
+            "nominal_size": "M6",
+            "standard": {"id": "ISO 7089"},
+            "dimensions": dimensions,
+        },
+    }
+    job = _job([label])
+    assert api.validate_job(job).ok
+    assert api.render_job_pdf(job, reproducible=True).startswith(b"%PDF-")
+
+    dimensions["inner_diameter"] = "5 mm"
+    report = api.validate_job(job).to_dict()
+    assert not report["ok"]
+    assert "could not pass the fastener" in json.dumps(report)
+
+
 @pytest.mark.parametrize("path", _shipped_jobs(), ids=lambda p: p.name)
 def test_analysis_plan_equals_preflight_plan(path: Path) -> None:
     analysis = api.analyze_job(json.loads(path.read_text(encoding="utf-8")))

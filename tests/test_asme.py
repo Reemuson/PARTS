@@ -355,7 +355,7 @@ def test_set_screw_points_follow_table_14():
     assert cup.coverage is thread_coverage_t.FULL and cup.coverage_inherent
 
 
-def test_dog_length_is_limited_to_q_and_the_half_dog_is_named():
+def test_half_dog_accepts_shorter_points_that_fit():
     base = {"thread": "1/4-20 UNC", "length": "1/2 in", **_asme()}
     assert _screw(
         "dog_point_set_screw", dimensions={"point_length": ".060 in"}, **base
@@ -366,11 +366,16 @@ def test_dog_length_is_limited_to_q_and_the_half_dog_is_named():
         dimensions={"point_length": ".070 in"},
         **base,
     )
+    measured = _screw(
+        "dog_point_set_screw", dimensions={"point_length": ".050 in"}, **base
+    )
+    assert measured.point.length.value_mm == pytest.approx(_mm(".050"))
+    assert measured.point.length.provenance is provenance_t.EXPLICIT
     _rejects(
         "dog_point_set_screw",
-        "below the standard minimum",
+        "must be shorter than the length",
         dimensions={"point_length": ".050 in"},
-        **base,
+        **(base | {"length": ".08 in"}),
     )
     present = _label("dog_point_set_screw", **base)
     from src.families.fastener.presentation import present_fastener

@@ -670,15 +670,15 @@ _M_THIN = {
     "12": "6",
 }
 # ISO 7040 / 10511:2012: s max, dw min, h max. dw differs from 4032.
-# ISO 7040 additionally records h min and m min (Clause 3, Table 1).
+# ISO 7040 additionally records m min (Clause 3, Table 1).
 _INSERT_REGULAR = {
-    "3": ("5.5", "4.57", "4.5", "4.02", "2.15"),
-    "4": ("7", "5.88", "6", "5.52", "2.90"),
-    "5": ("8", "6.88", "6.8", "6.22", "4.40"),
-    "6": ("10", "8.88", "8", "7.42", "4.90"),
-    "8": ("13", "11.63", "9.5", "8.92", "6.44"),
-    "10": ("16", "14.63", "11.9", "11.20", "8.04"),
-    "12": ("18", "16.63", "14.9", "14.20", "10.37"),
+    "3": ("5.5", "4.57", "4.5", "2.15"),
+    "4": ("7", "5.88", "6", "2.90"),
+    "5": ("8", "6.88", "6.8", "4.40"),
+    "6": ("10", "8.88", "8", "4.90"),
+    "8": ("13", "11.63", "9.5", "6.44"),
+    "10": ("16", "14.63", "11.9", "8.04"),
+    "12": ("18", "16.63", "14.9", "10.37"),
 }
 _INSERT_THIN = {
     "3": ("5.5", "4.56", "3.9"),
@@ -749,11 +749,7 @@ ISO_7040_PROFILE = geometry_profile_t(
         _nut_source(
             "7040", "prevailing torque regular nuts, non-metallic insert", "7040:2025"
         ),
-        _NUT_COLUMNS
-        + (
-            ("nut_height_min", _M.MINIMUM),
-            ("hex_body_height_min", _M.MINIMUM),
-        ),
+        _NUT_COLUMNS + (("hex_body_height_min", _M.MINIMUM),),
         _INSERT_REGULAR,
         row_type=nut_dimension_row_t,
     ),
@@ -777,10 +773,6 @@ ISO_10511_PROFILE = geometry_profile_t(
 
 DIN_934_1987 = standard_identity_t("DIN", "934", "1987")
 DIN_985_1987 = standard_identity_t("DIN", "985", "1987")
-_DIN_NUT_LIMITS = (
-    ("across_flats_min", _M.MINIMUM),
-    ("nut_height_min", _M.MINIMUM),
-)
 DIN_934_PROFILE = geometry_profile_t(
     "din-934-1987",
     HEX_NUT,
@@ -793,10 +785,10 @@ DIN_934_PROFILE = geometry_profile_t(
             "M4 and M5 coarse only. Supplier property class is independent "
             "of this dimensional reference.",
         ),
-        _NUT_COLUMNS + _DIN_NUT_LIMITS,
+        _NUT_COLUMNS,
         {
-            "4": ("7", "5.8", "3.2", "6.78", "2.9"),
-            "5": ("8", "6.8", "4", "7.78", "3.7"),
+            "4": ("7", "5.8", "3.2"),
+            "5": ("8", "6.8", "4"),
         },
         row_type=nut_dimension_row_t,
     ),
@@ -813,8 +805,8 @@ DIN_985_PROFILE = geometry_profile_t(
             "Insert ring and collar diameters are unresolved. Wrenching height "
             "m is a minimum, not a measured body height.",
         ),
-        _NUT_COLUMNS + _DIN_NUT_LIMITS + (("hex_body_height_min", _M.MINIMUM),),
-        {"5": ("8", "6.9", "5", "7.78", "4.7", "3.2")},
+        _NUT_COLUMNS + (("hex_body_height_min", _M.MINIMUM),),
+        {"5": ("8", "6.9", "5", "3.2")},
         row_type=nut_dimension_row_t,
     ),
 )
@@ -829,52 +821,48 @@ def _washer_source(number: str, title: str) -> dimensional_source_t:
         f"ISO {number}:2000 Table 1 ({title}; iTeh preview, text extracted) "
         "agreeing with fasteners.eu (docs/data-validation.md).",
         "Preview of the 2000 edition; no owner-held copy. d1, d2 and h are the "
-        "table's nominal values, with their limits as tolerance bounds. "
+        "table's nominal values. "
         "Non-preferred sizes (Table 2) and sizes above M12 are not encoded.",
     )
 
 
 _WASHER_COLUMNS = (
     ("inner_diameter", _M.NOMINAL),
-    ("inner_diameter_max", _M.MAXIMUM),
     ("outer_diameter", _M.NOMINAL),
-    ("outer_diameter_min", _M.MINIMUM),
     ("thickness", _M.NOMINAL),
-    ("thickness_max", _M.MAXIMUM),
-    ("thickness_min", _M.MINIMUM),
 )
-# d1 nom, d1 max, d2 nom, d2 min, h nom, h max, h min; M2-M12.
+# Nominal d1, d2 and h; M2-M12.
 _WASHER_NORMAL = {
-    "2": ("2.2", "2.34", "5", "4.7", "0.3", "0.35", "0.25"),
-    "2.5": ("2.7", "2.84", "6", "5.7", "0.5", "0.55", "0.45"),
-    "3": ("3.2", "3.38", "7", "6.64", "0.5", "0.55", "0.45"),
-    "4": ("4.3", "4.48", "9", "8.64", "0.8", "0.9", "0.7"),
-    "5": ("5.3", "5.48", "10", "9.64", "1", "1.1", "0.9"),
-    "6": ("6.4", "6.62", "12", "11.57", "1.6", "1.8", "1.4"),
-    "8": ("8.4", "8.62", "16", "15.57", "1.6", "1.8", "1.4"),
-    "10": ("10.5", "10.77", "20", "19.48", "2", "2.2", "1.8"),
-    "12": ("13", "13.27", "24", "23.48", "2.5", "2.7", "2.3"),
+    "2": ("2.2", "5", "0.3"),
+    "2.5": ("2.7", "6", "0.5"),
+    "3": ("3.2", "7", "0.5"),
+    "4": ("4.3", "9", "0.8"),
+    "5": ("5.3", "10", "1"),
+    "6": ("6.4", "12", "1.6"),
+    "8": ("8.4", "16", "1.6"),
+    "10": ("10.5", "20", "2"),
+    "12": ("13", "24", "2.5"),
 }
 _WASHER_SMALL = {
-    "2": ("2.2", "2.34", "4.5", "4.2", "0.3", "0.35", "0.25"),
-    "2.5": ("2.7", "2.84", "5", "4.7", "0.5", "0.55", "0.45"),
-    "3": ("3.2", "3.38", "6", "5.7", "0.5", "0.55", "0.45"),
-    "4": ("4.3", "4.48", "8", "7.64", "0.5", "0.55", "0.45"),
-    "5": ("5.3", "5.48", "9", "8.64", "1", "1.1", "0.9"),
-    "6": ("6.4", "6.62", "11", "10.57", "1.6", "1.8", "1.4"),
-    "8": ("8.4", "8.62", "15", "14.57", "1.6", "1.8", "1.4"),
-    "10": ("10.5", "10.77", "18", "17.57", "1.6", "1.8", "1.4"),
-    "12": ("13", "13.27", "20", "19.48", "2", "2.2", "1.8"),
+    "2": ("2.2", "4.5", "0.3"),
+    "2.5": ("2.7", "5", "0.5"),
+    "3": ("3.2", "6", "0.5"),
+    "4": ("4.3", "8", "0.5"),
+    "5": ("5.3", "9", "1"),
+    "6": ("6.4", "11", "1.6"),
+    "8": ("8.4", "15", "1.6"),
+    "10": ("10.5", "18", "1.6"),
+    "12": ("13", "20", "2"),
 }
 # ISO 7093-1 scope starts at M3.
 _WASHER_LARGE = {
-    "3": ("3.2", "3.38", "9", "8.64", "0.8", "0.9", "0.7"),
-    "4": ("4.3", "4.48", "12", "11.57", "1", "1.1", "0.9"),
-    "5": ("5.3", "5.48", "15", "14.57", "1", "1.1", "0.9"),
-    "6": ("6.4", "6.62", "18", "17.57", "1.6", "1.8", "1.4"),
-    "8": ("8.4", "8.62", "24", "23.48", "2", "2.2", "1.8"),
-    "10": ("10.5", "10.77", "30", "29.48", "2.5", "2.7", "2.3"),
-    "12": ("13", "13.27", "37", "36.38", "3", "3.3", "2.7"),
+    "3": ("3.2", "9", "0.8"),
+    "4": ("4.3", "12", "1"),
+    "5": ("5.3", "15", "1"),
+    "6": ("6.4", "18", "1.6"),
+    "8": ("8.4", "24", "2"),
+    "10": ("10.5", "30", "2.5"),
+    "12": ("13", "37", "3"),
 }
 
 
@@ -920,7 +908,7 @@ ISO_7089_PROFILE = _washer_profile(
     "plain washers, normal series, product grade A",
     _WASHER_NORMAL,
 )
-# ISO 7090 scope starts at M5; sizes and tolerances equal ISO 7089 there.
+# ISO 7090 scope starts at M5; representative dimensions equal ISO 7089 there.
 ISO_7090_PROFILE = _washer_profile(
     "iso-7090-2000",
     CHAMFERED_PLAIN_WASHER,
