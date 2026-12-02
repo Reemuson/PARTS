@@ -113,3 +113,25 @@ PARTS v0.5.0 is source-available under the
 available by separate written agreement with the PARTS copyright holder.
 See [NOTICE](NOTICE) for historical MIT grants, upstream notices and distribution
 requirements.
+
+### Generated output and branding
+
+To the extent the PARTS copyright holder controls the applicable rights, you
+may use, reproduce, adapt and publish labels and individual illustrations
+generated with PARTS for ordinary personal, educational and commercial
+purposes, including making and selling physical labels and incorporating
+individual illustrations into other works.
+
+Commercial distribution or licensing of protected bulk collections of
+generated artwork as standalone asset libraries requires separate written
+permission to the extent the PARTS copyright holder has the legal right to
+require it. This reservation leaves intact rights already available under
+law, earlier licences and other permissions. User-supplied content, embedded
+fonts and other third-party material remain subject to their applicable rights
+and terms.
+
+You may use the PARTS and Ryan Dynamics Tools names in text for truthful
+identification or attribution, for example “Generated with PARTS.” All other
+branding rights are reserved to the extent permitted by law. Use of the logos
+or other branding, or any use that implies affiliation, sponsorship or
+endorsement, requires separate written permission where legally required.
