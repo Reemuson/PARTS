@@ -959,7 +959,7 @@ the first populated row below the shaded cells.
 | ISO 7089/7090/7092/7093-1:2000 and ISO 3506-7:2024 | Existing Table 1 and Table 3 evidence establishes nominal/bound meanings and steel/A2/A4 hardness applicability. ISO 7090 Figure 1 public preview identifies chamfer callouts with h/2, h/4, 45° and 30°. ISO 3506-7 scope covers stainless flat washers 0.2–6 mm thick. | Verify Figure 1 callout placement before changing the chamfer. Apply ISO 3506-7 grade/class and thickness rules only where that separate specification is claimed. Supplier spacer with explicit 4/8 mm dimensions remains generic. |
 | ASME B1.1-2003/2019/2024 | C establishes historical 2019 geometry and 2024 foreword coefficient revision. | Defer limited normative clauses and edition selection. The 2024 root illustration is a separate proposal. |
 | ASME B18.3-2012 and B18.2.1-2010 | Historical product rows and already implemented coverage evidence remain in WP-05e.2/e.3. Official B18.3 2012 and 2026 publisher records confirm distinct editions. ANSI lists B18.2.1-2012 (R2021), and the distributor lists 2013 errata. | Defer the 2012 B18.2.1 replacement and the 2026 B18.3 replacement. For the registered profiles target the flat #3 fully threaded conflict, B18.3 Table 15 short engagement and the applicable B1.1 reference. |
-| ASME B18.2.2-2015, B18.16.6-2017 and B18.21.1-2009 | ASME lists the 2015/2022 nut editions, confirms 2017 locknut styles/grades and confirms 2009 washers incorporate B18.22.1. A reproduced B18.16.6-2017 Table 5 indicates NU 1/4 width 0.489–0.506 in, corners min 0.556 in, thickness 0.360–0.390 in, and hex height min 0.290 in. Existing 3/8 NU row agrees with the reproduced source. | See the rendered Table 5 reconciliation below. Authorised-copy provenance and grade applicability remain separate. Verify B18.2.2 basic wrench size versus decimal maximum and washer type/width classifications from authorised tables before registrations change. |
+| ASME B18.2.2-2015, B18.16.6-2017 and B18.21.1-2009 | ASME lists the 2015/2022 nut editions, confirms 2017 locknut styles/grades and confirms 2009 washers incorporate B18.22.1. The Style NU quarter-inch dimensions were reconciled against Table 5. The existing 3/8-in. NU row agrees with the rendered source. | See the Table 5 reconciliation below. Authorised-copy provenance and grade applicability remain separate. Verify B18.2.2 basic wrench size versus decimal maximum and washer type/width classifications from authorised tables before registrations change. |
 | SAE J429_201405 and J995 JUL2017 | J429 public sample Table 1 note (5) confirms the 6 in Grade 2 boundary for 1/4–3/4 in bolts and screws. The 2017 J995 source specifies steel nuts 1/4–1½ in and excludes machine screw nuts. | Current Grade 2 boundary agrees. Confirm any additional J429 series and grade restrictions before expanding coverage. Keep J995 and ASME insert-nut grade identities separate. |
 
 Supplementary sources checked in this pass:
@@ -973,13 +973,10 @@ Supplementary sources checked in this pass:
 **Style NU 1/4-in, ASME B18.16.6-2017 (R2022), Table 5.** The supplementary
 report inspected the rendered normative row on a third-party host. The
 ASME catalogue independently confirms the edition and Style NU size
-range. The row gives 0.489–0.506 in across flats, 0.556 in minimum across
-corners, 0.360–0.390 in thickness (C), 0.290 in minimum hex height (D),
-and 0.010 in maximum bearing-surface runout relative to thread pitch
-diameter (FIM). The 2014 row corroborates the dimensions. Style NTE uses
-a separate table (0.439 in maximum across flats at 1/4 in). Residual
-limitations are the public mirror's provenance and separate grade-table
-applicability. The row supports a narrowly scoped illustration proposal.
+range. The reconciliation distinguishes overall thickness (C) from minimum
+hex height (D). The 2014 row corroborates the checked dimensions. Style NTE
+uses a separate table. The rendered copy's provenance and grade applicability
+remain open. The finding supports a narrowly scoped illustration.
 [ASME scope](https://www.asme.org/codes-standards/find-codes-standards/b18-16-6-prevailing-torque-locknuts/2017/pdf) ·
 [Rendered Table 5 reproduction](https://previewnorm.com/asme/ASME%20B18.16.6%202017.pdf)
 
