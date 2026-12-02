@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0 (candidate)
+## 0.5.0 — 2026-12-02
 
 - Add standalone package and schematic symbol discovery and SVG artwork, with
   reference and configured rendering, fit scaling and selected physical
