@@ -6,7 +6,6 @@ from decimal import Decimal
 import pytest
 
 from src.mechanical import standards as registry
-from src.mechanical.asme import ASME_B18_3_FLAT_PROFILE
 from src.mechanical.forms import (
     FORMS,
     component_form_t,
@@ -56,7 +55,6 @@ UNIFIED_SERIES = {thread_series_t.COARSE: "UNC", thread_series_t.FINE: "UNF"}
 THREAD_RULE_FIELDS = {
     thread_rule_t.TABLE_LT: (
         "thread_length_min",
-        "thread_length_max",
         "grip_table_end",
     ),
     thread_rule_t.BUTTON: ("full_thread_length", "thread_length_min"),
@@ -119,7 +117,7 @@ def required_dimensions(profile: geometry_profile_t) -> tuple[str, ...]:
             else ()
         )
     if isinstance(form, nut_form_t):
-        common = ("across_flats", "across_corners", "nut_height")
+        common = ("across_flats", "nut_height")
         if profile.thread_family is thread_family_t.ISO_METRIC:
             return common + ("bearing_diameter",)
         return (
@@ -141,7 +139,7 @@ def required_dimensions(profile: geometry_profile_t) -> tuple[str, ...]:
             common += ("cone_angle_length",)
         return common
     if form.head is head_shape_t.HEXAGON:
-        common = ("head_height", "across_flats", "across_corners")
+        common = ("head_height", "across_flats")
     else:
         common = ("head_height", "head_diameter", "socket_size", "socket_depth")
     if form.head is head_shape_t.FLANGED_BUTTON:
@@ -159,7 +157,6 @@ FIELD_MEANINGS = {
     "flange_diameter": {meaning_t.MAXIMUM},
     "flange_thickness": {meaning_t.MAXIMUM},
     "across_flats": {meaning_t.BASIC, meaning_t.MAXIMUM},
-    "across_corners": {meaning_t.MINIMUM},
     "point_diameter": {meaning_t.MAXIMUM},
     "point_length": {meaning_t.MINIMUM, meaning_t.MAXIMUM},
     "point_length_short": {meaning_t.MINIMUM},
@@ -190,13 +187,11 @@ ORDERED_DIMENSIONS = (
         "point_length",
         "point_length_long_max",
     ),
-    ("wrenching_height_min", "hex_body_height_min", "nut_height"),
     ("full_thread_length", "first_partial_length"),
     ("socket_depth", "socket_depth_long"),
     ("inner_diameter_min", "inner_diameter", "inner_diameter_max"),
     ("outer_diameter_min", "outer_diameter", "outer_diameter_max"),
     ("thickness_min", "thickness", "thickness_max"),
-    ("thread_length_min", "thread_length_max"),
     ("thread_length", "thread_length_long", "thread_length_over_200"),
 )
 
@@ -240,12 +235,6 @@ def test_registered_rows_have_dimensions_and_resolve(standard):
         assert parse_nominal_size(size.text) == size
         for name in required_dimensions(profile):
             # Table 8 LTT for #3 is explicitly omitted pending source corroboration.
-            if (
-                profile is ASME_B18_3_FLAT_PROFILE
-                and size.name == "#3"
-                and name == "thread_length_max"
-            ):
-                continue
             assert getattr(row, name) is not None, (size.text, name)
         for field in fields(row):
             item = getattr(row, field.name)

@@ -316,8 +316,8 @@ _ISO_HEX_SOURCE = dimensional_source_t(
     "iso4014-4017-catalogues",
     "ISO 4017 tables as republished by lz-engineering and fasteners.eu, "
     "and the ISO 4014 head row at fasteners.eu (docs/data-validation.md).",
-    "Secondary sources; no owner-held copies. e is the product grade A "
-    "minimum. ISO across-flats differ from DIN 931/933 at M10 and M12. "
+    "Secondary sources; no owner-held copies. ISO across-flats differ from "
+    "DIN 931/933 at M10 and M12. "
     "Superseded by the 2022 editions, whose tables have not been seen.",
 )
 ISO_4014_2011 = standard_identity_t("ISO", "4014", "2011")
@@ -329,18 +329,17 @@ AS_1110_2_2015 = standard_identity_t("AS", "1110.2", "2015")
 _HEX_COLUMNS = (
     ("across_flats", _M.MAXIMUM),
     ("head_height", _M.NOMINAL),
-    ("across_corners", _M.MINIMUM),
 )
 _HEX_ROWS = {
-    "2": ("4", "1.4", "4.32"),
-    "2.5": ("5", "1.7", "5.45"),
-    "3": ("5.5", "2", "6.01"),
-    "4": ("7", "2.8", "7.66"),
-    "5": ("8", "3.5", "8.79"),
-    "6": ("10", "4", "11.05"),
-    "8": ("13", "5.3", "14.38"),
-    "10": ("16", "6.4", "17.77"),
-    "12": ("18", "7.5", "20.03"),
+    "2": ("4", "1.4"),
+    "2.5": ("5", "1.7"),
+    "3": ("5.5", "2"),
+    "4": ("7", "2.8"),
+    "5": ("8", "3.5"),
+    "6": ("10", "4"),
+    "8": ("13", "5.3"),
+    "10": ("16", "6.4"),
+    "12": ("18", "7.5"),
 }
 _ISO_4014_REFERENCE_SOURCE = dimensional_source_t(
     "iso4014-2011-table-1-thread-length",
@@ -626,27 +625,26 @@ def _nut_source(number: str, title: str, successor: str) -> dimensional_source_t
         f"ISO {number}:2012 Table 1 ({title}; iTeh preview) agreeing with "
         "fasten.it DIN EN ISO tables (docs/data-validation.md).",
         f"Preview of the withdrawn 2012 edition, replaced by ISO {successor}. "
-        "No owner-held copy. e and dw are minima; m or h is the maximum.",
+        "No owner-held copy. dw is a minimum; m or h is the maximum.",
     )
 
 
 _NUT_COLUMNS = (
     ("across_flats", _M.MAXIMUM),
-    ("across_corners", _M.MINIMUM),
     ("bearing_diameter", _M.MINIMUM),
     ("nut_height", _M.MAXIMUM),
 )
-# s max, e min and dw min shared by ISO 4032, 4033 and 4035:2012.
+# s max and dw min shared by ISO 4032, 4033 and 4035:2012.
 _NUT_HEXAGON = {
-    "2": ("4", "4.32", "3.1"),
-    "2.5": ("5", "5.45", "4.1"),
-    "3": ("5.5", "6.01", "4.6"),
-    "4": ("7", "7.66", "5.9"),
-    "5": ("8", "8.79", "6.9"),
-    "6": ("10", "11.05", "8.9"),
-    "8": ("13", "14.38", "11.6"),
-    "10": ("16", "17.77", "14.6"),
-    "12": ("18", "20.03", "16.6"),
+    "2": ("4", "3.1"),
+    "2.5": ("5", "4.1"),
+    "3": ("5.5", "4.6"),
+    "4": ("7", "5.9"),
+    "5": ("8", "6.9"),
+    "6": ("10", "8.9"),
+    "8": ("13", "11.6"),
+    "10": ("16", "14.6"),
+    "12": ("18", "16.6"),
 }
 _M_REGULAR = {
     "2": "1.6",
@@ -671,25 +669,25 @@ _M_THIN = {
     "10": "5",
     "12": "6",
 }
-# ISO 7040 / 10511:2012: s max, e min, dw min, h max. dw differs from 4032.
-# ISO 7040 additionally records h min, m min and m_w min (Clause 3, Table 1).
+# ISO 7040 / 10511:2012: s max, dw min, h max. dw differs from 4032.
+# ISO 7040 additionally records h min and m min (Clause 3, Table 1).
 _INSERT_REGULAR = {
-    "3": ("5.5", "6.01", "4.57", "4.5", "4.02", "2.15", "1.72"),
-    "4": ("7", "7.66", "5.88", "6", "5.52", "2.90", "2.32"),
-    "5": ("8", "8.79", "6.88", "6.8", "6.22", "4.40", "3.52"),
-    "6": ("10", "11.05", "8.88", "8", "7.42", "4.90", "3.92"),
-    "8": ("13", "14.38", "11.63", "9.5", "8.92", "6.44", "5.15"),
-    "10": ("16", "17.77", "14.63", "11.9", "11.20", "8.04", "6.43"),
-    "12": ("18", "20.03", "16.63", "14.9", "14.20", "10.37", "8.30"),
+    "3": ("5.5", "4.57", "4.5", "4.02", "2.15"),
+    "4": ("7", "5.88", "6", "5.52", "2.90"),
+    "5": ("8", "6.88", "6.8", "6.22", "4.40"),
+    "6": ("10", "8.88", "8", "7.42", "4.90"),
+    "8": ("13", "11.63", "9.5", "8.92", "6.44"),
+    "10": ("16", "14.63", "11.9", "11.20", "8.04"),
+    "12": ("18", "16.63", "14.9", "14.20", "10.37"),
 }
 _INSERT_THIN = {
-    "3": ("5.5", "6.01", "4.56", "3.9"),
-    "4": ("7", "7.66", "5.9", "5"),
-    "5": ("8", "8.79", "6.9", "5"),
-    "6": ("10", "11.05", "8.9", "6"),
-    "8": ("13", "14.38", "11.6", "6.76"),
-    "10": ("16", "17.77", "14.6", "8.56"),
-    "12": ("18", "20.03", "16.6", "10.23"),
+    "3": ("5.5", "4.56", "3.9"),
+    "4": ("7", "5.9", "5"),
+    "5": ("8", "6.9", "5"),
+    "6": ("10", "8.9", "6"),
+    "8": ("13", "11.6", "6.76"),
+    "10": ("16", "14.6", "8.56"),
+    "12": ("18", "16.6", "10.23"),
 }
 
 
@@ -755,12 +753,12 @@ ISO_7040_PROFILE = geometry_profile_t(
         + (
             ("nut_height_min", _M.MINIMUM),
             ("hex_body_height_min", _M.MINIMUM),
-            ("wrenching_height_min", _M.MINIMUM),
         ),
         _INSERT_REGULAR,
         row_type=nut_dimension_row_t,
     ),
     property_classes=frozenset({"5", "8", "10"}),
+    illustrate_insert_collar=True,
 )
 ISO_10511_PROFILE = geometry_profile_t(
     "iso-10511-2012",
@@ -797,8 +795,8 @@ DIN_934_PROFILE = geometry_profile_t(
         ),
         _NUT_COLUMNS + _DIN_NUT_LIMITS,
         {
-            "4": ("7", "7.66", "5.8", "3.2", "6.78", "2.9"),
-            "5": ("8", "8.79", "6.8", "4", "7.78", "3.7"),
+            "4": ("7", "5.8", "3.2", "6.78", "2.9"),
+            "5": ("8", "6.8", "4", "7.78", "3.7"),
         },
         row_type=nut_dimension_row_t,
     ),
@@ -816,7 +814,7 @@ DIN_985_PROFILE = geometry_profile_t(
             "m is a minimum, not a measured body height.",
         ),
         _NUT_COLUMNS + _DIN_NUT_LIMITS + (("hex_body_height_min", _M.MINIMUM),),
-        {"5": ("8", "8.79", "6.9", "5", "7.78", "4.7", "3.2")},
+        {"5": ("8", "6.9", "5", "7.78", "4.7", "3.2")},
         row_type=nut_dimension_row_t,
     ),
 )

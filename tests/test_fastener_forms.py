@@ -184,10 +184,8 @@ def test_hexagon_head_bolt_and_screw_share_one_head_table():
         other = screw.rows[size]
         assert row.head_height == other.head_height
         assert row.across_flats == other.across_flats
-        assert row.across_corners == other.across_corners
     m10 = screw.rows[metric_size(Decimal("10"))]
     assert m10.across_flats.value_mm == Decimal("16")  # ISO, not DIN 933's 17
-    assert m10.across_corners.meaning is dimension_meaning_t.MINIMUM
 
 
 @pytest.mark.parametrize(

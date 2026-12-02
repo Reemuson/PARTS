@@ -314,19 +314,19 @@ def test_part_number_precedence():
 
 
 @pytest.mark.parametrize(
-    ("size", "total", "height_min", "body_min", "wrenching_min", "drawn_body"),
+    ("size", "total", "height_min", "body_min", "drawn_body"),
     [
-        ("M3", 4.5, "4.02", "2.15", "1.72", 2.25),
-        ("M4", 6, "5.52", "2.90", "2.32", 3),
-        ("M5", 6.8, "6.22", "4.40", "3.52", 4.4),
-        ("M6", 8, "7.42", "4.90", "3.92", 4.9),
-        ("M8", 9.5, "8.92", "6.44", "5.15", 6.44),
-        ("M10", 11.9, "11.20", "8.04", "6.43", 8.04),
-        ("M12", 14.9, "14.20", "10.37", "8.30", 10.37),
+        ("M3", 4.5, "4.02", "2.15", 2.25),
+        ("M4", 6, "5.52", "2.90", 3),
+        ("M5", 6.8, "6.22", "4.40", 4.4),
+        ("M6", 8, "7.42", "4.90", 4.9),
+        ("M8", 9.5, "8.92", "6.44", 6.44),
+        ("M10", 11.9, "11.20", "8.04", 8.04),
+        ("M12", 14.9, "14.20", "10.37", 10.37),
     ],
 )
-def test_iso_7040_distinguishes_overall_body_and_wrenching_heights(
-    size, total, height_min, body_min, wrenching_min, drawn_body
+def test_iso_7040_resolves_illustrative_collar_from_hex_body_height(
+    size, total, height_min, body_min, drawn_body
 ):
     geometry, drawing = _compose(
         WIDE,
@@ -337,12 +337,12 @@ def test_iso_7040_distinguishes_overall_body_and_wrenching_heights(
     row = resolve_standard("ISO 7040", "2012").profile.rows[parse_thread(size).size]
     assert row.nut_height_min.value_mm == Decimal(height_min)
     assert row.hex_body_height_min.value_mm == Decimal(body_min)
-    assert row.wrenching_height_min.value_mm == Decimal(wrenching_min)
     assert geometry.height.value_mm == total
     assert geometry.height.meaning.value == "maximum"
     assert geometry.hexagon_height_mm == pytest.approx(drawn_body)
     assert geometry.insert.height.value_mm == pytest.approx(total - drawn_body)
-    assert not geometry.insert.height.printable
+    assert geometry.insert.height.provenance is provenance_t.ILLUSTRATIVE
+    assert geometry.insert.height.sources == (row.hex_body_height_min.source,)
     assert drawing.side_view
     body, _, _, collar = drawing.primitives[:4]
     assert isinstance(body, path_t) and isinstance(collar, path_t)
@@ -364,7 +364,6 @@ def test_iso_7040_distinguishes_overall_body_and_wrenching_heights(
     assert (max(point.x for point in collar_points) - left) / scale == pytest.approx(
         total
     )
-    assert (body_points[1].x - body_points[0].x) / scale >= float(wrenching_min)
 
 
 def test_iso_7040_preserves_explicit_height_and_insert():

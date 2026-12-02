@@ -178,7 +178,8 @@ def resolve_nut(request: nut_request_t) -> nut_geometry_t:
             across_flats,
             d,
             None if row is None else row.hex_body_height_min,
-            illustrative_body=row is not None and row.wrenching_height_min is not None,
+            illustrative_body=standard is not None
+            and standard.profile.illustrate_insert_collar,
         )
     if not 0.0 < minor.value_mm < d < across_flats.value_mm < math.inf:
         raise ValueError("the nut bore must fit inside across_flats")

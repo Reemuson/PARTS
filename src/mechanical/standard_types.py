@@ -35,9 +35,9 @@ class thread_rule_t(Enum):
     full/partial definition (the ISO hex bolt and hex screw distinction does
     not exist in ASME B18.2.1).
 
-    ``TABLE_LT``: a minimum thread length LT and maximum total thread length
-    LTT per size (B18.3 socket head cap and flat head screws): a screw no
-    longer than LT is threaded full length, none longer than LTT may be.
+    ``TABLE_LT``: the minimum thread length LT per size (B18.3 socket head cap
+    and flat head screws). It seeds coverage and applies as a minimum beyond
+    the grip-table cutoff.
     ``BUTTON``: threads run to within two pitches of the head up to a
     tabulated length; a longer screw has a complete thread of at least
     2D + 0.50 in (B18.3 button head).
@@ -73,12 +73,7 @@ class standard_identity_t:
 
 @dataclass(frozen=True, slots=True)
 class headed_dimension_row_t:
-    """One diameter's tabulated dimensions for a headed screw or bolt.
-
-    ``across_corners`` (e) is recorded for provenance only: the drawing uses
-    the regular-hexagon value calculated from s, which a minimum e does not
-    constrain upward.
-    """
+    """One diameter's reference dimensions for a headed screw or bolt."""
 
     head_height: standard_dimension_t  # k
     head_diameter: standard_dimension_t | None = None  # dk
@@ -88,16 +83,14 @@ class headed_dimension_row_t:
     flange_diameter: standard_dimension_t | None = None  # dc
     flange_thickness: standard_dimension_t | None = None  # c
     across_flats: standard_dimension_t | None = None  # s, external hexagon
-    across_corners: standard_dimension_t | None = None  # e
     # ASME B18.3 / B18.2.1 thread coverage (``thread_rule_t``). LT is the
     # minimum thread length (B18.3) or the reference LT for a length up to 6 in
     # (B18.2.1, ``thread_length``); ``thread_length_long`` is the B18.2.1 LT for
-    # lengths over 6 in; LTT the maximum total thread length;
+    # lengths over 6 in;
     # ``full_thread_length`` the longest button head screw threaded to within
     # two pitches of the head.
     thread_length_min: standard_dimension_t | None = None
     grip_table_end: standard_dimension_t | None = None
-    thread_length_max: standard_dimension_t | None = None
     thread_length_long: standard_dimension_t | None = None
     full_thread_length: standard_dimension_t | None = None
     first_partial_length: standard_dimension_t | None = None  # ISO 4762
@@ -133,15 +126,11 @@ class nut_dimension_row_t:
 
     across_flats: standard_dimension_t
     nut_height: standard_dimension_t
-    across_corners: standard_dimension_t | None = None
     across_flats_min: standard_dimension_t | None = None
     across_flats_max: standard_dimension_t | None = None
     nut_height_min: standard_dimension_t | None = None
     bearing_diameter: standard_dimension_t | None = None
     hex_body_height_min: standard_dimension_t | None = None  # m below insert collar
-    wrenching_height_min: standard_dimension_t | None = (
-        None  # m_w, full wrench engagement
-    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -205,6 +194,8 @@ class geometry_profile_t:
     # The selected style can restrict generic grades or register its own
     # grades. An empty set explicitly disallows grades for the style.
     grades: frozenset[inch_grade_t] | None = None
+    # The insert collar derived from minimum hex body height is illustrative.
+    illustrate_insert_collar: bool = False
     # Countersunk head included angle (ISO 10642 90°, ASME B18.3 82°).
     head_angle_deg: float | None = None
     # Cone point included angles (from the length Y, shorter than Y).

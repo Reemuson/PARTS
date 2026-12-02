@@ -12,7 +12,7 @@ table was read in is the registered edition: B18.3-2012 and B18.2.1-2010. The
 current B18.3-2026 and B18.2.1-2012 (R2021) tables were not obtained and are
 not registered, so nothing here is attributed to them. A value that only one
 source gave (sizes #12 and 7/16 button head), a disagreement between sources
-(flat head #3 maximum thread length, B18.3-2012 versus older head minima) and
+(B18.3-2012 versus older head minima) and
 the short-screw key engagement table are not encoded. Mechanical properties
 (ASTM A574, F835, F912; SAE J429) are independent of these geometry records.
 """
@@ -168,21 +168,21 @@ _SHORT_SCREW_NOTE = (
 )
 
 _SOCKET_CAP_ROWS = {
-    # A max, H max, J, T min, LT min, LTT max
-    "#0": (".096", ".060", ".050", ".025", ".50", ".62"),
-    "#1": (".118", ".073", "1/16", ".031", ".62", ".77"),
-    "#2": (".140", ".086", "5/64", ".038", ".62", ".80"),
-    "#3": (".161", ".099", "5/64", ".044", ".62", ".83"),
-    "#4": (".183", ".112", "3/32", ".051", ".75", ".99"),
-    "#5": (".205", ".125", "3/32", ".057", ".75", "1.00"),
-    "#6": (".226", ".138", "7/64", ".064", ".75", "1.05"),
-    "#8": (".270", ".164", "9/64", ".077", ".88", "1.19"),
-    "#10": (".312", ".190", "5/32", ".090", ".88", "1.27"),
-    "1/4": (".375", ".250", "3/16", ".120", "1.00", "1.50"),
-    "5/16": (".469", ".312", "1/4", ".151", "1.12", "1.71"),
-    "3/8": (".562", ".375", "5/16", ".182", "1.25", "1.94"),
-    "7/16": (".656", ".438", "3/8", ".213", "1.38", "2.17"),
-    "1/2": (".750", ".500", "3/8", ".245", "1.50", "2.38"),
+    # A max, H max, J, T min, LT min
+    "#0": (".096", ".060", ".050", ".025", ".50"),
+    "#1": (".118", ".073", "1/16", ".031", ".62"),
+    "#2": (".140", ".086", "5/64", ".038", ".62"),
+    "#3": (".161", ".099", "5/64", ".044", ".62"),
+    "#4": (".183", ".112", "3/32", ".051", ".75"),
+    "#5": (".205", ".125", "3/32", ".057", ".75"),
+    "#6": (".226", ".138", "7/64", ".064", ".75"),
+    "#8": (".270", ".164", "9/64", ".077", ".88"),
+    "#10": (".312", ".190", "5/32", ".090", ".88"),
+    "1/4": (".375", ".250", "3/16", ".120", "1.00"),
+    "5/16": (".469", ".312", "1/4", ".151", "1.12"),
+    "3/8": (".562", ".375", "5/16", ".182", "1.25"),
+    "7/16": (".656", ".438", "3/8", ".213", "1.38"),
+    "1/2": (".750", ".500", "3/8", ".245", "1.50"),
 }
 # Final populated nominal lengths in Tables 4 and 9. Beyond these,
 # general note (d) refers to the minimum complete LT in Tables 5 and 10.
@@ -224,7 +224,6 @@ _HEAD_COLUMNS = (
     ("socket_size", _M.NOMINAL),
     ("socket_depth", _M.MINIMUM),
     ("thread_length_min", _M.MINIMUM),
-    ("thread_length_max", _M.MAXIMUM),
     ("grip_table_end", _M.REFERENCE),
 )
 ASME_B18_3_SOCKET_CAP_PROFILE = _profile(
@@ -241,23 +240,21 @@ ASME_B18_3_SOCKET_CAP_PROFILE = _profile(
 )
 
 _FLAT_ROWS = {
-    # A theoretical sharp max, H reference, J, T min, LT min, LTT max
-    "#0": (".138", ".044", ".035", ".025", ".50", ".62"),
-    "#1": (".168", ".054", ".050", ".031", ".62", ".77"),
-    "#2": (".197", ".064", ".050", ".038", ".62", ".80"),
-    # #3 LTT is .93 here and .83 for the socket cap in sources that each
-    # agree with themselves: unresolved, so not encoded.
-    "#3": (".226", ".073", "1/16", ".044", ".62", None),
-    "#4": (".255", ".083", "1/16", ".055", ".75", ".99"),
-    "#5": (".281", ".090", "5/64", ".061", ".75", "1.00"),
-    "#6": (".307", ".097", "5/64", ".066", ".75", "1.05"),
-    "#8": (".359", ".112", "3/32", ".076", ".88", "1.19"),
-    "#10": (".411", ".127", "1/8", ".087", ".88", "1.27"),
-    "1/4": (".531", ".161", "5/32", ".111", "1.00", "1.50"),
-    "5/16": (".656", ".198", "3/16", ".135", "1.12", "1.71"),
-    "3/8": (".781", ".234", "7/32", ".159", "1.25", "1.94"),
-    "7/16": (".844", ".234", "1/4", ".159", "1.38", "2.17"),
-    "1/2": (".938", ".251", "5/16", ".172", "1.50", "2.38"),
+    # A theoretical sharp max, H reference, J, T min, LT min
+    "#0": (".138", ".044", ".035", ".025"),
+    "#1": (".168", ".054", ".050", ".031"),
+    "#2": (".197", ".064", ".050", ".038"),
+    "#3": (".226", ".073", "1/16", ".044"),
+    "#4": (".255", ".083", "1/16", ".055"),
+    "#5": (".281", ".090", "5/64", ".061"),
+    "#6": (".307", ".097", "5/64", ".066"),
+    "#8": (".359", ".112", "3/32", ".076"),
+    "#10": (".411", ".127", "1/8", ".087"),
+    "1/4": (".531", ".161", "5/32", ".111"),
+    "5/16": (".656", ".198", "3/16", ".135"),
+    "3/8": (".781", ".234", "7/32", ".159"),
+    "7/16": (".844", ".234", "1/4", ".159"),
+    "1/2": (".938", ".251", "5/16", ".172"),
 }
 ASME_B18_3_FLAT_PROFILE = _profile(
     "asme-b18.3-2012-flat-countersunk",
@@ -269,10 +266,12 @@ ASME_B18_3_FLAT_PROFILE = _profile(
         ("socket_size", _M.NOMINAL),
         ("socket_depth", _M.MINIMUM),
         ("thread_length_min", _M.MINIMUM),
-        ("thread_length_max", _M.MAXIMUM),
         ("grip_table_end", _M.REFERENCE),
     ),
-    _head_rows(_FLAT_ROWS, _FLAT_GRIP_TABLE_END),
+    _head_rows(
+        {name: (*row, _SOCKET_CAP_ROWS[name][-1]) for name, row in _FLAT_ROWS.items()},
+        _FLAT_GRIP_TABLE_END,
+    ),
     thread_form=thread_form_t.UNR,
     thread_class=thread_class_t.C3A,
     thread_source=_HEAD_SOURCE,
@@ -297,22 +296,10 @@ _BUTTON_ROWS = {
     "3/8": (".656", ".199", "7/32", ".122", "1.25"),
     "1/2": (".875", ".265", "5/16", ".175", "2.00"),
 }
-_MAJOR_IN = {
-    "#0": ".060",
-    "#1": ".073",
-    "#2": ".086",
-    "#3": ".099",
-    "#4": ".112",
-    "#5": ".125",
-    "#6": ".138",
-    "#8": ".164",
-    "#10": ".190",
-    "1/4": ".250",
-    "5/16": "5/16",
-    "3/8": "3/8",
-    "7/16": "7/16",
-    "1/2": "1/2",
-}
+
+
+def _major_inches(name: str) -> Fraction:
+    return Fraction(unified_size(name).major_diameter_mm) / Fraction(MM_PER_INCH)
 
 
 def _button_rows() -> Mapping[str, tuple[str, ...]]:
@@ -320,7 +307,7 @@ def _button_rows() -> Mapping[str, tuple[str, ...]]:
     screws, calculated from the basic major diameter."""
     rows = {}
     for name, values in _BUTTON_ROWS.items():
-        minimum = Fraction(2) * Fraction(_MAJOR_IN[name]) + Fraction(1, 2)
+        minimum = Fraction(2) * _major_inches(name) + Fraction(1, 2)
         rows[name] = (*values, str(minimum))
     return rows
 
@@ -447,7 +434,7 @@ def _set_screw_profile(
 
 def _cone_apex(name: str) -> str:
     """10% of the basic major diameter (note 4)."""
-    return str(Fraction(_MAJOR_IN[name]) / 10)
+    return str(_major_inches(name) / 10)
 
 
 ASME_B18_3_FLAT_POINT_PROFILE = _set_screw_profile(
@@ -502,29 +489,42 @@ _HEX_SOURCE = dimensional_source_t(
     "registered. No owner-held copy.",
 )
 _HEX_ROWS = {
-    # F max, G min, H max, LT (L <= 6 in), LT (L > 6 in)
+    # F max, H max
     "bolt": {
-        "1/4": (".438", ".484", ".188", ".750", "1.000"),
-        "5/16": (".500", ".552", ".235", ".875", "1.125"),
-        "3/8": (".562", ".620", ".268", "1.000", "1.250"),
-        "7/16": (".625", ".687", ".316", "1.125", "1.375"),
-        "1/2": (".750", ".826", ".364", "1.250", "1.500"),
+        "1/4": (".438", ".188"),
+        "5/16": (".500", ".235"),
+        "3/8": (".562", ".268"),
+        "7/16": (".625", ".316"),
+        "1/2": (".750", ".364"),
     },
     "screw": {
-        "1/4": (".438", ".488", ".163", ".750", "1.000"),
-        "5/16": (".500", ".557", ".211", ".875", "1.125"),
-        "3/8": (".562", ".628", ".243", "1.000", "1.250"),
-        "7/16": (".625", ".698", ".291", "1.125", "1.375"),
-        "1/2": (".750", ".840", ".323", "1.250", "1.500"),
+        "1/4": (".438", ".163"),
+        "5/16": (".500", ".211"),
+        "3/8": (".562", ".243"),
+        "7/16": (".625", ".291"),
+        "1/2": (".750", ".323"),
     },
 }
 _HEX_COLUMNS = (
     ("across_flats", _M.MAXIMUM),
-    ("across_corners", _M.MINIMUM),
     ("head_height", _M.MAXIMUM),
     ("thread_length", _M.REFERENCE),
     ("thread_length_long", _M.REFERENCE),
 )
+
+
+def _hex_rows(style: str) -> Mapping[str, tuple[str, ...]]:
+    """Add the B18.2.1-2010 reference LT in each nominal-length band."""
+    return {
+        name: (
+            *row,
+            str(2 * _major_inches(name) + Fraction(1, 4)),
+            str(2 * _major_inches(name) + Fraction(1, 2)),
+        )
+        for name, row in _HEX_ROWS[style].items()
+    }
+
+
 _HEX_SCOPE = (
     "covers 1/4 in and larger; numbered sizes are outside its scope, and "
     "rows are registered here for 1/4 to 1/2 in"
@@ -534,7 +534,7 @@ ASME_B18_2_1_HEX_BOLT_PROFILE = _profile(
     HEX_BOLT,
     _HEX_SOURCE,
     _HEX_COLUMNS,
-    _HEX_ROWS["bolt"],
+    _hex_rows("bolt"),
     thread_rule=thread_rule_t.HEX_LT,
     hex_grip_allowance_pitches=2.5,
     scope_note=f"B18.2.1 hex bolts {_HEX_SCOPE}",
@@ -544,7 +544,7 @@ ASME_B18_2_1_HEX_CAP_SCREW_PROFILE = _profile(
     HEX_SCREW,
     _HEX_SOURCE,
     _HEX_COLUMNS,
-    _HEX_ROWS["screw"],
+    _hex_rows("screw"),
     thread_rule=thread_rule_t.HEX_LT,
     title="Hex Cap Screw",
     scope_note=f"B18.2.1 hex cap screws {_HEX_SCOPE}",

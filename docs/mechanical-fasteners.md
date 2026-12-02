@@ -179,7 +179,7 @@ B18.16.6 uses `NE`, `NU`, `NM` for regular and `NTE`, `NTU`,
 Each profile covers only its registered sizes. The
 [validation records](data-validation.md) give table coverage and sources.
 
-The catalogue contains 52 geometry profiles and 372 dimensional rows. Product
+The catalogue contains 48 geometry profiles and 338 dimensional rows. Product
 standard records associate identities and evidenced equivalences with profiles.
 A profile binds one form, the applicable thread family, series and rules,
 and a map from typed nominal size to typed headed screw, set screw, nut or
@@ -253,8 +253,8 @@ uniformly down in five-percentage-point steps, with a percentage mark when
 reduced. The minimum is 10%; a primary view that cannot fit fails preflight.
 Drawing detail simplifies with size. The ISO 4026–4029:2003 profiles select
 engagement and point defaults from the same nominal-length case. ISO 7040:2012
-uses the minimum hex-body height to seed the illustrated collar and records
-the overall and wrenching heights separately. See the
+uses the minimum hex-body height and maximum overall height to seed the
+illustrated collar. See the
 [mechanical visual design](visual-design.md#10-mechanical-fastener-labels) and
 [WP-05j evidence record](data-validation.md#mechanical-fasteners).
 

@@ -116,7 +116,6 @@ def test_nu_quarter_inch_dimensions_and_fitted_drawing():
     for dimension, inches, meaning in (
         (row.across_flats_min, "0.489", dimension_meaning_t.MINIMUM),
         (row.across_flats, "0.506", dimension_meaning_t.MAXIMUM),
-        (row.across_corners, "0.556", dimension_meaning_t.MINIMUM),
         (row.nut_height_min, "0.360", dimension_meaning_t.MINIMUM),
         (row.nut_height, "0.390", dimension_meaning_t.MAXIMUM),
         (row.hex_body_height_min, "0.290", dimension_meaning_t.MINIMUM),
@@ -125,7 +124,6 @@ def test_nu_quarter_inch_dimensions_and_fitted_drawing():
         assert dimension.meaning is meaning
         assert "Table 5" in dimension.source.citation
         assert "third-party mirror" in dimension.source.limitation
-    assert row.wrenching_height_min is None
     assert nut.height.value_mm == pytest.approx(0.390 * 25.4)
     assert nut.across_flats.value_mm == pytest.approx(0.506 * 25.4)
     assert nut.hexagon_height_mm == pytest.approx(0.290 * 25.4)

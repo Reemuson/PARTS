@@ -478,13 +478,6 @@ def test_button_head_coverage_and_minimum_thread():
     assert "below the ASME B18.3 minimum thread length" in str(error.value.detail)
 
 
-def test_flat_head_ltt_is_unencoded_where_sources_conflict():
-    row = resolve_standard("ASME B18.3", None, COUNTERSUNK_SCREW).profile.rows[
-        unified_size("#3")
-    ]
-    assert row.thread_length_min is not None and row.thread_length_max is None
-
-
 def test_asme_hex_bolt_and_cap_screw_do_not_follow_the_iso_distinction():
     asme = {"standard": {"id": "ASME B18.2.1"}}
     # Both are partially threaded beyond LT, fully threaded when short.
