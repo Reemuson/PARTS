@@ -10,8 +10,13 @@
   and upstream notices.
 - Move public regression inputs to `config/fixtures/`. Existing schema-v1 job
   files and the existing job API remain supported.
+- Accept washer and nut dimensional overrides that fit the drawing geometry
+  beyond the former tolerance bounds, and shorter ASME half-dog points that fit.
+  Representative dimensions, default artwork, and existing thread coverage
+  and nut insert-height rules are preserved. Validation does not establish
+  manufacturing-standard conformity.
 
-## 0.4.0 — 2026-12-01
+## 0.4.0 â€” 2026-12-01
 
 Interactive API and rendering capabilities. The CLI, job schema, artwork and
 component data are unchanged; all 100 regression plan digests are identical.
@@ -29,7 +34,7 @@ See [the API reference](docs/api.md) and [release notes](docs/release-v0.4.0.md)
   fastener lengths are reported as unknown; integrated circuits are reported
   as schema-defined but unsupported.
 
-## 0.3.0 — 2026-11-30
+## 0.3.0 â€” 2026-11-30
 
 Mechanical fastener library and workshop label set. The mechanical workshop
 labels have not yet been physically printed, so this release makes no physical

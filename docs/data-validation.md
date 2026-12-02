@@ -30,7 +30,7 @@ aliases follow the marking conventions cited in the resistor encoder.
 | ISO 7380-1/-2, ISO 10642, ISO 4014/4017 and ISO 4026–4029 | Selected headed screw, bolt and set-screw profiles. Length and material rules apply only where corroborated. |
 | ISO 4032/4033/4035/7040/10511 and ISO 7089/7090/7092/7093-1 | Selected metric nut and washer dimensions and material compatibility. |
 | ASME B18.3-2012 and B18.2.1-2010 | Selected socket and hex fastener dimensions, with limited size and length coverage. |
-| ASME B18.2.2-2015, [B18.16.6-2017 (R2022)](https://www.asme.org/codes-standards/find-codes-standards/b18-16-6-prevailing-torque-locknuts/2017/pdf) and B18.21.1-2009 | Selected inch nut and washer profiles. Table 5 distinguishes Style NU thickness from minimum hex height. Verification of the checked values used a rendered third-party copy, and grade applicability is a separate question. |
+| ASME B18.2.2-2015, [B18.16.6-2017 (R2022)](https://www.asme.org/codes-standards/find-codes-standards/b18-16-6-prevailing-torque-locknuts/2017/pdf) and B18.21.1-2009 | Selected inch nut and washer profiles. The Style NU illustration uses the overall thickness and minimum hex height from B18.16.6 Table 5. |
 | ISO 898 and 3506 series, SAE J429/J995 | Applicable properties for selected materials and forms. |
 
 The code records source and edition at the profile or dimension that uses it.

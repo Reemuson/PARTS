@@ -119,8 +119,8 @@ requirements.
 To the extent the PARTS copyright holder controls the applicable rights, you
 may use, reproduce, adapt and publish labels and individual illustrations
 generated with PARTS for ordinary personal, educational and commercial
-purposes, including making and selling physical labels and incorporating
-individual illustrations into other works.
+purposes, including selling generated labels in digital and physical form
+and incorporating individual illustrations into other works.
 
 Commercial distribution or licensing of protected bulk collections of
 generated artwork as standalone asset libraries requires separate written
