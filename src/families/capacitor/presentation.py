@@ -3,15 +3,18 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from functools import partial
 
 from src.families.capacitor.models import capacitor_label_t
 from src.families.capacitor.models import (
-    capacitor_construction_t,
     capacitor_identity_t,
     capacitor_technology_t,
 )
+from src.families.capacitor.encodings import capacitance_code
 from src.families.capacitor.semantics import resolve_identity
-from src.families.models import quantity_t
+from src.families.contract import drop_order, subtype_label
+from src.families.models import printed_text_marking_t, quantity_t
+from src.families.rating_lines import rating_lines, rating_values_t
 from src.packages.models import (
     box_geometry_t,
     package_definition_kind_t,
@@ -22,7 +25,6 @@ from src.packages.models import (
 )
 from src.presentation.text_markup import knockout
 from src.presentation.formatting import (
-    add_line,
     format_decimal,
     format_quantity,
     format_value,
@@ -31,6 +33,8 @@ from src.presentation.models import (
     drawable_package_instance,
     label_content_t,
     printable_package_designation,
+    select_lines,
+    spec_line_t,
 )
 from src.symbols.models import capacitor_function_t
 
@@ -41,56 +45,29 @@ def present_capacitor(label: capacitor_label_t) -> label_content_t:
     values = label.spec.values
     capacitance = values.get("capacitance")
     minimum = values.get("minimum_capacitance")
-    maximum = values.get("maximum_capacitance")
     tolerance = values.get("tolerance")
-    test_frequency = values.get("test_frequency")
-    lines: list[str] = []
-    if identity.function in {
-        capacitor_function_t.VARIABLE,
-        capacitor_function_t.TRIMMER,
-    }:
-        if minimum is None or maximum is None:
-            raise ValueError("variable capacitor requires a complete capacitance range")
-        capacitance_line = f"C = {format_value(minimum)}–{format_value(maximum)}"
-    else:
-        if capacitance is None:
-            raise ValueError("fixed capacitor requires capacitance")
-        capacitance_line = f"C = {format_value(capacitance)}"
-        if tolerance is not None and label.part_number is not None:
-            capacitance_line += f" ±{format_value(tolerance)}"
-    if test_frequency is not None:
-        capacitance_line += f" @ {format_value(test_frequency)}"
-    if (
-        label.part_number is not None
-        or identity.function is not capacitor_function_t.FIXED
-        or test_frequency is not None
-    ):
-        lines.append(capacitance_line)
-    add_line(lines, "V_R", values.get("rated_voltage"))
-    temperatures = values.get("temperature_range")
-    if isinstance(temperatures, tuple):
-        low, high = temperatures
-        lower = format(low.magnitude, "f").replace("-", "−")
-        upper = format(high.magnitude, "+f" if high.magnitude > 0 else "f")
-        upper = upper.replace("-", "−")
-        if low.unit != high.unit:
-            lower = f"{lower} {low.unit}"
-        lines.append(f"T_op = {lower}…{upper} {high.unit}")
-    if identity.technology is capacitor_technology_t.ALUMINIUM_ELECTROLYTIC:
-        add_line(lines, "ESR", values.get("esr"))
-        add_line(lines, "I_ripple", values.get("ripple_current"))
-        add_line(lines, "I_leak", values.get("leakage_current"))
-    elif identity.technology is capacitor_technology_t.TANTALUM:
-        add_line(lines, "ESR", values.get("esr"))
-        add_line(lines, "I_leak", values.get("leakage_current"))
-        add_line(lines, "I_ripple", values.get("ripple_current"))
-    else:
-        add_line(lines, "ESR", values.get("esr"))
-        add_line(lines, "I_ripple", values.get("ripple_current"))
-        add_line(lines, "I_leak", values.get("leakage_current"))
+    lines = list(
+        rating_lines(
+            "capacitor",
+            label.subtype,
+            values,
+            {
+                "capacitance": partial(
+                    _capacitance_line
+                    if identity.function is capacitor_function_t.FIXED
+                    else _nominal_line,
+                    label,
+                ),
+                "minimum_capacitance": _capacitance_range_line,
+                "temperature_range": _temperature_line,
+            },
+        )
+    )
     package_line = _package_line(label)
     if package_line is not None:
-        lines.append(package_line)
+        lines.append(spec_line_t(package_line))
+    dropped = drop_order("capacitor", label.subtype)
+    selected = select_lines(lines, dropped)
     badges = tuple(
         item
         for item in (
@@ -102,7 +79,7 @@ def present_capacitor(label: capacitor_label_t) -> label_content_t:
     title = label.part_number or format_value(
         capacitance if capacitance is not None else minimum
     )
-    specification_lines = tuple(lines)
+    specification_lines = tuple(line.text for line in selected.lines)
     if label.part_number is None and identity.function is capacitor_function_t.FIXED:
         # Unnamed fixed parts carry the tolerance in the title.
         if isinstance(tolerance, quantity_t):
@@ -118,8 +95,62 @@ def present_capacitor(label: capacitor_label_t) -> label_content_t:
         specification_lines,
         label.symbol,
         drawable_package_instance(label),
+        line_fields=tuple(line.fields for line in selected.lines),
+        drop_order=dropped,
+        omitted_fields=selected.omitted_fields,
     )
     return replace(content, secondary_text=_secondary_text(content, label))
+
+
+def _nominal_line(label: capacitor_label_t, values: rating_values_t) -> str | None:
+    """The nominal value of an adjustable part, when nothing else shows it.
+
+    The title carries it when unnamed, otherwise the calculated code, which a
+    printed marking replaces and which only some values have.
+    """
+    capacitance = values["capacitance"]
+    assert isinstance(capacitance, quantity_t)
+    if label.part_number is None or (
+        not isinstance(label.spec.marking, printed_text_marking_t)
+        and capacitance_code(capacitance, None) is not None
+    ):
+        return None
+    return f"C_nom = {format_value(capacitance)}"
+
+
+def _capacitance_line(label: capacitor_label_t, values: rating_values_t) -> str | None:
+    """The value line of a fixed part; the title carries it when unnamed."""
+    part_number = label.part_number
+    if part_number is None and "test_frequency" not in values:
+        return None
+    text = f"C = {format_value(values['capacitance'])}"
+    if "tolerance" in values and part_number is not None:
+        text += f" ±{format_value(values['tolerance'])}"
+    return text + _test_frequency(values)
+
+
+def _capacitance_range_line(values: rating_values_t) -> str:
+    minimum = format_value(values["minimum_capacitance"])
+    maximum = format_value(values["maximum_capacitance"])
+    return f"C = {minimum}–{maximum}" + _test_frequency(values)
+
+
+def _test_frequency(values: rating_values_t) -> str:
+    if "test_frequency" not in values:
+        return ""
+    return f" @ {format_value(values['test_frequency'])}"
+
+
+def _temperature_line(values: rating_values_t) -> str:
+    temperatures = values["temperature_range"]
+    assert isinstance(temperatures, tuple)
+    low, high = temperatures
+    lower = format(low.magnitude, "f").replace("-", "−")
+    upper = format(high.magnitude, "+f" if high.magnitude > 0 else "f")
+    upper = upper.replace("-", "−")
+    if low.unit != high.unit:
+        lower = f"{lower} {low.unit}"
+    return f"T_op = {lower}…{upper} {high.unit}"
 
 
 def _package_line(label: capacitor_label_t) -> str | None:
@@ -155,10 +186,6 @@ def _package_line(label: capacitor_label_t) -> str | None:
 
 
 def _classification(identity: capacitor_identity_t, label: capacitor_label_t) -> str:
-    if identity.function is capacitor_function_t.TRIMMER:
-        return "Trimmer"
-    if identity.function is capacitor_function_t.VARIABLE:
-        return "Variable"
     if identity.technology is capacitor_technology_t.CERAMIC_MULTILAYER:
         instance = drawable_package_instance(label)
         composer_id = None if instance is None else instance.composer_id.value
@@ -166,19 +193,8 @@ def _classification(identity: capacitor_identity_t, label: capacitor_label_t) ->
             return "MLCC"
         if composer_id is not None:
             return "Monolithic Ceramic"
-        return "Multilayer Ceramic"
-    if identity.construction is capacitor_construction_t.POLYMER:
-        # Keeps the aluminium base technology visible (SPEC 6.5).
-        return "Aluminium Polymer"
-    return {
-        capacitor_technology_t.CERAMIC: "Ceramic",
-        capacitor_technology_t.ALUMINIUM_ELECTROLYTIC: "Aluminium Electrolytic",
-        capacitor_technology_t.TANTALUM: "Tantalum",
-        capacitor_technology_t.FILM: "Film",
-        capacitor_technology_t.MICA: "Mica",
-        capacitor_technology_t.PAPER: "Paper",
-        capacitor_technology_t.SUPERCAPACITOR: "Supercapacitor",
-    }[identity.technology]
+    # The polymer label keeps the aluminium base technology visible (SPEC 6.5).
+    return subtype_label("capacitor", label.subtype)
 
 
 def _secondary_text(content: label_content_t, label: capacitor_label_t) -> str:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from decimal import Decimal, InvalidOperation
+from types import MappingProxyType
 from typing import Any, Mapping
 
 from src.packages.catalogue import package_catalogue_t
@@ -111,7 +112,9 @@ def _decode_geometry(
         )
         if length is None or diameter is None:
             raise ValueError("required parametric geometry is missing")
-        axial_candidate = axial_cylindrical_geometry_t(length, diameter)
+        axial_candidate = axial_cylindrical_geometry_t(
+            length, diameter, None if default is None else default.lead_diameter_mm
+        )
         return None if axial_candidate == default else axial_candidate
     if definition.geometry_kind is package_geometry_kind_t.RADIAL_DISC:
         default = definition.geometry
@@ -219,18 +222,12 @@ def _dimension(
     return result
 
 
-def _decode_body_style(
-    value: Any,
-) -> tuple[
-    package_material_t | None,
-    package_body_colour_t | None,
-    package_finish_t | None,
-]:
-    if value is None:
-        return None, None, None
-    if not isinstance(value, str):
-        raise ValueError("package.material must be text")
-    styles = {
+# Values of the job's ``package.material`` selector: each names a construction
+# material, body colour and finish together.
+BODY_STYLES: Mapping[
+    str, tuple[package_material_t, package_body_colour_t, package_finish_t]
+] = MappingProxyType(
+    {
         "epoxy": (
             package_material_t.EPOXY,
             package_body_colour_t.BLACK,
@@ -257,8 +254,22 @@ def _decode_body_style(
             package_finish_t.MATTE,
         ),
     }
+)
+
+
+def _decode_body_style(
+    value: Any,
+) -> tuple[
+    package_material_t | None,
+    package_body_colour_t | None,
+    package_finish_t | None,
+]:
+    if value is None:
+        return None, None, None
+    if not isinstance(value, str):
+        raise ValueError("package.material must be text")
     try:
-        return styles[value]
+        return BODY_STYLES[value]
     except KeyError as error:
         raise ValueError(f"unsupported package body style: {value}") from error
 

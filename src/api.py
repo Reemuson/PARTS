@@ -14,8 +14,9 @@ from dataclasses import dataclass
 from typing import Any, Mapping, Sequence
 
 from src.capabilities import CAPABILITIES_VERSION, capabilities
-from src.config.models import decode_label_checked
-from src.config.schema_validation import collect_schema_issues
+from src.config.contract_checks import strictness_t
+from src.config.models import decode_job_settings, decode_label_checked
+from src.config.schema_validation import collect_schema_issues, schema_issue_t
 from src.core.diagnostics import (
     STAGE_DECODE,
     STAGE_SCHEMA,
@@ -27,6 +28,12 @@ from src.core.diagnostics import (
 )
 from src.core.errors import config_error_t
 from src.drawing.replay import render_label_pdf_bytes, render_pdf_bytes
+from src.families.vacuum_tube.models import tube_job_settings_t
+from src.families.vacuum_tube.presets import (
+    label_from_vacuum_tube_preset,
+    vacuum_tube_preset_t,
+    vacuum_tube_presets,
+)
 from src.planning.models import job_plan_t, label_plan_t
 from src.planning.paper_layouts import get_paper_layouts
 from src.planning.preflight import (
@@ -37,13 +44,17 @@ from src.planning.preflight import (
     make_plan_context,
 )
 
-API_VERSION = 1
+API_VERSION = 2
 DEFAULT_LAYOUT = "AVERY_L7144"
+STRICTNESS_MODES = tuple(item.value for item in strictness_t)
+DEFAULT_STRICTNESS = strictness_t.STRICT.value
 
 __all__ = [
     "API_VERSION",
     "CAPABILITIES_VERSION",
     "DEFAULT_LAYOUT",
+    "DEFAULT_STRICTNESS",
+    "STRICTNESS_MODES",
     "analyze_job",
     "analyze_label",
     "capabilities",
@@ -51,12 +62,15 @@ __all__ = [
     "job_analysis_t",
     "job_plan_t",
     "label_analysis_t",
+    "label_from_vacuum_tube_preset",
     "label_plan_t",
     "plan_job",
     "plan_label",
     "render_job_pdf",
     "render_label_pdf",
     "validate_job",
+    "vacuum_tube_preset_t",
+    "vacuum_tube_presets",
     "validate_label",
     "validation_error_t",
     "validation_report_t",
@@ -92,6 +106,7 @@ def analyze_job(
     *,
     sheets: Sequence[int] | None = None,
     progress: progress_callback_t | None = None,
+    strictness: str = DEFAULT_STRICTNESS,
 ) -> job_analysis_t:
     """Validate and plan a raw schema-v1 job in one pass, collecting all errors.
 
@@ -105,9 +120,17 @@ def analyze_job(
     labels are not examined; job-wide errors always are. ``progress`` is
     called as ``progress("plan", done, total)`` while labels are planned.
 
+    ``strictness`` is ``"strict"`` or ``"compat"``. Strict mode rejects a value
+    whose unit category, sign or order is wrong, a field that does not apply to
+    the subtype, a package that does not suit it and an unknown terminal role.
+    Compatibility mode reports the same findings as warnings and still renders
+    every job that version 0.5.0 rendered.
+
     Raises ``ValueError`` when ``sheets`` is empty or names a sheet outside the
-    job. Other problems with the job are reported, not raised.
+    job, or ``strictness`` is unknown. Other problems with the job are reported,
+    not raised.
     """
+    mode = strictness_t(strictness)
     issues = collect_schema_issues(data)
     labels = data.get("labels") if isinstance(data, Mapping) else None
     context = _context_for(data)
@@ -147,27 +170,29 @@ def analyze_job(
             label_failures.add(issue.label_index)
     if count is None or context is None or not isinstance(labels, list):
         return job_analysis_t(validation_report_t(tuple(diagnostics)), None)
+    settings = _decode_settings(data, issues, diagnostics)
     decoded: list[Any] = [None] * len(labels)
     for sheet in selected:
         for index in range(sheet * capacity, min((sheet + 1) * capacity, len(labels))):
             raw = labels[index]
             if raw is None or index in label_failures:
                 continue
+            if settings is None and raw["kind"] == "vacuum_tube":
+                label_failures.add(index)  # the job-wide error is reported once
+                continue
             try:
-                decoded[index] = decode_label_checked(raw, index)
+                decoded[index] = decode_label_checked(
+                    raw, index, mode, settings or tube_job_settings_t()
+                )
             except (config_error_t, ValueError, TypeError) as error:
                 label_failures.add(index)
-                diagnostics.append(
-                    diagnostic_from_error(
-                        _as_config_error(error), stage=STAGE_DECODE, label_index=index
-                    )
-                )
+                diagnostics.extend(_decode_diagnostics(error, index))
     title = data.get("title")
     plan, planned = plan_labels(
         decoded,
         title if isinstance(title, str) and title.strip() else "PARTS labels",
         context,
-        strict=False,
+        fail_first=False,
         sheets=selected,
         skip=frozenset(label_failures),
         progress=progress,
@@ -184,13 +209,16 @@ def analyze_job(
 
 
 def validate_job(
-    data: Any, *, sheets: Sequence[int] | None = None
+    data: Any,
+    *,
+    sheets: Sequence[int] | None = None,
+    strictness: str = DEFAULT_STRICTNESS,
 ) -> validation_report_t:
     """Validate a raw schema-v1 job without producing a PDF.
 
     Equivalent to ``analyze_job(data, sheets=sheets).report``.
     """
-    return analyze_job(data, sheets=sheets).report
+    return analyze_job(data, sheets=sheets, strictness=strictness).report
 
 
 def plan_job(
@@ -198,13 +226,16 @@ def plan_job(
     *,
     sheets: Sequence[int] | None = None,
     progress: progress_callback_t | None = None,
+    strictness: str = DEFAULT_STRICTNESS,
 ) -> job_plan_t:
     """Return the immutable plan for a job, or raise ``validation_error_t``.
 
     With ``sheets`` the plan holds only those sheets, in ascending order, each
     with the geometry and label positions it has in the full job.
     """
-    analysis = analyze_job(data, sheets=sheets, progress=progress)
+    analysis = analyze_job(
+        data, sheets=sheets, progress=progress, strictness=strictness
+    )
     if analysis.plan is None:
         raise validation_error_t(analysis.report)
     return analysis.plan
@@ -216,16 +247,20 @@ def analyze_label(
     layout: str = DEFAULT_LAYOUT,
     options: Mapping[str, bool] | None = None,
     index: int = 0,
+    vacuum_tube: Mapping[str, Any] | None = None,
+    strictness: str = DEFAULT_STRICTNESS,
 ) -> label_analysis_t:
     """Validate and plan one raw label independently of any job.
 
     ``layout`` and ``options`` give the physical label size and settings;
     ``index`` is the label's position in its job, which fixes its cell and the
     ``labels[index]`` attribution in diagnostics. The label plan equals the
-    plan the same label receives inside a full job.
+    plan the same label receives inside a full job. ``vacuum_tube`` is the job's
+    ``vacuum_tube`` object, when the label uses its defaults or named bases.
     """
     if index < 0:
         raise ValueError("index must not be negative")
+    mode = strictness_t(strictness)
     wrapper: dict[str, Any] = {
         "schema_version": 1,
         "title": "PARTS label",
@@ -234,9 +269,12 @@ def analyze_label(
     }
     if options is not None:
         wrapper["options"] = dict(options)
+    if vacuum_tube is not None:
+        wrapper["vacuum_tube"] = dict(vacuum_tube)
     diagnostics: list[diagnostic_t] = []
     failed = False
-    for issue in collect_schema_issues(wrapper):
+    issues = collect_schema_issues(wrapper)
+    for issue in issues:
         failed = failed or issue.label_index is not None
         diagnostics.append(
             diagnostic_from_error(
@@ -247,15 +285,17 @@ def analyze_label(
         )
     context = _context_for(wrapper)
     decoded = None
-    if context is not None and not failed and label is not None:
+    settings = _decode_settings(wrapper, issues, diagnostics)
+    if (
+        settings is not None
+        and context is not None
+        and not failed
+        and label is not None
+    ):
         try:
-            decoded = decode_label_checked(label, 0)
+            decoded = decode_label_checked(label, 0, mode, settings)
         except (config_error_t, ValueError, TypeError) as error:
-            diagnostics.append(
-                diagnostic_from_error(
-                    _as_config_error(error), stage=STAGE_DECODE, label_index=0
-                )
-            )
+            diagnostics.extend(_decode_diagnostics(error, 0))
     plan = None
     if decoded is not None and context is not None:
         plan, planned = plan_label_in_context(context, decoded, index)
@@ -272,9 +312,18 @@ def validate_label(
     layout: str = DEFAULT_LAYOUT,
     options: Mapping[str, bool] | None = None,
     index: int = 0,
+    vacuum_tube: Mapping[str, Any] | None = None,
+    strictness: str = DEFAULT_STRICTNESS,
 ) -> validation_report_t:
     """Validate one raw label without producing a PDF."""
-    return analyze_label(label, layout=layout, options=options, index=index).report
+    return analyze_label(
+        label,
+        layout=layout,
+        options=options,
+        index=index,
+        vacuum_tube=vacuum_tube,
+        strictness=strictness,
+    ).report
 
 
 def plan_label(
@@ -283,9 +332,18 @@ def plan_label(
     layout: str = DEFAULT_LAYOUT,
     options: Mapping[str, bool] | None = None,
     index: int = 0,
+    vacuum_tube: Mapping[str, Any] | None = None,
+    strictness: str = DEFAULT_STRICTNESS,
 ) -> label_plan_t:
     """Return the immutable plan for one label, or raise ``validation_error_t``."""
-    analysis = analyze_label(label, layout=layout, options=options, index=index)
+    analysis = analyze_label(
+        label,
+        layout=layout,
+        options=options,
+        index=index,
+        vacuum_tube=vacuum_tube,
+        strictness=strictness,
+    )
     if analysis.plan is None:
         raise validation_error_t(analysis.report)
     return analysis.plan
@@ -297,6 +355,7 @@ def render_job_pdf(
     sheets: Sequence[int] | None = None,
     reproducible: bool = False,
     progress: progress_callback_t | None = None,
+    strictness: str = DEFAULT_STRICTNESS,
 ) -> bytes:
     """Return PDF bytes for a raw job or an existing ``job_plan_t``.
 
@@ -311,7 +370,7 @@ def render_job_pdf(
             raise ValueError("sheets applies to a raw job, not to a plan")
         plan = source
     else:
-        plan = plan_job(source, sheets=sheets, progress=progress)
+        plan = plan_job(source, sheets=sheets, progress=progress, strictness=strictness)
     return render_pdf_bytes(plan, reproducible=reproducible, progress=progress)
 
 
@@ -321,7 +380,9 @@ def render_label_pdf(
     layout: str = DEFAULT_LAYOUT,
     options: Mapping[str, bool] | None = None,
     index: int = 0,
+    vacuum_tube: Mapping[str, Any] | None = None,
     reproducible: bool = False,
+    strictness: str = DEFAULT_STRICTNESS,
 ) -> bytes:
     """Return a one-page PDF whose page is exactly the label's physical size.
 
@@ -331,9 +392,38 @@ def render_label_pdf(
     plan = (
         label
         if isinstance(label, label_plan_t)
-        else plan_label(label, layout=layout, options=options, index=index)
+        else plan_label(
+            label,
+            layout=layout,
+            options=options,
+            index=index,
+            vacuum_tube=vacuum_tube,
+            strictness=strictness,
+        )
     )
     return render_label_pdf_bytes(plan, reproducible=reproducible)
+
+
+def _decode_settings(
+    data: Any, issues: Sequence[schema_issue_t], diagnostics: list[diagnostic_t]
+) -> tube_job_settings_t | None:
+    """Decode job settings, or report why they are unusable and return ``None``."""
+    if "vacuum_tube" not in data:
+        return tube_job_settings_t()
+    if any(
+        issue.label_index is None and issue.detail.startswith("vacuum_tube")
+        for issue in issues
+    ):
+        return None
+    try:
+        return decode_job_settings(data)
+    except (config_error_t, AttributeError, KeyError, TypeError, ValueError) as error:
+        # A second schema error hidden behind the first can leave bad settings.
+        if not any(issue.label_index is None for issue in issues):
+            if not isinstance(error, config_error_t):
+                error = config_error_t("Invalid job content", detail=str(error))
+            diagnostics.append(diagnostic_from_error(error, stage=STAGE_DECODE))
+        return None
 
 
 def _context_for(data: Any) -> plan_context_t | None:
@@ -364,7 +454,10 @@ def _reject_sheets_without_layout(sheets: Sequence[int] | None) -> None:
         raise ValueError("at least one sheet must be selected")
 
 
-def _as_config_error(error: Exception) -> config_error_t:
-    if isinstance(error, config_error_t):
-        return error
-    return config_error_t("Invalid job content", detail=str(error))
+def _decode_diagnostics(error: Exception, index: int) -> tuple[diagnostic_t, ...]:
+    """All findings of a label that could not be decoded."""
+    if isinstance(error, validation_error_t):
+        return error.report.diagnostics
+    if not isinstance(error, config_error_t):
+        error = config_error_t("Invalid job content", detail=str(error))
+    return (diagnostic_from_error(error, stage=STAGE_DECODE, label_index=index),)

@@ -16,6 +16,8 @@ from decimal import Decimal
 
 import pytest
 
+from src.families.resistor.composer import _COATINGS, resistor_body_bands
+from src.packages.models import package_body_colour_t
 from src.families.resistor.encodings import (
     DIGIT_COLOURS,
     calculate_resistor_encodings,
@@ -213,3 +215,61 @@ def test_combined_illustration_contains_both_valid_bodies_and_each_valid_code():
     )
     assert len(content.bodies) == 2
     assert tuple(code.text for code in content.smd_codes) == ("102", "1001", "01B")
+
+
+@pytest.mark.parametrize("digits", (2, 3))
+@pytest.mark.parametrize("tolerance", (c.GOLD, None))
+def test_bands_stay_apart_and_tolerance_is_wider(digits, tolerance):
+    encoding = (
+        four_band_encoding_t((c.YELLOW, c.VIOLET), c.RED, tolerance)
+        if digits == 2
+        else five_band_encoding_t((c.YELLOW, c.VIOLET, c.BLACK), c.RED, tolerance)
+    )
+    bands = resistor_body_bands(encoding)
+    edges = [
+        (
+            band.centre_fraction - band.width_fraction / 2,
+            band.centre_fraction + band.width_fraction / 2,
+        )
+        for band in bands
+    ]
+    code = bands[: digits + 1]
+    gaps = [after[0] - before[1] for before, after in zip(edges, edges[1:])]
+    assert edges[0][0] > 0.0 and edges[-1][1] < 1.0
+    assert min(gaps) > 0.5 * code[0].width_fraction
+    assert len({round(band.width_fraction, 9) for band in code}) == 1
+    if tolerance is None:
+        # The empty tolerance position keeps the reading direction.
+        assert len(bands) == digits + 1 and 1.0 - edges[-1][1] > 3 * gaps[0]
+    else:
+        # IEC 60062: at least 1.5 times the width of the other bands.
+        assert bands[-1].width_fraction >= 1.4999 * code[0].width_fraction
+        assert gaps[-1] > 1.5 * gaps[0]
+
+
+_LIGHT_COATINGS = (package_body_colour_t.TAN, package_body_colour_t.BLUE)
+
+
+def _luminance(colour):
+    return 0.2126 * colour.red + 0.7152 * colour.green + 0.0722 * colour.blue
+
+
+@pytest.mark.parametrize("metal", (c.GOLD, c.SILVER))
+def test_metallic_bands_are_curved_and_darker_than_the_coatings(metal):
+    band = resistor_body_bands(four_band_encoding_t((c.BROWN, c.BLACK), metal, metal))
+    stops = band[-1].sheen
+    assert stops[0].position == 0.0 and stops[-1].position == 1.0
+    # A highlight as light as the coating would read as a gap in it.
+    lightest = max(_luminance(stop.colour) for stop in stops)
+    assert lightest < min(_luminance(_COATINGS[item]) for item in _LIGHT_COATINGS)
+    assert _luminance(stops[1].colour) > _luminance(stops[-1].colour)
+    assert not band[0].sheen
+
+
+def test_axial_bands_stand_clear_of_the_rounded_ends():
+    """The body end radius is a quarter of the 2.5 mm diameter on 6.3 mm."""
+    encoding = five_band_encoding_t((c.YELLOW, c.VIOLET, c.BLACK), c.RED, c.BROWN)
+    bands = resistor_body_bands(encoding)
+    start = bands[0].centre_fraction - bands[0].width_fraction / 2
+    assert start > 0.6 * (2.5 / 4) / 6.3
+    assert bands[-1].centre_fraction + bands[-1].width_fraction / 2 < 1.0 - start

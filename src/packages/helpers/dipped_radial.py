@@ -54,6 +54,8 @@ _PADDING = 0.6
 # Lead strokes end at the bottom; leave room for their half-width.
 _BOTTOM_PADDING = 1.4
 _STRAIGHT_LEAD_BODY_FRACTION = 0.24
+# A dipped block's long legs take spare height, up to this multiple of the body.
+_BLOCK_LONG_LEG_BODY_FRACTION = 1.2
 _DISC_EXIT = 0.28
 _BLOCK_EXIT = 0.55
 _BLOCK_CORNER = 0.18
@@ -169,6 +171,12 @@ def _layout(
         available.width / total_w,
         available.height / total_h,
     )
+    if body is dipped_body_t.BLOCK:
+        # Lengthen the legs into spare height: body scale and pitch are kept.
+        longest_mm = height_mm * _BLOCK_LONG_LEG_BODY_FRACTION
+        spare_mm = available.height / scale - total_h
+        straight_mm += max(0.0, min(spare_mm, longest_mm - straight_mm))
+        total_h = height_mm + kink_mm + straight_mm
     cx = available.left + available.width / 2.0
     drawn_h = total_h * scale
     bottom = available.bottom + (available.height - drawn_h) / 2.0

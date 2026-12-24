@@ -102,10 +102,10 @@ def test_four_and_five_band_bodies_have_soft_coating_palettes() -> None:
     assert blue.blue > blue.green > blue.red
 
 
-def test_gold_and_silver_bands_add_six_metallic_rows() -> None:
+def test_gold_and_silver_bands_are_shaded_across_the_body() -> None:
     plan = compose_resistor_illustration(_prepared(), rect_t(0.0, 0.0, 120.0, 80.0))
 
-    expected_counts = {1: (4, 9), 4: (5, 10)}
+    expected_counts = {1: (4, 3), 4: (5, 4)}
     for group_index, (outline_count, fill_count) in expected_counts.items():
         group = plan.primitives[group_index]
         assert isinstance(group, clip_group_t)
@@ -116,15 +116,21 @@ def test_gold_and_silver_bands_add_six_metallic_rows() -> None:
             and primitive.fill is None
             and primitive.stroke is not None
         ]
-        metallic_rows = [
+        solid_bands = [
             primitive
             for primitive in group.primitives
             if isinstance(primitive, rectangle_t)
             and primitive.fill is not None
             and primitive.stroke is None
         ]
+        metallic_bands = [
+            primitive
+            for primitive in group.primitives
+            if isinstance(primitive, linear_gradient_t) and len(primitive.stops) == 4
+        ]
         assert len(full_height_outlines) == outline_count
-        assert len(metallic_rows) == fill_count
+        assert len(solid_bands) == fill_count
+        assert len(metallic_bands) == 1
 
 
 @pytest.mark.parametrize(
@@ -300,15 +306,15 @@ def test_explicit_axial_count_renders_one_body_with_specified_coating_and_metal(
     assert (coating.blue > coating.red) == (material == "blue")
     bands = [band for band in group.primitives if isinstance(band, rectangle_t)]
     assert sum(band.stroke is not None for band in bands) == count
-    metallic_fills = [
-        band
-        for band in bands
-        if band.fill is not None and band.bounds.height < group.clip.bounds.height
+    metallic = [
+        item
+        for item in group.primitives
+        if isinstance(item, linear_gradient_t) and len(item.stops) == 4
     ]
-    assert len(metallic_fills) == 12
-    for band in metallic_fills:
-        colour = band.fill.colour
-        assert (colour.red > colour.blue) == (metal == "GOLD")
+    assert len(metallic) == 2
+    for band in metallic:
+        for stop in band.stops:
+            assert (stop.colour.red > stop.colour.blue) == (metal == "GOLD")
 
 
 @pytest.mark.parametrize(

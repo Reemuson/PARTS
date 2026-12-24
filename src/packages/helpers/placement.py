@@ -5,9 +5,10 @@ from __future__ import annotations
 from dataclasses import replace
 from math import cos, pi, sin
 
-from src.drawing.primitives import rectangle_t, text_run_t
+from src.drawing.primitives import primitive_t, rectangle_t, text_run_t
 from src.drawing.styles import colour_t, fill_t
 from src.packages.annotations import prepared_text_t
+from src.packages.materials import bevel_colour
 from src.packages.visual_profiles import package_visual_profile_t
 from src.planning.geometry import point_t, rect_t
 
@@ -49,6 +50,23 @@ def fit_physical_rect(
 def filled_rect(bounds: rect_t, colour: colour_t) -> rectangle_t:
     """Construct one immutable solid rectangle."""
     return rectangle_t(bounds, fill=fill_t(colour))
+
+
+def moulded_face(bounds: rect_t, border: float, colour: colour_t) -> list[primitive_t]:
+    """A moulded SMD body: a lighter bevelled border round a darker top face."""
+    border = min(border, bounds.width / 4.0, bounds.height / 4.0)
+    return [
+        filled_rect(bounds, bevel_colour(colour)),
+        filled_rect(
+            rect_t(
+                bounds.left + border,
+                bounds.bottom + border,
+                bounds.width - 2.0 * border,
+                bounds.height - 2.0 * border,
+            ),
+            colour,
+        ),
+    ]
 
 
 def scaled_to_fit(

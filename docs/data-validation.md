@@ -3,7 +3,8 @@
 Sample jobs illustrate supported inputs. Check ratings, package identity and
 pinout against the exact manufacturer and ordering code before using a label
 as a stock record. The [specification](SPEC.md), [package visual conventions](visual-design.md)
-and [fastener contract](mechanical-fasteners.md) describe the supported behaviour.
+[fastener contract](mechanical-fasteners.md) and [vacuum-tube contract](vacuum-tubes.md)
+describe the supported behaviour.
 
 ## Electrical components
 
@@ -19,6 +20,25 @@ and [fastener contract](mechanical-fasteners.md) describe the supported behaviou
 The 96 E96 base values independently match rounding
 `100 × 10^(i/96)` for `i` from 0 through 95. Multiplier letters and accepted
 aliases follow the marking conventions cited in the resistor encoder.
+
+## Vacuum tubes
+
+| Item | Evidence and limits |
+| --- | --- |
+| Presets | Two transcriptions of the same scanned maker's sheet. This checks the transcription, not the sheet. Sources are listed in the [guide](vacuum-tubes.md#presets) and in `presets.json`. |
+| ECL82 cathode currents | The second reading was not blind. |
+| Pending values | One reading, or not printed on the sheet. Listed by the preset, absent from its label. |
+| B7G, B9A and octal pin circles | RCA HB-3 handbook, BASES 8 (5-55), 18 (7-61) and 12 (10-56). |
+| B13B pin circle | The 16.65 mm dimension on the ZM1020 and ZM1040 sheets. Reading it as the pin circle is an interpretation. |
+| UX4 geometry | RCA HB-3 handbook, BASES 2 (8-56): the 0.640 in gauge circle, pin spacings of 0.468 and 0.437 in, and pin diameters of 0.156 and 0.125 in. |
+| UX5, UX6 and UX7 geometry | RCA HB-3 handbook, BASES 5 (3-55), 6 (3-55) and 8 (5-55). |
+| Magnoval and Decal geometry | Philips Data Handbook, Electron Tubes Part 4, "Dimensions of bases", January 1969, page 3. |
+| Duodecar and E8-10 geometry | RCA HB-3 handbook, BASES 20qA (3-62) and 11 (4-58). |
+| Status of base sources | Dated handbooks, not the standards themselves. IEC 67 was not opened. |
+| Pin order | B7G, B9A and octal follow the usual convention, and Magnoval, Decal and E8-10 are read by it, although their base pages do not state the view. B13B, UX4, UX5, UX6, UX7 and Duodecar are reported as inferred. Each preset records what its sheet states. |
+
+The labels are not a design reference. Scans, maker diagrams and logos are not
+part of this repository.
 
 ## Mechanical fasteners
 

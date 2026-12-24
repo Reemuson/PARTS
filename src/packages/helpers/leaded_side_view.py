@@ -9,17 +9,19 @@ leads down) rotated 90 degrees anticlockwise. Geometry and terminals rotate
 together, so front-view terminal order left-to-right becomes bottom-to-top:
 topology terminal 1 is the lowest lead. Rotation never reorders pins.
 
-Captions: one column right of the lead ends. Each caption sits on its lead
-when the lead pitch already clears the measured caption heights; otherwise
-the captions spread symmetrically about the centre line just far enough to
-clear, so an odd centre caption stays on the centre lead. No leaders.
+The drawing is never turned for a label: its body is always left.
+
+Captions: one column beyond the lead ends, each centred on its lead. When
+the drawn pitch would be too small for that, the leads are shortened (down to
+the composer's minimum) so the whole drawing can be larger. Only if that is
+still not enough do the captions fan symmetrically about the centre line, so
+an odd centre caption stays on the centre lead. No leaders.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
-
 from math import cos, pi, sin
 
 from src.drawing.primitives import (
@@ -29,21 +31,22 @@ from src.drawing.primitives import (
     move_to_t,
     path_t,
     primitive_t,
-    rounded_rectangle_t,
 )
-from src.packages.materials import HOLE, MOULD_RECESS, TAB_METAL
+from src.packages.materials import EDGE_BEVEL, HOLE, MOULD_RECESS, TAB_METAL
 from src.drawing.styles import colour_t, fill_t, stroke_t
 from src.packages.annotations import (
     body_lead_appearance_t,
     package_annotation_t,
     prepared_text_t,
 )
-from src.packages.helpers.annotations import package_plan
+from src.packages.helpers.annotations import CAPTION_GAP, package_plan
 from src.packages.helpers.placement import (
     centred_prepared_text,
     filled_rect,
     fit_physical_rect,
+    moulded_face,
 )
+from src.packages.orientation import view_turn_t
 from src.packages.models import (
     lead_form_t,
     resolved_package_instance_t,
@@ -58,23 +61,41 @@ TAB_COLOUR = TAB_METAL
 HOLE_FILL = HOLE
 HOLE_OUTLINE = stroke_t(colour_t(0.55, 0.55, 0.55), 0.3)
 
-CAPTION_LEAD_GAP = 0.8
-CAPTION_MIN_GAP = 0.5
+CAPTION_LEAD_GAP = CAPTION_GAP
+CAPTION_MIN_GAP = 0.65
 _LEAD_WIDTH_PITCH_FRACTION = 0.3
 _MINIMUM_LEAD_WIDTH = 0.6
 _MAXIMUM_SHOULDER_PITCH_FRACTION = 0.75
-_HOLE_BOSS_SCALE = 1.5
 _ARC_STEPS = 12
-
-
-class side_body_t(Enum):
-    MOULDED = "moulded"
-    ROUNDED_FACE = "rounded_face"
 
 
 class recess_shape_t(Enum):
     NOTCH = "notch"
     SCALLOP = "scallop"
+    # Straight walls ending in a half round: a moulded divot.
+    DIVOT = "divot"
+
+
+@dataclass(frozen=True, slots=True)
+class face_bevel_t:
+    """The moulded edge of a flat face, as fractions of the across-lead width.
+
+    ``band_ratio`` is the tone band along each long edge; ``chamfer_ratio``
+    cuts the two corners opposite the leads.
+    """
+
+    band_ratio: float
+    chamfer_ratio: float
+    tone: colour_t = EDGE_BEVEL
+
+
+@dataclass(frozen=True, slots=True)
+class hole_lobes_t:
+    """Lugs moulded round a through hole, as multiples of the hole radius."""
+
+    count: int
+    radius_ratio: float
+    offset_ratio: float
 
 
 @dataclass(frozen=True, slots=True)
@@ -120,12 +141,19 @@ class side_view_t:
     hole_diameter_mm: float | None = None
     tab_width_mm: float | None = None
     lead_slots: tuple[int, ...] | None = None
-    body: side_body_t = side_body_t.MOULDED
     hole_offset_mm: float | None = None
-    hole_boss: bool = False
+    hole_lobes: hole_lobes_t | None = None
     tab_chamfer_mm: float | None = None
-    recess: edge_recess_t | None = None
+    recesses: tuple[edge_recess_t, ...] = ()
     lead: side_lead_t | None = None
+    # Overrides ``lead`` for the middle terminal of an odd lead count.
+    centre_lead: side_lead_t | None = None
+    face_bevel: face_bevel_t | None = None
+    # Width of a bevelled border round all four sides of the face.
+    border_mm: float = 0.0
+    # Shortest lead the drawing may use to keep captions on their leads;
+    # ``None`` never shortens.
+    minimum_lead_length_mm: float | None = None
 
 
 def compose_leaded_side_view(
@@ -150,10 +178,13 @@ def compose_leaded_side_view(
         view.tab_width_mm or 0.0,
         view.lead_pitch_mm * (slot_span + 1),
     )
-    along = view.tab_length_mm + view.body_length_mm + view.lead_length_mm
     drawing_bounds = rect_t(
         bounds.left, bounds.bottom, bounds.width - column, bounds.height
     )
+    lead_length = _drawn_lead_length(
+        view, profile, drawing_bounds, across, terminals, slots, captions
+    )
+    along = view.tab_length_mm + view.body_length_mm + lead_length
     fitted, scale = fit_physical_rect(drawing_bounds, along, across, profile)
     cy = fitted.bottom + fitted.height / 2.0
 
@@ -168,15 +199,18 @@ def compose_leaded_side_view(
     lead_ys = tuple(cy + (slot - centre_slot) * pitch for slot in slots)
 
     primitives: list[primitive_t] = []
-    for y in lead_ys:
+    for index, y in enumerate(lead_ys):
+        lead = view.lead
+        if view.centre_lead is not None and 2 * index == len(lead_ys) - 1:
+            lead = view.centre_lead
         primitives.extend(
-            _lead(view, scale, pitch, body.right, fitted.right, y, appearance)
+            _lead(lead, scale, pitch, body.right, fitted.right, y, appearance)
         )
     if tab is not None:
         primitives.append(_tab(tab, (view.tab_chamfer_mm or 0.0) * scale))
-    primitives.append(_body(view.body, body, appearance.body_colour))
-    if view.recess is not None:
-        primitives.extend(_recesses(view.recess, body, scale))
+    primitives.extend(_body(view, body, scale, appearance.body_colour))
+    for recess in view.recesses:
+        primitives.extend(_recesses(recess, body, scale))
     if view.hole_diameter_mm:
         host = tab if tab is not None else body
         radius = view.hole_diameter_mm * scale / 2.0
@@ -185,14 +219,8 @@ def compose_leaded_side_view(
             if view.hole_offset_mm is None
             else host.left + view.hole_offset_mm * scale
         )
-        if view.hole_boss:
-            primitives.append(
-                circle_t(
-                    point_t(hole_x, cy),
-                    radius * _HOLE_BOSS_SCALE,
-                    fill=fill_t(MOULD_RECESS),
-                )
-            )
+        if view.hole_lobes is not None:
+            primitives.extend(_lobes(view.hole_lobes, point_t(hole_x, cy), radius))
         primitives.append(
             circle_t(
                 point_t(hole_x, cy),
@@ -204,11 +232,43 @@ def compose_leaded_side_view(
     primitives.extend(
         _caption_column(terminals, captions, lead_ys, fitted.right, cy, bounds)
     )
+    if annotation.view_turn is not view_turn_t.NONE:
+        raise ValueError("a horizontal outline does not turn: its body is left")
     return package_plan(primitives, bounds)
 
 
-def _lead(
+def _drawn_lead_length(
     view: side_view_t,
+    profile: package_visual_profile_t,
+    drawing_bounds: rect_t,
+    across: float,
+    terminals,
+    slots: tuple[int, ...],
+    captions: dict[terminal_id_t, prepared_text_t],
+) -> float:
+    """Shorten the leads, never the body, until each caption fits its lead."""
+    used = sorted(
+        slot
+        for terminal, slot in zip(terminals, slots, strict=True)
+        if terminal.terminal_id in captions
+    )
+    if view.minimum_lead_length_mm is None or len(used) < 2:
+        return view.lead_length_mm
+    pitch = view.lead_pitch_mm * min(b - a for a, b in zip(used, used[1:]))
+    height = max(item.height for item in captions.values())
+    # The fit keeps one point of padding on each side.
+    target = min(
+        (height + CAPTION_MIN_GAP) / pitch,
+        float(profile.nominal_points_per_mm * profile.maximum_fit_scale),
+        (drawing_bounds.height - 2.0) / across,
+    )
+    room = (drawing_bounds.width - 2.0) / target
+    shortened = room - view.tab_length_mm - view.body_length_mm
+    return max(view.minimum_lead_length_mm, min(view.lead_length_mm, shortened))
+
+
+def _lead(
+    lead: side_lead_t | None,
     scale: float,
     pitch: float,
     left: float,
@@ -217,19 +277,19 @@ def _lead(
     appearance: body_lead_appearance_t,
 ) -> list[primitive_t]:
     """A lead as a wider shoulder at the body and a narrower tip."""
-    if view.lead is None:
+    if lead is None:
         width = min(
             max(_MINIMUM_LEAD_WIDTH, pitch * _LEAD_WIDTH_PITCH_FRACTION), pitch * 0.6
         )
         shoulder_width, shoulder_length = width, 0.0
     else:
-        width = max(_MINIMUM_LEAD_WIDTH, view.lead.tip_width_mm * scale)
-        shoulder_width = max(width, (view.lead.shoulder_width_mm or 0.0) * scale)
-        shoulder_length = (view.lead.shoulder_length_mm or 0.0) * scale
+        width = max(_MINIMUM_LEAD_WIDTH, lead.tip_width_mm * scale)
+        shoulder_width = max(width, (lead.shoulder_width_mm or 0.0) * scale)
+        shoulder_length = (lead.shoulder_length_mm or 0.0) * scale
     # Never let neighbouring shoulders touch.
     shoulder_width = min(shoulder_width, pitch * _MAXIMUM_SHOULDER_PITCH_FRACTION)
     width = min(width, shoulder_width)
-    shoulder_length = min(shoulder_length, (right - left) * 0.5)
+    shoulder_length = min(shoulder_length, (right - left) * 0.4)
     result: list[primitive_t] = []
     if shoulder_length > 0.0:
         result.append(
@@ -282,6 +342,9 @@ def _recesses(recess: edge_recess_t, body: rect_t, scale: float) -> list[primiti
     depth = min(recess.depth_mm * scale, body.height * 0.3)
     result: list[primitive_t] = []
     for edge, inward in ((body.top, -1.0), (body.bottom, 1.0)):
+        if recess.shape is recess_shape_t.DIVOT:
+            result.append(_divot(x, edge, inward, half, depth))
+            continue
         if recess.shape is recess_shape_t.NOTCH:
             bottom = edge if inward > 0 else edge - depth
             result.append(
@@ -306,6 +369,52 @@ def _recesses(recess: edge_recess_t, body: rect_t, scale: float) -> list[primiti
             )
         )
     return result
+
+
+def _divot(
+    x: float, edge: float, inward: float, half: float, depth: float
+) -> primitive_t:
+    """A U-shaped divot open to one body edge."""
+    end = min(half, depth)
+    floor = edge + inward * (depth - end)
+    points = [point_t(x + half, edge)]
+    points.extend(
+        point_t(
+            x + half * cos(pi * step / _ARC_STEPS),
+            floor + inward * end * sin(pi * step / _ARC_STEPS),
+        )
+        for step in range(_ARC_STEPS + 1)
+    )
+    points.append(point_t(x - half, edge))
+    return _polygon(points, MOULD_RECESS)
+
+
+def _polygon(points, colour: colour_t) -> path_t:
+    return path_t(
+        (
+            move_to_t(points[0]),
+            *(line_to_t(item) for item in points[1:]),
+            close_path_t(),
+        ),
+        fill=fill_t(colour),
+    )
+
+
+def _lobes(lobes: hole_lobes_t, centre: point_t, radius: float) -> list[primitive_t]:
+    """Lugs round the hole, the first pointing towards the leads."""
+    return [
+        circle_t(
+            point_t(
+                centre.x
+                + radius * lobes.offset_ratio * cos(2.0 * pi * step / lobes.count),
+                centre.y
+                + radius * lobes.offset_ratio * sin(2.0 * pi * step / lobes.count),
+            ),
+            radius * lobes.radius_ratio,
+            fill=fill_t(MOULD_RECESS),
+        )
+        for step in range(lobes.count)
+    ]
 
 
 def caption_centres(
@@ -360,12 +469,43 @@ def _captions_by_terminal(
     return captions
 
 
-def _body(shape: side_body_t, body: rect_t, colour: colour_t) -> primitive_t:
-    if shape is side_body_t.ROUNDED_FACE:
-        return rounded_rectangle_t(
-            body, min(body.width, body.height) * 0.22, fill=fill_t(colour)
-        )
-    return filled_rect(body, colour)
+def _body(
+    view: side_view_t, body: rect_t, scale: float, colour: colour_t
+) -> list[primitive_t]:
+    if view.border_mm > 0.0:
+        return moulded_face(body, view.border_mm * scale, colour)
+    if view.face_bevel is None:
+        return [filled_rect(body, colour)]
+    return _bevelled_face(view.face_bevel, body, colour)
+
+
+def _bevelled_face(
+    bevel: face_bevel_t, body: rect_t, colour: colour_t
+) -> list[primitive_t]:
+    """A plain flat face with a narrow tone band along each long edge."""
+    chamfer = body.height * bevel.chamfer_ratio
+    band = body.height * bevel.band_ratio
+    x0, right, bottom, top = body.left, body.right, body.bottom, body.top
+    outline = (
+        point_t(x0, bottom + chamfer),
+        point_t(x0 + chamfer, bottom),
+        point_t(right, bottom),
+        point_t(right, top),
+        point_t(x0 + chamfer, top),
+        point_t(x0, top - chamfer),
+    )
+    upper = (
+        point_t(x0 + chamfer, top),
+        point_t(right, top),
+        point_t(right, top - band),
+        point_t(x0 + chamfer, top - band),
+    )
+    lower = tuple(point_t(p.x, bottom + top - p.y) for p in upper)
+    return [
+        _polygon(outline, colour),
+        _polygon(upper, bevel.tone),
+        _polygon(lower, bevel.tone),
+    ]
 
 
 def side_lead(form: lead_form_t | None) -> side_lead_t | None:

@@ -150,10 +150,11 @@ def test_job_package_decodes_to_canonical_typed_instance():
             "layout": "AVERY_L7144",
             "labels": [
                 {
-                    "kind": "resistor",
-                    "subtype": "fixed",
+                    "kind": "transistor",
+                    "subtype": "bjt",
+                    "part_number": "Q1",
                     "package": {"id": "TO-243-AA"},
-                    "spec": {"resistance": "10 Ω"},
+                    "spec": {"polarity": "npn"},
                 }
             ],
         }

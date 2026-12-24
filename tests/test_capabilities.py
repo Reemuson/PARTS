@@ -10,6 +10,8 @@ import pytest
 import src.api as api
 from src.capabilities import CAPABILITIES_VERSION, capabilities, capabilities_json
 from src.config import models
+from src.core.errors import config_error_t
+from src.families.contract import required_fields
 from src.families.registry import FAMILY_HANDLERS
 from src.packages.catalogue import SHIPPED_ALIASES, SHIPPED_PACKAGE_CATALOGUE
 from src.planning.paper_layouts import get_paper_layouts
@@ -69,10 +71,25 @@ def test_schema_enumerated_subtypes_are_exact(kind: str) -> None:
                 assert subtypes["values"] == props["subtype"]["enum"]
 
 
-def test_unconstrained_subtypes_are_not_invented() -> None:
-    for kind in ("diode", "transistor"):
-        subtypes = CAPS["kinds"]["details"][kind]["subtypes"]
-        assert subtypes == {"authority": "unknown", "values": None}
+def test_the_listed_subtypes_are_the_ones_the_engine_knows() -> None:
+    for kind, details in CAPS["kinds"]["details"].items():
+        subtypes = details["subtypes"]
+        if kind == "integrated_circuit":
+            assert subtypes == {"authority": "unknown", "values": None}
+            continue
+        if kind == "vacuum_tube":  # its nested ratings have their own section
+            assert sorted(subtypes["values"]) == sorted(
+                CAPS["vacuum_tubes"]["subtypes"]
+            )
+            continue
+        for subtype in (*subtypes["values"], "bogus"):
+            label = _label(kind, subtype, {}, part_number="P")
+            errors = api.validate_label(label).errors
+            rejected = any(
+                item.path == "labels[0].subtype" or repr(subtype) in item.message
+                for item in errors
+            )
+            assert rejected == (subtype == "bogus"), (kind, subtype, errors)
 
 
 def test_spec_fields_come_from_the_schema() -> None:
@@ -104,7 +121,7 @@ def test_packages_match_the_catalogue() -> None:
         )
     text_only = [i["id"] for i in records.values() if not i["renderable"]]
     assert text_only == ["DO-200"]
-    assert CAPS["packages"]["applicability"] == "unknown"
+    assert CAPS["packages"]["applicability"] == "engine"
 
 
 def test_package_reference_fields_match_the_schema() -> None:
@@ -127,14 +144,63 @@ def test_layouts_match_the_registry_and_schema() -> None:
         ]
 
 
+def _parses(text: str, field: str, category: str | None = None) -> bool:
+    try:
+        models.parse_quantity(text, field, reference_category=category)
+    except config_error_t:
+        return False
+    return True
+
+
 def test_units_agree_with_the_quantity_parser() -> None:
     categories = CAPS["units"]["categories"]
     for category, units in categories.items():
         for text, canonical in units.items():
-            quantity = models.parse_quantity(f"1 {text}", "x", reference_category=None)
+            quantity = models.parse_quantity(f"1 {text}", "x")
             assert quantity.unit == canonical
-            assert models.ACCEPTED_UNITS[text] == (category, canonical)
-    assert CAPS["units"]["field_categories"] == dict(models.QUANTITY_FIELD_CATEGORIES)
+            accepted = {name for name in categories if _parses(f"1 {text}", "x", name)}
+            assert accepted == {category}
+    assert not _parses("1 furlong", "x")
+
+
+def test_field_categories_are_the_ones_both_modes_enforce() -> None:
+    enforced = {
+        "resistance": "resistance",
+        "drain_source_on_resistance": "resistance",
+        "power_rating": "power",
+        "temperature_coefficient": "temperature_coefficient",
+        "reverse_recovery_time": "time",
+        "wavelength": "length",
+        "viewing_angle": "angle",
+        "tolerance": "tolerance",
+        "transconductance": "conductance",
+        "switching_energy": "energy",
+        "gate_charge": "charge",
+        "gate_source_cutoff_voltage": "voltage",
+    }
+    assert CAPS["units"]["field_categories"] == enforced
+    units = {
+        category: next(iter(spellings))
+        for category, spellings in CAPS["units"]["categories"].items()
+    }
+    for field, category in enforced.items():
+        if field == "tolerance":  # relative, or in the unit of the value
+            continue
+        for name, unit in units.items():
+            assert _parses(f"1 {unit}", field) == (name == category), (field, unit)
+
+
+def test_role_and_text_matching_is_published() -> None:
+    matching = CAPS["packages"]["role_matching"]
+    assert matching["joined_by"] == "/" and matching["spellings"]["N/C"] == "NC"
+    lens = CAPS["field_definitions"]["lens"]
+    assert lens["known_values_ignore"] == ["case", "spaces", "hyphens"]
+    for spelling in ("Water-Clear", "WATER CLEAR", "waterclear"):
+        label = _label(
+            "diode", "led", {"lens": spelling}, package={"id": "5MM ROUND T/H"}
+        )
+        label["part_number"] = "D1"
+        assert not api.validate_label(label).diagnostics
 
 
 @pytest.mark.parametrize("subtype", ["ceramic", "variable", "trimmer", "tantalum"])
@@ -145,7 +211,7 @@ def test_capacitor_rule_matches_validation(subtype: str) -> None:
         if subtype in rule["range_subtypes"]
         else rule["other_subtypes_fields"]
     )
-    assert required == list(models.capacitor_required_fields(subtype))
+    assert required == list(required_fields("capacitor", subtype))
     complete = {name: "1 nF" for name in required}
     package = {"package": {"id": "0805"}} if subtype == "tantalum" else {}
     assert not any(
@@ -165,7 +231,7 @@ def test_capacitor_subtypes_are_the_engine_subtypes() -> None:
     subtypes = CAPS["kinds"]["details"]["capacitor"]["subtypes"]
     assert subtypes["authority"] == "engine"
     for subtype in subtypes["values"]:
-        spec = {name: "1 nF" for name in models.capacitor_required_fields(subtype)}
+        spec = {name: "1 nF" for name in required_fields("capacitor", subtype)}
         report = api.validate_label(_label("capacitor", subtype, spec))
         assert not [item for item in report.errors if "subtype" in item.message], (
             subtype

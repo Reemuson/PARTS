@@ -18,8 +18,31 @@ CAN_NICKEL = colour_t(0.78, 0.77, 0.76)
 CAN_RIM = colour_t(0.68, 0.67, 0.66)
 # Moulded epoxy bodies.
 EPOXY = colour_t(0.12, 0.12, 0.12)
-# Moulding recesses, scallops and reinforcement bosses (shadowed epoxy).
-MOULD_RECESS = colour_t(0.25, 0.25, 0.25)
+# Moulding recesses, scallops, divots and lobes (shadowed epoxy). The tone
+# keeps about 2:1 contrast with the body so the feature survives printing.
+MOULD_RECESS = colour_t(0.34, 0.34, 0.34)
+
+
+def bevel_colour(colour: colour_t) -> colour_t:
+    """A body colour as a slanted face catches the light (illustrative)."""
+    # Lightens epoxy 0.12 to the 0.30 edge-bevel tone.
+    lighten = 0.205
+    return colour_t(
+        *(
+            channel + (1.0 - channel) * lighten
+            for channel in (colour.red, colour.green, colour.blue)
+        )
+    )
+
+
+# Bevelled edge of a moulded epoxy face, to two decimals.
+_EPOXY_BEVEL = bevel_colour(EPOXY)
+EDGE_BEVEL = colour_t(
+    *(
+        round(channel, 2)
+        for channel in (_EPOXY_BEVEL.red, _EPOXY_BEVEL.green, _EPOXY_BEVEL.blue)
+    )
+)
 # Through holes and mounting holes.
 HOLE = colour_t(1.0, 1.0, 1.0)
 # Glass (axial signal diodes): orange body family.

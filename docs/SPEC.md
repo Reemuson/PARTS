@@ -2,7 +2,8 @@
 
 This document owns product behaviour and the shared job contract. See the
 [architecture](ARCHITECTURE.md) for implementation boundaries and the
-[mechanical contract](mechanical-fasteners.md) for fastener-specific rules.
+[mechanical contract](mechanical-fasteners.md) for fastener-specific rules and the
+[vacuum-tube contract](vacuum-tubes.md) for tubes.
 
 ## 1. Product definition
 
@@ -50,6 +51,7 @@ The shipped configurations exercise these families and subtypes:
 | Transistor | BJT, Darlington, MOSFET, JFET, IGBT, SCR, TRIAC |
 | Capacitor | ceramic, monolithic, electrolytic, tantalum, film, polymer, supercapacitor |
 | Fastener | Screws, bolts, set screws, nuts and plain washers. See the [mechanical contract](mechanical-fasteners.md). |
+| Vacuum tube | Receiving tubes, rectifiers, tuning and numeric indicators, voltage regulators and references, thyratrons. See the [vacuum-tube contract](vacuum-tubes.md). |
 
 The production CLI rejects integrated-circuit labels and all other unsupported
 families explicitly. Their future support must use the existing family-handler,
@@ -189,7 +191,8 @@ Preflight must emit a stable warning for that explicit text-only result. It must
 
 A pinout maps package terminals to component functions.
 
-Pinout keys must match the resolved package topology.
+Pinout keys must match the resolved package topology. Vacuum-tube keys must match
+the selected base.
 
 Package composers can receive prepared terminal captions. They must not inspect component specifications.
 
@@ -211,7 +214,10 @@ A presenter owns captions, field order, units, combination rules, and omission r
 
 A presenter must not depend on JSON order or schema field order.
 
-A presenter must not measure text, calculate coordinates, or draw.
+A presenter must not measure text, calculate coordinates, or draw. Vacuum tubes
+plan the whole label in their handler, because the text depends on the
+illustration; their [contract](vacuum-tubes.md#illustration) replaces the line
+limits below.
 
 Detailed specification lines use compact engineering notation such as `V_R = 40 V`.
 
@@ -225,7 +231,23 @@ Text rows stack from the top of the text column. A label with fewer than four
 rows still uses four row slots, so the title and package designation stay
 together.
 
-More than six required lines must fail during preflight. PARTS must not truncate or silently omit them.
+Required identification (title, part number, value and package designation) must
+never be truncated or omitted; if it cannot fit, the job fails during preflight.
+When the optional ratings do not all fit in six lines, or at a readable size, the
+least important line is left off and reported as `W_FIELD_NOT_PRINTED`. The field
+contract defines the importance (`drop_order` in `src/families/contract.py`):
+
+| Subtype | Left off first → last |
+|---|---|
+| BJT, Darlington | V_BE(on), I_CM, f_T, h_FE, P_D, I_C, V_CEO |
+| MOSFET | I_DM, Q_G, V_GS(th), P_D, R_DS(on), I_D, V_DS |
+| IGBT | E_sw, V_GE(max), Q_G, V_CE(sat), P_D, I_C, V_CES |
+| Capacitor | C_nom of a variable or trimmer, I_leak, I_ripple, ESR, T_op, V_R |
+| Diode | ratings not expected for the subtype, then the others, each from the last printed, except that θ and V_R of an LED, and I_F and V_F of a Zener, go first; never V_Z of a Zener or C of a varactor |
+| Others | from the last printed |
+
+Every supplied value that the label does not show produces a diagnostic. Only
+`metadata` and the edition of a fastener standard are exempt.
 
 ### 6.1 Detailed label structure
 
@@ -360,10 +382,12 @@ The presenter must combine a varactor range into one line.
 - `TO-220-AC` is a two-terminal definition with leads in the outer grid
   positions. Lead 1 is K, lead 2 is A, and the tab is K (onsemi MBR735,
   Case 221B Style 1).
-- Leaded-package pin captions sit on one row below the leads. Where captions
-  would collide, they are spread apart in terminal order with a thin leader to
-  each lead. Captions that cannot fit fail preflight rather than overlap.
-  Two-terminal SMD captions sit outside the pads.
+- Each pin caption is centred on its terminal and never reorders terminals or
+  changes pitch. Where captions would collide, the drawing is enlarged within
+  its bounds where allowed, then captions fan evenly in terminal order. No
+  leader lines are drawn. Captions that cannot fit fail preflight rather than
+  overlap. Two-terminal SMD captions sit outside the pads. Placement rules are
+  in [visual design](visual-design.md) section 6.
 - LED lens colour follows the stated wavelength: violet <450 nm, blue <500,
   green <570, yellow <590, orange <610, red <760, infrared above that. A
   diffused lens takes the emission colour, a water-clear lens a light tint of
@@ -454,10 +478,10 @@ Polarity, channel, mode, and pin assignments are semantic selectors. They are no
 ### 6.5 Capacitor text
 
 Capacitor identity uses separate closed axes for function, technology,
-construction, dielectric, polarisation, safety class, and application. Physical
+construction, dielectric, polarisation and safety class. Physical
 format belongs only to the resolved package. MLCC and monolithic ceramic share one
 multilayer-ceramic technology; X/Y values are safety classes; crossover is an
-application; polymer does not erase an aluminium or tantalum base technology.
+application, not a subtype; polymer does not erase an aluminium or tantalum base technology.
 
 The title is the part number when present, otherwise the capacitance or minimum
 variable capacitance. Classification and optional badges are separate from the zero
@@ -468,7 +492,8 @@ its tolerance together; the tolerance uses a reduced-size knockout tag. The
 redundant `C =` line is omitted. With a part number, fixed capacitance uses
 `C = <value> <tolerance>` and the tolerance is a knockout tag on that line.
 Variable and trimmer capacitance
-uses `C = <minimum>–<maximum>`. A test frequency remains attached to the value it
+uses `C = <minimum>–<maximum>`; a nominal value that neither the title nor the
+calculated code shows is printed as `C_nom`. A test frequency remains attached to the value it
 qualifies. AC/DC voltage qualification and endurance conditions are preserved.
 Temperature ranges share one unit when possible and show a positive upper
 limit explicitly, for example `−55…+125 °C`.
@@ -500,8 +525,8 @@ Ceramic`. Package form itself never becomes component classification.
 
 Presenters explicitly classify populated fields as required visible, optional
 visible, classification/badge content, or catalogue-only. They never iterate a
-generic mapping to construct a label. Seven required visible lines fail
-deterministically; no presenter truncates.
+generic mapping to construct a label. Optional lines beyond six are left off by
+importance (section 6); no presenter truncates.
 
 #### 6.5.1 Capacitor labels on the typed route (WP-02a)
 
@@ -567,6 +592,15 @@ The production route is typed decoding, family presentation and composition, imm
 planning, replay, and atomic publishing. Superseded canvas renderers, duplicate
 registries, conversion code, and compatibility-only tests are removed. Git history
 is the archive for the prior renderer. No fallback or replacement wrapper is allowed.
+
+Validation is strict by default in the API and the CLI: a wrong unit category,
+sign or order, a field that does not apply to the subtype, an unsuitable package
+and a terminal role of another device are errors. An unrecognised terminal name
+is used without change, with a warning. An explicit compatibility mode
+(`strictness="compat"`, `--compat`) must accept every job that version 0.5.0
+rendered and must report the same findings as warnings. It changes only the
+severity of findings, never the plan. Vacuum-tube findings are errors in both
+modes, because no 0.5.0 job has that kind. See the [API](api.md).
 
 ## 9. Verification policy
 

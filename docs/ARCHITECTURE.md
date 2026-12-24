@@ -94,7 +94,7 @@ terminal-role mapping, symbol requests, and specialised illustrations. Generic
 planning resolves a handler through `FAMILY_HANDLERS`; it does not dispatch on
 resistor, diode, transistor, capacitor, SCR, or TRIAC types.
 
-Resistor, diode, transistor, capacitor, thyristor and fastener handlers are all registered
+Resistor, diode, transistor, capacitor, thyristor, fastener and vacuum-tube handlers are all registered
 in production. Integrated circuits are unsupported and fail explicitly during
 preflight. SCR and TRIAC are schema kind `transistor` but resolve to the
 `thyristor` family. Its handler reuses the
@@ -114,8 +114,8 @@ annotations to package composers:
 Composers never interpret component meaning.
 
 `packages/helpers/leaded_front_view.py` is the shared front-view construction
-for vertically leaded bodies (TO-92, TO-126/225, TO-218, TO-247, TO-264,
-SOT-89, ceramic disc and bead, radial can, box film). It offers body shapes, an
+for vertically leaded bodies (radial can, box film); horizontal
+transistor outlines use `leaded_side_view.py`. It offers body shapes, an
 optional exposed tab and hole, a polarity stripe, a fitted body marking and the
 non-overlapping lead-caption row. Capacitor technologies share these shapes;
 none has its own geometry abstraction.
@@ -127,6 +127,18 @@ planner dispatching on component kind.
 Fasteners use the family registry. Their typed specification holds a resolved screw, nut or washer geometry. The handler selects stacked layout and delegates to mechanical composers. The mechanical subsystem shares geometry and drawing primitives with the renderer.
 
 `mechanical/standard_types.py` defines standard identities, profiles and four form-specific row types. `standards.py` owns ISO tables, Australian adoptions and the explicit edition defaults. `asme.py` and `asme_nuts_washers.py` own the inch tables. Lookup selects the registered edition, form and style. The resolver checks nominal size and thread applicability and retains supplied identification separately from effective geometry. See the [mechanical contract](mechanical-fasteners.md).
+
+A family whose text depends on its illustration can implement the optional
+`label_planner_t` protocol and plan the whole label. It returns a
+`planned_label_t` with typed findings, which preflight reports as diagnostics.
+Vacuum tubes use it. `families/vacuum_tube/topology.py` derives electrical nets
+from the pinout; `symbol.py` routes the symbol from those nets and refuses a
+connection it cannot route; `bases.py` validates base definitions; `artwork.py`
+fits both into the label. `symbol_check.py` reads each composed symbol back into
+nets and refuses one that differs from the pinout. Tube bases and symbols stay
+in the family because a pinout, not a catalogue entry, defines them.
+`presets.json` holds reference data; `presets.py` refuses a value without two
+readings. See the [vacuum-tube contract](vacuum-tubes.md).
 
 `src/packages` owns physical identity, geometry, topology, fitting, placement, and
 composition. Its appearance records describe generic physical construction such as
@@ -146,15 +158,29 @@ JSON key order or schema field order.
 Presentation returns immutable semantic content: title, component classification,
 badges or prepared secondary content, ordered compact specification lines, printable
 package designation, symbol request, and typed package appearance/annotations.
-Stored catalogue data can remain searchable without being visible. Each family owns
-an explicit field policy; presenters do not enumerate generic specification maps.
+Stored catalogue data can remain searchable without being visible. The field
+contract (`src/families/contract.py`) is the only source of field applicability,
+requiredness, units, bounds, terminal roles, package suitability, captions, printing
+order and drop order. The decoder, the contract checks
+(`src/config/contract_checks.py`), the presenters and `capabilities()` read it.
+Presenters add only wording a table cannot state; they do not enumerate generic
+specification maps.
+
+A component kind is registered in four places: a branch of the label schema, a
+decoder in `_LABEL_DECODERS` (`src/config/models.py`), a handler in `FAMILY_HANDLERS`,
+and a `kind_contract_t` in `KIND_CONTRACTS`. The fastener contract is derived from the
+mechanical registries. Vacuum tubes have no `KIND_CONTRACTS` entry, because their
+ratings are nested by group and section. `families/vacuum_tube/fields.py` holds the
+same facts once; the decoder, the presenter and `capabilities()["vacuum_tubes"]`
+read it, and `tests/test_vacuum_tube_family.py` compares them. A job-level object
+that labels refer to is decoded first and passed to every decoder.
 
 Each family owns its presenter (`src/families/<family>/presentation.py`) and is reached
 only through `FAMILY_HANDLERS`. `src/presentation/` holds generic content models and
 shared value formatting and text markup. Planning measures and lays out the text.
 
 Capacitor identity is resolved by the capacitor family (`resolve_identity`) before presentation into independent function,
-technology, construction, dielectric, polarisation, safety-class, and application
+technology, construction, dielectric, polarisation and safety-class
 axes. Package form remains in the resolved package. Multilayer ceramic display names
 can use typed package evidence but never part-number or legacy-subtype guessing.
 
@@ -333,8 +359,9 @@ its required package and symbol composers are explicitly supported.
 
 | Boundary | Ownership |
 | --- | --- |
-| `main.py`, `src/core` | CLI, shared units, fonts, errors and publishing |
+| `main.py`, `src/core` | CLI, shared units, fonts, errors, terminal maps and publishing |
 | `src/config`, `src/families/*/models.py` | Schema validation, typed decoding and family value records |
+| `src/families/contract.py`, `src/config/contract_checks.py` | Field and package contract; strict and compatibility findings |
 | `src/families`, `src/presentation` | Handler registry, family policy, shared content, formatting and markup |
 | `src/packages`, `src/symbols` | Electrical package and symbol catalogues, resolution and pure composition |
 | `src/mechanical` | Forms, threads, product data, resolution and mechanical composition |

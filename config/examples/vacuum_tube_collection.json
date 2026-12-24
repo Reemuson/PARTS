@@ -1,0 +1,795 @@
+{
+	"$schema": "../../schema/parts-job-v1.schema.json",
+	"schema_version": 1,
+	"title": "PARTS Example Config (Vacuum Tube Collection)",
+	"layout": "EJ_RANGE_24",
+	"options": {
+		"draw_outlines": true
+	},
+	"vacuum_tube": {
+		"illustration": "auto",
+		"on_unfit": "text_only"
+	},
+	"labels": [
+		{
+			"kind": "vacuum_tube",
+			"subtype": "triode",
+			"part_number": "26",
+			"base": "UX4",
+			"pinout": {
+				"1": "f",
+				"2": "a",
+				"3": "g",
+				"4": "f"
+			},
+			"spec": {
+				"heater": {
+					"type": "direct",
+					"supplies": [
+						{
+							"voltage": "1.5 V",
+							"current": "1.05 A"
+						}
+					]
+				},
+				"ratings": {
+					"maker": "Tung-Sol",
+					"system": "not_stated",
+					"values": {
+						"anode_voltage": "180 V"
+					}
+				},
+				"characteristics": {
+					"values": {
+						"amplification_factor": 8.3,
+						"transconductance": "1.15 mA/V"
+					},
+					"conditions": "Va 180 V, Vg -14.5 V"
+				}
+			},
+			"metadata": {
+				"preset": "26",
+				"source": {
+					"maker": "Tung-Sol",
+					"document": "26 triode amplifier",
+					"date": "1946-11-01",
+					"pages": "1",
+					"url": "https://frank.pocnet.net/sheets/127/2/26.pdf"
+				}
+			}
+		},
+		{
+			"kind": "vacuum_tube",
+			"subtype": "pentode",
+			"part_number": "1T4",
+			"base": "B7G",
+			"pinout": {
+				"1": "f,g3",
+				"2": "a",
+				"3": "g2",
+				"4": "nc",
+				"5": "f,g3",
+				"6": "g1",
+				"7": "f"
+			},
+			"spec": {
+				"equivalents": [
+					"DF91"
+				],
+				"heater": {
+					"type": "direct",
+					"supplies": [
+						{
+							"voltage": "1.4 V",
+							"current": "50 mA"
+						}
+					]
+				},
+				"ratings": {
+					"maker": "Mazda-Belvu (CIFTE)",
+					"system": "design_centre",
+					"values": {
+						"anode_voltage": "90 V",
+						"screen_voltage": "67.5 V",
+						"cathode_current": "5.5 mA"
+					}
+				},
+				"characteristics": {
+					"values": {
+						"transconductance": "0.9 mA/V"
+					},
+					"conditions": "Va 90 V, Vg2 67.5 V, Vg1 0 V"
+				}
+			},
+			"metadata": {
+				"preset": "1t4",
+				"source": {
+					"maker": "Mazda-Belvu (CIFTE)",
+					"document": "1T4 / DF91",
+					"date": "1968-01",
+					"pages": "1,2",
+					"url": "https://frank.pocnet.net/sheets/020/1/1T4.pdf"
+				}
+			}
+		},
+		{
+			"kind": "vacuum_tube",
+			"subtype": "pentode",
+			"part_number": "5636",
+			"base": {
+				"designation": "8 leads, E8-10",
+				"view": "bottom",
+				"layout": "circle",
+				"position_count": 9,
+				"key": "gap",
+				"positions_from": "schematic",
+				"numbering": "clockwise",
+				"termination": "flying_leads",
+				"numbering_basis": "inferred"
+			},
+			"pinout": {
+				"1": "g1",
+				"2": "k",
+				"3": "h",
+				"4": "g3",
+				"5": "a",
+				"6": "h",
+				"7": "g2",
+				"8": "k"
+			},
+			"spec": {
+				"heater": {
+					"type": "indirect",
+					"supplies": [
+						{
+							"voltage": "6.3 V",
+							"current": "150 mA"
+						}
+					]
+				},
+				"ratings": {
+					"maker": "Sylvania",
+					"system": "absolute_maximum",
+					"values": {
+						"anode_voltage": "165 V",
+						"anode_dissipation": "1.1 W",
+						"screen_voltage": "155 V",
+						"screen_dissipation": "0.7 W",
+						"cathode_current": "16 mA"
+					}
+				},
+				"characteristics": {
+					"values": {
+						"transconductance": "3.2 mA/V"
+					},
+					"conditions": "Va 100 V, Vg2 100 V, Rk 150 Ω, g3 at k"
+				}
+			},
+			"metadata": {
+				"preset": "5636",
+				"source": {
+					"maker": "Sylvania",
+					"document": "5636 engineering data service",
+					"date": "1957-02",
+					"pages": "1,2",
+					"url": "https://frank.pocnet.net/sheets/137/5/5636.pdf"
+				}
+			}
+		},
+		{
+			"kind": "vacuum_tube",
+			"subtype": "pentode",
+			"part_number": "6AK5",
+			"base": "B7G",
+			"pinout": {
+				"1": "g1",
+				"2": "k,g3,s",
+				"3": "h",
+				"4": "h",
+				"5": "a",
+				"6": "g2",
+				"7": "k,g3,s"
+			},
+			"spec": {
+				"heater": {
+					"type": "indirect",
+					"supplies": [
+						{
+							"voltage": "6.3 V",
+							"current": "0.175 A"
+						}
+					]
+				},
+				"ratings": {
+					"maker": "RCA",
+					"system": "design_centre",
+					"values": {
+						"anode_voltage": "180 V",
+						"anode_dissipation": "1.7 W",
+						"screen_dissipation": {
+							"value": "0.5 W",
+							"condition": "at Vg2 ≤ 90 V"
+						},
+						"cathode_current": "18 mA"
+					}
+				},
+				"characteristics": {
+					"values": {
+						"transconductance": "5.1 mA/V"
+					},
+					"conditions": "Va 180 V, Vg2 120 V, Rk 180 Ω"
+				}
+			},
+			"metadata": {
+				"preset": "6ak5",
+				"source": {
+					"maker": "RCA",
+					"document": "6AK5 data",
+					"date": "1955-09-01",
+					"pages": "1,2",
+					"url": "https://frank.pocnet.net/sheets/049/6/6AK5.pdf"
+				}
+			}
+		},
+		{
+			"kind": "vacuum_tube",
+			"subtype": "double_diode",
+			"part_number": "6AL5",
+			"base": "B7G",
+			"pinout": {
+				"1": "k@A",
+				"2": "a@B",
+				"3": "h",
+				"4": "h",
+				"5": "k@B",
+				"6": "s",
+				"7": "a@A"
+			},
+			"spec": {
+				"heater": {
+					"type": "indirect",
+					"supplies": [
+						{
+							"voltage": "6.3 V",
+							"current": "0.3 A"
+						}
+					]
+				},
+				"ratings": {
+					"maker": "General Electric",
+					"system": "design_centre",
+					"values": {
+						"peak_inverse_voltage": "330 V",
+						"anode_current": "9 mA",
+						"peak_anode_current": "54 mA"
+					},
+					"conditions": "each diode"
+				}
+			},
+			"metadata": {
+				"preset": "6al5",
+				"source": {
+					"maker": "General Electric",
+					"document": "6AL5 ET-T882",
+					"date": "1954-08",
+					"pages": "1,2",
+					"url": "https://frank.pocnet.net/sheets/093/6/6AL5.pdf"
+				}
+			}
+		},
+		{
+			"kind": "vacuum_tube",
+			"subtype": "multi_section",
+			"part_number": "6AM8",
+			"base": "B9A",
+			"pinout": {
+				"1": "k@P",
+				"2": "g1@P",
+				"3": "g2@P",
+				"4": "h",
+				"5": "h",
+				"6": "a@P",
+				"7": "k@D",
+				"8": "a@D",
+				"9": "g3@P"
+			},
+			"spec": {
+				"heater": {
+					"type": "indirect",
+					"supplies": [
+						{
+							"voltage": "6.3 V",
+							"current": "0.45 A"
+						}
+					]
+				},
+				"ratings": {
+					"maker": "Sylvania",
+					"system": "design_centre",
+					"sections": {
+						"P": {
+							"anode_voltage": "300 V",
+							"anode_dissipation": "2.8 W",
+							"screen_dissipation": "0.5 W"
+						},
+						"D": {
+							"anode_current": "5 mA"
+						}
+					}
+				},
+				"characteristics": {
+					"sections": {
+						"P": {
+							"transconductance": "7 mA/V"
+						}
+					},
+					"conditions": "Va 200 V, Vg2 150 V, Vg3 0 V, Rk 120 Ω"
+				}
+			},
+			"metadata": {
+				"preset": "6am8",
+				"source": {
+					"maker": "Sylvania",
+					"document": "6AM8, 6AM8A, 5AM8 engineering data service",
+					"date": "1957-08",
+					"pages": "1",
+					"url": "https://frank.pocnet.net/sheets/137/6/6AM8.pdf"
+				}
+			}
+		},
+		{
+			"kind": "vacuum_tube",
+			"subtype": "triode_pentode",
+			"part_number": "6BL8",
+			"base": "B9A",
+			"pinout": {
+				"1": "a@T",
+				"2": "g1@P",
+				"3": "g2@P",
+				"4": "h",
+				"5": "h",
+				"6": "a@P",
+				"7": "k@P,g3,s",
+				"8": "k@T",
+				"9": "g@T"
+			},
+			"spec": {
+				"heater": {
+					"type": "indirect",
+					"supplies": [
+						{
+							"voltage": "6.3 V",
+							"current": "0.45 A"
+						}
+					]
+				},
+				"ratings": {
+					"maker": "RCA",
+					"system": "design_centre",
+					"sections": {
+						"T": {
+							"anode_voltage": "250 V",
+							"anode_dissipation": "1.5 W",
+							"cathode_current": "14 mA"
+						},
+						"P": {
+							"anode_voltage": "250 V",
+							"anode_dissipation": "1.7 W",
+							"screen_voltage": "175 V",
+							"screen_dissipation": "0.5 W",
+							"cathode_current": "14 mA"
+						}
+					}
+				},
+				"characteristics": {
+					"sections": {
+						"T": {
+							"amplification_factor": 20,
+							"transconductance": "5 mA/V"
+						},
+						"P": {
+							"transconductance": "6.2 mA/V"
+						}
+					},
+					"conditions": "T: Va 100 V, Vg -2 V; P: Va, Vg2 170 V, Vg1 -2 V"
+				}
+			},
+			"metadata": {
+				"preset": "6bl8",
+				"source": {
+					"maker": "RCA",
+					"document": "6BL8 data",
+					"date": "1962-05",
+					"pages": "1,2",
+					"url": "https://frank.pocnet.net/sheets/049/6/6BL8.pdf"
+				}
+			}
+		},
+		{
+			"kind": "vacuum_tube",
+			"subtype": "triode_pentode",
+			"part_number": "6BM8",
+			"base": "B9A",
+			"pinout": {
+				"1": "g@T",
+				"2": "k@P,g3,s",
+				"3": "g1@P",
+				"4": "h",
+				"5": "h",
+				"6": "a@P",
+				"7": "g2@P",
+				"8": "k@T",
+				"9": "a@T"
+			},
+			"spec": {
+				"equivalents": [
+					"ECL82"
+				],
+				"heater": {
+					"type": "indirect",
+					"supplies": [
+						{
+							"voltage": "6.3 V",
+							"current": "0.78 A"
+						}
+					]
+				},
+				"ratings": {
+					"maker": "Philips",
+					"system": "design_centre",
+					"sections": {
+						"T": {
+							"anode_voltage": "300 V",
+							"anode_dissipation": "1 W",
+							"cathode_current": "15 mA"
+						},
+						"P": {
+							"anode_voltage": "300 V",
+							"screen_voltage": "300 V",
+							"screen_dissipation": "2 W",
+							"cathode_current": "50 mA",
+							"anode_dissipation": [
+								{
+									"value": "7 W",
+									"condition": "AF output"
+								},
+								{
+									"value": "5 W",
+									"condition": "frame output"
+								}
+							]
+						}
+					}
+				},
+				"characteristics": {
+					"sections": {
+						"T": {
+							"amplification_factor": 70,
+							"transconductance": "2.2 mA/V"
+						},
+						"P": {
+							"transconductance": "7.5 mA/V"
+						}
+					}
+				}
+			},
+			"metadata": {
+				"preset": "ecl82",
+				"source": {
+					"maker": "Philips",
+					"document": "ECL82 data",
+					"date": "1969-12/1969-01",
+					"pages": "1,2,5",
+					"url": "https://frank.pocnet.net/sheets/010/e/ECL82.pdf"
+				}
+			}
+		},
+		{
+			"kind": "vacuum_tube",
+			"subtype": "pentode",
+			"part_number": "6CM5",
+			"base": "OCTAL",
+			"pinout": {
+				"1": "ic",
+				"2": "h",
+				"3": "ic",
+				"4": "g2",
+				"5": "g1",
+				"7": "h",
+				"8": "k,g3",
+				"cap": "a"
+			},
+			"spec": {
+				"heater": {
+					"type": "indirect",
+					"supplies": [
+						{
+							"voltage": "6.3 V",
+							"current": "1.25 A"
+						}
+					]
+				},
+				"ratings": {
+					"maker": "Rogers Majestic Electronics",
+					"system": "design_centre",
+					"values": {
+						"anode_voltage": [
+							"250 V",
+							{
+								"value": "300 V",
+								"condition": "AF class B"
+							}
+						],
+						"anode_dissipation": "10 W",
+						"screen_voltage": "250 V",
+						"screen_dissipation": "5 W",
+						"cathode_current": "200 mA"
+					}
+				},
+				"characteristics": {
+					"values": {
+						"screen_amplification_factor": 6,
+						"transconductance": "14 mA/V"
+					},
+					"conditions": "Va 100 V, Vg2 100 V, Vg1 -7.7 V"
+				}
+			},
+			"metadata": {
+				"preset": "6cm5",
+				"source": {
+					"maker": "Rogers Majestic Electronics",
+					"document": "6CM5, JETEC release 1737",
+					"date": "1956-08-14",
+					"pages": "1,2",
+					"url": "https://frank.pocnet.net/sheets/201/6/6CM5.pdf"
+				}
+			}
+		},
+		{
+			"kind": "vacuum_tube",
+			"subtype": "pentode",
+			"part_number": "6F6G",
+			"base": "OCTAL",
+			"pinout": {
+				"1": "nc",
+				"2": "h",
+				"3": "a",
+				"4": "g2",
+				"5": "g1",
+				"7": "h",
+				"8": "k,g3"
+			},
+			"spec": {
+				"heater": {
+					"type": "indirect",
+					"supplies": [
+						{
+							"voltage": "6.3 V",
+							"current": "0.7 A"
+						}
+					]
+				},
+				"ratings": {
+					"maker": "Tung-Sol",
+					"system": "not_stated",
+					"values": {
+						"anode_voltage": "375 V",
+						"anode_dissipation": "11 W",
+						"screen_voltage": "285 V",
+						"screen_dissipation": "3.75 W"
+					},
+					"conditions": "pentode connection"
+				},
+				"characteristics": {
+					"values": {
+						"transconductance": "2.5 mA/V"
+					},
+					"conditions": "Va, Vg2 250 V, Vg1 -16.5 V"
+				}
+			},
+			"metadata": {
+				"preset": "6f6g",
+				"source": {
+					"maker": "Tung-Sol",
+					"document": "6F6, 6F6GT/G",
+					"date": "1943-12-15",
+					"pages": "1,2",
+					"url": "https://frank.pocnet.net/sheets/127/6/6F6.pdf"
+				}
+			}
+		},
+		{
+			"kind": "vacuum_tube",
+			"subtype": "double_diode",
+			"part_number": "6H6",
+			"base": "OCTAL",
+			"pinout": {
+				"1": "s",
+				"2": "h",
+				"3": "a@B",
+				"4": "k@B",
+				"5": "a@A",
+				"7": "h",
+				"8": "k@A"
+			},
+			"spec": {
+				"heater": {
+					"type": "indirect",
+					"supplies": [
+						{
+							"voltage": "6.3 V",
+							"current": "0.3 A"
+						}
+					]
+				},
+				"ratings": {
+					"maker": "RCA",
+					"system": "design_centre",
+					"values": {
+						"peak_inverse_voltage": "420 V",
+						"anode_current": "8 mA",
+						"peak_anode_current": "48 mA"
+					},
+					"conditions": "each diode"
+				}
+			},
+			"metadata": {
+				"preset": "6h6",
+				"source": {
+					"maker": "RCA",
+					"document": "6H6, 6H6-GT/G",
+					"date": "1942-08-01",
+					"pages": "1",
+					"url": "https://frank.pocnet.net/sheets/049/6/6H6.pdf"
+				}
+			}
+		},
+		{
+			"kind": "vacuum_tube",
+			"subtype": "pentode",
+			"part_number": "6U7G",
+			"base": "OCTAL",
+			"pinout": {
+				"1": "nc",
+				"2": "h",
+				"3": "a",
+				"4": "g2",
+				"5": "g3",
+				"7": "h",
+				"8": "k",
+				"cap": "g1"
+			},
+			"spec": {
+				"heater": {
+					"type": "indirect",
+					"supplies": [
+						{
+							"voltage": "6.3 V",
+							"current": "0.3 A"
+						}
+					]
+				},
+				"ratings": {
+					"maker": "Tung-Sol",
+					"system": "not_stated",
+					"values": {
+						"anode_voltage": "300 V",
+						"anode_dissipation": "2.25 W",
+						"screen_voltage": "100 V",
+						"screen_dissipation": "0.25 W"
+					}
+				},
+				"characteristics": {
+					"values": {
+						"transconductance": "1.6 mA/V"
+					},
+					"conditions": "Va 250 V, Vg2 100 V, Vg1 -3 V, g3 at k"
+				}
+			},
+			"metadata": {
+				"preset": "6u7g",
+				"source": {
+					"maker": "Tung-Sol",
+					"document": "6U7G triple grid remote cut-off amplifier",
+					"date": "1939-08-14",
+					"pages": "1,2",
+					"url": "https://frank.pocnet.net/sheets/127/6/6U7G.pdf"
+				}
+			}
+		},
+		{
+			"kind": "vacuum_tube",
+			"subtype": "beam_tetrode",
+			"part_number": "KT66",
+			"base": "OCTAL",
+			"pinout": {
+				"1": "nc",
+				"2": "h",
+				"3": "a",
+				"4": "g2",
+				"5": "g1",
+				"7": "h",
+				"8": "k,bp"
+			},
+			"spec": {
+				"heater": {
+					"type": "indirect",
+					"supplies": [
+						{
+							"voltage": "6.3 V",
+							"current": "1.27 A"
+						}
+					]
+				},
+				"ratings": {
+					"maker": "Marconi",
+					"system": "not_stated",
+					"values": {
+						"anode_voltage": "500 V",
+						"anode_dissipation": "25 W",
+						"screen_voltage": "400 V",
+						"screen_dissipation": "3.5 W"
+					},
+					"conditions": "pentode connection"
+				},
+				"characteristics": {
+					"values": {
+						"transconductance": "6.3 mA/V"
+					},
+					"conditions": "Va, Vg2 250 V, Vg1 -15 V"
+				}
+			},
+			"metadata": {
+				"preset": "kt66",
+				"source": {
+					"maker": "Marconi",
+					"document": "KT66 beam pentode",
+					"date": "1956-06",
+					"pages": "1",
+					"url": "https://frank.pocnet.net/sheets/126/k/KT66.pdf"
+				}
+			}
+		},
+		{
+			"kind": "vacuum_tube",
+			"subtype": "voltage_regulator",
+			"part_number": "0D3",
+			"base": "OCTAL",
+			"pinout": {
+				"1": "nc",
+				"2": "k",
+				"3": "jumper",
+				"5": "a",
+				"7": "jumper",
+				"8": "nc"
+			},
+			"spec": {
+				"ratings": {
+					"maker": "RCA",
+					"system": "absolute_maximum",
+					"values": {
+						"maintaining_voltage_range": "142 V..165 V",
+						"operating_current": "5 mA..40 mA",
+						"maintaining_voltage": "153 V",
+						"ignition_voltage": "185 V",
+						"minimum_supply_voltage": "185 V",
+						"starting_current": {
+							"value": "100 mA",
+							"condition": "average, 10 s max"
+						}
+					}
+				}
+			},
+			"metadata": {
+				"preset": "0d3",
+				"source": {
+					"maker": "RCA",
+					"document": "0D3 data",
+					"date": "1956-04",
+					"pages": "1",
+					"url": "https://frank.pocnet.net/sheets/049/0/0D3.pdf"
+				}
+			}
+		}
+	]
+}

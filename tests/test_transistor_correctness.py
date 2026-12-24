@@ -48,9 +48,11 @@ def test_to220_captions_follow_lead_order():
     label = next(item for item in LABELS if item.part_number == "TIP31C")
     captions = sorted(
         (item for item in _plans(label)[-1].primitives if isinstance(item, text_run_t)),
-        key=lambda item: item.bounds.left,
+        key=lambda item: item.bounds.bottom,
+        reverse=True,
     )
-    assert [item.text for item in captions] == ["B", "C", "E"]
+    # Body left, marked face towards the reader: pin 1 is the bottom lead.
+    assert [item.text for item in captions] == ["E", "C", "B"]
 
 
 def test_to204_uses_manufacturer_pins_plus_case():

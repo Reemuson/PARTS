@@ -5,7 +5,11 @@ from pathlib import Path
 import pytest
 
 from src.config.models import decode_schema_v1
-from src.drawing.primitives import primitive_bounds, validate_primitive_bounds
+from src.drawing.primitives import (
+    primitive_bounds,
+    rectangle_t,
+    validate_primitive_bounds,
+)
 from src.planning.geometry import rect_t
 from src.symbols.catalogue import (
     SYMBOL_CATALOGUE,
@@ -17,7 +21,9 @@ from src.symbols.composers.api import (
     symbol_composer_registry_t,
 )
 from src.symbols.composers.registry import SYMBOL_COMPOSERS
+from src.symbols.composers.resistor import compose_resistor
 from src.symbols.models import (
+    fixed_symbol_parameters_t,
     bjt_symbol_parameters_t,
     capacitor_function_t,
     capacitor_polarisation_t,
@@ -391,3 +397,15 @@ def test_composer_rejects_wrong_parameter_record():
     bjt = resolve_transistor_symbol("bjt", polarity=polarity_t.NPN)
     with pytest.raises(TypeError):
         SYMBOL_COMPOSERS.resolve(diode.composer_id)(bjt.parameters, BOUNDS)
+
+
+def test_resistor_body_is_one_closed_outline():
+    # An open polyline left a notch where its ends met.
+    body = [
+        item
+        for item in compose_resistor(
+            fixed_symbol_parameters_t(), rect_t(0.0, 0.0, 40.0, 40.0)
+        ).primitives
+        if isinstance(item, rectangle_t)
+    ]
+    assert len(body) == 1 and body[0].stroke is not None

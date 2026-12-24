@@ -51,10 +51,6 @@ class capacitor_safety_class_t(Enum):
     Y2 = "Y2"
 
 
-class capacitor_application_t(Enum):
-    CROSSOVER = "crossover"
-
-
 @dataclass(frozen=True, slots=True)
 class capacitor_identity_t:
     function: capacitor_function_t
@@ -63,7 +59,6 @@ class capacitor_identity_t:
     dielectric: str | None = None
     polarisation: capacitor_polarisation_t | None = None
     safety_class: capacitor_safety_class_t | None = None
-    application: capacitor_application_t | None = None
 
 
 @dataclass(frozen=True)

@@ -5,6 +5,7 @@ from decimal import Decimal
 from types import MappingProxyType
 from typing import Any, Mapping
 
+from src.core.diagnostics import diagnostic_t
 from src.packages.models import (
     resolved_package_instance_t,
     text_only_package_t,
@@ -51,3 +52,5 @@ class label_base_t:
         default_factory=lambda: MappingProxyType({})
     )
     symbol: symbol_result_t = approved_no_symbol_t("not resolved")
+    # Contract findings that do not prevent the label from printing.
+    findings: tuple[diagnostic_t, ...] = ()

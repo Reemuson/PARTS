@@ -1,5 +1,6 @@
 """Typed non-thyristor transistor symbol resolution."""
 
+from src.families.contract import THYRISTOR_SUBTYPES
 from src.symbols.models import (
     bjt_symbol_parameters_t,
     channel_t,
@@ -24,7 +25,7 @@ def resolve_symbol(
     emitter_count: int,
     gate_count: int,
 ) -> symbol_result_t:
-    if subtype in {"scr", "triac"}:
+    if subtype in THYRISTOR_SUBTYPES:
         raise ValueError("thyristor semantics do not belong to the transistor family")
     if subtype in {"bjt", "darlington"}:
         if gate_count != 1:

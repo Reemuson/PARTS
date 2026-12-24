@@ -6,8 +6,10 @@ from dataclasses import dataclass
 from enum import Enum
 from math import isfinite
 
+from src.drawing.primitives import gradient_stop_t
 from src.drawing.styles import colour_t, text_style_t
 from src.packages.models import package_material_t, terminal_id_t
+from src.packages.orientation import view_turn_t
 
 MIN_BODY_MARKING_SIZE = 3.0
 
@@ -18,6 +20,20 @@ class surface_finish_t(Enum):
     METALLIC = "metallic"
 
 
+class smd_finish_t(Enum):
+    """How a two-terminal SMD body and its terminations are finished."""
+
+    FLAT = "flat"
+    # Moulded body with terminals folded over its ends.
+    MOULDED = "moulded"
+    # Moulded, with a bevel at the marked (positive) end.
+    TANTALUM = "tantalum"
+    # Chip resistor: ceramic margin around the overcoat, distinct terminations.
+    CHIP_RESISTOR = "chip_resistor"
+    # Ceramic chip capacitor: outlined terminations, no overcoat.
+    CERAMIC_CHIP = "ceramic_chip"
+
+
 @dataclass(frozen=True, slots=True)
 class axial_appearance_t:
     body_colour: colour_t
@@ -26,6 +42,8 @@ class axial_appearance_t:
     material: package_material_t = package_material_t.UNSPECIFIED
     body_palette: tuple[colour_t, colour_t, colour_t] | None = None
     body_outline: colour_t | None = None
+    # A rolled sleeve groove near this terminal's end (axial electrolytic).
+    groove_terminal: terminal_id_t | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,6 +52,7 @@ class body_termination_appearance_t:
     termination_colour: colour_t
     # Moulded bodies (SMD diodes) carry a thin darker outline; chips do not.
     body_outline: colour_t | None = None
+    finish: smd_finish_t = smd_finish_t.FLAT
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,6 +86,7 @@ class cylindrical_appearance_t:
     body_colour: colour_t
     termination_colour: colour_t
     material: package_material_t
+    body_palette: tuple[colour_t, colour_t, colour_t] | None = None
 
 
 package_appearance_t = (
@@ -114,14 +134,15 @@ class body_band_t:
 
     Fractions are measured across the body's length. ``centre_fraction`` is
     the band's centre and ``width_fraction`` is its physical width. Optional
-    highlight rows allow metallic resistor bands to retain their prepared
-    presentation without putting colour-code policy in a package composer.
+    ``sheen`` is a transverse gradient, top to bottom, that gives a metallic
+    band the curvature of the body without putting colour-code policy in a
+    package composer; ``colour`` then names its hue.
     """
 
     centre_fraction: float
     width_fraction: float
     colour: colour_t
-    highlight_rows: tuple[colour_t, ...] = ()
+    sheen: tuple[gradient_stop_t, ...] = ()
 
     def __post_init__(self) -> None:
         if not isfinite(self.centre_fraction):
@@ -142,6 +163,10 @@ class package_annotation_t:
     polarity_band: polarity_band_t | None = None
     body_bands: tuple[body_band_t, ...] = ()
     calculated_body_marking: bool = False
+    # From the polarity assignment; physical cues such as a short lead use it.
+    negative_terminal: terminal_id_t | None = None
+    # A turn of the standard view, resolved from the pin functions.
+    view_turn: view_turn_t = view_turn_t.NONE
 
     def __post_init__(self) -> None:
         if self.calculated_body_marking and self.body_marking is None:

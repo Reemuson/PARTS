@@ -22,6 +22,12 @@ class font_metrics_t(Protocol):
         font_size: float,
     ) -> tuple[float, float]: ...
 
+    def cap_height(
+        self,
+        font_name: str,
+        font_size: float,
+    ) -> float: ...
+
     def has_glyph(
         self,
         character: str,
@@ -57,6 +63,14 @@ class reportlab_font_metrics_t:
             font_size,
         )
         return float(ascent), float(descent)
+
+    def cap_height(
+        self,
+        font_name: str,
+        font_size: float,
+    ) -> float:
+        face = pdfmetrics.getFont(font_name).face
+        return float(face.capHeight) * font_size / 1000.0
 
     def has_glyph(
         self,

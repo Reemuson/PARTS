@@ -4,6 +4,7 @@ from math import isclose
 
 import pytest
 
+from src.api import analyze_label
 from src.config.config_loader import load_job_config
 from src.config.models import decode_schema_v1
 from src.core.fonts import load_font_family
@@ -285,3 +286,17 @@ def test_six_line_labels_record_their_uniform_reduction():
     reduced = [item for item in plan.warnings if item.startswith("W_TEXT_REDUCED")]
     assert reduced
     assert all("specification" in item for item in reduced)
+
+
+def test_a_title_closes_its_tag_gap_before_becoming_unreadable():
+    """470 mΩ ±10 % beside a MELF on L7144 is 2.8 % too wide with a space."""
+    result = analyze_label(
+        {
+            "kind": "resistor",
+            "subtype": "fixed",
+            "package": {"id": "MELF-0102"},
+            "spec": {"resistance": "470 mΩ", "tolerance": "10 %"},
+        },
+        layout="AVERY_L7144",
+    )
+    assert result.plan is not None, result.report.errors

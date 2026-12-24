@@ -27,6 +27,7 @@ def build_argument_parser() -> argparse.ArgumentParser:
         "  python main.py --config ./config/examples/print_acceptance.json",
         "  python main.py ./cfg.json --output ./out/labels/example.pdf",
         "  python main.py ./cfg.json --json",
+        "  python main.py ./old_job.json --compat",
     ]
     parser = _argument_parser_t(
         prog="main.py",
@@ -46,6 +47,15 @@ def build_argument_parser() -> argparse.ArgumentParser:
         "--output",
         dest="output_path",
         help="Output PDF path. Default: ./out/labels/<timestamp>_<title>.pdf",
+    )
+
+    parser.add_argument(
+        "--compat",
+        action="store_true",
+        help=(
+            "Accept jobs written for version 0.5.0: report invalid field data "
+            "as warnings instead of errors."
+        ),
     )
 
     output_group = parser.add_mutually_exclusive_group()

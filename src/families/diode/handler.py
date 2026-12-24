@@ -5,13 +5,18 @@ from decimal import Decimal
 from src.packages.materials import SOLDER_TERMINAL, TIN_LEAD, EPOXY as MATERIAL_EPOXY
 from src.families.diode.models import diode_label_t
 from src.drawing.styles import colour_t
-from src.families.captions import PIN_CAPTION_SIZE, prepare_pin_caption
+from src.families.captions import (
+    PIN_CAPTION_SIZE,
+    compose_with_captions,
+    prepare_pin_caption,
+)
 from src.families.api import (
     DETAILED_LAYOUT,
     illustration_regions,
     scale_strokes,
 )
 from src.families.api import family_label_t, family_layout_t
+from src.families.contract import supports_composer
 from src.families.diode.presentation import present_diode
 from src.families.models import quantity_t
 from src.packages.annotations import (
@@ -23,11 +28,16 @@ from src.packages.annotations import (
     polarity_band_t,
     round_can_appearance_t,
     round_lens_appearance_t,
+    smd_finish_t,
     surface_finish_t,
     terminal_caption_t,
 )
 from src.packages.composers.registry import PACKAGE_COMPOSERS
-from src.packages.models import package_geometry_kind_t, resolved_package_instance_t
+from src.packages.models import (
+    package_geometry_kind_t,
+    package_material_t,
+    resolved_package_instance_t,
+)
 from src.packages.visual_profiles import (
     axial_visual_profile_t,
 )
@@ -49,23 +59,16 @@ SMD_OUTLINE = colour_t(0.20, 0.20, 0.20)
 SMD_STRIPE = colour_t(0.60, 0.60, 0.60)
 _PHOTODIODE_BODY = colour_t(0.86, 0.93, 0.96)
 TAN = colour_t(0.7, 0.5, 0.3)
-SUPPORTED_COMPOSERS = frozenset(
-    {
-        "axial-cylindrical",
-        "melf",
-        "two-terminal-smd",
-        "three-terminal-smd",
-        "round-can",
-        "led-round",
-        "to220",
-        "bpw34",
-    }
-)
+
+
+# Names of the terminal that takes the polarity band; some makers write C.
+_CATHODE_ROLES = frozenset({"K", "C"})
 
 
 class diode_family_handler_t:
     family_id = "diode"
     layout = DETAILED_LAYOUT
+    captions_pins = True
 
     def layout_for(
         self, label: family_label_t, content: label_content_t
@@ -104,8 +107,17 @@ class diode_family_handler_t:
         instance = drawable_package_instance(label)
         if instance is not None:
             plans.append(
-                _compose_package(
-                    label, instance, package_bounds, font_name, metrics, layout_scale
+                compose_with_captions(
+                    lambda size: _compose_package(
+                        label,
+                        instance,
+                        package_bounds,
+                        font_name,
+                        metrics,
+                        layout_scale,
+                        size,
+                    ),
+                    PIN_CAPTION_SIZE * layout_scale,
                 )
             )
         return tuple(plans)
@@ -117,27 +129,26 @@ def _compose_package(
     bounds: rect_t,
     font: str,
     metrics: font_metrics_t,
-    layout_scale: float = 1.0,
+    layout_scale: float,
+    caption_size: float | None,
 ):
-    if instance.composer_id.value not in SUPPORTED_COMPOSERS:
+    if not supports_composer("diode", instance.composer_id.value):
         raise ValueError("package is incompatible with diode-family semantics")
+    terminals = {
+        item.terminal_id.value: item.terminal_id for item in instance.topology.terminals
+    }
     captions = tuple(
         terminal_caption_t(
-            next(
-                item.terminal_id
-                for item in instance.topology.terminals
-                if item.terminal_id.value == assignment.terminal
-            ),
-            prepare_pin_caption(
-                assignment.function, font, metrics, PIN_CAPTION_SIZE * layout_scale
-            ),
+            terminals[assignment.terminal],
+            prepare_pin_caption(assignment.function, font, metrics, caption_size),
         )
         for assignment in label.pinout
+        if caption_size is not None
     )
     cathodes = tuple(
-        caption.terminal_id
-        for caption, assignment in zip(captions, label.pinout, strict=True)
-        if assignment.function == "K"
+        terminals[assignment.terminal]
+        for assignment in label.pinout
+        if assignment.function.strip().upper() in _CATHODE_ROLES
     )
     annotation = package_annotation_t(
         captions,
@@ -151,8 +162,17 @@ def _compose_package(
         ),
     )
     physical = nominal_package_profile(layout_scale)
+    glass = instance.material is package_material_t.GLASS
     profile = (
-        axial_visual_profile_t(physical, Decimal("0.65"), Decimal("0.12"))
+        axial_visual_profile_t(
+            physical,
+            Decimal("0.65"),
+            Decimal("0.12"),
+            minimum_lead_extension_body_ratio=Decimal("0.2"),
+            # Illustrative: glass has rounder shoulders than epoxy.
+            corner_radius_diameter_ratio=Decimal("0.3" if glass else "0.04"),
+            band_inset_body_ratio=Decimal("0.08" if glass else "0.07"),
+        )
         if instance.definition.geometry_kind
         is package_geometry_kind_t.AXIAL_CYLINDRICAL
         and instance.composer_id.value != "melf"
@@ -178,11 +198,21 @@ _INFRARED_LENS = colour_t(0.30, 0.30, 0.35)
 _UNKNOWN_LENS = colour_t(0.93, 0.93, 0.93)
 _WATER_CLEAR_TINT = 0.35
 _NM_FACTORS = {"nm": Decimal(1), "µm": Decimal(1000), "um": Decimal(1000)}
+# Accepted spellings of a water-clear lens, compared without case or
+# separators. Any other lens text is drawn as diffused.
+_WATER_CLEAR_NAMES = frozenset({"waterclear", "clear"})
+
+
+def _is_water_clear(label: diode_label_t) -> bool:
+    lens = label.spec.values.get("lens")
+    if not isinstance(lens, str):
+        return False
+    return "".join(lens.replace("-", " ").split()).casefold() in _WATER_CLEAR_NAMES
 
 
 def _water_clear_emission(label: diode_label_t) -> colour_t | None:
     """Emission colour for a water-clear lens glow, when the colour is known."""
-    if label.spec.values.get("lens") != "waterclear":
+    if not _is_water_clear(label):
         return None
     wavelength = label.spec.values.get("wavelength")
     if not isinstance(wavelength, quantity_t):
@@ -213,7 +243,7 @@ def led_lens_colour(label: diode_label_t) -> colour_t:
         (item for limit, item in _LED_EMISSION_COLOURS if nanometres < limit),
         _INFRARED_LENS,
     )
-    if label.spec.values.get("lens") == "waterclear":
+    if _is_water_clear(label):
         return colour_t(
             *(
                 1.0 - _WATER_CLEAR_TINT * (1.0 - channel)
@@ -246,7 +276,10 @@ def _appearance(label: diode_label_t, instance: resolved_package_instance_t):
     if instance.composer_id.value == "two-terminal-smd":
         # Legacy moulded SMD diode: epoxy body, outline, light terminations.
         return body_termination_appearance_t(
-            EPOXY if body == BLACK else body, SMD_TERMINATION, SMD_OUTLINE
+            EPOXY if body == BLACK else body,
+            SMD_TERMINATION,
+            SMD_OUTLINE,
+            smd_finish_t.MOULDED,
         )
     if instance.composer_id.value == "round-can":
         return round_can_appearance_t(body, SILVER, BLACK)
@@ -255,7 +288,7 @@ def _appearance(label: diode_label_t, instance: resolved_package_instance_t):
             led_lens_colour(label),
             SILVER,
             _water_clear_emission(label),
-            water_clear=label.spec.values.get("lens") == "waterclear",
+            water_clear=_is_water_clear(label),
         )
     if instance.composer_id.value == "bpw34":
         return body_lead_appearance_t(_PHOTODIODE_BODY, SILVER)

@@ -1,7 +1,7 @@
 """Compose IEC-style resistor symbols from reusable geometry."""
 
 from dataclasses import dataclass
-from src.drawing.primitives import line_t, polyline_t, primitive_t
+from src.drawing.primitives import line_t, primitive_t, rectangle_t
 from src.planning.geometry import point_t, rect_t
 from src.symbols.composers.common import STROKE, arrow, frame, plan
 from src.symbols.composers.adjustment import (
@@ -62,22 +62,17 @@ def _resistor_geometry(bounds: rect_t) -> _resistor_geometry_t:
 
 def _resistive_element(geometry: _resistor_geometry_t) -> list[primitive_t]:
     """Return one IEC rectangular element and its two end conductors."""
-    body_top_left = point_t(geometry.body_left.x, geometry.body_top)
-    body_top_right = point_t(geometry.body_right.x, geometry.body_top)
-    body_bottom_right = point_t(geometry.body_right.x, geometry.body_bottom)
-    body_bottom_left = point_t(geometry.body_left.x, geometry.body_bottom)
-
     return [
         line_t(geometry.terminal_left, geometry.body_left, STROKE),
-        polyline_t(
-            (
-                body_top_left,
-                body_top_right,
-                body_bottom_right,
-                body_bottom_left,
-                body_top_left,
+        # A closed rectangle, so all four corners are joined.
+        rectangle_t(
+            rect_t(
+                geometry.body_left.x,
+                geometry.body_bottom,
+                geometry.body_right.x - geometry.body_left.x,
+                geometry.body_top - geometry.body_bottom,
             ),
-            STROKE,
+            stroke=STROKE,
         ),
         line_t(geometry.body_right, geometry.terminal_right, STROKE),
     ]

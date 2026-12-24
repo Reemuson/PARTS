@@ -22,6 +22,7 @@ from src.drawing.primitives import (
 )
 from src.drawing.styles import colour_t, fill_t, stroke_t
 from src.packages.annotations import prepared_text_t
+from src.packages.helpers.annotations import CAPTION_GAP
 from src.packages.helpers.placement import centred_prepared_text
 from src.planning.geometry import point_t
 
@@ -33,7 +34,6 @@ PIN_CORE = colour_t(0.92, 0.92, 0.92)
 # Glass-seal rings: TO-204 legacy blue; small cans legacy dark brown.
 TO204_SEAL = colour_t(0.10, 0.35, 0.90)
 SMALL_CAN_SEAL = colour_t(0.28, 0.24, 0.21)
-CAPTION_GAP = 0.6
 _ARC_STEPS = 24
 
 

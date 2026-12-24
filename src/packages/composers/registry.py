@@ -20,11 +20,12 @@ from src.packages.composers.smd_three_terminal import compose_three_terminal_smd
 from src.packages.composers.to220 import compose_to220
 from src.packages.composers.to92 import compose_to92
 from src.packages.composers.transistor_bodies import (
-    compose_large_tabbed,
     compose_to204,
     compose_to218,
     compose_to225,
     compose_to243,
+    compose_to247,
+    compose_to264,
 )
 from src.packages.models import package_composer_id_t
 
@@ -62,7 +63,7 @@ PACKAGE_COMPOSERS = package_composer_registry_t(
         composer_registration_t(package_composer_id_t("to218"), compose_to218),
         composer_registration_t(package_composer_id_t("to225"), compose_to225),
         composer_registration_t(package_composer_id_t("to243"), compose_to243),
-        composer_registration_t(package_composer_id_t("to247"), compose_large_tabbed),
-        composer_registration_t(package_composer_id_t("to264"), compose_large_tabbed),
+        composer_registration_t(package_composer_id_t("to247"), compose_to247),
+        composer_registration_t(package_composer_id_t("to264"), compose_to264),
     )
 )

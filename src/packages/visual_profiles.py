@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 
 
@@ -12,6 +12,8 @@ class package_visual_profile_t:
     nominal_points_per_mm: Decimal
     maximum_fit_scale: Decimal
     stroke_scale: Decimal = Decimal("1")
+    # Longest outline of a range that must stay ordered by drawn length.
+    longest_outline_mm: Decimal | None = None
 
     def __post_init__(self) -> None:
         if not self.profile_id.strip():
@@ -30,6 +32,10 @@ class axial_visual_profile_t:
     physical_fit: package_visual_profile_t
     lead_extension_body_ratio: Decimal
     lead_width_body_ratio: Decimal
+    # Leads may shorten to this ratio before the body loses nominal scale.
+    minimum_lead_extension_body_ratio: Decimal | None = None
+    corner_radius_diameter_ratio: Decimal = Decimal("0")
+    band_inset_body_ratio: Decimal = Decimal("0")
 
     def __post_init__(self) -> None:
         for name, value in (
@@ -67,3 +73,14 @@ def nominal_package_profile(
         * Decimal(str(round(layout_scale, 6))),
         enlargement,
     )
+
+
+def enlarged_package_profile(
+    profile: package_visual_profile_t, factor: Decimal
+) -> package_visual_profile_t:
+    """Let a small package grow to ``factor`` x nominal where the bounds allow.
+
+    A documented exception for recognition and pin legibility
+    (docs/visual-design.md section 6); the planned bounds still limit the fit.
+    """
+    return replace(profile, maximum_fit_scale=max(profile.maximum_fit_scale, factor))

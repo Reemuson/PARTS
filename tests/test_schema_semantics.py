@@ -29,17 +29,18 @@ def test_pinout_is_immutable_and_matches_package_terminals():
     value = decode_schema_v1(
         job(
             {
-                "kind": "resistor",
-                "subtype": "fixed",
+                "kind": "transistor",
+                "subtype": "bjt",
+                "part_number": "Q1",
                 "package": {"id": "TO-220-AB"},
-                "pinout": {"1": "in", "3": "out"},
-                "spec": {"resistance": "1 kΩ"},
+                "pinout": {"1": "B", "3": "E"},
+                "spec": {"polarity": "npn"},
             }
         )
     )
     assert [(item.terminal, item.function) for item in value.labels[0].pinout] == [
-        ("1", "in"),
-        ("3", "out"),
+        ("1", "B"),
+        ("3", "E"),
     ]
     assert isinstance(value.labels[0].pinout, tuple)
 

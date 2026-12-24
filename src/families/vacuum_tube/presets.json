@@ -1,0 +1,3725 @@
+{
+  "format": 1,
+  "meaning": "Each value was transcribed twice from the same scan of the named document, except where a note says otherwise. That checks the transcription; it is not confirmation by an independent source, and it is not a design reference.",
+  "presets": [
+    {
+      "id": "ecc81",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "double_triode",
+        "part_number": "ECC81",
+        "base": "B9A",
+        "pinout": {
+          "1": "a@B",
+          "2": "g@B",
+          "3": "k@B",
+          "4": "h",
+          "5": "h",
+          "6": "a@A",
+          "7": "g@A",
+          "8": "k@A",
+          "9": "hct"
+        },
+        "spec": {
+          "equivalents": [
+            "12AT7"
+          ],
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "0.3 A",
+                "arrangement": "parallel"
+              },
+              {
+                "voltage": "12.6 V",
+                "current": "0.15 A",
+                "arrangement": "series"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "Philips",
+            "system": "design_centre",
+            "values": {
+              "anode_voltage": "300 V",
+              "anode_dissipation": "2.5 W",
+              "cathode_current": "15 mA"
+            }
+          },
+          "characteristics": {
+            "values": {
+              "amplification_factor": 60,
+              "transconductance": "5.5 mA/V"
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "Philips",
+        "document": "ECC81 data",
+        "date": "1969-12/1969-01",
+        "pages": "1,2",
+        "url": "https://frank.pocnet.net/sheets/010/e/ECC81.pdf"
+      },
+      "view": {
+        "basis": "not_recorded",
+        "reason": "Read as a bottom view; whether the sheet says so was not recorded."
+      },
+      "readings": [
+        {
+          "reader": "A",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "equivalents"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "E",
+          "scope": [
+            "equivalents"
+          ],
+          "blind": false
+        }
+      ],
+      "pending": [
+        {
+          "field": "spec.ratings.conditions",
+          "value": "each section",
+          "reason": "one reading: the sheet heads its limiting values \"each unit\""
+        },
+        {
+          "field": "spec.characteristics.conditions",
+          "value": null,
+          "reason": "operating point of the typical values not recorded twice"
+        }
+      ],
+      "notes": [
+        "The equivalent type number was checked on another maker's sheet, not twice on the named document."
+      ]
+    },
+    {
+      "id": "ecc82",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "double_triode",
+        "part_number": "ECC82",
+        "base": "B9A",
+        "pinout": {
+          "1": "a@B",
+          "2": "g@B",
+          "3": "k@B",
+          "4": "h",
+          "5": "h",
+          "6": "a@A",
+          "7": "g@A",
+          "8": "k@A",
+          "9": "hct"
+        },
+        "spec": {
+          "equivalents": [
+            "12AU7"
+          ],
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "0.3 A",
+                "arrangement": "parallel"
+              },
+              {
+                "voltage": "12.6 V",
+                "current": "0.15 A",
+                "arrangement": "series"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "Philips",
+            "system": "design_centre",
+            "values": {
+              "anode_voltage": "300 V",
+              "anode_dissipation": "2.75 W",
+              "cathode_current": "20 mA"
+            }
+          },
+          "characteristics": {
+            "values": {
+              "amplification_factor": 17,
+              "transconductance": "2.2 mA/V"
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "Philips",
+        "document": "ECC82 data",
+        "date": "1969-12/1969-01",
+        "pages": "1,2,5",
+        "url": "https://frank.pocnet.net/sheets/010/e/ECC82.pdf"
+      },
+      "view": {
+        "basis": "not_recorded",
+        "reason": "Read as a bottom view; whether the sheet says so was not recorded."
+      },
+      "readings": [
+        {
+          "reader": "A",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "equivalents"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "E",
+          "scope": [
+            "equivalents"
+          ],
+          "blind": false
+        }
+      ],
+      "pending": [
+        {
+          "field": "spec.ratings.conditions",
+          "value": "each section",
+          "reason": "one reading: the sheet heads its limiting values \"each unit\""
+        },
+        {
+          "field": "spec.characteristics.conditions",
+          "value": null,
+          "reason": "operating point of the typical values not recorded twice"
+        }
+      ],
+      "notes": [
+        "The equivalent type number was checked on another maker's sheet, not twice on the named document."
+      ]
+    },
+    {
+      "id": "ecc83",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "double_triode",
+        "part_number": "ECC83",
+        "base": "B9A",
+        "pinout": {
+          "1": "a@B",
+          "2": "g@B",
+          "3": "k@B",
+          "4": "h",
+          "5": "h",
+          "6": "a@A",
+          "7": "g@A",
+          "8": "k@A",
+          "9": "hct"
+        },
+        "spec": {
+          "equivalents": [
+            "12AX7"
+          ],
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "0.3 A",
+                "arrangement": "parallel"
+              },
+              {
+                "voltage": "12.6 V",
+                "current": "0.15 A",
+                "arrangement": "series"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "Philips",
+            "system": "design_centre",
+            "values": {
+              "anode_voltage": "300 V",
+              "anode_dissipation": "1 W",
+              "cathode_current": "8 mA"
+            }
+          },
+          "characteristics": {
+            "values": {
+              "amplification_factor": 100,
+              "transconductance": "1.6 mA/V"
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "Philips",
+        "document": "ECC83 data",
+        "date": "1970-01",
+        "pages": "1,2,5",
+        "url": "https://frank.pocnet.net/sheets/010/e/ECC83.pdf"
+      },
+      "view": {
+        "basis": "not_recorded",
+        "reason": "Read as a bottom view; whether the sheet says so was not recorded."
+      },
+      "readings": [
+        {
+          "reader": "A",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "equivalents"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "E",
+          "scope": [
+            "equivalents"
+          ],
+          "blind": false
+        }
+      ],
+      "pending": [
+        {
+          "field": "spec.ratings.conditions",
+          "value": "each section",
+          "reason": "not printed on the limiting-values table of this sheet"
+        },
+        {
+          "field": "spec.characteristics.conditions",
+          "value": null,
+          "reason": "operating point of the typical values not recorded twice"
+        }
+      ],
+      "notes": [
+        "The equivalent type number was checked on another maker's sheet, not twice on the named document."
+      ]
+    },
+    {
+      "id": "6sn7gta",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "double_triode",
+        "part_number": "6SN7GTA",
+        "base": "OCTAL",
+        "pinout": {
+          "1": "g@B",
+          "2": "a@B",
+          "3": "k@B",
+          "4": "g@A",
+          "5": "a@A",
+          "6": "k@A",
+          "7": "h",
+          "8": "h"
+        },
+        "spec": {
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "0.6 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "RCA",
+            "system": "design_centre",
+            "values": {
+              "anode_voltage": "450 V",
+              "anode_dissipation": "5 W",
+              "total_anode_dissipation": "7.5 W",
+              "cathode_current": "20 mA"
+            },
+            "conditions": "each section except Pa total"
+          },
+          "characteristics": {
+            "values": {
+              "amplification_factor": 20,
+              "transconductance": "2.6 mA/V"
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "RCA",
+        "document": "6SN7-GTA tentative data",
+        "date": "1954-06-14",
+        "pages": "1-3",
+        "url": "https://frank.pocnet.net/sheets/049/6/6SN7GTA.pdf"
+      },
+      "view": {
+        "basis": "not_recorded",
+        "reason": "Read as a bottom view; whether the sheet says so was not recorded."
+      },
+      "readings": [
+        {
+          "reader": "A",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "E",
+          "scope": [
+            "conditions"
+          ],
+          "blind": false
+        }
+      ],
+      "pending": [
+        {
+          "field": "spec.characteristics.conditions",
+          "value": null,
+          "reason": "operating point of the typical values not recorded twice"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "300b",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "triode",
+        "part_number": "300B",
+        "base": "UX4",
+        "pinout": {
+          "1": "f",
+          "2": "a",
+          "3": "g",
+          "4": "f"
+        },
+        "spec": {
+          "heater": {
+            "type": "direct",
+            "supplies": [
+              {
+                "voltage": "5 V",
+                "current": "1.2 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "Western Electric",
+            "system": "design_centre",
+            "values": {
+              "anode_voltage": "400 V",
+              "anode_current": "100 mA",
+              "anode_dissipation": "36 W"
+            }
+          },
+          "characteristics": {
+            "values": {
+              "amplification_factor": 3.9
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "Western Electric",
+        "document": "Bell System Practices AB46.300B issue 1",
+        "date": "1950-01",
+        "pages": "1,2,6",
+        "url": "https://frank.pocnet.net/sheets/084/3/300B.pdf"
+      },
+      "view": {
+        "basis": "inferred",
+        "reason": "The sheet states no view direction; its pin numbers run clockwise, as in a bottom view."
+      },
+      "readings": [
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "C",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics"
+          ],
+          "blind": true
+        }
+      ],
+      "pending": [
+        {
+          "field": "spec.characteristics.conditions",
+          "value": null,
+          "reason": "operating point of the typical values not recorded twice"
+        }
+      ],
+      "notes": [
+        "The sheet calls the base \"medium 4-pin with skew bayonet pin\"; UX4 is the common name. The sheet gives no pin circle; the base is drawn from RCA HB-3."
+      ]
+    },
+    {
+      "id": "el34",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "pentode",
+        "part_number": "EL34",
+        "base": "OCTAL",
+        "pinout": {
+          "1": "g3",
+          "2": "h",
+          "3": "a",
+          "4": "g2",
+          "5": "g1",
+          "7": "h",
+          "8": "k"
+        },
+        "spec": {
+          "equivalents": [
+            "6CA7"
+          ],
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "1.5 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "Philips",
+            "system": "design_centre",
+            "values": {
+              "anode_voltage": "800 V",
+              "anode_dissipation": [
+                "25 W",
+                {
+                  "value": "27.5 W",
+                  "condition": "with signal"
+                }
+              ],
+              "screen_voltage": "500 V",
+              "screen_dissipation": "8 W",
+              "cathode_current": "150 mA"
+            }
+          },
+          "characteristics": {
+            "values": {
+              "screen_amplification_factor": 11,
+              "transconductance": "12.5 mA/V"
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "Philips",
+        "document": "EL34 data",
+        "date": "1969-01",
+        "pages": "1,2,4",
+        "url": "https://frank.pocnet.net/sheets/010/e/EL34.pdf"
+      },
+      "view": {
+        "basis": "not_recorded",
+        "reason": "Read as a bottom view; whether the sheet says so was not recorded."
+      },
+      "readings": [
+        {
+          "reader": "A",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "equivalents",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "E",
+          "scope": [
+            "equivalents",
+            "conditions"
+          ],
+          "blind": false
+        }
+      ],
+      "pending": [
+        {
+          "field": "spec.characteristics.conditions",
+          "value": null,
+          "reason": "operating point of the typical values not recorded twice"
+        }
+      ],
+      "notes": [
+        "The equivalent type number was checked on another maker's sheet, not twice on the named document."
+      ]
+    },
+    {
+      "id": "el84",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "pentode",
+        "part_number": "EL84",
+        "base": "B9A",
+        "pinout": {
+          "1": "ic",
+          "2": "g1",
+          "3": "k,g3",
+          "4": "h",
+          "5": "h",
+          "6": "ic",
+          "7": "a",
+          "8": "ic",
+          "9": "g2"
+        },
+        "spec": {
+          "equivalents": [
+            "6BQ5"
+          ],
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "0.76 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "Philips",
+            "system": "design_centre",
+            "values": {
+              "anode_voltage": "300 V",
+              "anode_dissipation": "12 W",
+              "screen_voltage": "300 V",
+              "screen_dissipation": "2 W",
+              "cathode_current": "65 mA"
+            }
+          },
+          "characteristics": {
+            "values": {
+              "screen_amplification_factor": 19,
+              "transconductance": "11.3 mA/V"
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "Philips",
+        "document": "EL84 data",
+        "date": "1969-12/1969-01",
+        "pages": "1,2,6",
+        "url": "https://frank.pocnet.net/sheets/010/e/EL84.pdf"
+      },
+      "view": {
+        "basis": "not_recorded",
+        "reason": "Read as a bottom view; whether the sheet says so was not recorded."
+      },
+      "readings": [
+        {
+          "reader": "A",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "equivalents"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "E",
+          "scope": [
+            "equivalents"
+          ],
+          "blind": false
+        }
+      ],
+      "pending": [
+        {
+          "field": "spec.characteristics.conditions",
+          "value": null,
+          "reason": "operating point of the typical values not recorded twice"
+        }
+      ],
+      "notes": [
+        "The equivalent type number was checked on another maker's sheet, not twice on the named document."
+      ]
+    },
+    {
+      "id": "ef86",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "pentode",
+        "part_number": "EF86",
+        "base": "B9A",
+        "pinout": {
+          "1": "g2",
+          "2": "s",
+          "3": "k",
+          "4": "h",
+          "5": "h",
+          "6": "a",
+          "7": "s",
+          "8": "g3",
+          "9": "g1"
+        },
+        "spec": {
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "0.2 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "Philips",
+            "system": "design_centre",
+            "values": {
+              "anode_voltage": "300 V",
+              "anode_dissipation": "1 W",
+              "screen_voltage": "200 V",
+              "screen_dissipation": "0.2 W",
+              "cathode_current": "6 mA"
+            }
+          },
+          "characteristics": {
+            "values": {
+              "screen_amplification_factor": 38,
+              "transconductance": "2.2 mA/V"
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "Philips",
+        "document": "EF86 data",
+        "date": "1970-01",
+        "pages": "1,2,4",
+        "url": "https://frank.pocnet.net/sheets/010/e/EF86.pdf"
+      },
+      "view": {
+        "basis": "not_recorded",
+        "reason": "Read as a bottom view; whether the sheet says so was not recorded."
+      },
+      "readings": [
+        {
+          "reader": "A",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics"
+          ],
+          "blind": true
+        }
+      ],
+      "pending": [
+        {
+          "field": "spec.characteristics.conditions",
+          "value": null,
+          "reason": "operating point of the typical values not recorded twice"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "6l6gc",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "beam_tetrode",
+        "part_number": "6L6GC",
+        "base": "OCTAL",
+        "pinout": {
+          "1": "nc",
+          "2": "h",
+          "3": "a",
+          "4": "g2",
+          "5": "g1",
+          "7": "h",
+          "8": "k,bp"
+        },
+        "spec": {
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "0.9 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "General Electric",
+            "system": "design_maximum",
+            "values": {
+              "anode_voltage": "500 V",
+              "anode_dissipation": "30 W",
+              "screen_voltage": "450 V",
+              "screen_dissipation": "5 W"
+            }
+          },
+          "characteristics": {
+            "values": {
+              "transconductance": "6 mA/V"
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "General Electric",
+        "document": "6L6-GC ET-T1515A",
+        "date": "1959-03",
+        "pages": "1,2",
+        "url": "https://frank.pocnet.net/sheets/093/6/6L6GC.pdf"
+      },
+      "view": {
+        "basis": "not_recorded",
+        "reason": "Read as a bottom view; whether the sheet says so was not recorded."
+      },
+      "readings": [
+        {
+          "reader": "A",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics"
+          ],
+          "blind": true
+        }
+      ],
+      "pending": [
+        {
+          "field": "spec.characteristics.conditions",
+          "value": "at 250 V",
+          "reason": "operating point of the typical values not recorded twice"
+        }
+      ],
+      "notes": [
+        "Pin 1 is absent on the 6-pin base options."
+      ]
+    },
+    {
+      "id": "6v6gta",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "beam_tetrode",
+        "part_number": "6V6GTA",
+        "base": "OCTAL",
+        "pinout": {
+          "1": "nc",
+          "2": "h",
+          "3": "a",
+          "4": "g2",
+          "5": "g1",
+          "7": "h",
+          "8": "k,g3"
+        },
+        "spec": {
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "0.45 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "RCA",
+            "system": "design_maximum",
+            "values": {
+              "anode_voltage": "350 V",
+              "anode_dissipation": "14 W",
+              "screen_voltage": "315 V",
+              "screen_dissipation": "2.2 W"
+            }
+          },
+          "characteristics": {
+            "values": {
+              "transconductance": "4.1 mA/V"
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "RCA",
+        "document": "6V6GTA data",
+        "date": "1962-01",
+        "pages": "1,2",
+        "url": "https://frank.pocnet.net/sheets/049/6/6V6GTA.pdf"
+      },
+      "view": {
+        "basis": "not_recorded",
+        "reason": "Read as a bottom view; whether the sheet says so was not recorded."
+      },
+      "readings": [
+        {
+          "reader": "A",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics"
+          ],
+          "blind": true
+        }
+      ],
+      "pending": [
+        {
+          "field": "spec.characteristics.conditions",
+          "value": null,
+          "reason": "operating point of the typical values not recorded twice"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "ecl82",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "triode_pentode",
+        "part_number": "ECL82",
+        "base": "B9A",
+        "pinout": {
+          "1": "g@T",
+          "2": "k@P,g3,s",
+          "3": "g1@P",
+          "4": "h",
+          "5": "h",
+          "6": "a@P",
+          "7": "g2@P",
+          "8": "k@T",
+          "9": "a@T"
+        },
+        "spec": {
+          "equivalents": [
+            "6BM8"
+          ],
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "0.78 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "Philips",
+            "system": "design_centre",
+            "sections": {
+              "T": {
+                "anode_voltage": "300 V",
+                "anode_dissipation": "1 W",
+                "cathode_current": "15 mA"
+              },
+              "P": {
+                "anode_voltage": "300 V",
+                "screen_voltage": "300 V",
+                "screen_dissipation": "2 W",
+                "cathode_current": "50 mA",
+                "anode_dissipation": [
+                  {
+                    "value": "7 W",
+                    "condition": "AF output"
+                  },
+                  {
+                    "value": "5 W",
+                    "condition": "frame output"
+                  }
+                ]
+              }
+            }
+          },
+          "characteristics": {
+            "sections": {
+              "T": {
+                "amplification_factor": 70,
+                "transconductance": "2.2 mA/V"
+              },
+              "P": {
+                "transconductance": "7.5 mA/V"
+              }
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "Philips",
+        "document": "ECL82 data",
+        "date": "1969-12/1969-01",
+        "pages": "1,2,5",
+        "url": "https://frank.pocnet.net/sheets/010/e/ECL82.pdf"
+      },
+      "view": {
+        "basis": "not_recorded",
+        "reason": "Read as a bottom view; whether the sheet says so was not recorded."
+      },
+      "readings": [
+        {
+          "reader": "A",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "equivalents",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "E",
+          "scope": [
+            "equivalents",
+            "conditions"
+          ],
+          "blind": false
+        }
+      ],
+      "pending": [],
+      "notes": [
+        "Cathode currents: the second reading was not blind.",
+        "The equivalent type number was checked on another maker's sheet, not twice on the named document."
+      ]
+    },
+    {
+      "id": "ech81",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "triode_heptode",
+        "part_number": "ECH81",
+        "base": "B9A",
+        "pinout": {
+          "1": "g2@H,g4@H",
+          "2": "g1@H",
+          "3": "k,g5@H,s",
+          "4": "h",
+          "5": "h",
+          "6": "a@H",
+          "7": "g3@H",
+          "8": "a@T",
+          "9": "g@T"
+        },
+        "spec": {
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "0.3 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "Philips",
+            "system": "design_centre",
+            "sections": {
+              "T": {
+                "anode_voltage": "250 V",
+                "anode_dissipation": "0.8 W",
+                "cathode_current": "6.5 mA"
+              },
+              "H": {
+                "anode_voltage": "300 V",
+                "anode_dissipation": "2 W",
+                "screen_voltage": [
+                  "125 V",
+                  {
+                    "value": "300 V",
+                    "condition": "at Ia ≤ 1 mA"
+                  }
+                ],
+                "screen_dissipation": "0.8 W",
+                "cathode_current": "18 mA"
+              }
+            }
+          },
+          "characteristics": {
+            "sections": {
+              "T": {
+                "amplification_factor": 22,
+                "transconductance": "3.7 mA/V"
+              }
+            },
+            "conditions": "Va 100 V, Vg 0 V"
+          }
+        }
+      },
+      "source": {
+        "maker": "Philips",
+        "document": "ECH81 data",
+        "date": "1969-12/1969-01",
+        "pages": "1-6",
+        "url": "https://frank.pocnet.net/sheets/010/e/ECH81.pdf"
+      },
+      "view": {
+        "basis": "inferred",
+        "reason": "The sheet states no view direction; its pin numbers run clockwise, as in a bottom view."
+      },
+      "readings": [
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "C",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "E",
+          "scope": [
+            "conditions"
+          ],
+          "blind": false
+        }
+      ],
+      "pending": [],
+      "notes": [
+        "Philips 1954-58, La Radiotechnique 1953 and RFT 1956 give heptode 1.7 W, screen 1 W and 12.5 mA; Philips 1969 and Mazda 1968 give 2.0 W, 0.8 W and 18 mA."
+      ]
+    },
+    {
+      "id": "eaa91",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "double_diode",
+        "part_number": "EAA91",
+        "base": "B7G",
+        "pinout": {
+          "1": "k@A",
+          "2": "a@B",
+          "3": "h",
+          "4": "h",
+          "5": "k@B",
+          "6": "s",
+          "7": "a@A"
+        },
+        "spec": {
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "0.3 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "Philips",
+            "system": "design_centre",
+            "values": {
+              "peak_inverse_voltage": "420 V",
+              "anode_current": "9 mA",
+              "peak_anode_current": "54 mA"
+            },
+            "conditions": "each diode"
+          }
+        }
+      },
+      "source": {
+        "maker": "Philips",
+        "document": "EAA91 data",
+        "date": "1972-02/1970-01",
+        "pages": "1,2",
+        "url": "https://frank.pocnet.net/sheets/010/e/EAA91.pdf"
+      },
+      "view": {
+        "basis": "inferred",
+        "reason": "The sheet states no view direction; its pin numbers run clockwise, as in a bottom view."
+      },
+      "readings": [
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "C",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "E",
+          "scope": [
+            "conditions"
+          ],
+          "blind": false
+        }
+      ],
+      "pending": [],
+      "notes": []
+    },
+    {
+      "id": "ez81",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "rectifier",
+        "part_number": "EZ81",
+        "base": "B9A",
+        "pinout": {
+          "1": "a@A",
+          "2": "ic",
+          "3": "k",
+          "4": "h",
+          "5": "h",
+          "6": "ic",
+          "7": "a@B",
+          "8": "ic",
+          "9": "ic"
+        },
+        "spec": {
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "1 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "Philips",
+            "system": "design_centre",
+            "values": {
+              "peak_inverse_voltage": "1300 V",
+              "peak_anode_current": "500 mA",
+              "output_current": {
+                "value": "100 mA",
+                "condition": "at 2×450 V rms"
+              }
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "Philips",
+        "document": "EZ81 data",
+        "date": "1970-01",
+        "pages": "1,2",
+        "url": "https://frank.pocnet.net/sheets/010/e/EZ81.pdf"
+      },
+      "view": {
+        "basis": "not_recorded",
+        "reason": "Read as a bottom view; whether the sheet says so was not recorded."
+      },
+      "readings": [
+        {
+          "reader": "A",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "E",
+          "scope": [
+            "conditions"
+          ],
+          "blind": false
+        }
+      ],
+      "pending": [],
+      "notes": [
+        "RCA 6CA4 (1960) gives PIV 1000 V, 450 mA peak and 150 mA DC: the figures are not interchangeable."
+      ]
+    },
+    {
+      "id": "gz34",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "rectifier",
+        "part_number": "GZ34",
+        "base": "OCTAL",
+        "pinout": {
+          "1": "ic",
+          "2": "h",
+          "4": "a@A",
+          "6": "a@B",
+          "8": "h,k"
+        },
+        "spec": {
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "5 V",
+                "current": "1.9 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "Philips",
+            "system": "design_centre",
+            "values": {
+              "peak_inverse_voltage": "1500 V",
+              "peak_anode_current": "750 mA",
+              "output_current": {
+                "value": "250 mA",
+                "condition": "at 2×450 V rms"
+              }
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "Philips",
+        "document": "GZ34 data",
+        "date": "1970-01/1972-01",
+        "pages": "1-3",
+        "url": "https://frank.pocnet.net/sheets/010/g/GZ34.pdf"
+      },
+      "view": {
+        "basis": "not_recorded",
+        "reason": "Read as a bottom view; whether the sheet says so was not recorded."
+      },
+      "readings": [
+        {
+          "reader": "A",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "E",
+          "scope": [
+            "conditions"
+          ],
+          "blind": false
+        }
+      ],
+      "pending": [],
+      "notes": [
+        "GE 5AR4 (1959) gives PIV 1700 V, design maximum."
+      ]
+    },
+    {
+      "id": "5y3gt",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "rectifier",
+        "part_number": "5Y3GT",
+        "base": "OCTAL",
+        "pinout": {
+          "1": "nc",
+          "2": "f",
+          "4": "a@B",
+          "6": "a@A",
+          "8": "f"
+        },
+        "spec": {
+          "heater": {
+            "type": "direct",
+            "supplies": [
+              {
+                "voltage": "5 V",
+                "current": "2 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "RCA",
+            "system": "design_centre",
+            "values": {
+              "peak_inverse_voltage": "1400 V",
+              "peak_anode_current": {
+                "value": "440 mA",
+                "condition": "each anode, steady state"
+              }
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "RCA",
+        "document": "5Y3GT data",
+        "date": "1961-07",
+        "pages": "1,2",
+        "url": "https://frank.pocnet.net/sheets/049/5/5Y3GT.pdf"
+      },
+      "view": {
+        "basis": "stated",
+        "reason": "The sheet gives a bottom-view basing designation."
+      },
+      "readings": [
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "C",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "E",
+          "scope": [
+            "conditions"
+          ],
+          "blind": false
+        }
+      ],
+      "pending": [],
+      "notes": [
+        "The DC output current depends on a rating chart and is not stored. This 5-pin octal base has no pins 3, 5 and 7."
+      ]
+    },
+    {
+      "id": "em34",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "tuning_indicator",
+        "part_number": "EM34",
+        "base": "OCTAL",
+        "pinout": {
+          "1": "nc",
+          "2": "h",
+          "3": "a@A",
+          "4": "g",
+          "5": "target",
+          "6": "a@B",
+          "7": "h",
+          "8": "k"
+        },
+        "spec": {
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "0.2 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "Mazda-Belvu (CIFTE)",
+            "system": "design_centre",
+            "values": {
+              "anode_voltage": "275 V",
+              "target_voltage": "275 V"
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "Mazda-Belvu (CIFTE)",
+        "document": "EM 34",
+        "date": "1968-01",
+        "pages": "1.1,1.2",
+        "url": "https://frank.pocnet.net/sheets/020/e/EM34.pdf"
+      },
+      "view": {
+        "basis": "inferred",
+        "reason": "The sheet states no view direction; its pin numbers run clockwise, as in a bottom view."
+      },
+      "readings": [
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "C",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings"
+          ],
+          "blind": true
+        }
+      ],
+      "pending": [],
+      "notes": [
+        "Makers disagree: Philips 1956 gives 300 V; Mazda 1968, Mullard issue 2 and La Radiotechnique 1955 give 275 V.",
+        "The sheet names the rating system \"limites moyennes\"; design centre is a translation.",
+        "The deflection electrodes tied to each anode have no pin of their own and are not drawn."
+      ]
+    },
+    {
+      "id": "em80",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "tuning_indicator",
+        "part_number": "EM80",
+        "base": "B9A",
+        "pinout": {
+          "1": "g",
+          "2": "k,g'",
+          "3": "ic",
+          "4": "h",
+          "5": "h",
+          "6": "ic",
+          "7": "a,d",
+          "8": "ic",
+          "9": "target"
+        },
+        "spec": {
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "0.3 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "Philips",
+            "system": "not_stated",
+            "values": {
+              "anode_voltage": "300 V",
+              "anode_dissipation": "0.2 W",
+              "target_voltage": "300 V",
+              "minimum_target_voltage": "165 V",
+              "cathode_current": "3 mA"
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "Philips",
+        "document": "EM80 Electronic Tube Handbook",
+        "date": "1954-11-11",
+        "pages": "1,2",
+        "url": "https://frank.pocnet.net/sheets/030/e/EM80.pdf"
+      },
+      "view": {
+        "basis": "inferred",
+        "reason": "The sheet states no view direction; its pin numbers run clockwise, as in a bottom view."
+      },
+      "readings": [
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "C",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings"
+          ],
+          "blind": true
+        }
+      ],
+      "pending": [],
+      "notes": []
+    },
+    {
+      "id": "em84",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "tuning_indicator",
+        "part_number": "EM84",
+        "base": "B9A",
+        "pinout": {
+          "1": "g",
+          "2": "ic",
+          "3": "k,g'",
+          "4": "h",
+          "5": "h",
+          "6": "target",
+          "7": "d",
+          "8": "ic",
+          "9": "a"
+        },
+        "spec": {
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "0.21 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "Philips",
+            "system": "design_centre",
+            "values": {
+              "anode_voltage": "300 V",
+              "anode_dissipation": "0.5 W",
+              "deflector_voltage": "300 V",
+              "target_voltage": "300 V",
+              "minimum_target_voltage": "170 V",
+              "cathode_current": "3 mA"
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "Philips",
+        "document": "EM84 data",
+        "date": "1970-01",
+        "pages": "1,2",
+        "url": "https://frank.pocnet.net/sheets/010/e/EM84.pdf"
+      },
+      "view": {
+        "basis": "inferred",
+        "reason": "The sheet states no view direction; its pin numbers run clockwise, as in a bottom view."
+      },
+      "readings": [
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "C",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings"
+          ],
+          "blind": true
+        }
+      ],
+      "pending": [],
+      "notes": []
+    },
+    {
+      "id": "em87",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "tuning_indicator",
+        "part_number": "EM87",
+        "base": "B9A",
+        "pinout": {
+          "1": "g",
+          "2": "ic",
+          "3": "k,g'",
+          "4": "h",
+          "5": "h",
+          "6": "target",
+          "7": "d",
+          "8": "ic",
+          "9": "a"
+        },
+        "spec": {
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "0.3 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "Philips",
+            "system": "design_centre",
+            "values": {
+              "anode_voltage": "300 V",
+              "anode_dissipation": "0.6 W",
+              "deflector_voltage": "300 V",
+              "target_voltage": "300 V",
+              "minimum_target_voltage": "170 V",
+              "cathode_current": "5 mA"
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "Philips",
+        "document": "EM87 data",
+        "date": "1969-12/1969-01",
+        "pages": "1,2",
+        "url": "https://frank.pocnet.net/sheets/010/e/EM87.pdf"
+      },
+      "view": {
+        "basis": "inferred",
+        "reason": "The sheet states no view direction; its pin numbers run clockwise, as in a bottom view."
+      },
+      "readings": [
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "C",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings"
+          ],
+          "blind": true
+        }
+      ],
+      "pending": [],
+      "notes": []
+    },
+    {
+      "id": "0a2",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "voltage_regulator",
+        "part_number": "0A2",
+        "base": "B7G",
+        "pinout": {
+          "1": "a",
+          "2": "k",
+          "3": "ic",
+          "4": "k",
+          "5": "a",
+          "6": "ic",
+          "7": "k"
+        },
+        "spec": {
+          "ratings": {
+            "maker": "RCA",
+            "system": "absolute_maximum",
+            "values": {
+              "maintaining_voltage_range": "140 V..168 V",
+              "operating_current": "5 mA..30 mA",
+              "maintaining_voltage": "151 V",
+              "ignition_voltage": "185 V",
+              "minimum_supply_voltage": "185 V",
+              "starting_current": {
+                "value": "75 mA",
+                "condition": "average, 10 s max"
+              }
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "RCA",
+        "document": "0A2 data",
+        "date": "1954-11-05",
+        "pages": "1",
+        "url": "https://frank.pocnet.net/sheets/049/0/0A2.pdf"
+      },
+      "view": {
+        "basis": "stated",
+        "reason": "The sheet gives a bottom-view basing designation."
+      },
+      "readings": [
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "C",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "E",
+          "scope": [
+            "conditions"
+          ],
+          "blind": false
+        }
+      ],
+      "pending": [],
+      "notes": []
+    },
+    {
+      "id": "0b2",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "voltage_regulator",
+        "part_number": "0B2",
+        "base": "B7G",
+        "pinout": {
+          "1": "a",
+          "2": "k",
+          "3": "ic",
+          "4": "k",
+          "5": "a",
+          "6": "ic",
+          "7": "k"
+        },
+        "spec": {
+          "ratings": {
+            "maker": "RCA",
+            "system": "absolute_maximum",
+            "values": {
+              "maintaining_voltage_range": "101 V..114 V",
+              "operating_current": "5 mA..30 mA",
+              "maintaining_voltage": "108 V",
+              "ignition_voltage": "133 V",
+              "minimum_supply_voltage": "133 V",
+              "starting_current": {
+                "value": "75 mA",
+                "condition": "average, 10 s max"
+              }
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "RCA",
+        "document": "0B2 data",
+        "date": "1955-01-03",
+        "pages": "1",
+        "url": "https://frank.pocnet.net/sheets/049/0/0B2.pdf"
+      },
+      "view": {
+        "basis": "stated",
+        "reason": "The sheet gives a bottom-view basing designation."
+      },
+      "readings": [
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "D",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "E",
+          "scope": [
+            "conditions"
+          ],
+          "blind": false
+        }
+      ],
+      "pending": [],
+      "notes": []
+    },
+    {
+      "id": "0d3",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "voltage_regulator",
+        "part_number": "0D3",
+        "base": "OCTAL",
+        "pinout": {
+          "1": "nc",
+          "2": "k",
+          "3": "jumper",
+          "5": "a",
+          "7": "jumper",
+          "8": "nc"
+        },
+        "spec": {
+          "ratings": {
+            "maker": "RCA",
+            "system": "absolute_maximum",
+            "values": {
+              "maintaining_voltage_range": "142 V..165 V",
+              "operating_current": "5 mA..40 mA",
+              "maintaining_voltage": "153 V",
+              "ignition_voltage": "185 V",
+              "minimum_supply_voltage": "185 V",
+              "starting_current": {
+                "value": "100 mA",
+                "condition": "average, 10 s max"
+              }
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "RCA",
+        "document": "0D3 data",
+        "date": "1956-04",
+        "pages": "1",
+        "url": "https://frank.pocnet.net/sheets/049/0/0D3.pdf"
+      },
+      "view": {
+        "basis": "stated",
+        "reason": "The sheet gives a bottom-view basing designation."
+      },
+      "readings": [
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "D",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "E",
+          "scope": [
+            "conditions"
+          ],
+          "blind": false
+        }
+      ],
+      "pending": [],
+      "notes": [
+        "Pins 3 and 7 are a jumper inside the base, isolated from the electrodes."
+      ]
+    },
+    {
+      "id": "85a2",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "voltage_reference",
+        "part_number": "85A2",
+        "base": "B7G",
+        "pinout": {
+          "1": "a",
+          "2": "k",
+          "3": "ic",
+          "4": "k",
+          "5": "a",
+          "6": "ic",
+          "7": "k"
+        },
+        "spec": {
+          "equivalents": [
+            "0G3"
+          ],
+          "ratings": {
+            "maker": "Siemens",
+            "system": "not_stated",
+            "values": {
+              "maintaining_voltage_range": "83 V..87 V",
+              "operating_current": "1 mA..10 mA",
+              "maintaining_voltage": {
+                "value": "85 V",
+                "condition": "at 5.5 mA"
+              },
+              "minimum_supply_voltage": "125 V"
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "Siemens",
+        "document": "85 A 2 / 0G3, RoK 4501",
+        "date": "1961-04-01",
+        "pages": "1,2",
+        "url": "https://frank.pocnet.net/sheets/190/8/85A2.pdf"
+      },
+      "view": {
+        "basis": "inferred",
+        "reason": "The sheet states no view direction; its pin numbers run clockwise, as in a bottom view."
+      },
+      "readings": [
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "equivalents"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "D",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "conditions",
+            "equivalents"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "E",
+          "scope": [
+            "conditions"
+          ],
+          "blind": false
+        }
+      ],
+      "pending": [],
+      "notes": [
+        "The limits are headed \"Grenzdaten\"; no rating system is named."
+      ]
+    },
+    {
+      "id": "zm1020",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "numeric_indicator",
+        "part_number": "ZM1020",
+        "base": "B13B",
+        "pinout": {
+          "1": "nc",
+          "2": "a",
+          "3": "k@0",
+          "4": "k@9",
+          "5": "k@8",
+          "6": "k@7",
+          "7": "k@6",
+          "8": "nc",
+          "9": "k@5",
+          "10": "k@4",
+          "11": "k@3",
+          "12": "k@2",
+          "13": "k@1"
+        },
+        "spec": {
+          "ratings": {
+            "maker": "not stated",
+            "system": "absolute_maximum",
+            "values": {
+              "minimum_cathode_current": "1 mA",
+              "minimum_supply_voltage": "170 V",
+              "ignition_voltage": "170 V",
+              "extinguishing_voltage": "118 V",
+              "average_cathode_current": "3 mA",
+              "digit_height": "15 mm"
+            }
+          },
+          "characteristics": {
+            "values": {
+              "cathode_current": "2 mA"
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "not stated",
+        "document": "ZM1020 data",
+        "date": "1970-04/1969-03",
+        "pages": "1-3",
+        "url": "https://frank.pocnet.net/sheets/013/z/ZM1020.pdf"
+      },
+      "view": {
+        "basis": "inferred",
+        "reason": "The sheet states no view direction; its pin numbers run clockwise, as in a bottom view."
+      },
+      "readings": [
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "D",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics"
+          ],
+          "blind": true
+        }
+      ],
+      "pending": [],
+      "notes": [
+        "No maker is printed on the scan; the archive files it under Philips (unverified).",
+        "Peak current is omitted: the sheets give 6 mA (operating) and 10 mA (limiting)."
+      ]
+    },
+    {
+      "id": "zm1040",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "numeric_indicator",
+        "part_number": "ZM1040",
+        "base": "B13B",
+        "pinout": {
+          "1": "a",
+          "2": "a",
+          "3": "k@1",
+          "4": "k@0",
+          "5": "k@9",
+          "6": "k@8",
+          "7": "k@7",
+          "8": "ic",
+          "9": "k@6",
+          "10": "k@5",
+          "11": "k@4",
+          "12": "k@3",
+          "13": "k@2"
+        },
+        "pin_links": [
+          {
+            "pins": [
+              "1",
+              "2"
+            ],
+            "link": "external"
+          }
+        ],
+        "spec": {
+          "ratings": {
+            "maker": "not stated",
+            "system": "absolute_maximum",
+            "values": {
+              "minimum_cathode_current": "3 mA",
+              "minimum_supply_voltage": "170 V",
+              "ignition_voltage": "170 V",
+              "extinguishing_voltage": "120 V",
+              "average_cathode_current": "6 mA",
+              "peak_cathode_current": "20 mA",
+              "digit_height": "30 mm"
+            }
+          },
+          "characteristics": {
+            "values": {
+              "cathode_current": "4.5 mA",
+              "maintaining_voltage": "140 V"
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "not stated",
+        "document": "ZM1040 data",
+        "date": "1970-04/1969-09",
+        "pages": "1-3",
+        "url": "https://frank.pocnet.net/sheets/013/z/ZM1040.pdf"
+      },
+      "view": {
+        "basis": "inferred",
+        "reason": "The sheet states no view direction; its pin numbers run clockwise, as in a bottom view."
+      },
+      "readings": [
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "D",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics"
+          ],
+          "blind": true
+        }
+      ],
+      "pending": [],
+      "notes": [
+        "No maker is printed on the scan; the archive files it under Philips (unverified)."
+      ]
+    },
+    {
+      "id": "2d21",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "thyratron",
+        "part_number": "2D21",
+        "base": "B7G",
+        "pinout": {
+          "1": "g1",
+          "2": "k",
+          "3": "h",
+          "4": "h",
+          "5": "g2",
+          "6": "a",
+          "7": "g2"
+        },
+        "spec": {
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "0.6 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "RCA",
+            "system": "absolute_maximum",
+            "values": {
+              "deionisation_time": "35 µs..75 µs",
+              "peak_forward_voltage": "650 V",
+              "peak_inverse_voltage": "1300 V",
+              "peak_cathode_current": "0.5 A",
+              "average_cathode_current": {
+                "value": "0.1 A",
+                "condition": "over 30 s max"
+              },
+              "voltage_drop": "8 V",
+              "ionisation_time": "0.5 µs",
+              "warm_up_time": "10 s"
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "RCA",
+        "document": "2D21 data",
+        "date": "1948-06-15",
+        "pages": "1,2",
+        "url": "https://frank.pocnet.net/sheets/049/2/2D21.pdf"
+      },
+      "view": {
+        "basis": "stated",
+        "reason": "The sheet gives a bottom-view basing designation."
+      },
+      "readings": [
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "D",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "E",
+          "scope": [
+            "conditions"
+          ],
+          "blind": false
+        }
+      ],
+      "pending": [],
+      "notes": [
+        "Deionisation: 35 µs at Vg1 -100 V, 75 µs at Vg1 -10 V (Va 125 V, Rg1 1 kΩ, Ia 0.1 A)."
+      ]
+    },
+    {
+      "id": "2050",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "thyratron",
+        "part_number": "2050",
+        "base": "OCTAL",
+        "pinout": {
+          "1": "nc",
+          "2": "h",
+          "3": "a",
+          "4": "nc",
+          "5": "g1",
+          "6": "g2",
+          "7": "h",
+          "8": "k"
+        },
+        "spec": {
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "0.6 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "RCA",
+            "system": "absolute_maximum",
+            "values": {
+              "peak_forward_voltage": "650 V",
+              "peak_inverse_voltage": "1300 V",
+              "peak_cathode_current": "1 A",
+              "average_cathode_current": {
+                "value": "0.1 A",
+                "condition": "over 30 s max"
+              },
+              "voltage_drop": "8 V",
+              "warm_up_time": "10 s"
+            }
+          }
+        }
+      },
+      "source": {
+        "maker": "RCA",
+        "document": "2050 data",
+        "date": "1948-06-15",
+        "pages": "1,2",
+        "url": "https://frank.pocnet.net/sheets/049/2/2050.pdf"
+      },
+      "view": {
+        "basis": "stated",
+        "reason": "The sheet gives a bottom-view basing designation."
+      },
+      "readings": [
+        {
+          "reader": "B",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "D",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "E",
+          "scope": [
+            "conditions"
+          ],
+          "blind": false
+        }
+      ],
+      "pending": [],
+      "notes": [
+        "650 V, 1300 V and 0.1 A are one set of ratings. The sheet has a second, unheaded set: 180 V, 360 V, 0.2 A."
+      ]
+    },
+    {
+      "id": "26",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "triode",
+        "part_number": "26",
+        "base": "UX4",
+        "pinout": {
+          "1": "f",
+          "2": "a",
+          "3": "g",
+          "4": "f"
+        },
+        "spec": {
+          "heater": {
+            "type": "direct",
+            "supplies": [
+              {
+                "voltage": "1.5 V",
+                "current": "1.05 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "Tung-Sol",
+            "system": "not_stated",
+            "values": {
+              "anode_voltage": "180 V"
+            }
+          },
+          "characteristics": {
+            "values": {
+              "amplification_factor": 8.3,
+              "transconductance": "1.15 mA/V"
+            },
+            "conditions": "Va 180 V, Vg -14.5 V"
+          }
+        }
+      },
+      "source": {
+        "maker": "Tung-Sol",
+        "document": "26 triode amplifier",
+        "date": "1946-11-01",
+        "pages": "1",
+        "url": "https://frank.pocnet.net/sheets/127/2/26.pdf"
+      },
+      "view": {
+        "basis": "stated",
+        "reason": "The sheet states a bottom view."
+      },
+      "readings": [
+        {
+          "reader": "F",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "G",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "conditions"
+          ],
+          "blind": true
+        }
+      ],
+      "pending": [],
+      "notes": [
+        "The sheet calls the base \"medium 4 pin\"; UX4 is the common name.",
+        "The sheet interprets its ratings by RMA Standard M8-210 and names no rating system.",
+        "The sheet prints transconductance in micromhos; 1000 micromhos are 1 mA/V."
+      ]
+    },
+    {
+      "id": "1t4",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "pentode",
+        "part_number": "1T4",
+        "base": "B7G",
+        "pinout": {
+          "1": "f,g3",
+          "2": "a",
+          "3": "g2",
+          "4": "nc",
+          "5": "f,g3",
+          "6": "g1",
+          "7": "f"
+        },
+        "spec": {
+          "equivalents": [
+            "DF91"
+          ],
+          "heater": {
+            "type": "direct",
+            "supplies": [
+              {
+                "voltage": "1.4 V",
+                "current": "50 mA"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "Mazda-Belvu (CIFTE)",
+            "system": "design_centre",
+            "values": {
+              "anode_voltage": "90 V",
+              "screen_voltage": "67.5 V",
+              "cathode_current": "5.5 mA"
+            }
+          },
+          "characteristics": {
+            "values": {
+              "transconductance": "0.9 mA/V"
+            },
+            "conditions": "Va 90 V, Vg2 67.5 V, Vg1 0 V"
+          }
+        }
+      },
+      "source": {
+        "maker": "Mazda-Belvu (CIFTE)",
+        "document": "1T4 / DF91",
+        "date": "1968-01",
+        "pages": "1,2",
+        "url": "https://frank.pocnet.net/sheets/020/1/1T4.pdf"
+      },
+      "view": {
+        "basis": "inferred",
+        "reason": "The sheet states no view direction; its pin numbers run clockwise, as in a bottom view."
+      },
+      "readings": [
+        {
+          "reader": "F",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "equivalents",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "G",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "equivalents",
+            "conditions"
+          ],
+          "blind": true
+        }
+      ],
+      "pending": [],
+      "notes": [
+        "The pin list names only the filament on pins 1 and 5; the drawing joins g3 to both.",
+        "Pins 1 and 5 are the negative filament end, pin 7 the positive end."
+      ]
+    },
+    {
+      "id": "5636",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "pentode",
+        "part_number": "5636",
+        "base": {
+          "designation": "8 leads, E8-10",
+          "view": "bottom",
+          "layout": "circle",
+          "position_count": 9,
+          "key": "gap",
+          "positions_from": "schematic",
+          "numbering": "clockwise",
+          "termination": "flying_leads",
+          "numbering_basis": "inferred"
+        },
+        "pinout": {
+          "1": "g1",
+          "2": "k",
+          "3": "h",
+          "4": "g3",
+          "5": "a",
+          "6": "h",
+          "7": "g2",
+          "8": "k"
+        },
+        "spec": {
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "150 mA"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "Sylvania",
+            "system": "absolute_maximum",
+            "values": {
+              "anode_voltage": "165 V",
+              "anode_dissipation": "1.1 W",
+              "screen_voltage": "155 V",
+              "screen_dissipation": "0.7 W",
+              "cathode_current": "16 mA"
+            }
+          },
+          "characteristics": {
+            "values": {
+              "transconductance": "3.2 mA/V"
+            },
+            "conditions": "Va 100 V, Vg2 100 V, Rk 150 Ω, g3 at k"
+          }
+        }
+      },
+      "source": {
+        "maker": "Sylvania",
+        "document": "5636 engineering data service",
+        "date": "1957-02",
+        "pages": "1,2",
+        "url": "https://frank.pocnet.net/sheets/137/5/5636.pdf"
+      },
+      "view": {
+        "basis": "inferred",
+        "reason": "The sheet states no view direction; its pin numbers run clockwise, as in a bottom view."
+      },
+      "readings": [
+        {
+          "reader": "F",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "G",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "conditions"
+          ],
+          "blind": true
+        }
+      ],
+      "pending": [],
+      "notes": [
+        "Dual control pentode with eight flying leads, in the sheet's order: nine equal positions with the one between 8 and 1 empty, as its basing drawing shows. The sheet gives no lead circle, so positions are schematic.",
+        "The sheet prints transconductance in micromhos; 1000 micromhos are 1 mA/V."
+      ]
+    },
+    {
+      "id": "6ak5",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "pentode",
+        "part_number": "6AK5",
+        "base": "B7G",
+        "pinout": {
+          "1": "g1",
+          "2": "k,g3,s",
+          "3": "h",
+          "4": "h",
+          "5": "a",
+          "6": "g2",
+          "7": "k,g3,s"
+        },
+        "spec": {
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "0.175 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "RCA",
+            "system": "design_centre",
+            "values": {
+              "anode_voltage": "180 V",
+              "anode_dissipation": "1.7 W",
+              "screen_dissipation": {
+                "value": "0.5 W",
+                "condition": "at Vg2 ≤ 90 V"
+              },
+              "cathode_current": "18 mA"
+            }
+          },
+          "characteristics": {
+            "values": {
+              "transconductance": "5.1 mA/V"
+            },
+            "conditions": "Va 180 V, Vg2 120 V, Rk 180 Ω"
+          }
+        }
+      },
+      "source": {
+        "maker": "RCA",
+        "document": "6AK5 data",
+        "date": "1955-09-01",
+        "pages": "1,2",
+        "url": "https://frank.pocnet.net/sheets/049/6/6AK5.pdf"
+      },
+      "view": {
+        "basis": "stated",
+        "reason": "The sheet states a bottom view."
+      },
+      "readings": [
+        {
+          "reader": "F",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "G",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "conditions"
+          ],
+          "blind": true
+        }
+      ],
+      "pending": [],
+      "notes": [
+        "The screen supply limit is 180 V. For screen voltages from 90 V to 180 V the sheet refers to a rating chart.",
+        "The sheet prints transconductance in micromhos; 1000 micromhos are 1 mA/V."
+      ]
+    },
+    {
+      "id": "6al5",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "double_diode",
+        "part_number": "6AL5",
+        "base": "B7G",
+        "pinout": {
+          "1": "k@A",
+          "2": "a@B",
+          "3": "h",
+          "4": "h",
+          "5": "k@B",
+          "6": "s",
+          "7": "a@A"
+        },
+        "spec": {
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "0.3 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "General Electric",
+            "system": "design_centre",
+            "values": {
+              "peak_inverse_voltage": "330 V",
+              "anode_current": "9 mA",
+              "peak_anode_current": "54 mA"
+            },
+            "conditions": "each diode"
+          }
+        }
+      },
+      "source": {
+        "maker": "General Electric",
+        "document": "6AL5 ET-T882",
+        "date": "1954-08",
+        "pages": "1,2",
+        "url": "https://frank.pocnet.net/sheets/093/6/6AL5.pdf"
+      },
+      "view": {
+        "basis": "inferred",
+        "reason": "The sheet states no view direction; its pin numbers run clockwise, as in a bottom view."
+      },
+      "readings": [
+        {
+          "reader": "F",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "G",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "conditions"
+          ],
+          "blind": true
+        }
+      ],
+      "pending": [],
+      "notes": [
+        "Not listed as an equivalent of EAA91: no sheet read says so, and Philips gives EAA91 420 V peak inverse."
+      ]
+    },
+    {
+      "id": "6am8",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "multi_section",
+        "part_number": "6AM8",
+        "base": "B9A",
+        "pinout": {
+          "1": "k@P",
+          "2": "g1@P",
+          "3": "g2@P",
+          "4": "h",
+          "5": "h",
+          "6": "a@P",
+          "7": "k@D",
+          "8": "a@D",
+          "9": "g3@P"
+        },
+        "spec": {
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "0.45 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "Sylvania",
+            "system": "design_centre",
+            "sections": {
+              "P": {
+                "anode_voltage": "300 V",
+                "anode_dissipation": "2.8 W",
+                "screen_dissipation": "0.5 W"
+              },
+              "D": {
+                "anode_current": "5 mA"
+              }
+            }
+          },
+          "characteristics": {
+            "sections": {
+              "P": {
+                "transconductance": "7 mA/V"
+              }
+            },
+            "conditions": "Va 200 V, Vg2 150 V, Vg3 0 V, Rk 120 Ω"
+          }
+        }
+      },
+      "source": {
+        "maker": "Sylvania",
+        "document": "6AM8, 6AM8A, 5AM8 engineering data service",
+        "date": "1957-08",
+        "pages": "1",
+        "url": "https://frank.pocnet.net/sheets/137/6/6AM8.pdf"
+      },
+      "view": {
+        "basis": "inferred",
+        "reason": "The sheet states no view direction; its pin numbers run clockwise, as in a bottom view."
+      },
+      "readings": [
+        {
+          "reader": "H",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "J",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "conditions"
+          ],
+          "blind": true
+        }
+      ],
+      "pending": [],
+      "notes": [
+        "The screen supply limit is 300 V; the sheet refers to a rating chart for the screen voltage.",
+        "The sheet calls 6AM8A identical except for heater characteristics. RCA's 6AM8A data also join the internal shield to pin 9; this sheet does not show it.",
+        "The sheet prints transconductance in micromhos; 1000 micromhos are 1 mA/V."
+      ]
+    },
+    {
+      "id": "6bl8",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "triode_pentode",
+        "part_number": "6BL8",
+        "base": "B9A",
+        "pinout": {
+          "1": "a@T",
+          "2": "g1@P",
+          "3": "g2@P",
+          "4": "h",
+          "5": "h",
+          "6": "a@P",
+          "7": "k@P,g3,s",
+          "8": "k@T",
+          "9": "g@T"
+        },
+        "spec": {
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "0.45 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "RCA",
+            "system": "design_centre",
+            "sections": {
+              "T": {
+                "anode_voltage": "250 V",
+                "anode_dissipation": "1.5 W",
+                "cathode_current": "14 mA"
+              },
+              "P": {
+                "anode_voltage": "250 V",
+                "anode_dissipation": "1.7 W",
+                "screen_voltage": "175 V",
+                "screen_dissipation": "0.5 W",
+                "cathode_current": "14 mA"
+              }
+            }
+          },
+          "characteristics": {
+            "sections": {
+              "T": {
+                "amplification_factor": 20,
+                "transconductance": "5 mA/V"
+              },
+              "P": {
+                "transconductance": "6.2 mA/V"
+              }
+            },
+            "conditions": "T: Va 100 V, Vg -2 V; P: Va, Vg2 170 V, Vg1 -2 V"
+          }
+        }
+      },
+      "source": {
+        "maker": "RCA",
+        "document": "6BL8 data",
+        "date": "1962-05",
+        "pages": "1,2",
+        "url": "https://frank.pocnet.net/sheets/049/6/6BL8.pdf"
+      },
+      "view": {
+        "basis": "stated",
+        "reason": "The sheet states a bottom view."
+      },
+      "readings": [
+        {
+          "reader": "H",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "J",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "conditions"
+          ],
+          "blind": true
+        }
+      ],
+      "pending": [],
+      "notes": [
+        "The screen limits are the lower of two: 175 V at Ik 14 mA and 200 V below 10 mA; 0.5 W above 1.2 W anode dissipation and 0.75 W below.",
+        "Philips ECF80 has the same pinout and limits but a 0.43 A heater; no sheet read calls the two equivalent.",
+        "The sheet prints transconductance in micromhos; 1000 micromhos are 1 mA/V."
+      ]
+    },
+    {
+      "id": "6cm5",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "pentode",
+        "part_number": "6CM5",
+        "base": "OCTAL",
+        "pinout": {
+          "1": "ic",
+          "2": "h",
+          "3": "ic",
+          "4": "g2",
+          "5": "g1",
+          "7": "h",
+          "8": "k,g3",
+          "cap": "a"
+        },
+        "spec": {
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "1.25 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "Rogers Majestic Electronics",
+            "system": "design_centre",
+            "values": {
+              "anode_voltage": [
+                "250 V",
+                {
+                  "value": "300 V",
+                  "condition": "AF class B"
+                }
+              ],
+              "anode_dissipation": "10 W",
+              "screen_voltage": "250 V",
+              "screen_dissipation": "5 W",
+              "cathode_current": "200 mA"
+            }
+          },
+          "characteristics": {
+            "values": {
+              "screen_amplification_factor": 6,
+              "transconductance": "14 mA/V"
+            },
+            "conditions": "Va 100 V, Vg2 100 V, Vg1 -7.7 V"
+          }
+        }
+      },
+      "source": {
+        "maker": "Rogers Majestic Electronics",
+        "document": "6CM5, JETEC release 1737",
+        "date": "1956-08-14",
+        "pages": "1,2",
+        "url": "https://frank.pocnet.net/sheets/201/6/6CM5.pdf"
+      },
+      "view": {
+        "basis": "stated",
+        "reason": "The sheet states a bottom view."
+      },
+      "readings": [
+        {
+          "reader": "H",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "J",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "conditions"
+          ],
+          "blind": true
+        }
+      ],
+      "pending": [],
+      "notes": [
+        "Anode and screen dissipation together: 13 W. Pulse limits of the line output stage (7000 V peak, 1500 V inverse, 18 % of a cycle, 18 µs) are not in the label.",
+        "EL36 has the same pinout, heater and voltages on the Mazda-Belvu sheet of 1968; no sheet read calls the two equivalent.",
+        "The sheet prints transconductance in micromhos; 1000 micromhos are 1 mA/V."
+      ]
+    },
+    {
+      "id": "6f6g",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "pentode",
+        "part_number": "6F6G",
+        "base": "OCTAL",
+        "pinout": {
+          "1": "nc",
+          "2": "h",
+          "3": "a",
+          "4": "g2",
+          "5": "g1",
+          "7": "h",
+          "8": "k,g3"
+        },
+        "spec": {
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "0.7 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "Tung-Sol",
+            "system": "not_stated",
+            "values": {
+              "anode_voltage": "375 V",
+              "anode_dissipation": "11 W",
+              "screen_voltage": "285 V",
+              "screen_dissipation": "3.75 W"
+            },
+            "conditions": "pentode connection"
+          },
+          "characteristics": {
+            "values": {
+              "transconductance": "2.5 mA/V"
+            },
+            "conditions": "Va, Vg2 250 V, Vg1 -16.5 V"
+          }
+        }
+      },
+      "source": {
+        "maker": "Tung-Sol",
+        "document": "6F6, 6F6GT/G",
+        "date": "1943-12-15",
+        "pages": "1,2",
+        "url": "https://frank.pocnet.net/sheets/127/6/6F6.pdf"
+      },
+      "view": {
+        "basis": "inferred",
+        "reason": "The sheet states no view direction; its pin numbers run clockwise, as in a bottom view."
+      },
+      "readings": [
+        {
+          "reader": "H",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "J",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "conditions"
+          ],
+          "blind": true
+        }
+      ],
+      "pending": [],
+      "notes": [
+        "The sheet names the glass version 6F6GT/G; the RCA 6F6-G sheet of 1956 gives the same pinout and heater. Pin 1 is the shell on the metal 6F6.",
+        "The sheet prints transconductance in micromhos; 1000 micromhos are 1 mA/V."
+      ]
+    },
+    {
+      "id": "6h6",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "double_diode",
+        "part_number": "6H6",
+        "base": "OCTAL",
+        "pinout": {
+          "1": "s",
+          "2": "h",
+          "3": "a@B",
+          "4": "k@B",
+          "5": "a@A",
+          "7": "h",
+          "8": "k@A"
+        },
+        "spec": {
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "0.3 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "RCA",
+            "system": "design_centre",
+            "values": {
+              "peak_inverse_voltage": "420 V",
+              "anode_current": "8 mA",
+              "peak_anode_current": "48 mA"
+            },
+            "conditions": "each diode"
+          }
+        }
+      },
+      "source": {
+        "maker": "RCA",
+        "document": "6H6, 6H6-GT/G",
+        "date": "1942-08-01",
+        "pages": "1",
+        "url": "https://frank.pocnet.net/sheets/049/6/6H6.pdf"
+      },
+      "view": {
+        "basis": "stated",
+        "reason": "The sheet states a bottom view."
+      },
+      "readings": [
+        {
+          "reader": "F",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "G",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "conditions"
+          ],
+          "blind": true
+        }
+      ],
+      "pending": [],
+      "notes": [
+        "Pin 1 is the metal shell.",
+        "The sheet gives the 8 mA as d-c output current per plate."
+      ]
+    },
+    {
+      "id": "6u7g",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "pentode",
+        "part_number": "6U7G",
+        "base": "OCTAL",
+        "pinout": {
+          "1": "nc",
+          "2": "h",
+          "3": "a",
+          "4": "g2",
+          "5": "g3",
+          "7": "h",
+          "8": "k",
+          "cap": "g1"
+        },
+        "spec": {
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "0.3 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "Tung-Sol",
+            "system": "not_stated",
+            "values": {
+              "anode_voltage": "300 V",
+              "anode_dissipation": "2.25 W",
+              "screen_voltage": "100 V",
+              "screen_dissipation": "0.25 W"
+            }
+          },
+          "characteristics": {
+            "values": {
+              "transconductance": "1.6 mA/V"
+            },
+            "conditions": "Va 250 V, Vg2 100 V, Vg1 -3 V, g3 at k"
+          }
+        }
+      },
+      "source": {
+        "maker": "Tung-Sol",
+        "document": "6U7G triple grid remote cut-off amplifier",
+        "date": "1939-08-14",
+        "pages": "1,2",
+        "url": "https://frank.pocnet.net/sheets/127/6/6U7G.pdf"
+      },
+      "view": {
+        "basis": "stated",
+        "reason": "The sheet states a bottom view."
+      },
+      "readings": [
+        {
+          "reader": "F",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "G",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "conditions"
+          ],
+          "blind": true
+        }
+      ],
+      "pending": [],
+      "notes": [
+        "The screen supply limit is 300 V.",
+        "The sheet prints transconductance in micromhos; 1000 micromhos are 1 mA/V."
+      ]
+    },
+    {
+      "id": "kt66",
+      "label": {
+        "kind": "vacuum_tube",
+        "subtype": "beam_tetrode",
+        "part_number": "KT66",
+        "base": "OCTAL",
+        "pinout": {
+          "1": "nc",
+          "2": "h",
+          "3": "a",
+          "4": "g2",
+          "5": "g1",
+          "7": "h",
+          "8": "k,bp"
+        },
+        "spec": {
+          "heater": {
+            "type": "indirect",
+            "supplies": [
+              {
+                "voltage": "6.3 V",
+                "current": "1.27 A"
+              }
+            ]
+          },
+          "ratings": {
+            "maker": "Marconi",
+            "system": "not_stated",
+            "values": {
+              "anode_voltage": "500 V",
+              "anode_dissipation": "25 W",
+              "screen_voltage": "400 V",
+              "screen_dissipation": "3.5 W"
+            },
+            "conditions": "pentode connection"
+          },
+          "characteristics": {
+            "values": {
+              "transconductance": "6.3 mA/V"
+            },
+            "conditions": "Va, Vg2 250 V, Vg1 -15 V"
+          }
+        }
+      },
+      "source": {
+        "maker": "Marconi",
+        "document": "KT66 beam pentode",
+        "date": "1956-06",
+        "pages": "1",
+        "url": "https://frank.pocnet.net/sheets/126/k/KT66.pdf"
+      },
+      "view": {
+        "basis": "stated",
+        "reason": "The sheet states a bottom view."
+      },
+      "readings": [
+        {
+          "reader": "F",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "conditions"
+          ],
+          "blind": true
+        },
+        {
+          "reader": "G",
+          "scope": [
+            "identity",
+            "base",
+            "pinout",
+            "heater",
+            "ratings",
+            "characteristics",
+            "conditions"
+          ],
+          "blind": true
+        }
+      ],
+      "pending": [],
+      "notes": [
+        "The sheet lists 500 V and 400 V under \"Rating\" without the word \"max\", which it prints at the dissipations.",
+        "The pin list names only the cathode on pin 8; the drawing joins the beam plates to it."
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 """Transistor-family package and symbol planning policy."""
 
+from src.packages.orientation import resolve_view_turn
 from src.packages.materials import TIN_LEAD, EPOXY as MATERIAL_EPOXY
 from src.families.transistor.models import transistor_label_t
 from src.drawing.styles import colour_t
@@ -12,7 +13,11 @@ from src.families.api import (
     illustration_regions,
     scale_strokes,
 )
-from src.families.captions import PIN_CAPTION_SIZE, prepare_pin_caption
+from src.families.captions import (
+    PIN_CAPTION_SIZE,
+    compose_with_captions,
+    prepare_pin_caption,
+)
 from src.families.transistor.presentation import present_transistor
 from src.packages.annotations import (
     body_lead_appearance_t,
@@ -40,6 +45,7 @@ BODY_COLOURS = {"black": EPOXY, "metallic": SILVER}
 class transistor_family_handler_t:
     family_id = "transistor"
     layout = DETAILED_LAYOUT
+    captions_pins = True
 
     def layout_for(
         self, label: family_label_t, content: label_content_t
@@ -83,15 +89,26 @@ class transistor_family_handler_t:
         elif not isinstance(label.symbol, approved_no_symbol_t):
             raise TypeError("unresolved transistor symbol result")
         if instance is not None:
+            turn = resolve_view_turn(
+                instance.definition.geometry_kind,
+                tuple(item.terminal_id.value for item in instance.topology.terminals),
+                {item.terminal: item.function for item in label.pinout},
+            )
             plans.append(
-                PACKAGE_COMPOSERS.resolve(instance.composer_id)(
-                    instance,
-                    _appearance(instance),
-                    package_annotation_t(
-                        _captions(label, font_name, metrics, layout_scale)
+                compose_with_captions(
+                    lambda size: PACKAGE_COMPOSERS.resolve(instance.composer_id)(
+                        instance,
+                        _appearance(instance),
+                        package_annotation_t(
+                            ()
+                            if size is None
+                            else _captions(label, font_name, metrics, size),
+                            view_turn=turn,
+                        ),
+                        package_bounds,
+                        nominal_package_profile(layout_scale),
                     ),
-                    package_bounds,
-                    nominal_package_profile(layout_scale),
+                    PIN_CAPTION_SIZE * layout_scale,
                 )
             )
         return tuple(plans)
@@ -101,7 +118,7 @@ def _captions(
     label: transistor_label_t,
     font_name: str,
     metrics: font_metrics_t,
-    layout_scale: float = 1.0,
+    size: float,
 ):
     """Prepare upper-case pin-function captions (E, B, C, G, D, S, MT1...)."""
     instance = drawable_package_instance(label)
@@ -116,7 +133,7 @@ def _captions(
                 assignment.function.upper(),
                 font_name,
                 metrics,
-                PIN_CAPTION_SIZE * layout_scale,
+                size,
             ),
         )
         for assignment in label.pinout

@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 from enum import Enum
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
 from src.drawing.primitives import validate_primitive_bounds
 from src.planning.geometry import rect_t
-from src.planning.models import illustration_plan_t
+from src.planning.models import illustration_plan_t, label_plan_t
 from src.planning.text_metrics import font_metrics_t
 from src.presentation.models import label_content_t
 
@@ -122,6 +122,8 @@ def _scaled(primitive, factor: float):
 class family_handler_t(Protocol):
     family_id: str
     layout: family_layout_t
+    # Whether the package drawing names every terminal of the pinout.
+    captions_pins: bool
 
     def present(self, label: family_label_t) -> label_content_t: ...
 
@@ -137,6 +139,46 @@ class family_handler_t(Protocol):
         metrics: font_metrics_t,
         layout_scale: float = 1.0,
     ) -> tuple[illustration_plan_t, ...]: ...
+
+
+@dataclass(frozen=True, slots=True)
+class plan_finding_t:
+    """One planning finding; ``field`` is a path below its label."""
+
+    code: str
+    severity: str
+    field: str
+    message: str
+
+
+@dataclass(frozen=True, slots=True)
+class planned_label_t:
+    plan: label_plan_t
+    reductions: tuple[str, ...] = ()
+    findings: tuple[plan_finding_t, ...] = ()
+
+
+class label_plan_error_t(ValueError):
+    """A label that cannot be planned, with its diagnostic code and field."""
+
+    def __init__(self, code: str, field: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+        self.field = field
+
+
+@runtime_checkable
+class label_planner_t(Protocol):
+    """Optional handler capability: plan the whole label, text included."""
+
+    def plan_label(
+        self,
+        label: family_label_t,
+        cell: rect_t,
+        font_name: str,
+        metrics: font_metrics_t,
+        layout_scale: float,
+    ) -> planned_label_t: ...
 
 
 class family_label_t(Protocol):

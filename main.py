@@ -14,6 +14,7 @@ import tempfile
 from typing import List, Optional
 
 from src.config.config_loader import load_job_config
+from src.config.contract_checks import strictness_t
 from src.core.cli_args import parse_args, print_help_to_stderr, resolve_config_path
 from src.core.cli_exit_codes import exit_codes_t
 from src.core.cli_output import print_error, print_success
@@ -134,7 +135,8 @@ def main(argv: List[str]) -> int:
             )
             return codes.usage_error
 
-        job = load_job_config(config_path)
+        strictness = strictness_t.COMPAT if args.compat else strictness_t.STRICT
+        job = load_job_config(config_path, strictness=strictness)
         plan = preflight_job(job)
         output_path = _resolve_output_path(job.title, args.output_path)
 

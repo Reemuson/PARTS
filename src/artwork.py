@@ -1,13 +1,17 @@
-"""Public standalone package and schematic artwork, contract version 1."""
+"""Public standalone package, schematic and component artwork, contract version 1."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from math import isfinite
-from typing import Any, Literal, Mapping
+from typing import Any, Callable, Iterable, Literal, Mapping
 
-from src.api import analyze_label
+from src.api import DEFAULT_LAYOUT, analyze_label, label_from_vacuum_tube_preset
+from src.config.contract_checks import strictness_t
+from src.config.models import decode_label_checked
+from src.config.schema_validation import collect_schema_issues
 from src.core.diagnostics import validation_report_t
+from src.core.errors import config_error_t
 from src.drawing.primitives import (
     primitive_bounds,
     primitive_t,
@@ -15,12 +19,27 @@ from src.drawing.primitives import (
     text_run_t,
 )
 from src.drawing.svg import render_svg, svg_text_error_t
+from src.families.fastener.contract import FASTENER
+from src.families.vacuum_tube.artwork import (
+    fit_spread_symbol,
+    fit_symbol,
+    unfit_error_t,
+)
+from src.families.vacuum_tube.fields import SUBTYPES as TUBE_SUBTYPES
+from src.families.vacuum_tube.models import tube_job_settings_t, vacuum_tube_label_t
+from src.families.vacuum_tube.presets import vacuum_tube_presets
+from src.families.vacuum_tube.symbol import (
+    compose_tube_symbol,
+    symbol_unavailable_t,
+    tube_symbol_t,
+)
 from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
 from src.packages.models import package_definition_t, two_terminal_smd_geometry_t
 from src.packages.reference_artwork import reference_package_label
 from src.packages.resolution import package_geometry_fields
 from src.planning.geometry import expand_rect, rect_t
-from src.planning.models import package_primitive_plan_t
+from src.planning.models import package_primitive_plan_t, symbol_primitive_plan_t
+from src.planning.text_metrics import reportlab_font_metrics_t
 from src.symbols.catalogue import SYMBOL_CATALOGUE
 from src.symbols.composers.registry import SYMBOL_COMPOSERS
 from src.symbols.models import (
@@ -44,6 +63,31 @@ from src.symbols.resolution import (
 )
 
 ARTWORK_VERSION = 1
+
+# The box of a schematic symbol in label points.
+_SYMBOL_BOX = rect_t(0, 0, 70, 59)
+# One common size stands for every fastener; a washer takes it as nominal size.
+_FASTENER_SIZE, _FASTENER_LENGTH = "M6", "20 mm"
+# Subtypes that no shipped preset covers: illustrative pinouts, in pin order.
+# A label of a heated tube is invalid without a heater supply, so these carry the
+# placeholder supply of the tube symbol gallery. It is not data of any tube, and
+# the symbol does not show it.
+_TUBE_PINOUTS = {
+    "diode": ("a", "k", "h", "h"),
+    "tetrode": ("a", "g2", "g1", "k", "h", "h"),
+    "heptode": ("g1", "k,g5", "h", "h", "a", "g2,g4", "g3"),
+    "triode_hexode": (
+        "g1@H",
+        "g2@H,g4@H",
+        "g3@H",
+        "h",
+        "h",
+        "a@H",
+        "k@H,k@T",
+        "a@T",
+        "g@T",
+    ),
+}
 
 
 class artwork_error_t(ValueError):
@@ -74,17 +118,22 @@ class artwork_error_t(ValueError):
 
 @dataclass(frozen=True, slots=True)
 class artwork_t:
-    """One self-contained SVG document with declared viewport dimensions."""
+    """One self-contained SVG document with declared viewport dimensions.
+
+    ``representative`` is set for component artwork only: true when it shows the
+    reference label, false when it shows a label that the caller supplied.
+    """
 
     id: str
-    kind: Literal["package", "symbol"]
+    kind: Literal["package", "symbol", "component"]
     width: float
     height: float
     unit: Literal["px", "mm"]
     svg: str
+    representative: bool | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        result = {
             "artwork_version": ARTWORK_VERSION,
             "id": self.id,
             "kind": self.kind,
@@ -94,6 +143,9 @@ class artwork_t:
             "media_type": "image/svg+xml",
             "svg": self.svg,
         }
+        if self.representative is not None:
+            result["representative"] = self.representative
+        return result
 
 
 def list_packages() -> list[dict[str, Any]]:
@@ -298,8 +350,178 @@ def render_symbol(
         and request.symbol_id.value == symbol_id
     )
     composer = SYMBOL_COMPOSERS.resolve(request.composer_id)
-    plan = composer(request.parameters, rect_t(0, 0, 70, 59))
+    plan = composer(request.parameters, _SYMBOL_BOX)
     return _render(symbol_id, "symbol", plan.primitives, viewport)
+
+
+def _tube_reference(subtype: str) -> dict[str, Any]:
+    for preset in vacuum_tube_presets():
+        if preset.subtype == subtype:
+            return label_from_vacuum_tube_preset(preset.preset_id)
+    pinout = _TUBE_PINOUTS[subtype]
+    return {
+        "kind": "vacuum_tube",
+        "subtype": subtype,
+        "part_number": "EXAMPLE",
+        "base": {
+            "designation": "Example",
+            "view": "bottom",
+            "layout": "circle",
+            "positions_from": "schematic",
+            "position_count": len(pinout),
+            "numbering": "clockwise",
+        },
+        "pinout": {str(number): name for number, name in enumerate(pinout, 1)},
+        "spec": {
+            "heater": {
+                "type": "indirect",
+                "supplies": [{"voltage": "6.3 V", "current": "0.3 A"}],
+            }
+        },
+    }
+
+
+def _fastener_reference(subtype: str) -> dict[str, Any]:
+    fields = FASTENER.subtypes[subtype].fields
+    if "nominal_size" in fields:
+        spec = {"nominal_size": _FASTENER_SIZE}
+    else:
+        spec = {"thread": _FASTENER_SIZE}
+        if "length" in fields:
+            spec["length"] = _FASTENER_LENGTH
+    return {"kind": "fastener", "subtype": subtype, "spec": spec}
+
+
+_COMPONENT_REFERENCES: dict[
+    str, tuple[Iterable[str], Callable[[str], dict[str, Any]]]
+] = {
+    "fastener": (FASTENER.subtypes, _fastener_reference),
+    "vacuum_tube": (TUBE_SUBTYPES, _tube_reference),
+}
+
+
+def list_components() -> list[dict[str, Any]]:
+    """Discover the components that are drawn from a label, not a catalogue."""
+    records = [
+        {
+            "id": f"{family}.{subtype}",
+            "family": family,
+            "subtype": subtype,
+            "scaling": ["fit"],
+            "configuration": {
+                "format": "parts-job-v1-label",
+                "reference": reference(subtype),
+                "illustrative": family == "vacuum_tube" and subtype in _TUBE_PINOUTS,
+            },
+        }
+        for family, (subtypes, reference) in _COMPONENT_REFERENCES.items()
+        for subtype in subtypes
+    ]
+    return sorted(records, key=lambda item: item["id"])
+
+
+def render_component(
+    component_id: str,
+    *,
+    configuration: Mapping[str, Any] | None = None,
+    width: float | None = None,
+    height: float | None = None,
+) -> artwork_t:
+    """Render a vacuum-tube symbol or a fastener drawing with uniform fit scaling.
+
+    Without ``configuration`` the reference label is drawn. ``configuration`` is
+    one complete schema-v1 label of the same kind and subtype.
+    """
+    _validate_id(component_id)
+    family, _, subtype = component_id.partition(".")
+    entry = _COMPONENT_REFERENCES.get(family)
+    if entry is None or subtype not in entry[0]:
+        raise artwork_error_t("E_ARTWORK_ID", "id", "Unknown component ID")
+    viewport = _fit_viewport(width, height)
+    label = entry[1](subtype) if configuration is None else _object(configuration)
+    for key, expected in (("kind", family), ("subtype", subtype)):
+        if label.get(key) != expected:
+            raise artwork_error_t(
+                "E_ARTWORK_CONFIG", f"configuration.{key}", f"Expected {expected}"
+            )
+    primitives = (
+        _tube_primitives(label, pin_numbers=configuration is not None)
+        if family == "vacuum_tube"
+        else _fastener_primitives(label)
+    )
+    return _render(
+        component_id,
+        "component",
+        primitives,
+        viewport,
+        representative=configuration is None,
+    )
+
+
+def _label_error(label: dict[str, Any]) -> artwork_error_t:
+    report = analyze_label(label, strictness=strictness_t.COMPAT.value).report
+    return artwork_error_t(
+        "E_ARTWORK_CONFIG", "configuration", "Invalid component configuration", report
+    )
+
+
+def _fastener_primitives(label: dict[str, Any]) -> tuple[primitive_t, ...]:
+    analysis = analyze_label(label, strictness=strictness_t.COMPAT.value)
+    if analysis.plan is None:
+        raise _label_error(label)
+    # The only text in a mechanical drawing is the mark of its print scale,
+    # which a fitted viewport does not keep.
+    return tuple(
+        item
+        for illustration in analysis.plan.illustrations
+        for item in illustration.primitives
+        if not isinstance(item, text_run_t)
+    )
+
+
+def _tube_primitives(
+    label: dict[str, Any], *, pin_numbers: bool
+) -> tuple[primitive_t, ...]:
+    # Decoded, not planned: the symbol does not depend on how the text fits.
+    wrapper = {
+        "schema_version": 1,
+        "title": "PARTS label",
+        "layout": DEFAULT_LAYOUT,
+        "labels": [label],
+    }
+    if collect_schema_issues(wrapper):
+        raise _label_error(label)
+    try:
+        tube = decode_label_checked(
+            label, 0, strictness_t.COMPAT, tube_job_settings_t()
+        )
+    except (config_error_t, ValueError, TypeError) as error:
+        raise _label_error(label) from error
+    assert isinstance(tube, vacuum_tube_label_t) and tube.topology is not None
+    try:
+        symbol = compose_tube_symbol(tube.topology)
+    except symbol_unavailable_t as error:
+        raise artwork_error_t(
+            "E_ARTWORK_UNSUPPORTED", "configuration", str(error)
+        ) from error
+    # The pin numbers of one tube say nothing about its type in general.
+    if pin_numbers:
+        return _numbered_tube_symbol(symbol).primitives
+    metrics = reportlab_font_metrics_t()
+    return fit_symbol(symbol, _SYMBOL_BOX, metrics, pin_numbers=False).primitives
+
+
+def _numbered_tube_symbol(symbol: tube_symbol_t) -> symbol_primitive_plan_t:
+    """Numbers at their leads; else parted along the edge; else none."""
+    metrics = reportlab_font_metrics_t()
+    try:
+        return fit_symbol(symbol, _SYMBOL_BOX, metrics, pin_numbers=True)
+    except unfit_error_t:
+        pass
+    try:
+        return fit_spread_symbol(symbol, _SYMBOL_BOX, 1.0, metrics)
+    except unfit_error_t:
+        return fit_symbol(symbol, _SYMBOL_BOX, metrics, pin_numbers=False)
 
 
 def _physical(definition: package_definition_t) -> bool:
@@ -362,7 +584,9 @@ def render_package(
             "Must identify the requested package",
         )
     label["package"] = package | {"id": canonical}
-    analysis = analyze_label(label)
+    # A drawing request shows a package; it does not assert that the label data
+    # suits it, so contract findings do not reject it.
+    analysis = analyze_label(label, strictness=strictness_t.COMPAT.value)
     if analysis.plan is None:
         raise artwork_error_t(
             "E_ARTWORK_CONFIG",
@@ -402,10 +626,11 @@ def _chip_mm_per_unit(
 
 def _render(
     canonical: str,
-    kind: Literal["package", "symbol"],
+    kind: Literal["package", "symbol", "component"],
     primitives: tuple[primitive_t, ...],
     viewport: tuple[float, float] | None,
     mm_per_unit: float = 1.0,
+    representative: bool | None = None,
 ) -> artwork_t:
     boxes = [primitive_bounds(item) for item in primitives]
     left, bottom = min(box.left for box in boxes), min(box.bottom for box in boxes)
@@ -424,4 +649,4 @@ def _render(
         raise artwork_error_t(
             "E_ARTWORK_CONFIG", "configuration", str(error)
         ) from error
-    return artwork_t(canonical, kind, width, height, unit, svg)
+    return artwork_t(canonical, kind, width, height, unit, svg, representative)

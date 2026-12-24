@@ -2,20 +2,22 @@
 
 import pytest
 
+from src.config.contract_checks import strictness_t
 from src.config.models import decode_schema_v1
 from src.drawing.primitives import line_t, text_run_t
 from src.families.registry import FAMILY_HANDLERS
 from src.planning.preflight import preflight_job
 
 
-def _decode_label(raw):
+def _decode_label(raw, strictness=strictness_t.STRICT):
     job = decode_schema_v1(
         {
             "schema_version": 1,
             "title": "presentation contract",
             "layout": "AVERY_L7144",
             "labels": [raw],
-        }
+        },
+        strictness=strictness,
     )
     label = job.labels[0]
     assert label is not None
@@ -23,7 +25,10 @@ def _decode_label(raw):
 
 
 def _present(raw):
-    label = _decode_label(raw)
+    # A recovery time does not apply to some diodes; strict validation rejects
+    # it there, and compatibility mode must keep it off the label.
+    stale = raw["kind"] == "diode" and "reverse_recovery_time" in raw["spec"]
+    label = _decode_label(raw, strictness_t.COMPAT if stale else strictness_t.STRICT)
     return FAMILY_HANDLERS.resolve(label).present(label)
 
 

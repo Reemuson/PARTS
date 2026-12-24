@@ -2,14 +2,18 @@
 
 from decimal import Decimal
 
+from src.families.contract import drop_order, subtype_label
+from src.core.units import in_base_unit
 from src.families.models import quantity_t
-from src.families.resistor.models import resistor_label_t
+from src.families.rating_lines import rating_lines, rating_values_t
+from src.families.resistor.models import resistor_label_t, resistor_spec_t
 from src.presentation.text_markup import knockout
 from src.presentation.formatting import format_quantity
 from src.presentation.models import (
     printable_package_designation,
     label_content_t,
     drawable_package_instance,
+    spec_line_t,
 )
 
 
@@ -28,47 +32,52 @@ def present_resistor(label: resistor_label_t) -> label_content_t:
             )
         else:
             resistance = f"{resistance} {knockout(tolerance)}"
-    lines = [spec_value] if spec_value else []
-    if label.spec.power_rating is not None:
-        lines.append(f"P = {_format_power_rating(label.spec.power_rating)}")
-    if label.spec.temperature_coefficient is not None:
-        lines.append(f"TCR = {format_quantity(label.spec.temperature_coefficient)}")
-    if label.spec.temperature_range is not None:
-        minimum, maximum = label.spec.temperature_range
-        lines.append(f"T_op = {format_quantity(minimum)}–{format_quantity(maximum)}")
+    value_fields: tuple[str, ...] = ("resistance",)
+    if label.spec.tolerance is not None:
+        value_fields = ("resistance", "tolerance")
+    lines = [spec_line_t(spec_value, value_fields)] if spec_value else []
+    lines.extend(
+        rating_lines(
+            "resistor",
+            label.subtype,
+            _rating_values(label.spec),
+            {"power_rating": _power_rating},
+        )
+    )
     instance = drawable_package_instance(label)
     designation = printable_package_designation(label)
     if instance is not None and instance.composer_id.value == "axial-cylindrical":
         designation = "Axial"
     return label_content_t(
         label.part_number or resistance,
-        _classification(label.subtype),
+        subtype_label("resistor", label.subtype),
         (),
         designation,
-        tuple(lines),
+        tuple(line.text for line in lines),
         label.symbol,
         instance,
+        line_fields=tuple(line.fields for line in lines),
+        drop_order=drop_order("resistor", label.subtype),
     )
 
 
-def _classification(subtype: str) -> str:
-    """Return the visible resistor function without changing symbol semantics."""
-    return {
-        "fixed": "Fixed Resistor",
-        "adjustable": "Variable Resistor",
-        "variable": "Variable Resistor",
-        "rheostat": "Rheostat",
-        "preset": "Preset Resistor",
-        "trimmer_resistor": "Trimmer Resistor",
-        "potentiometer": "Potentiometer",
-        "trimmer_potentiometer": "Trimmer Potentiometer",
-        "trimmer": "Trimmer Potentiometer",
-    }[subtype]
+def _rating_values(spec: resistor_spec_t) -> rating_values_t:
+    ratings = {
+        "power_rating": spec.power_rating,
+        "temperature_coefficient": spec.temperature_coefficient,
+        "temperature_range": spec.temperature_range,
+    }
+    return {name: value for name, value in ratings.items() if value is not None}
+
+
+def _power_rating(values: rating_values_t) -> str:
+    rating = values["power_rating"]
+    assert isinstance(rating, quantity_t)
+    return f"P = {_format_power_rating(rating)}"
 
 
 def _format_resistance(value: quantity_t) -> str:
-    factors = {"Ω": Decimal(1), "kΩ": Decimal(1000), "MΩ": Decimal(1_000_000)}
-    ohms = value.magnitude * factors[value.unit]
+    ohms = in_base_unit(value.magnitude, value.unit)
     if ohms == 0:
         return "0 Ω"
     exponent = max(-9, min(12, (ohms.adjusted() // 3) * 3))

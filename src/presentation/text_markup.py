@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
+from functools import lru_cache
 
 
 class text_position_t(Enum):
@@ -33,6 +34,17 @@ def knockout(text: str) -> str:
     return f"{KNOCKOUT_OPEN}{text}{KNOCKOUT_CLOSE}"
 
 
+# Stand-ins that keep markup characters out of the parser's sight.
+_LITERALS = {ord(mark): chr(0xE000 + ord(mark)) for mark in "_^[]"}
+_RESTORED = {ord(stand_in): chr(mark) for mark, stand_in in _LITERALS.items()}
+
+
+def literal(text: str) -> str:
+    """Return ``text`` so that it prints exactly as given, without markup."""
+    return text.translate(_LITERALS)
+
+
+@lru_cache(maxsize=4096)
 def parse_text_markup(text: str) -> tuple[text_segment_t, ...]:
     """Parse `_token`, `^token`, braced forms and `[[tag]]` knockouts."""
     if not text:
@@ -101,6 +113,7 @@ def _append(
 ) -> None:
     if not text:
         return
+    text = text.translate(_RESTORED)
     if segments and segments[-1].position is position:
         previous = segments.pop()
         segments.append(text_segment_t(previous.text + text, position))

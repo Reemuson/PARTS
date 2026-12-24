@@ -6,19 +6,31 @@ The parser uses the centralised unit definitions in `src/core/units.py`.
 
 | Family | Recognised units |
 |---|---|
-| Resistance | Ω, kΩ, MΩ |
+| Resistance | Ω (`ohm` alias), mΩ, kΩ, MΩ |
 | Current | A, mA, µA (`uA` alias) |
-| Voltage | V, mV, kV |
+| Voltage | V, VAC, VDC, mV, kV |
 | Capacitance | F, mF, µF (`uF` alias), nF, pF |
 | Power | W, mW |
-| Time | s, ms, µs (`us` alias) |
-| Frequency | Hz, kHz, MHz |
+| Time | s, ms, µs (`us` alias), ns |
+| Frequency | Hz, kHz, MHz, GHz |
+| Conductance | S, mS, µS |
+| Energy | J, mJ, µJ |
+| Charge | mC, µC, nC |
+| Luminous intensity | mcd |
+| Temperature coefficient | ppm/°C, ppm/K |
 | Length | mm, nm |
 | Angle | ° |
 | Temperature | °C (`C` alias) |
 | Tolerance | % or a unit from the measured quantity family |
 
-The parser rejects negative electrical quantities, invalid values, and non-finite values.
+The parser rejects negative electrical quantities, invalid values, and non-finite
+values. The gate-source cut-off voltage, the gate threshold voltage and the
+temperature coefficient can be negative.
+
+The [field contract](api.md#field-contract) gives the unit category of each field.
+A value in another category, a wavelength not in nm, a negative tolerance or gain,
+a gain that is not a plain number, and a minimum above its maximum are errors in
+strict mode and warnings in compatibility mode.
 
 Temperature range endpoints can be negative. Temperature ranges use the documented `min..max` form.
 

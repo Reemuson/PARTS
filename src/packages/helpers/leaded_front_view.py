@@ -1,7 +1,7 @@
-"""Front-view construction for vertically leaded through-hole packages.
+"""Front-view construction for radial-leaded capacitor bodies.
 
-Shared by TO-92 and the tabbed inline transistor outlines (TO-126/TO-225,
-TO-218, TO-247, TO-264). TO-220 keeps its own composer.
+Shared by the radial can and the box capacitor. Dipped ceramics have their
+own formed-lead construction (``dipped_radial.py``).
 """
 
 from __future__ import annotations
@@ -12,7 +12,6 @@ from enum import Enum
 
 from src.packages.materials import TAB_METAL
 from src.drawing.primitives import (
-    circle_t,
     ellipse_t,
     primitive_t,
     rectangle_t,
@@ -36,8 +35,6 @@ from src.packages.visual_profiles import package_visual_profile_t
 from src.planning.geometry import point_t, rect_t
 from src.planning.models import package_primitive_plan_t
 
-HOLE_FILL = colour_t(1.0, 1.0, 1.0)
-TAB_COLOUR = TAB_METAL
 _OUTLINE = stroke_t(colour_t(0.25, 0.25, 0.25), 0.3)
 _LEAD_WIDTH_PITCH_FRACTION = 0.3
 _MINIMUM_LEAD_WIDTH = 0.6
@@ -46,15 +43,13 @@ _MINIMUM_LEAD_WIDTH = 0.6
 class body_shape_t(Enum):
     """Front-view outline of the body.
 
-    RECTANGLE: moulded transistor body. BOX: square-cornered film body.
-    ROUNDED_TOP: TO-92 face. CAN: cylinder seen from the side, slightly
-    rounded. DISC: round ceramic disc. BEAD: dipped bead with fully rounded
-    ends.
+    RECTANGLE: plain rectangular body. BOX: square-cornered film body.
+    CAN: cylinder seen from the side, slightly rounded. DISC: round ceramic
+    disc. BEAD: dipped bead with fully rounded ends.
     """
 
     RECTANGLE = "rectangle"
     BOX = "box"
-    ROUNDED_TOP = "rounded_top"
     CAN = "can"
     DISC = "disc"
     BEAD = "bead"
@@ -64,27 +59,24 @@ _ROUND_SHAPES = frozenset({body_shape_t.DISC, body_shape_t.BEAD})
 _POLARITY_STRIPE_FRACTION = 0.22
 _MARKING_WIDTH_FRACTION = 0.8
 _MARKING_HEIGHT_FRACTION = 0.5
+_NEGATIVE_LEAD_CUT_FRACTION = 0.22
 
 
 @dataclass(frozen=True, slots=True)
 class front_view_t:
     """Physical dimensions of one front view, in millimetres.
 
-    ``top_height_mm`` is an exposed metal tab above the moulded body; zero
-    means the hole, if any, is moulded into the body. ``lead_length_mm`` is
-    the drawn length, which callers may shorten from the physical length as
-    a visual-profile choice.
+    ``lead_length_mm`` is the drawn length, which callers may shorten from
+    the physical length as a visual-profile choice.
     """
 
     body_width_mm: float
     body_height_mm: float
-    top_height_mm: float
     lead_length_mm: float
     lead_pitch_mm: float
-    hole_diameter_mm: float | None
     shape: body_shape_t = body_shape_t.RECTANGLE
-    # Exposed tab width; ``None`` draws the tab at 90 % of the body width.
-    tab_width_mm: float | None = None
+    # Lead diameter; ``None`` takes the width from the pitch.
+    lead_diameter_mm: float | None = None
 
 
 def compose_leaded_front_view(
@@ -107,7 +99,7 @@ def compose_leaded_front_view(
     fitted, scale = fit_physical_rect(
         package_bounds,
         max(view.body_width_mm, span + view.lead_pitch_mm),
-        view.top_height_mm + view.body_height_mm + view.lead_length_mm,
+        view.body_height_mm + view.lead_length_mm,
         profile,
     )
     cx = fitted.left + fitted.width / 2.0
@@ -120,9 +112,12 @@ def compose_leaded_front_view(
         view.body_height_mm * scale,
     )
     pitch = view.lead_pitch_mm * scale
-    lead_width = min(
-        max(_MINIMUM_LEAD_WIDTH, pitch * _LEAD_WIDTH_PITCH_FRACTION), pitch * 0.6
+    wanted = (
+        pitch * _LEAD_WIDTH_PITCH_FRACTION
+        if view.lead_diameter_mm is None
+        else view.lead_diameter_mm * scale
     )
+    lead_width = min(max(_MINIMUM_LEAD_WIDTH, wanted), pitch * 0.6)
     first = cx - pitch * (len(terminals) - 1) / 2.0
     # Leads of round bodies run up behind the body so they meet its curve.
     lead_top = (
@@ -137,22 +132,11 @@ def compose_leaded_front_view(
         )
         for index in range(len(terminals))
     )
+    if view.shape is body_shape_t.CAN:
+        leads = _shorten_negative_lead(instance, annotation, leads, lead_height)
     primitives: list[primitive_t] = [
         *(filled_rect(item, appearance.lead_colour) for item in leads)
     ]
-    hole_centre_y = body.top - (view.hole_diameter_mm or 0.0) * scale * 1.1
-    if view.top_height_mm > 0.0:
-        tab_width = (
-            body.width * 0.9 if view.tab_width_mm is None else view.tab_width_mm * scale
-        )
-        tab = rect_t(
-            cx - tab_width / 2.0,
-            body.top,
-            tab_width,
-            view.top_height_mm * scale,
-        )
-        primitives.append(filled_rect(tab, TAB_COLOUR))
-        hole_centre_y = tab.bottom + tab.height / 2.0
     primitives.append(_body(view.shape, body, appearance))
     marking_left, marking_right = body.left, body.right
     if annotation.polarity_band is not None:
@@ -176,15 +160,8 @@ def compose_leaded_front_view(
                 ),
             )
         )
-    if view.hole_diameter_mm:
-        primitives.append(
-            circle_t(
-                point_t(cx, hole_centre_y),
-                view.hole_diameter_mm * scale / 2.0,
-                stroke=_OUTLINE,
-                fill=fill_t(HOLE_FILL),
-            )
-        )
+    if view.shape is body_shape_t.CAN:
+        primitives.extend(_can_details(body))
     append_lead_caption_row(
         primitives,
         instance,
@@ -193,6 +170,59 @@ def compose_leaded_front_view(
         bounds,
     )
     return package_plan(primitives, bounds)
+
+
+def _shorten_negative_lead(
+    instance: resolved_package_instance_t,
+    annotation: package_annotation_t,
+    leads: tuple[rect_t, ...],
+    lead_height: float,
+) -> tuple[rect_t, ...]:
+    """A radial can's negative lead is the shorter one (Nichicon UPW).
+
+    The terminal comes from the polarity assignment, not from the polarity
+    band, which marks the positive terminal on tantalum.
+    """
+    negative = annotation.negative_terminal
+    if negative is None:
+        return leads
+    if negative not in {item.terminal_id for item in instance.topology.terminals}:
+        raise ValueError("negative terminal is not in package topology")
+    cut = lead_height * _NEGATIVE_LEAD_CUT_FRACTION
+    return tuple(
+        rect_t(lead.left, lead.bottom + cut, lead.width, lead.height - cut)
+        if terminal.terminal_id == negative
+        else lead
+        for terminal, lead in zip(instance.topology.terminals, leads, strict=True)
+    )
+
+
+def _can_details(body: rect_t) -> tuple[primitive_t, ...]:
+    """Vented top above the sleeve and the seal crimp near the leads."""
+    cap = body.height * 0.07
+    groove = body.height * 0.06
+    groove_bottom = body.bottom + body.height * 0.13
+    return (
+        rounded_rectangle_t(
+            rect_t(
+                body.left + body.width * 0.06,
+                body.top - cap,
+                body.width * 0.88,
+                cap,
+            ),
+            cap * 0.3,
+            stroke=_OUTLINE,
+            fill=fill_t(TAB_METAL),
+        ),
+        filled_rect(
+            rect_t(body.left, groove_bottom, body.width, groove),
+            colour_t(1.0, 1.0, 1.0, 0.28),
+        ),
+        filled_rect(
+            rect_t(body.left, groove_bottom - 0.35, body.width, 0.35),
+            colour_t(0.0, 0.0, 0.0, 0.6),
+        ),
+    )
 
 
 def _body(
@@ -204,7 +234,6 @@ def _body(
     if shape is body_shape_t.DISC:
         return ellipse_t(body, stroke=_OUTLINE, fill=fill)
     radius = {
-        body_shape_t.ROUNDED_TOP: min(body.width * 0.25, body.height * 0.35),
         body_shape_t.BOX: min(body.width, body.height) * 0.025,
         body_shape_t.CAN: min(body.width, body.height) * 0.12,
         body_shape_t.BEAD: min(body.width, body.height) * 0.48,

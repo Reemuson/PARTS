@@ -21,7 +21,8 @@ from src.planning.models import package_primitive_plan_t
 # Lead slots on the 2.54 mm grid: TO-220AB uses all three, TO-220AC the outer
 # two, as drawn in the TO-220AC reference.
 _LEAD_POSITIONS = {3: (0, 1, 2), 2: (0, 2)}
-_TAB_WIDTH_RATIO = 0.76
+# Shortest drawn lead, as a fraction of the body, when captions need room.
+_MINIMUM_LEAD_BODY_RATIO = 0.45
 
 
 def compose_to220(
@@ -56,11 +57,13 @@ def compose_to220(
             min(float(g.lead_length_mm), body_length),
             float(g.lead_pitch_mm),
             None if g.hole_diameter_mm is None else float(g.hole_diameter_mm),
-            tab_width_mm=float(g.body_width_mm) * _TAB_WIDTH_RATIO,
+            # onsemi 221A and 221B: tab and body share width D.
+            tab_width_mm=float(g.body_width_mm),
             lead_slots=positions,
             hole_offset_mm=None
             if g.hole_offset_mm is None
             else float(g.hole_offset_mm),
             lead=side_lead(g.lead_form),
+            minimum_lead_length_mm=body_length * _MINIMUM_LEAD_BODY_RATIO,
         ),
     )

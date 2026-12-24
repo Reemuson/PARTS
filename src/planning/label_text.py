@@ -9,12 +9,16 @@ cannot fit at the readable minimum raises.
 
 from __future__ import annotations
 
+from collections.abc import Hashable
 from dataclasses import dataclass
+from functools import lru_cache
+from typing import cast
 
 from src.drawing.primitives import line_t, primitive_t, rectangle_t, text_run_t
 from src.drawing.styles import colour_t, fill_t, stroke_t, text_style_t
 from src.planning.geometry import point_t, rect_t
 from src.presentation.text_markup import (
+    KNOCKOUT_OPEN,
     parse_text_markup,
     text_position_t,
     text_segment_t,
@@ -50,6 +54,20 @@ _TAG_PAD_Y = 0.14
 _TAG_OPTICAL_LIFT = 0.07
 _TITLE_KNOCKOUT_SCALE = 0.60
 _VALUE_CAP_CENTRE = 0.35
+# Added above a specification row that holds a tag, as a multiple of its size.
+_TAGGED_ROW_LEADING = 0.2
+
+
+class text_fit_error_t(ValueError):
+    """Text that does not fit at a readable size.
+
+    ``line`` is the specification line that is too wide on its own, or
+    ``None`` when the block as a whole is too tall or another row is too wide.
+    """
+
+    def __init__(self, message: str, line: int | None = None) -> None:
+        super().__init__(message)
+        self.line = line
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,6 +75,8 @@ class text_block_t:
     primitives: tuple[primitive_t, ...]
     reductions: tuple[str, ...]
     ink_bottom: float | None = None  # lowest ink edge of a top-aligned block
+    specification_size: float | None = None  # as set, in points
+    heading_sizes: tuple[float, ...] = ()  # title and secondary, as set
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,6 +108,8 @@ def compose_detailed_text(
         rows.append(_row_t(designation, "secondary", True))
     rows.extend(_row_t(line, "specification", True) for line in specifications)
     _check_glyphs(rows, font, metrics)
+    if "[[" in title:
+        rows[0] = _fit_tag_gap(rows[0], column.width, scale, font, metrics)
     nominal = {
         "title": TITLE_SIZE * scale,
         "secondary": DESIGNATION_SIZE * scale,
@@ -105,6 +127,15 @@ def compose_detailed_text(
         )
         if widest > column.width:
             sizes[role] *= column.width / widest
+    if specifications and (
+        sizes["specification"] < FONT_ROLE_MINIMUM_SIZES["specification"] - 1e-6
+    ):
+        widths = [
+            _row_width(row, nominal["specification"], font, metrics)
+            for row in rows
+            if row.role == "specification"
+        ]
+        raise text_fit_error_t(_unreadable("specification"), widths.index(max(widths)))
     available = column.height - 2.0 * clearance
     needed = _block_height(rows, sizes, font, metrics)
     if needed > available:
@@ -119,12 +150,118 @@ def compose_detailed_text(
         if any(row.role == role for row in rows) and (
             size < FONT_ROLE_MINIMUM_SIZES[role] - 1e-6
         ):
-            raise ValueError(f"required {role} text does not fit at a readable size")
+            raise text_fit_error_t(_unreadable(role))
     primitives, ink_bottom = _place_rows(
         rows, sizes, column, font, metrics, scale, clearance if top_aligned else None
     )
     return text_block_t(
-        tuple(primitives), reductions, ink_bottom if top_aligned else None
+        tuple(primitives),
+        reductions,
+        ink_bottom if top_aligned else None,
+        sizes["specification"],
+    )
+
+
+def _unreadable(role: str) -> str:
+    return f"required {role} text does not fit at a readable size"
+
+
+def markup_width(text: str, size: float, font: str, metrics: font_metrics_t) -> float:
+    """Printed width of one marked-up specification or designation text."""
+    return _row_width(_row_t(text, "specification", True), size, font, metrics)
+
+
+def compose_grid_text(
+    title: str,
+    beside_title: str,
+    designation: str,
+    rows: list[list[tuple[float, str]]],
+    column: rect_t,
+    clearances: tuple[float, float],
+    sizes: tuple[float, float, float],
+    nominal_sizes: tuple[float, float, float],
+    scale: float,
+    font: str,
+    metrics: font_metrics_t,
+) -> text_block_t | None:
+    """Top-aligned block whose specification rows are cells at column offsets.
+
+    ``sizes`` are title, designation and specification sizes; a size below the
+    one in ``nominal_sizes`` is reported as reduced. ``clearances`` are the top
+    and bottom margins, and each cell is ``(offset, text)``. The caller has
+    checked the widths. ``beside_title`` shares the title baseline at the
+    designation size. Returns ``None`` when the rows are too tall.
+    """
+    title_size, name_size, size = sizes
+    nominal = dict(
+        zip(("title", "secondary", "specification"), nominal_sizes, strict=True)
+    )
+    used = {"title": title_size, "secondary": name_size, "specification": size}
+    heading = [_row_t(title, "title", False), _row_t(designation, "secondary", True)]
+    lines = [_row_t(row[0][1], "specification", True) for row in rows]
+    cells = [_row_t(text, "specification", True) for row in rows for _, text in row]
+    _check_glyphs(heading + cells, font, metrics)
+    _, baselines, divider = _baselines(heading + lines, used)
+    ascent, _ = metrics.ascent_descent(font, title_size)
+    _, descent = metrics.ascent_descent(font, size if rows else used["secondary"])
+    # A reversed tag reaches above its row: give it room below the subscripts.
+    extra = 0.0
+    for index, placed in enumerate(rows):
+        if any(KNOCKOUT_OPEN in text for _, text in placed):
+            extra -= _TAGGED_ROW_LEADING * size
+        baselines[len(heading) + index] += extra
+    top = column.top - clearances[0] - baselines[0] - ascent
+    if top + baselines[-1] + descent < column.bottom + clearances[1]:
+        return None
+    result: list[primitive_t] = []
+    for row, baseline in zip(heading, baselines):
+        result.extend(
+            _row_primitives(
+                row, used[row.role], column.left, top + baseline, font, metrics
+            )
+        )
+    if beside_title:
+        row = _row_t(beside_title, "secondary", True)
+        left = column.left + _row_width(heading[0], title_size, font, metrics)
+        result.extend(
+            _row_primitives(
+                row,
+                name_size,
+                left + 0.55 * name_size,
+                top + baselines[0],
+                font,
+                metrics,
+            )
+        )
+    if divider is not None:
+        result.append(
+            line_t(
+                point_t(column.left, top + divider),
+                point_t(
+                    column.left + column.width * DIVIDER_LENGTH_FRACTION, top + divider
+                ),
+                stroke_t(BLACK, DIVIDER_WIDTH * scale),
+            )
+        )
+    for placed, baseline in zip(rows, baselines[len(heading) :], strict=True):
+        for offset, text in placed:
+            cell = _row_t(text, "specification", True)
+            result.extend(
+                _row_primitives(
+                    cell, size, column.left + offset, top + baseline, font, metrics
+                )
+            )
+    reductions = tuple(
+        f"{role} {nominal[role]:.2f}->{used[role]:.2f} pt"
+        for role in ("title", "secondary", "specification")
+        if used[role] < nominal[role] - 1e-6
+    )
+    return text_block_t(
+        tuple(result),
+        reductions,
+        top + baselines[-1] + descent,
+        size,
+        (title_size, name_size),
     )
 
 
@@ -154,6 +291,18 @@ def compose_value_text(
     return text_block_t(
         tuple(_row_primitives(row, size, left, baseline, font, metrics)), reductions
     )
+
+
+def _fit_tag_gap(
+    row: _row_t, width: float, scale: float, font: str, metrics: font_metrics_t
+) -> _row_t:
+    """Close the space before a title's tag if only that keeps it readable."""
+    nominal = TITLE_SIZE * scale
+    widest = _row_width(row, nominal, font, metrics)
+    if nominal * width / widest >= FONT_ROLE_MINIMUM_SIZES["title"]:
+        return row
+    # A hair space keeps the tag apart from the value.
+    return _row_t(row.text.replace(" [[", "\u200a[["), row.role, row.markup)
 
 
 def _segments(row: _row_t) -> tuple[text_segment_t, ...]:
@@ -201,9 +350,16 @@ def _block_height(rows, sizes, font, metrics) -> float:
 def _check_glyphs(rows, font, metrics) -> None:
     for row in rows:
         for segment in _segments(row):
-            for character in segment.text:
-                if not metrics.has_glyph(character, font):
-                    raise ValueError(f"required glyph is unavailable: {character!r}")
+            missing = _missing_glyph(segment.text, font, cast(Hashable, metrics))
+            if missing is not None:
+                raise ValueError(f"required glyph is unavailable: {missing!r}")
+
+
+# A label tries many arrangements of the same few texts.
+@lru_cache(maxsize=4096)
+def _missing_glyph(text: str, font: str, metrics: Hashable) -> str | None:
+    lookup = cast(font_metrics_t, metrics)
+    return next((item for item in text if not lookup.has_glyph(item, font)), None)
 
 
 def _baselines(rows, sizes) -> tuple[float, list[float], float | None]:

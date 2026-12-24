@@ -2,7 +2,6 @@
 
 from src.drawing.primitives import primitive_t, validate_primitive_bounds
 from src.packages.annotations import package_annotation_t
-from src.packages.annotations import prepared_text_t
 from src.packages.helpers.placement import centred_prepared_text
 from src.packages.models import resolved_package_instance_t
 from src.planning.geometry import point_t, rect_t
@@ -30,8 +29,9 @@ def append_terminal_captions(
             primitives.append(centred_prepared_text(caption.prepared_text, position))
 
 
-CAPTION_GAP = 1.0
-SPREAD_CAPTION_GAP = 3.0
+# One clear gap, in points, between a terminal caption and the lead, pad, pin
+# or neighbouring caption it sits beside (docs/visual-design.md section 6).
+CAPTION_GAP = 0.8
 
 
 def caption_row_height(annotation: package_annotation_t) -> float:
@@ -52,9 +52,11 @@ def append_lead_caption_row(
 ) -> None:
     """Place terminal captions on one row below the lead ends without overlap.
 
-    Each caption starts centred under its lead. Where neighbouring captions
-    would collide they are pushed apart in terminal order and the row is kept
-    inside ``bounds``. No leaders are drawn (WP-04d decision).
+    Each caption is centred under its lead. Where neighbouring captions
+    would collide they are fanned apart in terminal order, evenly about the
+    leads, and the row is kept inside ``bounds``. No leaders are drawn.
+    Where lead lengths differ (a radial can's shorter negative lead) the one
+    row sits below the longest lead, so the captions stay level.
     Captions that cannot fit raise instead of overlapping.
     """
     terminals = instance.topology.terminals
@@ -77,41 +79,20 @@ def append_lead_caption_row(
             previous = placed[len(lefts) - 1][1]
             left = max(left, lefts[-1] + previous.width + CAPTION_GAP)
         lefts.append(left)
-    overflow = lefts[-1] + placed[-1][1].width - bounds.right
-    if overflow > 0.0:
-        lefts = [left - overflow for left in lefts]
+    drift = sum(
+        left + text.width / 2.0 - end.x
+        for (end, text), left in zip(placed, lefts, strict=True)
+    ) / len(placed)
+    lefts = [left - drift for left in lefts]
+    shift = max(0.0, bounds.left - lefts[0]) - max(
+        0.0, lefts[-1] + placed[-1][1].width - bounds.right
+    )
+    lefts = [left + shift for left in lefts]
     if lefts[0] < bounds.left - 1e-9:
         raise ValueError("terminal captions do not fit below the package")
-    row_top = min(end.y for end, _ in placed) - CAPTION_GAP / 2.0
+    row_top = min(end.y for end, _ in placed) - CAPTION_GAP
     for (end, text), left in zip(placed, lefts, strict=True):
         centre = point_t(left + text.width / 2.0, row_top - text.height / 2.0)
-        primitives.append(centred_prepared_text(text, centre))
-
-
-def append_spread_caption_row(
-    primitives: list[primitive_t],
-    captions: tuple[tuple[point_t, prepared_text_t], ...],
-    bounds: rect_t,
-    centre_y: float,
-) -> None:
-    """Place one ordered caption row with a readable minimum gap."""
-    if not captions:
-        return
-    lefts: list[float] = []
-    for anchor, text in captions:
-        left = anchor.x - text.width / 2.0
-        if lefts:
-            previous = captions[len(lefts) - 1][1]
-            left = max(left, lefts[-1] + previous.width + SPREAD_CAPTION_GAP)
-        lefts.append(left)
-    overflow = lefts[-1] + captions[-1][1].width - bounds.right
-    if overflow > 0.0:
-        lefts = [left - overflow for left in lefts]
-    if lefts[0] < bounds.left - 1e-9:
-        raise ValueError("terminal captions do not fit below the package")
-
-    for (anchor, text), left in zip(captions, lefts, strict=True):
-        centre = point_t(left + text.width / 2.0, centre_y)
         primitives.append(centred_prepared_text(text, centre))
 
 

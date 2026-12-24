@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 from math import cos, radians, sin
 from typing import TypeVar
 
@@ -16,8 +17,10 @@ from src.packages.helpers.annotations import package_plan
 from src.packages.helpers.leaded_side_view import (
     compose_leaded_side_view,
     edge_recess_t,
+    hole_lobes_t,
     recess_shape_t,
     side_lead,
+    side_lead_t,
     side_view_t,
 )
 from src.packages.helpers.metal_can import (
@@ -39,6 +42,7 @@ from src.packages.models import (
 )
 from src.packages.visual_profiles import (
     composer_visual_profile_t,
+    enlarged_package_profile,
     package_visual_profile_t,
 )
 from src.planning.geometry import point_t, rect_t
@@ -48,6 +52,21 @@ from src.planning.models import package_primitive_plan_t
 _TO204_PIN_SPACING_MM = 10.92
 # Legacy seal ring: outer diameter 3 x the pin core.
 _PIN_RING_SCALE = 3.0
+# Legacy 9aa1b63 TO-225 moulding: three lugs round the hole. onsemi 77-09
+# note 3 makes their number and shape optional, so other makers differ.
+_TO225_LOBES = hole_lobes_t(count=3, radius_ratio=0.65, offset_ratio=1.05)
+# Drawn lead length as a fraction of the body height. The large outlines
+# trade lead length for body size so their edge features stay legible and
+# TO-264 stays larger than TO-247, and TO-247 than TO-220.
+_TO247_LEAD_BODY_RATIO = 0.55
+_TO264_LEAD_BODY_RATIO = 0.4
+# Shortest drawn lead, as a fraction of the body, when captions need room.
+_MINIMUM_LEAD_BODY_RATIO = 0.45
+# SOT-89 moulded bevel and tab chamfer (Vishay 72710 form; sizes
+# illustrative) and its small-package enlargement.
+_TO243_BORDER_MM = 0.2
+_TO243_TAB_CHAMFER_MM = 0.35
+_TO243_ENLARGEMENT = Decimal("1.3")
 
 
 _G = TypeVar("_G")
@@ -106,9 +125,9 @@ def compose_to225(
             float(g.lead_pitch_mm),
             None if g.hole_diameter_mm is None else float(g.hole_diameter_mm),
             hole_offset_mm=_mm(g.hole_offset_mm),
-            # Legacy reinforcement boss around the moulded-in hole.
-            hole_boss=True,
+            hole_lobes=_TO225_LOBES,
             lead=side_lead(g.lead_form),
+            minimum_lead_length_mm=height * _MINIMUM_LEAD_BODY_RATIO,
         ),
     )
 
@@ -140,29 +159,86 @@ def compose_to218(
             float(g.hole_diameter_mm),
             hole_offset_mm=_mm(g.hole_offset_mm),
             tab_chamfer_mm=_mm(g.tab_chamfer_mm),
-            recess=edge_recess_t(
-                recess_shape_t.SCALLOP,
-                float(g.scallop_offset_mm),
-                float(g.scallop_diameter_mm),
-                float(g.scallop_diameter_mm) / 2.0,
+            recesses=(
+                edge_recess_t(
+                    recess_shape_t.SCALLOP,
+                    float(g.scallop_offset_mm),
+                    float(g.scallop_diameter_mm),
+                    float(g.scallop_diameter_mm) / 2.0,
+                ),
             ),
             lead=side_lead(g.lead_form),
+            minimum_lead_length_mm=height * _MINIMUM_LEAD_BODY_RATIO,
         ),
     )
 
 
-def compose_large_tabbed(
+def compose_to247(
     instance: resolved_package_instance_t,
     appearance: package_appearance_t,
     annotation: package_annotation_t,
     bounds: rect_t,
     visual_profile: composer_visual_profile_t,
 ) -> package_primitive_plan_t:
-    """TO-247/TO-264: fully moulded body with a moulded-in hole."""
+    """TO-247: fully moulded body with a hole and side recesses."""
+    return _compose_large_tabbed(
+        instance,
+        appearance,
+        annotation,
+        bounds,
+        visual_profile,
+        _TO247_LEAD_BODY_RATIO,
+    )
+
+
+def compose_to264(
+    instance: resolved_package_instance_t,
+    appearance: package_appearance_t,
+    annotation: package_annotation_t,
+    bounds: rect_t,
+    visual_profile: composer_visual_profile_t,
+) -> package_primitive_plan_t:
+    """TO-264: the larger moulded body with large and small edge divots."""
+    return _compose_large_tabbed(
+        instance,
+        appearance,
+        annotation,
+        bounds,
+        visual_profile,
+        _TO264_LEAD_BODY_RATIO,
+    )
+
+
+def _compose_large_tabbed(
+    instance: resolved_package_instance_t,
+    appearance: package_appearance_t,
+    annotation: package_annotation_t,
+    bounds: rect_t,
+    visual_profile: composer_visual_profile_t,
+    lead_body_ratio: float,
+) -> package_primitive_plan_t:
     g, body_appearance, body_profile = _inputs(
         instance, appearance, visual_profile, large_tabbed_geometry_t, "large tabbed"
     )
     height = float(g.body_height_mm)
+    recesses = tuple(
+        edge_recess_t(
+            recess_shape_t.DIVOT,
+            float(item.station_mm),
+            float(item.width_mm),
+            float(item.depth_mm),
+        )
+        for item in g.edge_divots
+    )
+    if g.edge_notches:
+        recesses += (
+            edge_recess_t(
+                recess_shape_t.NOTCH,
+                float(g.scallop_offset_mm),
+                float(g.scallop_width_mm),
+                float(g.scallop_height_mm),
+            ),
+        )
     return compose_leaded_side_view(
         instance,
         body_appearance,
@@ -173,21 +249,13 @@ def compose_large_tabbed(
             float(g.body_width_mm),
             height,
             0.0,
-            _visual_lead(float(g.lead_length_mm), height),
+            min(float(g.lead_length_mm), height * lead_body_ratio),
             float(g.lead_pitch_mm),
             float(g.hole_diameter_mm),
             hole_offset_mm=float(g.scallop_offset_mm),
-            recess=(
-                edge_recess_t(
-                    recess_shape_t.NOTCH,
-                    float(g.scallop_offset_mm),
-                    float(g.scallop_width_mm),
-                    float(g.scallop_height_mm),
-                )
-                if g.edge_notches
-                else None
-            ),
+            recesses=recesses,
             lead=side_lead(g.lead_form),
+            minimum_lead_length_mm=height * _MINIMUM_LEAD_BODY_RATIO,
         ),
     )
 
@@ -212,7 +280,7 @@ def compose_to243(
         body_appearance,
         annotation,
         bounds,
-        body_profile,
+        enlarged_package_profile(body_profile, _TO243_ENLARGEMENT),
         side_view_t(
             float(g.body_width_mm),
             float(g.body_height_mm),
@@ -221,6 +289,12 @@ def compose_to243(
             float(g.lead_pitch_mm),
             None,
             tab_width_mm=float(g.heat_transfer_width_mm),
+            tab_chamfer_mm=_TO243_TAB_CHAMFER_MM,
+            lead=side_lead_t(float(g.lead_width_mm)),
+            centre_lead=None
+            if g.centre_lead_width_mm is None
+            else side_lead_t(float(g.centre_lead_width_mm)),
+            border_mm=_TO243_BORDER_MM,
         ),
     )
 

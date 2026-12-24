@@ -259,6 +259,14 @@ class screw_geometry_t:
         return length
 
     @property
+    def partial_thread_stated(self) -> bool:
+        """A printable thread length shorter than the shank."""
+        return (
+            self.threaded_length.printable
+            and self.threaded_length.value_mm < self.shank_length_mm
+        )
+
+    @property
     def overall_length_mm(self) -> float:
         """Drawn length from the top of the head to the tip."""
         return self.shank_length_mm + self.head.height.value_mm

@@ -34,6 +34,7 @@ from src.families.capacitor.encodings import capacitance_code
 from src.families.capacitor.models import capacitor_identity_t, capacitor_technology_t
 from src.families.capacitor.presentation import present_capacitor
 from src.families.capacitor.semantics import resolve_identity
+from src.families.contract import supports_composer
 from src.families.models import printed_text_marking_t, quantity_t
 from src.packages.annotations import (
     MIN_BODY_MARKING_SIZE,
@@ -43,12 +44,13 @@ from src.packages.annotations import (
     package_annotation_t,
     polarity_band_t,
     prepared_text_t,
+    smd_finish_t,
     surface_finish_t,
     terminal_caption_t,
 )
 from src.packages.composers.registry import PACKAGE_COMPOSERS
 from src.packages.helpers.placement import centred_prepared_text, scaled_to_fit
-from src.packages.models import resolved_package_instance_t
+from src.packages.models import resolved_package_instance_t, terminal_id_t
 from src.packages.visual_profiles import (
     nominal_package_profile,
     axial_visual_profile_t,
@@ -94,7 +96,6 @@ _TANTALUM_BODY = colour_t(0.93, 0.74, 0.22)
 _STRIPED_COMPOSERS = frozenset(
     {"radial-can", "box", "axial-cylindrical", "two-terminal-smd"}
 )
-_SUPPORTED_COMPOSERS = _STRIPED_COMPOSERS | {"capacitor-disc", "capacitor-bead"}
 _NEGATIVE_MARKED = frozenset(
     {
         capacitor_technology_t.ALUMINIUM_ELECTROLYTIC,
@@ -106,6 +107,7 @@ _NEGATIVE_MARKED = frozenset(
 class capacitor_family_handler_t:
     family_id = "capacitor"
     layout = DETAILED_LAYOUT
+    captions_pins = False
 
     def layout_for(
         self, label: family_label_t, content: label_content_t
@@ -217,7 +219,7 @@ def _compose_package(
     layout_scale: float = 1.0,
 ) -> tuple[package_primitive_plan_t, prepared_text_t | None]:
     composer_id = instance.composer_id.value
-    if composer_id not in _SUPPORTED_COMPOSERS:
+    if not supports_composer("capacitor", composer_id):
         raise ValueError("package is incompatible with capacitor-family semantics")
     technology = identity.technology
     annotation = package_annotation_t(
@@ -229,6 +231,7 @@ def _compose_package(
             else calculated_marking
         ),
         calculated_body_marking=calculated_marking is not None,
+        negative_terminal=_negative_terminal(label, identity),
     )
     physical = (
         # Chips use the same larger chip profile as SMD resistors.
@@ -242,7 +245,16 @@ def _compose_package(
     if composer_id == "axial-cylindrical":
         profile = axial_visual_profile_t(physical, Decimal("0.65"), Decimal("0.12"))
     composer = PACKAGE_COMPOSERS.resolve(instance.composer_id)
-    appearance = _appearance(instance, technology)
+    appearance = _appearance(instance, technology, annotation.polarity_band)
+    if (
+        isinstance(appearance, axial_appearance_t)
+        and annotation.polarity_band is not None
+        and technology in _NEGATIVE_MARKED
+        and any(assignment.function == "+" for assignment in label.pinout)
+    ):
+        # Axial electrolytics are rolled in near the positive end
+        # (Vishay 021 ASM, document 28325, Fig. 2).
+        appearance = replace(appearance, groove_terminal=_terminal_with(label, "+"))
     plan = composer(instance, appearance, annotation, bounds, profile)
     marking = annotation.body_marking
     if marking is None:
@@ -279,13 +291,31 @@ def _body_colour(
     return _BODY_COLOURS[instance.body_colour.value]
 
 
+def _smd_finish(
+    technology: capacitor_technology_t, band: polarity_band_t | None
+) -> smd_finish_t:
+    if technology is capacitor_technology_t.TANTALUM:
+        # The bevel is a polarity cue, so it needs the same assignment.
+        return smd_finish_t.MOULDED if band is None else smd_finish_t.TANTALUM
+    if technology in {
+        capacitor_technology_t.CERAMIC,
+        capacitor_technology_t.CERAMIC_MULTILAYER,
+    }:
+        return smd_finish_t.CERAMIC_CHIP
+    return smd_finish_t.FLAT
+
+
 def _appearance(
-    instance: resolved_package_instance_t, technology: capacitor_technology_t
+    instance: resolved_package_instance_t,
+    technology: capacitor_technology_t,
+    band: polarity_band_t | None,
 ):
     body = _body_colour(instance, technology)
     composer_id = instance.composer_id.value
     if composer_id == "two-terminal-smd":
-        return body_termination_appearance_t(body, SILVER)
+        return body_termination_appearance_t(
+            body, SILVER, finish=_smd_finish(technology, band)
+        )
     if composer_id == "axial-cylindrical":
         return axial_appearance_t(
             body, SILVER, surface_finish_t(instance.finish.value), instance.material
@@ -313,6 +343,16 @@ def _terminal_with(label: capacitor_label_t, function: str):
                 if item.terminal_id.value == assignment.terminal
             )
     raise ValueError(f"polarised capacitor pinout has no {function!r} terminal")
+
+
+def _negative_terminal(
+    label: capacitor_label_t, identity: capacitor_identity_t
+) -> terminal_id_t | None:
+    if identity.polarisation is not capacitor_polarisation_t.POLARISED or not any(
+        assignment.function == "-" for assignment in label.pinout
+    ):
+        return None
+    return _terminal_with(label, "-")
 
 
 def _polarity_band(

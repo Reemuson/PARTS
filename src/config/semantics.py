@@ -13,6 +13,7 @@ from src.symbols.models import (
     polarity_t,
     symbol_result_t,
 )
+from src.families.contract import THYRISTOR_SUBTYPES, required_fields
 from src.families.capacitor.semantics import resolve_symbol as resolve_capacitor_symbol
 from src.families.diode.semantics import resolve_symbol as resolve_diode_symbol
 from src.families.resistor.semantics import resolve_symbol as resolve_resistor_symbol
@@ -58,8 +59,8 @@ def resolve_symbol(label: Mapping[str, Any], *, path: str) -> symbol_result_t:
             if (
                 subtype == "tvs"
                 and direction is None
-                and label.get("metadata", {}).get("data_status")
-                == "unverified_stock_identity"
+                and "directionality"
+                not in required_fields(kind, subtype, label.get("metadata"))
             ):
                 return approved_no_symbol_t(
                     "TVS directionality is unverified for this stock identity"
@@ -74,7 +75,7 @@ def resolve_symbol(label: Mapping[str, Any], *, path: str) -> symbol_result_t:
             polarity = spec.get("polarity")
             channel = spec.get("channel")
             mode = spec.get("mode")
-            if subtype in {"scr", "triac"}:
+            if subtype in THYRISTOR_SUBTYPES:
                 return resolve_thyristor_symbol(
                     subtype, gate_count=spec.get("gate_count", 1)
                 )

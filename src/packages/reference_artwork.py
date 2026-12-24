@@ -81,9 +81,11 @@ def reference_package_label(definition: package_definition_t) -> dict[str, Any]:
             **base,
             "spec": {"reverse_voltage": "100 V"},
         }
-    return {
-        "kind": "resistor",
-        "subtype": "fixed",
-        **base,
-        "spec": {"resistance": "1 kΩ", "tolerance": "5 %"},
-    }
+    # A package picture shows one body, not one per band encoding.
+    spec: dict[str, Any] = {"resistance": "1 kΩ", "tolerance": "5 %"}
+    if composer == "axial-cylindrical":
+        spec["band_count"] = 4
+    elif composer == "melf":
+        # Three significant digits leave only the five-band code.
+        spec = {"resistance": "4.99 kΩ", "tolerance": "1 %"}
+    return {"kind": "resistor", "subtype": "fixed", **base, "spec": spec}

@@ -1,5 +1,88 @@
 # Changelog
 
+## 0.6.0 — 2026-12-25
+
+### Breaking
+
+- Validation is strict by default. Wrong units, fields that do not apply to the
+  component type and unsuitable packages are errors. Use `--compat`
+  or `strictness="compat"` for jobs written for 0.5.0: it accepts every job that
+  0.5.0 rendered and reports the same findings as warnings.
+  `API_VERSION` is 2.
+
+### Added
+
+- Component artwork for pickers: `list_components()` and `render_component()` in
+  the standalone artwork API give a schematic symbol for every vacuum-tube
+  subtype and a mechanical drawing for every fastener subtype, from a reference
+  label or from a label of your own. `representative` in the result tells which.
+- Vacuum tubes: receiving tubes, rectifiers, tuning and numeric indicators,
+  regulators, voltage references and thyratrons. Symbols are drawn from the pinout,
+  checked against it, and refused if they differ.
+  B7G, B9A, octal, B13B and UX4 bases, validated custom bases, illustration modes
+  with job defaults and label overrides, and 40 presets with their source, rating
+  system and conditions. The rating system prints as a tag. The maker and other
+  provenance are `I_DETAIL_NOT_PRINTED` diagnostics. Preset values are transcriptions, not a design reference.
+  Bases are drawn from below, and labels carry no view caption.
+  A symbol beside a base view has pin numbers where they cost no value and little size;
+  otherwise `I_DETAIL_NOT_PRINTED` at `illustration` says why.
+  Captions put a qualifier in the subscript: `P_{a,tot}`, `I_{a,peak}`, `I_{a,av}`, `I_{k,av}` and `I_{k,peak}`.
+- Vacuum tubes: the base view prints heater and filament pins in ochre. For a
+  printer that has only black, set `heater_pins` to `black` in the job's
+  `vacuum_tube` object.
+- Vacuum tubes: UX5, UX6, UX7, Magnoval, Decal, Duodecar and E8-10 bases, with
+  dimensions from dated maker handbooks. A job cannot give its own base the name
+  or designation of any standard base, in any letter case.
+- Vacuum tubes: thyratrons take `average_anode_current` and `peak_anode_current`
+  as well as the cathode currents. The example job adds a 5869.
+- Vacuum tubes: in conditions, `V`, `I`, `P` and `R` of an electrode (`a`, `k`,
+  `g`, `g1` to `g5`) print with a subscript.
+- Vacuum tubes: the UX4 base is drawn to the dimensions of an RCA handbook.
+- `capabilities()["vacuum_tubes"]` publishes the pinout rules: electrode names
+  and symbols, section kinds, the electrodes, section combinations and section
+  letters of each subtype, and heating pins.
+- `capabilities()` gives each standard tube base a `terminal_map`: view, outline,
+  orientation mark and terminal positions, as drawn.
+- Standard tube bases accept optional top caps: a pinout names `cap`, and `cap2`
+  for a second one. The terminal map lists them as `external`.
+- One field contract, published through `capabilities()`, states which fields,
+  units, packages and terminal roles apply to each component type.
+- JFET, IGBT and MOSFET labels print their headline ratings when there is room.
+  A supplied value that a label does not show gives `W_FIELD_NOT_PRINTED`.
+- `info` diagnostics.
+- LED packages: 3, 8 and 10 mm round, 5 mm flat top and 2 × 5 mm rectangular.
+
+### Fixed
+
+- Resistances in milliohms no longer raise an exception, and extreme exponents
+  are rejected at once.
+- Trimmer and variable capacitors print a nominal value that has no exact code.
+- Unrecognised terminal names print with a warning.
+  Long names shrink; one that still does not fit is left off with a warning.
+- The LED cathode cues follow the pinout for `K` or `C`, in either case.
+- The strokes of a vacuum-tube symbol are joined at every corner.
+- The resistor symbol outline is closed at every corner.
+- A resistor title with a tolerance tag closes its gap before it is rejected as
+  too wide, so 470 mΩ ±10 % in a MELF body fits L7144.
+
+### Changed
+
+- Package artwork: distinctive transistor outlines (TO-92 flat face, TO-264 edge
+  recesses, SOT moulding), aligned terminal captions, axial diodes with sourced
+  proportions and inset cathode bands, MELF end caps from maker drawings, and
+  polarity cues that follow the pinout.
+- Resistor colour bands use muted material colours, and the tolerance band is
+  1.5 times as wide as the others (IEC 60062).
+- Transistor and thyristor drawings of in-line packages always have the body
+  left and the leads right. TO-205 and TO-206 cans turn, without mirroring, so
+  that their main terminals are in the same order as in the symbol.
+- Gold and silver bands follow the curve of the body, and all bands stand clear
+  of the body ends.
+- `5MM ROUND T/H` is now `LED-5MM` and prints as "5 mm T-1¾". The old name is
+  still accepted.
+- Labels with too many ratings drop the least important ones with a warning
+  instead of failing. Identification is never dropped.
+
 ## 0.5.0 — 2026-12-02
 
 - Add standalone package and schematic symbol discovery and SVG artwork, with

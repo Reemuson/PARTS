@@ -7,7 +7,9 @@ from functools import partial
 from src.packages.materials import TIN_LEAD
 from src.families.resistor.models import resistor_label_t
 from src.drawing.styles import colour_t, fill_t, text_style_t
+from src.core.units import in_base_unit
 from src.families.api import family_label_t, family_layout_t, text_mode_t
+from src.families.contract import supports_composer
 from src.families.resistor.composer import (
     compose_axial_resistor_illustration,
     compose_melf_resistor_illustration,
@@ -47,14 +49,17 @@ CODE_FONT_SIZE = 7.0
 MINIMUM_CODE_FONT_SIZE = 4.5
 CODE_GAP = 2.0
 CODE_ROW_INSET = 4.0
+# Longest catalogue chip outline over its terminations (2512). Long chips keep
+# their drawn length order against it.
+_LONGEST_CHIP_OUTLINE_MM = Decimal("6.3")
 # Generic resistor: value column beside stacked band bodies.
 GENERIC_LAYOUT = family_layout_t(0.50, text_mode_t.VALUE)
-_OHM_FACTORS = {"Ω": Decimal(1), "kΩ": Decimal(1000), "MΩ": Decimal(1000000)}
 
 
 class resistor_family_handler_t:
     family_id = "resistor"
     layout = family_layout_t(0.34)
+    captions_pins = False
 
     def layout_for(
         self, label: family_label_t, content: label_content_t
@@ -128,17 +133,13 @@ def _validate_package_compatibility(
 ) -> None:
     if instance is None:
         return
-    if instance.composer_id.value not in {
-        "axial-cylindrical",
-        "melf",
-        "two-terminal-smd",
-    }:
+    if not supports_composer("resistor", instance.composer_id.value):
         raise ValueError("package is incompatible with resistor-family semantics")
 
 
 def resistance_ohms(label: resistor_label_t) -> Decimal:
     """Return the label resistance in ohms."""
-    return label.spec.resistance.magnitude * _OHM_FACTORS[label.spec.resistance.unit]
+    return in_base_unit(label.spec.resistance.magnitude, label.spec.resistance.unit)
 
 
 def _prepare_fixed_illustration(
@@ -293,6 +294,7 @@ def _compose_chip(
             "resistor-chip",
             Decimal("8"),
             Decimal("2"),
+            longest_outline_mm=_LONGEST_CHIP_OUTLINE_MM,
         ),
         body_colour=BLACK,
         termination_colour=SILVER,

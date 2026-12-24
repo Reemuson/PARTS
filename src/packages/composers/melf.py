@@ -10,12 +10,12 @@ from src.packages.annotations import (
     package_appearance_t,
     prepared_text_t,
 )
-from src.packages.helpers.annotations import package_plan
 from src.packages.helpers.body_bands import compose_body_bands
 from src.packages.helpers.cylindrical_body import (
     compose_cylindrical_body_gradient,
     resolve_cylindrical_polarity_band_colour,
 )
+from src.packages.helpers.annotations import CAPTION_GAP, package_plan
 from src.packages.helpers.placement import (
     centred_prepared_text,
     filled_rect,
@@ -34,13 +34,14 @@ from src.planning.geometry import point_t, rect_t
 from src.planning.models import package_primitive_plan_t
 
 _BAND_OUTLINE = stroke_t(colour_t(0.2, 0.2, 0.2, 0.5), 0.3)
-_END_CAP_WIDTH_DIAMETER_RATIO = 0.55
-_END_CAP_HEIGHT_DIAMETER_RATIO = 1.15
-_END_CAP_OVERLAP_BODY_RATIO = 0.02
-_MINIMUM_END_CAP_OVERLAP = 0.40
+_BODY_UNDER_CAP = 0.40
 _BAND_WIDTH_BODY_RATIO = 0.16
-_CAPTION_GAP_END_CAP_RATIO = 0.60
-_CAPTION_BASELINE_FONT_FRACTION = 0.35
+# Drawn step from cap to body, within the D1 tolerance of Vishay 28963.
+_CAPPED_BODY_DIAMETER_RATIO = 0.94
+# An outline is at most this fraction of a band, so colour shows between its
+# edges; thinner than the minimum it is dropped.
+_BAND_OUTLINE_WIDTH_FRACTION = 0.2
+_MINIMUM_BAND_OUTLINE_WIDTH = 0.1
 
 
 def compose_melf(
@@ -62,62 +63,32 @@ def compose_melf(
     geometry = instance.geometry
     body_length_mm = float(geometry.body_length_mm)
     body_diameter_mm = float(geometry.body_diameter_mm)
-    fitted, scale = fit_physical_rect(
+    if geometry.cap_length_mm is None:
+        raise ValueError("MELF outlines need an end-cap length")
+    layout = _enclosed_caps(
         bounds,
-        body_length_mm * (1.0 + 2.0 * _END_CAP_OVERLAP_BODY_RATIO),
-        body_diameter_mm * _END_CAP_HEIGHT_DIAMETER_RATIO,
+        body_length_mm,
+        body_diameter_mm,
+        float(geometry.cap_length_mm),
         visual_profile,
     )
-
-    centre_x = fitted.left + fitted.width / 2.0
-    centre_y = fitted.bottom + fitted.height / 2.0
-    body_width = body_length_mm * scale
-    body_height = body_diameter_mm * scale
-    body = rect_t(
-        centre_x - body_width / 2.0,
-        centre_y - body_height / 2.0,
-        body_width,
-        body_height,
-    )
-    end_cap_width = min(
-        body_diameter_mm * _END_CAP_WIDTH_DIAMETER_RATIO * scale,
-        body.width / 2.0,
-    )
-    end_cap_height = body_diameter_mm * _END_CAP_HEIGHT_DIAMETER_RATIO * scale
-    end_cap_overlap = max(
-        body.width * _END_CAP_OVERLAP_BODY_RATIO,
-        _MINIMUM_END_CAP_OVERLAP,
-    )
-    left_end_cap = rect_t(
-        body.left - end_cap_overlap,
-        centre_y - end_cap_height / 2.0,
-        end_cap_width + end_cap_overlap,
-        end_cap_height,
-    )
-    right_end_cap = rect_t(
-        body.right - end_cap_width,
-        centre_y - end_cap_height / 2.0,
-        end_cap_width + end_cap_overlap,
-        end_cap_height,
-    )
-    visible_body = _visible_body_between_caps(
-        body,
-        left_end_cap,
-        right_end_cap,
-    )
+    body, left_end_cap, right_end_cap, end_cap_width, visible_body = layout
+    centre_x = body.left + body.width / 2.0
+    centre_y = body.bottom + body.height / 2.0
 
     primitives: list[primitive_t] = [
         compose_cylindrical_body_gradient(
             body,
             appearance.body_colour,
             appearance.material,
+            palette=appearance.body_palette,
         ),
     ]
     primitives.extend(
         compose_body_bands(
             annotation.body_bands,
             visible_body,
-            outline=_BAND_OUTLINE,
+            outline=_band_outline(annotation, visible_body),
         )
     )
     terminal_ids = tuple(item.terminal_id for item in instance.topology.terminals)
@@ -199,6 +170,45 @@ def compose_melf(
     return package_plan(primitives, bounds)
 
 
+_cap_layout_t = tuple[rect_t, rect_t, rect_t, float, rect_t]
+
+
+def _enclosed_caps(
+    bounds: rect_t,
+    length_mm: float,
+    diameter_mm: float,
+    cap_mm: float,
+    profile: package_visual_profile_t,
+) -> _cap_layout_t:
+    """Caps inside the length and diameter envelope, with a stepped body."""
+    fitted, scale = fit_physical_rect(bounds, length_mm, diameter_mm, profile)
+    cap = cap_mm * scale
+    height = fitted.height * _CAPPED_BODY_DIAMETER_RATIO
+    bottom = fitted.bottom + (fitted.height - height) / 2.0
+    exposed = rect_t(fitted.left + cap, bottom, fitted.width - 2.0 * cap, height)
+    # The body runs a little under each cap to avoid a seam.
+    under = min(_BODY_UNDER_CAP, cap)
+    body = rect_t(exposed.left - under, bottom, exposed.width + 2.0 * under, height)
+    left = rect_t(fitted.left, fitted.bottom, cap, fitted.height)
+    right = rect_t(fitted.right - cap, fitted.bottom, cap, fitted.height)
+    return body, left, right, cap, exposed
+
+
+def _band_outline(
+    annotation: package_annotation_t, visible_body: rect_t
+) -> stroke_t | None:
+    """Thin the band outline on narrow bands, and drop it on the narrowest."""
+    if not annotation.body_bands:
+        return None
+    narrowest = visible_body.width * min(
+        band.width_fraction for band in annotation.body_bands
+    )
+    width = min(_BAND_OUTLINE.width, narrowest * _BAND_OUTLINE_WIDTH_FRACTION)
+    if width < _MINIMUM_BAND_OUTLINE_WIDTH:
+        return None
+    return stroke_t(_BAND_OUTLINE.colour, width)
+
+
 def _band_left(
     visible_body: rect_t,
     band_width: float,
@@ -208,25 +218,6 @@ def _band_left(
     if terminal_index == 0:
         return visible_body.left
     return visible_body.right - band_width
-
-
-def _visible_body_between_caps(
-    body: rect_t,
-    left_end_cap: rect_t,
-    right_end_cap: rect_t,
-) -> rect_t:
-    """Return the cylindrical body area exposed between the two end caps."""
-    visible_left = max(body.left, left_end_cap.right)
-    visible_right = min(body.right, right_end_cap.left)
-    visible_width = visible_right - visible_left
-    if visible_width <= 0.0:
-        raise ValueError("MELF end caps leave no visible body area")
-    return rect_t(
-        visible_left,
-        body.bottom,
-        visible_width,
-        body.height,
-    )
 
 
 def _caption_primitive(
@@ -241,7 +232,7 @@ def _caption_primitive(
     """Place one prepared caption beside its end cap using the old offsets."""
     if text.width > bounds.width or text.height > bounds.height:
         raise ValueError("terminal caption exceeds package bounds")
-    gap = end_cap_width * _CAPTION_GAP_END_CAP_RATIO
+    gap = CAPTION_GAP
     if terminal_index == 0:
         desired_centre_x = left_end_cap.left - gap - text.width / 2.0
     else:
@@ -250,12 +241,8 @@ def _caption_primitive(
         bounds.right - text.width / 2.0,
         max(bounds.left + text.width / 2.0, desired_centre_x),
     )
-    desired_origin_y = centre_y - text.style.font_size * _CAPTION_BASELINE_FONT_FRACTION
     centre_text_y = min(
         bounds.top - text.height / 2.0,
-        max(
-            bounds.bottom + text.height / 2.0,
-            desired_origin_y + text.height / 2.0,
-        ),
+        max(bounds.bottom + text.height / 2.0, centre_y),
     )
     return centred_prepared_text(text, point_t(centre_x, centre_text_y))

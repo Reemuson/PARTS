@@ -1,13 +1,21 @@
 # Standalone artwork API v1
 
-PARTS v0.5.0 adds package and schematic symbol artwork for pickers and
-illustrations. Existing job and label callers continue to use `src.api`.
+PARTS v0.5.0 added package and schematic symbol artwork for pickers and
+illustrations. PARTS v0.6.0 adds component artwork for vacuum tubes and
+fasteners to the same contract. Existing job and label callers continue to use `src.api`.
 The standalone API uses the same catalogues, validation and composers.
 
 ## Python entry points
 
 ```python
-from src.artwork import list_packages, list_symbols, render_package, render_symbol
+from src.artwork import (
+    list_components,
+    list_packages,
+    list_symbols,
+    render_component,
+    render_package,
+    render_symbol,
+)
 
 packages = list_packages()
 symbols = list_symbols()
@@ -17,11 +25,17 @@ physical = render_package("0603", scaling="physical")
 symbol = render_symbol("transistor.mosfet", configuration={
     "channel": "p", "mode": "enhancement", "gate_count": 2,
 })
-led = render_package("5MM ROUND T/H", configuration={
+led = render_package("LED-5MM", configuration={
     "kind": "diode",
     "subtype": "led",
     "part_number": "EXAMPLE-LED",
     "spec": {"wavelength": "470 nm", "lens": "diffused"},
+})
+components = list_components()
+pentode = render_component("vacuum_tube.pentode", width=240, height=136)
+screw = render_component("fastener.socket_cap_screw", configuration={
+    "kind": "fastener", "subtype": "socket_cap_screw",
+    "spec": {"thread": "M5", "length": "16 mm"},
 })
 ```
 
@@ -42,6 +56,48 @@ integer minimum and maximum. An empty object means the ID identifies a fixed
 drawing. The catalogue defines the complete list of IDs, including separate
 IDs for symbol variants such as bidirectional TVS and polarised capacitors.
 
+## Components: vacuum tubes and fasteners
+
+These have no package or symbol catalogue entry. Each is drawn from a label.
+`list_components()` returns one record for each vacuum-tube and fastener
+subtype, ordered by ID:
+
+| Component discovery field | Meaning |
+| --- | --- |
+| `id` | `<family>.<subtype>`, such as `vacuum_tube.triode` or `fastener.hex_nut` |
+| `family`, `subtype` | The label's `kind` and `subtype` |
+| `scaling` | `["fit"]` |
+| `configuration` | A `parts-job-v1-label` format marker, a valid `reference` label, and `illustrative`: true when that label holds placeholder data of no real part |
+
+`render_component(id)` draws the reference label: representative artwork, not
+that of the part in hand. `render_component(id, configuration=label)` draws one
+complete schema-v1 label of the same kind and subtype. The result dictionary
+carries `"representative": true` or `false` to tell the two apart. Other
+artwork results have no such field.
+
+A vacuum tube is drawn as its schematic symbol, without the base view.
+Representative symbols have no pin numbers, as these differ from tube to tube.
+For a label of your own, the numbers stand at their leads, or part along the
+edge of the symbol where they would touch; where neither works the symbol has
+none. A fastener is drawn with every view that its label shows at the default
+layout, without the print-scale mark.
+
+The reference of a tube subtype is the first shipped preset of that subtype.
+`diode`, `tetrode`, `heptode` and `triode_hexode` have no preset. Their
+references are illustrative pinouts on a base named `Example`, with a
+placeholder heater supply that the symbol does not show and that is not data of
+any tube; `illustrative` is true for these four. Offer them as artwork, not as
+label data. Fastener references are M6,
+20 mm long where the form has a length.
+
+A tube label is checked against the schema and decoded, not laid out, so its
+symbol is drawn whether or not its text fits a label. Some references, like
+some presets, do not fit the default `AVERY_L7144` label. A tube label that
+names a base from a job's `vacuum_tube` settings is rejected: give the base
+definition in the label. Shipped presets need no settings. A fastener label is
+planned at the default layout, so one that does not fit it is rejected. Both are
+read with compatible, not strict, checks.
+
 ## Requests and responses
 
 ```text
@@ -49,6 +105,8 @@ render_package(package_id, *, configuration=None, scaling="fit",
                width=None, height=None) -> artwork_t
 render_symbol(symbol_id, *, configuration=None,
               width=None, height=None) -> artwork_t
+render_component(component_id, *, configuration=None,
+                 width=None, height=None) -> artwork_t
 ```
 
 For package reference artwork, omit `configuration`. The reference describes
@@ -60,12 +118,16 @@ package ID must resolve to the same package. The reference object is a starting
 point for editing. Compatibility with other family configurations is checked
 by production job validation. The [job API](api.md) supplies job field metadata.
 
+Reference artwork for the MELF and `RES-AXIAL` packages shows a single body.
+For an LED, the `lens` values `waterclear`, `water clear`, `water-clear` and
+`clear`, in any case, draw a water-clear lens. Other values draw a diffused one.
+
 For symbols, pass a map of advertised selectors. Omitted selectors use their
 advertised defaults. Unknown selectors and values are errors. No label or job
 object is needed.
 
 `artwork_t.to_dict()` returns a JSON-compatible object with
-`artwork_version: 1`, canonical `id`, `kind: "package" | "symbol"`,
+`artwork_version: 1`, canonical `id`, `kind: "package" | "symbol" | "component"`,
 `media_type: "image/svg+xml"`, numeric `width` and `height`,
 `unit: "px" | "mm"` and the complete Unicode `svg` document. Encode it as
 UTF-8 when writing bytes. Use each SVG as an image resource to give it its own
@@ -85,8 +147,8 @@ Equal inputs on the same runtime produce byte-identical UTF-8 SVG. Package
 artwork is composed through the existing default label layout before it is
 fitted to the requested viewport. Its legibility, caption and marking policies
 follow that layout. Separate label text and reference-code rows are omitted.
-Mechanical fastener illustrations have no electronic package or symbol
-catalogue IDs. Standalone PDF is outside this contract.
+Fasteners and vacuum tubes have no electronic package or symbol catalogue IDs;
+use the component functions. Standalone PDF is outside this contract.
 
 ## PNG and browser integration
 
@@ -121,8 +183,8 @@ existing job API schema with the submitted label at `labels[0]`.
 | Code | Meaning |
 | --- | --- |
 | `E_ARTWORK_ID` | Missing, malformed or unknown ID |
-| `E_ARTWORK_CONFIG` | Invalid package configuration or symbol selector |
-| `E_ARTWORK_UNSUPPORTED` | Text-only package, unsupported scaling or no drawable package for the configured component |
+| `E_ARTWORK_CONFIG` | Invalid package or component label, or symbol selector |
+| `E_ARTWORK_UNSUPPORTED` | Text-only package, unsupported scaling, no drawable package for the configured component, or a tube pinout with no symbol |
 | `E_ARTWORK_VIEWPORT` | Incompatible or out-of-bounds dimensions |
 | `E_ARTWORK_PNG` | Browser image decoding, canvas or encoding failed |
 

@@ -96,14 +96,26 @@ class terminal_topology_t:
 class axial_cylindrical_geometry_t:
     body_length_mm: Decimal
     body_diameter_mm: Decimal
+    # From the package drawing; ``None`` leaves the lead width to the profile.
+    lead_diameter_mm: Decimal | None = None
+    # Length of each metal end cap, inside ``body_length_mm``. With a cap
+    # length, the length and diameter are the outer envelope of the part.
+    cap_length_mm: Decimal | None = None
 
     def __post_init__(self) -> None:
         _positive_values(
             (
                 ("body length", self.body_length_mm),
                 ("body diameter", self.body_diameter_mm),
+                ("lead diameter", self.lead_diameter_mm),
+                ("cap length", self.cap_length_mm),
             )
         )
+        if (
+            self.cap_length_mm is not None
+            and 2 * self.cap_length_mm >= self.body_length_mm
+        ):
+            raise ValueError("end caps must leave an exposed body")
 
 
 @dataclass(frozen=True, slots=True)
@@ -184,13 +196,30 @@ class radial_bead_geometry_t:
 
 @dataclass(frozen=True, slots=True)
 class led_round_geometry_t:
+    """A two-lead LED lamp in side view, from emitting end to flange face.
+
+    ``body_diameter_mm`` is the lens across the view and ``body_height_mm``
+    its overall length, flange included. A lamp without a flange gives its
+    body width as ``flange_diameter_mm`` and no ``flange_depth_mm``.
+    """
+
     body_diameter_mm: Decimal
     body_height_mm: Decimal
     lead_length_mm: Decimal
     lead_pitch_mm: Decimal
     lead_width_mm: Decimal
+    flange_diameter_mm: Decimal
+    flange_depth_mm: Decimal
+    # A domed emitting end; otherwise the end is flat.
+    domed: bool
+    # The flange is cut flush with the lens on the cathode side.
+    cathode_flat: bool
 
     def __post_init__(self) -> None:
+        if self.flange_diameter_mm < self.body_diameter_mm:
+            raise ValueError("an LED flange must not be narrower than its lens")
+        if not 0 <= self.flange_depth_mm < self.body_height_mm:
+            raise ValueError("LED flange depth must lie within the body length")
         _positive_values(
             (
                 ("body diameter", self.body_diameter_mm),
@@ -277,6 +306,34 @@ class inline_geometry_t:
 
 
 @dataclass(frozen=True, slots=True)
+class top_view_photodiode_geometry_t:
+    """Flat top-view photodiode with a lead leaving each of two faces.
+
+    Length runs along the lead axis and depth across it, both as seen from
+    above. ``lead_length_mm`` is the drawn lead beyond each face.
+    """
+
+    body_length_mm: Decimal
+    body_depth_mm: Decimal
+    die_size_mm: Decimal
+    lead_length_mm: Decimal
+    lead_width_mm: Decimal
+
+    def __post_init__(self) -> None:
+        _positive_values(
+            (
+                ("body length", self.body_length_mm),
+                ("body depth", self.body_depth_mm),
+                ("die size", self.die_size_mm),
+                ("lead length", self.lead_length_mm),
+                ("lead width", self.lead_width_mm),
+            )
+        )
+        if self.die_size_mm >= min(self.body_length_mm, self.body_depth_mm):
+            raise ValueError("die must fit inside the photodiode body")
+
+
+@dataclass(frozen=True, slots=True)
 class tabbed_inline_geometry_t:
     tab_length_mm: Decimal
     body_length_mm: Decimal
@@ -339,6 +396,28 @@ class to220_geometry_t:
 
 
 @dataclass(frozen=True, slots=True)
+class edge_divot_t:
+    """One moulded divot on each long body edge.
+
+    ``station_mm`` is its centre measured from the body top (the edge opposite
+    the leads), ``width_mm`` along the edge and ``depth_mm`` inwards.
+    """
+
+    station_mm: Decimal
+    width_mm: Decimal
+    depth_mm: Decimal
+
+    def __post_init__(self) -> None:
+        _positive_values(
+            (
+                ("divot station", self.station_mm),
+                ("divot width", self.width_mm),
+                ("divot depth", self.depth_mm),
+            )
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class large_tabbed_geometry_t:
     body_width_mm: Decimal
     body_height_mm: Decimal
@@ -351,6 +430,8 @@ class large_tabbed_geometry_t:
     # Side notches at the hole station are a variant feature, not canonical.
     edge_notches: bool = True
     lead_form: lead_form_t | None = None
+    # Rounded-end divots cut into both long edges.
+    edge_divots: tuple[edge_divot_t, ...] = ()
 
     def __post_init__(self) -> None:
         _positive_values(
@@ -407,8 +488,12 @@ class to243_geometry_t:
     lead_pitch_mm: Decimal
     heat_transfer_width_mm: Decimal
     heat_transfer_length_mm: Decimal
+    # The centre lead carries the tab and may be wider than the outer two.
+    centre_lead_width_mm: Decimal | None = None
 
     def __post_init__(self) -> None:
+        if self.centre_lead_width_mm is not None:
+            _positive_values((("centre lead width", self.centre_lead_width_mm),))
         _positive_values(
             (
                 ("body width", self.body_width_mm),
@@ -476,6 +561,7 @@ package_geometry_t: TypeAlias = (
     | led_round_geometry_t
     | round_can_geometry_t
     | inline_geometry_t
+    | top_view_photodiode_geometry_t
     | tabbed_inline_geometry_t
     | to220_geometry_t
     | large_tabbed_geometry_t
@@ -509,6 +595,7 @@ class package_geometry_kind_t(Enum):
     TO243 = "to243"
     RADIAL_CAN = "radial_can"
     BOX = "box"
+    TOP_VIEW_PHOTODIODE = "top_view_photodiode"
 
 
 class package_material_t(Enum):
@@ -638,5 +725,6 @@ def geometry_matches_kind(
         package_geometry_kind_t.TO243: to243_geometry_t,
         package_geometry_kind_t.RADIAL_CAN: radial_can_geometry_t,
         package_geometry_kind_t.BOX: box_geometry_t,
+        package_geometry_kind_t.TOP_VIEW_PHOTODIODE: top_view_photodiode_geometry_t,
     }
     return isinstance(geometry, expected_types[kind])

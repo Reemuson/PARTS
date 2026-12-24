@@ -1,12 +1,12 @@
 # PARTS public API
 
-For standalone package and symbol illustrations, see the
+For standalone package, symbol and component illustrations, see the
 [standalone artwork API](artwork-api.md).
 
 `src/api.py` is the supported programmatic entry point for applications that
 embed PARTS. It wraps the engine's own decode, preflight and replay stages and
-adds no second implementation of any rule. The CLI is unchanged and keeps its
-fail-first behaviour.
+adds no second implementation of any rule. The CLI keeps its
+fail-first behaviour, is strict by default and has `--compat`.
 
 ```python
 import src.api as parts
@@ -19,7 +19,8 @@ never changes ReportLab's global configuration.
 
 - Names in `src.api.__all__`, the fields of the public types below, diagnostic
   codes and the capability `capabilities_version` are the stable surface.
-  `API_VERSION` (currently `1`) increases only on an incompatible change.
+  `API_VERSION` increases only on an incompatible change. It is `2` since strict
+  validation became the default; `strictness="compat"` keeps the earlier acceptance.
 - Diagnostic codes are never renumbered or reused. New codes may be added;
   consumers should treat an unknown code as a generic error or warning.
 - Diagnostic `message` text is for people. Match on `code`, `stage`, `path` and
@@ -27,20 +28,22 @@ never changes ReportLab's global configuration.
 - Other modules (`src.planning`, `src.config`, `src.drawing`, ...) are internal.
   Plan dataclasses are returned and may be passed back to `render_job_pdf`, but
   their field layout is not part of the guarantee.
-- The job schema (`schema/parts-job-v1.schema.json`) and CLI are unchanged.
+- The job schema (`schema/parts-job-v1.schema.json`) accepts every
+  version 0.5.0 job, and adds the `vacuum_tube` kind and job settings. Validation is
+  strict by default; see *Strict and compatibility modes*.
 
 ## Validation
 
 | Function | Returns |
 | --- | --- |
-| `validate_job(data, *, sheets=None)` | `validation_report_t` |
-| `validate_label(label, *, layout, options, index)` | `validation_report_t` |
-| `analyze_job(data, *, sheets=None, progress=None)` | `job_analysis_t` (report and plan from one pass) |
-| `analyze_label(label, *, layout, options, index)` | `label_analysis_t` |
+| `validate_job(data, *, sheets=None, strictness="strict")` | `validation_report_t` |
+| `validate_label(label, *, layout, options, index, vacuum_tube=None, strictness)` | `validation_report_t` |
+| `analyze_job(data, *, sheets=None, progress=None, strictness="strict")` | `job_analysis_t` (report and plan from one pass) |
+| `analyze_label(label, *, layout, options, index, vacuum_tube=None, strictness)` | `label_analysis_t` |
 
 `data` is a job already parsed from JSON (`dict`). Problems with the job are
 reported, not raised. Argument misuse raises: `ValueError` for an empty or
-out-of-range `sheets` or a negative `index`, and `TypeError` for a non-integer
+out-of-range `sheets`, a negative `index` or an unknown `strictness`, and `TypeError` for a non-integer
 sheet. `sheets` is not range-checked when the job's layout is unusable (only
 job-wide errors are reported then). An unreadable schema file or font raises the
 engine's `config_error_t` or `io_error_t`.
@@ -62,15 +65,44 @@ one only the job-wide error is reported.
 labels on other sheets are then not reported because those labels are not
 examined; job-wide errors always are. See *Performance*.
 
+### Strict and compatibility modes
+
+`strictness` is `"strict"` (the default) or `"compat"`; the CLI flag is
+`--compat`. `STRICTNESS_MODES` and `DEFAULT_STRICTNESS` name them. Compatibility
+mode renders every job that version 0.5.0 rendered and reports the same
+findings as warnings. Use it for existing jobs until their data is corrected.
+
+| Finding | Strict | Compatibility |
+| --- | --- | --- |
+| Wrong unit category or unit, sign or order; a gain that is not a plain number; one role on every terminal, or an anode and cathode on a bidirectional TVS diode | `E_VALUE_INVALID` | `W_VALUE_CONSTRAINT` |
+| Field that does not apply to the subtype | `E_FIELD_NOT_APPLICABLE` | `W_FIELD_NOT_APPLICABLE` |
+| Package that does not suit the subtype | `E_PACKAGE_INCOMPATIBLE` | `W_PACKAGE_INCOMPATIBLE` |
+| Terminal role of another device, such as `G` on a BJT | `E_PINOUT_ROLE_UNKNOWN` | `W_PINOUT_ROLE_UNKNOWN` |
+| Unrecognised terminal name; it is used without change | `W_PINOUT_ROLE_UNKNOWN` | `W_PINOUT_ROLE_UNKNOWN` |
+| Accepted value that the label does not show | `W_FIELD_NOT_PRINTED` | `W_FIELD_NOT_PRINTED` |
+
+A field that does not apply is an error because it contradicts the subtype:
+either the value is stale or the subtype is wrong, and ignoring it would hide
+which. `W_FIELD_NOT_PRINTED` covers a rating kept only as data, a value whose
+partner or package is missing, a fastener dimension that a side view does not
+show (`socket_depth`), and an optional line for which there is no room.
+Two inputs are never printed by design and give no warning: `metadata`, and the
+`edition` of a fastener standard, which selects its dimension table.
+
+Checks that version 0.5.0 already made are errors in both modes. So are all
+vacuum-tube checks, because no 0.5.0 job has that kind, and a value whose power
+of ten is beyond ±99 (`E_VALUE_INVALID`). A plan passed
+to a render function is not checked again.
+
 ### Types
 
-`diagnostic_t` (frozen): `code`, `severity` (`"error"` or `"warning"`), `stage`
+`diagnostic_t` (frozen): `code`, `severity` (`"error"`, `"warning"` or `"info"`), `stage`
 (`"schema"`, `"decode"` or `"preflight"`), `message`, `path` (for example
 `labels[3].spec.resistance`, or `None`), `label_index` (or `None` for job-wide),
 `to_dict()`, `legacy_text`.
 
 `validation_report_t` (frozen): `diagnostics` in discovery order (schema, then
-decode, then preflight), `errors`, `warnings`, `ok`, `job_errors`,
+decode, then preflight), `errors`, `warnings`, `infos`, `ok`, `job_errors`,
 `label_errors` (mapping of label index to errors), `to_dict()`.
 
 `job_analysis_t`: `report`, `plan` (`None` when the report has errors),
@@ -85,7 +117,8 @@ The CLI and `plan_job` stop at the first error (`parts_error_t`). The `analyze_*
 and `validate_*` functions instead report one error per independent part:
 
 - **Label errors** (`label_index` set): one per failing label, at the first stage
-  that failed it. Labels are independent, so the result does not depend on
+  that failed it. Findings of the strict-mode table are the exception: all of a
+  label's findings are reported together. Labels are independent, so the result does not depend on
   which other labels are present.
 - **Job-wide errors** (`label_index is None`): only the *first* schema-level
   job-wide error is reported, in the validator's path-text order (with a bad
@@ -130,8 +163,18 @@ sheets, and reports no label-level schema errors for them.
 
 Errors: `E_SCHEMA_INVALID`, `E_VALUE_INVALID`, `E_SEMANTIC_INVALID`,
 `E_FASTENER_SPEC_INVALID`, `E_FAMILY_UNSUPPORTED`, `E_LAYOUT_UNSUPPORTED`,
-`E_JOB_EMPTY`, `E_LABEL_CONTENT_INVALID`, `E_INVALID`. Warnings:
-`W_PACKAGE_TEXT_ONLY`, `W_TEXT_REDUCED`.
+`E_JOB_EMPTY`, `E_LABEL_CONTENT_INVALID`, `E_INVALID`,
+`E_FIELD_NOT_APPLICABLE`, `E_PACKAGE_INCOMPATIBLE`, `E_PINOUT_ROLE_UNKNOWN`,
+`E_TUBE_BASE_INVALID`, `E_TUBE_PINOUT_INVALID`, `E_TUBE_SPEC_INVALID`,
+`E_ILLUSTRATION_UNFIT`. Warnings: `W_PACKAGE_TEXT_ONLY`, `W_TEXT_REDUCED`,
+`W_FIELD_NOT_PRINTED`, `W_VALUE_CONSTRAINT`, `W_FIELD_NOT_APPLICABLE`,
+`W_PACKAGE_INCOMPATIBLE`, `W_PINOUT_ROLE_UNKNOWN`, `W_ILLUSTRATION_TEXT_ONLY`.
+Information: `I_ILLUSTRATION_RESOLVED`, which reports the illustration that a
+vacuum-tube label received, `I_DETAIL_NOT_PRINTED`, which gives a detail that a vacuum-tube label leaves off
+by design or a symbol that has no pin numbers, and `I_PINS_OMITTED`, which lists terminals of a
+tube base that the pinout leaves out. An unknown `kind` gives `E_FAMILY_UNSUPPORTED` at
+`labels[N].kind` and lists the known kinds; `valve` and `tube` name
+`vacuum_tube`.
 
 The engine reports a path inside each error's text. `path` and `label_index`
 are read from it (`src/core/diagnostics.py`); an error whose text carries no
@@ -147,8 +190,8 @@ the text the CLI prints.
 
 | Function | Returns |
 | --- | --- |
-| `plan_job(data, *, sheets=None, progress=None)` | `job_plan_t` |
-| `plan_label(label, *, layout, options, index)` | `label_plan_t` |
+| `plan_job(data, *, sheets=None, progress=None, strictness="strict")` | `job_plan_t` |
+| `plan_label(label, *, layout, options, index, vacuum_tube=None, strictness)` | `label_plan_t` |
 
 Both raise `validation_error_t` when validation fails. A label plan is exactly
 the plan the same label receives in its sheet cell at `index`: positions, sizes
@@ -156,7 +199,9 @@ and artwork are identical. `layout` defaults to `DEFAULT_LAYOUT`
 (`"AVERY_L7144"`); `options` is the job `options` object (`draw_outlines`).
 `index` is the label's position in its job; it chooses the cell and the
 `labels[index]` attribution. A label is validated without reference to any
-other entry of a job.
+other entry of a job. `vacuum_tube` is the job's `vacuum_tube` object, needed
+when the label uses its defaults or named bases. `analyze_label`,
+`validate_label` and `render_label_pdf` accept it too.
 
 A `sheets` plan holds the selected sheets in ascending order, each with the
 geometry and label positions it has in the full job. Warnings cover only the
@@ -166,8 +211,8 @@ planned labels.
 
 | Function | Returns |
 | --- | --- |
-| `render_job_pdf(source, *, sheets=None, reproducible=False, progress=None)` | `bytes` |
-| `render_label_pdf(label, *, layout, options, index, reproducible=False)` | `bytes` |
+| `render_job_pdf(source, *, sheets=None, reproducible=False, progress=None, strictness="strict")` | `bytes` |
+| `render_label_pdf(label, *, layout, options, index, vacuum_tube=None, reproducible=False, strictness)` | `bytes` |
 
 `source` is a raw job or a `job_plan_t`; a plan cannot be combined with
 `sheets`. `render_label_pdf` accepts a raw label or a `label_plan_t` and returns
@@ -198,18 +243,61 @@ the engine uses, and each section states its authority: `schema`, `engine`,
 | Section | Content | Authority |
 | --- | --- | --- |
 | `schema` | schema id and version, job fields, options | schema |
-| `kinds` | schema kinds, renderable kinds, schema-only kinds, per-kind label and spec fields, required fields, subtypes | schema or engine |
+| `kinds` | schema kinds, renderable kinds, schema-only kinds, per-kind label and spec fields, required fields, subtypes; per-subtype field contract (`details.<kind>.by_subtype`) | schema or engine |
+| `field_definitions` | type, unit category, accepted units, bounds and enumerations of every specification field; versioned by `field_contract_version` | engine |
+| `strictness` | validation modes and the default | engine |
 | `families` | registered handlers | engine |
-| `packages` | canonical ids, designations, aliases, composer, terminals, refinement permissions, text-only records | engine; **applicability is `unknown`** |
-| `layouts` | page and label size, grid, labels per sheet, scale | engine |
+| `packages` | canonical ids, designations, aliases, composer, terminals, refinement permissions, accepted refinement fields and material styles, text-only records; package classes and per-subtype profiles (compatible, unusual, terminal roles) | engine |
+| `layouts` | page and label size, grid, margins, strides, labels per sheet, scale | engine |
 | `units` | accepted unit strings by category, canonical unit, field categories, value formats | engine |
-| `rules` | capacitor required fields by subtype, resistor `band_count` conditions, polarised capacitor subtypes | engine (the decoder reads the same constants) |
+| `rules` | capacitor required fields by subtype, resistor `band_count` conditions, polarised capacitor subtypes | engine (the decoder reads the same table) |
 | `fasteners` | registered standards, editions, subtypes, thread family, registered sizes, identifying fields, length format | engine; **supported lengths are `unknown`** |
+| `vacuum_tubes` | electrode vocabulary and [pinout rules](vacuum-tubes.md#published-rules), bases with their [terminal maps](vacuum-tubes.md#terminal-map) (each `id` is a [reserved base name](vacuum-tubes.md#bases)), subtypes, ratings, illustration modes, presets with their sources | engine |
 
 Integrated circuits appear in `kinds.schema_only_unsupported`: the schema
 defines them and the engine rejects them. Diode and transistor subtypes are
-free text in the schema and are reported as `unknown`; the engine publishes no
-list, so none is invented.
+free text in the schema; the engine's own list is published.
+
+### Field contract
+
+`kinds.details.<kind>.by_subtype.<subtype>.fields` lists every field that applies
+to a subtype. A field that is absent does not apply.
+
+| Member | Meaning |
+| --- | --- |
+| `state` | `required`; `conditional` (required unless `waived_by_metadata` matches); `printed` (optional); `retained` (optional, never printed) |
+| `shows` | `text`, `symbol`, `artwork` or `none` |
+| `caption`, `joins` | rating symbol; the field on whose line this one prints |
+| `offered` | `false` for a value that is accepted and printed but not expected for the subtype |
+| `with_fields`, `composers`, `unless` | conditions for the value to appear; `unmet` says what happens otherwise: `error` or `not_printed` |
+| `categories`, `values`, `keys`, `thread_family` | narrower limits than `field_definitions` |
+| `unprinted_keys` | accepted `dimensions` that the label never shows |
+
+Vacuum tubes have no `by_subtype`: their ratings are nested by section, and
+`vacuum_tubes.subtypes` and `vacuum_tubes.ratings` state the same facts.
+
+Members that state nothing are omitted. `field_order` is the printing order and
+`drop_order` the order in which optional lines are left off a full label.
+
+Compare text with `field_definitions.<field>.known_values` after removing what
+`known_values_ignore` lists. `packages.role_matching` states how terminal roles
+compare: ignore case and a final number, split at `joined_by`, and replace
+`spellings` first (`N/C` is `NC`). A role of the profile's `contradicting_roles`
+is an error; any other name outside `pinout_roles` is a warning.
+Package suitability, expected ratings and terminal roles are engineering
+judgement, not datasheet requirements.
+
+## Vacuum-tube presets
+
+| Function | Returns |
+| --- | --- |
+| `vacuum_tube_presets()` | tuple of `vacuum_tube_preset_t` |
+| `label_from_vacuum_tube_preset(preset_id)` | a new, editable raw label; `KeyError` for an unknown id |
+
+`vacuum_tube_preset_t` has `preset_id`, `title`, `subtype`, `label`, `source`,
+`view`, `readings`, `pending`, `notes`, `meaning` and `summary()`. Values were
+transcribed twice from the same scan. They are not confirmed by an independent
+source and are not a design reference. See [vacuum tubes](vacuum-tubes.md#presets).
 
 ## Examples
 
@@ -253,6 +341,16 @@ assert parts.validate_job(job).ok  # complete-job validity, not a preview check
 pdf = parts.render_job_pdf(job, reproducible=True)
 caps = parts.capabilities()
 print(len(pdf), caps["kinds"]["schema_only_unsupported"])
+```
+
+Apply a preset, then edit and render it:
+
+```python
+label = parts.label_from_vacuum_tube_preset("ecc83")
+label["illustration"] = "base"
+report = parts.validate_label(label, layout="AVERY_L7157")
+print(report.infos[0].message)
+tube_pdf = parts.render_label_pdf(label, layout="AVERY_L7157")
 ```
 
 ## Performance

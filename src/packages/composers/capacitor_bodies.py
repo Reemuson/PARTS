@@ -135,11 +135,10 @@ def compose_radial_can(
         front_view_t(
             float(g.body_diameter_mm),
             height,
-            0.0,
             min(height, float(g.body_diameter_mm)) * _LEAD_BODY_FRACTION,
             float(g.lead_pitch_mm),
-            None,
             shape=body_shape_t.CAN,
+            lead_diameter_mm=float(g.lead_diameter_mm),
         ),
     )
 
@@ -164,10 +163,9 @@ def compose_box(
         front_view_t(
             float(g.body_length_mm),
             height,
-            0.0,
             height * _LEAD_BODY_FRACTION,
             float(g.lead_pitch_mm),
-            None,
             shape=body_shape_t.BOX,
+            lead_diameter_mm=float(g.lead_diameter_mm),
         ),
     )

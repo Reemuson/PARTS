@@ -72,7 +72,7 @@ def _content_streams(pdf: bytes) -> list[bytes]:
 
 
 def test_public_names_are_exported_and_resolve() -> None:
-    assert api.API_VERSION == 1
+    assert api.API_VERSION == 2
     for name in api.__all__:
         assert hasattr(api, name), name
 

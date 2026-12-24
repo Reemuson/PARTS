@@ -14,6 +14,7 @@
     },
     "options": {"$ref": "#/$defs/options"},
     "metadata": {"type": "object"},
+    "vacuum_tube": {"$ref": "#/$defs/vacuum_tube_settings"},
     "labels": {
       "type": "array",
       "minItems": 1,
@@ -271,6 +272,163 @@
         "channel_count": {"type": "integer", "minimum": 1}
       }
     },
+    "vacuum_tube_settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Job defaults for vacuum-tube labels and named bases that labels may use.",
+      "properties": {
+        "illustration": {"$ref": "#/$defs/vacuum_tube_illustration"},
+        "on_unfit": {"$ref": "#/$defs/vacuum_tube_on_unfit"},
+        "heater_pins": {"$ref": "#/$defs/vacuum_tube_heater_pins"},
+        "bases": {
+          "type": "object",
+          "propertyNames": {"pattern": "^[A-Za-z][A-Za-z0-9_]*$"},
+          "additionalProperties": {"$ref": "#/$defs/vacuum_tube_base"}
+        }
+      }
+    },
+    "vacuum_tube_illustration": {
+      "enum": ["auto", "symbol_base", "base", "symbol", "text_only"]
+    },
+    "vacuum_tube_on_unfit": {"enum": ["error", "text_only"]},
+    "vacuum_tube_heater_pins": {
+      "description": "How the base view prints the pins of the heater or filament. A job setting only; colour is the default.",
+      "enum": ["colour", "black"]
+    },
+    "vacuum_tube_pin_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9+'-]{1,6}$"
+    },
+    "vacuum_tube_base": {
+      "type": "object",
+      "description": "A custom base seen from below. The engine names each invalid case.",
+      "required": ["designation", "view", "layout", "positions_from"],
+      "additionalProperties": false,
+      "properties": {
+        "designation": {"$ref": "#/$defs/non_empty_string"},
+        "view": {"type": "string"},
+        "layout": {"type": "string"},
+        "positions_from": {"type": "string"},
+        "numbering_basis": {"type": "string"},
+        "termination": {"type": "string"},
+        "key": {"type": "string"},
+        "top_caps": {"type": "array", "items": {"$ref": "#/$defs/vacuum_tube_pin_id"}},
+        "position_count": {"type": "integer"},
+        "numbering": {"type": "string"},
+        "pin_ids": {
+          "type": "array",
+          "items": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/vacuum_tube_pin_id"}]}
+        },
+        "first_pin_angle_deg": {"type": "number"},
+        "pin_circle_mm": {"type": "number"},
+        "outline": {"type": "string"},
+        "width_mm": {"type": "number"},
+        "height_mm": {"type": "number"},
+        "pins": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "x", "y"],
+            "additionalProperties": false,
+            "properties": {
+              "id": {"$ref": "#/$defs/vacuum_tube_pin_id"},
+              "x": {"type": "number"},
+              "y": {"type": "number"},
+              "size": {"type": "number"}
+            }
+          }
+        }
+      }
+    },
+    "vacuum_tube_rating": {
+      "description": "A quantity, a <min>..<max> range or a plain number; or the same with its condition; or a list of them.",
+      "type": ["string", "number", "object", "array"],
+      "minLength": 1,
+      "required": ["value", "condition"],
+      "additionalProperties": false,
+      "properties": {
+        "value": {"type": ["string", "number"], "minLength": 1},
+        "condition": {"$ref": "#/$defs/non_empty_string"}
+      },
+      "minItems": 1,
+      "items": {
+        "type": ["string", "number", "object"],
+        "minLength": 1,
+        "required": ["value", "condition"],
+        "additionalProperties": false,
+        "properties": {
+          "value": {"type": ["string", "number"], "minLength": 1},
+          "condition": {"$ref": "#/$defs/non_empty_string"}
+        }
+      }
+    },
+    "vacuum_tube_values": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"$ref": "#/$defs/vacuum_tube_rating"}
+    },
+    "vacuum_tube_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "equivalents": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/non_empty_string"}
+        },
+        "heater": {
+          "type": "object",
+          "required": ["type", "supplies"],
+          "additionalProperties": false,
+          "properties": {
+            "type": {"enum": ["indirect", "direct"]},
+            "supplies": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 2,
+              "items": {
+                "type": "object",
+                "required": ["voltage", "current"],
+                "additionalProperties": false,
+                "properties": {
+                  "voltage": {"$ref": "#/$defs/quantity"},
+                  "current": {"$ref": "#/$defs/quantity"},
+                  "arrangement": {"enum": ["series", "parallel"]}
+                }
+              }
+            }
+          }
+        },
+        "ratings": {
+          "type": "object",
+          "required": ["maker", "system"],
+          "additionalProperties": false,
+          "properties": {
+            "maker": {"$ref": "#/$defs/non_empty_string"},
+            "system": {
+              "enum": ["design_centre", "design_maximum", "absolute_maximum", "not_stated"]
+            },
+            "conditions": {"$ref": "#/$defs/non_empty_string"},
+            "values": {"$ref": "#/$defs/vacuum_tube_values"},
+            "sections": {
+              "type": "object",
+              "additionalProperties": {"$ref": "#/$defs/vacuum_tube_values"}
+            }
+          }
+        },
+        "characteristics": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "conditions": {"$ref": "#/$defs/non_empty_string"},
+            "values": {"$ref": "#/$defs/vacuum_tube_values"},
+            "sections": {
+              "type": "object",
+              "additionalProperties": {"$ref": "#/$defs/vacuum_tube_values"}
+            }
+          }
+        }
+      }
+    },
     "label": {
       "oneOf": [
         {
@@ -345,6 +503,57 @@
             {"$ref": "#/$defs/label_common"},
             {"type": "object", "properties": {"kind": {"const": "integrated_circuit"}, "part_number": {"$ref": "#/$defs/non_empty_string"}, "spec": {"$ref": "#/$defs/integrated_circuit_spec"}}, "required": ["part_number"]}
           ]
+        },
+        {
+          "type": "object",
+          "required": ["kind", "subtype", "part_number", "base", "pinout"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {"const": "vacuum_tube"},
+            "subtype": {
+              "enum": [
+                "diode", "double_diode", "rectifier", "triode",
+                "double_triode", "tetrode", "beam_tetrode", "pentode",
+                "heptode", "triode_pentode", "triode_hexode", "triode_heptode",
+                "multi_section", "tuning_indicator", "voltage_regulator", "voltage_reference",
+                "numeric_indicator", "thyratron"
+              ]
+            },
+            "part_number": {"$ref": "#/$defs/non_empty_string"},
+            "base": {
+              "type": ["string", "object"],
+              "description": "A standard or job-defined base name, or an inline base definition.",
+              "minLength": 1,
+              "if": {"type": "object"},
+              "then": {"$ref": "#/$defs/vacuum_tube_base"}
+            },
+            "pinout": {
+              "type": "object",
+              "minProperties": 2,
+              "propertyNames": {"$ref": "#/$defs/vacuum_tube_pin_id"},
+              "additionalProperties": {"$ref": "#/$defs/non_empty_string"}
+            },
+            "pin_links": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["pins", "link"],
+                "additionalProperties": false,
+                "properties": {
+                  "pins": {
+                    "type": "array",
+                    "minItems": 2,
+                    "items": {"$ref": "#/$defs/vacuum_tube_pin_id"}
+                  },
+                  "link": {"enum": ["external", "not_stated"]}
+                }
+              }
+            },
+            "spec": {"$ref": "#/$defs/vacuum_tube_spec"},
+            "illustration": {"$ref": "#/$defs/vacuum_tube_illustration"},
+            "on_unfit": {"$ref": "#/$defs/vacuum_tube_on_unfit"},
+            "metadata": {"type": "object"}
+          }
         }
       ]
     }

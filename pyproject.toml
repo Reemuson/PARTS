@@ -1,6 +1,6 @@
 [project]
 name = "parts"
-version = "0.5.0"
+version = "0.6.0"
 license = "PolyForm-Shield-1.0.0"
 license-files = ["LICENSE", "NOTICE", "LICENSES/*.txt", "assets/fonts/OFL.txt"]
 requires-python = ">=3.10"

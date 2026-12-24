@@ -1,8 +1,10 @@
 # PARTS
 
-PARTS creates PDF label sheets for electronic components and mechanical
-fasteners in a workshop. Labels can show a part identifier, selected technical
+PARTS creates PDF label sheets for electronic components, vacuum
+tubes and mechanical fasteners in a workshop. Labels can show a part identifier, selected technical
 data, a schematic symbol and a physical illustration.
+
+![Nine PARTS labels: a transistor, a MOSFET, an LED, a resistor, a diode, a capacitor, two vacuum tubes and a screw](docs/images/labels.png)
 
 ## Run
 
@@ -29,6 +31,10 @@ python main.py --config config/examples/smd_resistors.json --json
 Default PDFs go under `out/labels/` relative to the working directory.
 The CLI also accepts `--quiet`. It validates and plans the whole job before
 publishing the PDF. If rendering fails, an existing output file is preserved.
+
+Validation is strict: a value in the wrong unit, a field that does not apply to the
+component or an unsuitable package is an error. For a job written for version 0.5.0,
+`--compat` reports these as warnings instead. See the [API](docs/api.md).
 
 ## Supported labels
 
@@ -80,7 +86,8 @@ python -m tools.generate_review_galleries
 
 The [product specification](docs/SPEC.md) owns job behaviour, the
 [mechanical contract](docs/mechanical-fasteners.md) owns fastener behaviour,
-and the [architecture](docs/ARCHITECTURE.md) owns implementation boundaries.
+the [vacuum-tube contract](docs/vacuum-tubes.md) owns tube behaviour, and the
+[architecture](docs/ARCHITECTURE.md) owns implementation boundaries.
 The [roadmap](docs/TODO.md) tracks pending work and release acceptance.
 
 ## Embedding
@@ -108,7 +115,7 @@ test workspaces, output locations and historical reproduction. See
 
 ## License
 
-PARTS v0.5.0 is source-available under the
+PARTS v0.6.0 is source-available under the
 [PolyForm Shield License 1.0.0](LICENSE). Alternative commercial licensing is
 available by separate written agreement with the PARTS copyright holder.
 See [NOTICE](NOTICE) for historical MIT grants, upstream notices and distribution

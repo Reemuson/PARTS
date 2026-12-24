@@ -29,6 +29,7 @@ from src.packages.helpers.metal_can import (
     ringed_pin,
 )
 from src.packages.helpers.placement import fit_physical_rect
+from src.packages.orientation import CAN_PIN_ANGLES_DEGREES
 from src.packages.models import resolved_package_instance_t, round_can_geometry_t
 from src.packages.visual_profiles import (
     composer_visual_profile_t,
@@ -40,21 +41,20 @@ from src.planning.models import package_primitive_plan_t
 # Legacy small-can seal ring: outer diameter 2 x the pin core.
 _PIN_RING_SCALE = 2.0
 # JEDEC TO-205-AD / TO-206-AA underside view (onsemi 206AA; TT Electronics
-# 2N3053 p.3): leads on a 90-degree grid of the lead circle, pin 1 left,
-# pin 2 above centre, pin 3 right; the index tab at lower-left (225 degrees).
-# Conventional Cartesian angles, anticlockwise from +x.
-_PIN_ANGLES_DEGREES = (180.0, 90.0, 0.0)
+# 2N3053 p.3): leads on a 90-degree grid of the lead circle
+# (CAN_PIN_ANGLES_DEGREES), the index tab at lower-left (225 degrees). A turn
+# of the view moves pins and tab together.
 _TAB_ANGLE_DEGREES = 225.0
 # The tab starts this fraction of its protrusion inside the can edge.
 _TAB_TUCK = 0.6
 
 
 def _index_tab(
-    centre: point_t, radius: float, protrusion: float, width: float
+    centre: point_t, angle: float, radius: float, protrusion: float, width: float
 ) -> path_t:
-    """Return the index tab as a rectangle on the 225-degree radius."""
-    ux = cos(radians(_TAB_ANGLE_DEGREES))
-    uy = sin(radians(_TAB_ANGLE_DEGREES))
+    """Return the index tab as a rectangle on the radius at ``angle``."""
+    ux = cos(radians(angle))
+    uy = sin(radians(angle))
     px, py = -uy, ux
     inner = radius - protrusion * _TAB_TUCK
     outer = radius + protrusion
@@ -89,7 +89,10 @@ def compose_round_can_underside(
     if not isinstance(visual_profile, package_visual_profile_t):
         raise TypeError("round-can composer requires a package visual profile")
     geometry = instance.geometry
-    if len(instance.topology.terminals) != len(_PIN_ANGLES_DEGREES):
+    turn = 90 * annotation.view_turn.value
+    pin_angles = tuple((angle + turn) % 360 for angle in CAN_PIN_ANGLES_DEGREES)
+    tab_angle = (_TAB_ANGLE_DEGREES + turn) % 360
+    if len(instance.topology.terminals) != len(CAN_PIN_ANGLES_DEGREES):
         raise ValueError("round-can composer supports the three-lead outline")
     tab_mm = float(geometry.tab_height_mm)
     extent = float(geometry.body_diameter_mm) + 2.0 * tab_mm
@@ -105,17 +108,18 @@ def compose_round_can_underside(
         float(geometry.pin_ring_radius_mm)
         + float(geometry.pin_diameter_mm) * _PIN_RING_SCALE / 2.0
     )
-    # Below the centre the can reaches its radius (the tab at 225 degrees
-    # reaches less, about 0.707 of radius + protrusion plus half its width).
-    below_mm = max(
+    # On the side of the centre away from the tab the can reaches its radius;
+    # on the tab's side, about 0.707 of radius + protrusion plus half its
+    # width, if that is more.
+    tab_reach_mm = max(
         float(geometry.body_diameter_mm) / 2.0,
         0.7072 * (float(geometry.body_diameter_mm) / 2.0 + tab_mm)
         + 0.7072 * float(geometry.tab_width_mm) / 2.0,
     )
+    tab_below = sin(radians(tab_angle)) < 0.0
     top_caption = 0.0
-    for terminal, angle in zip(
-        instance.topology.terminals, _PIN_ANGLES_DEGREES, strict=True
-    ):
+    bottom_caption = 0.0
+    for terminal, angle in zip(instance.topology.terminals, pin_angles, strict=True):
         text = caption_texts.get(terminal.terminal_id)
         if text is None:
             continue
@@ -125,18 +129,31 @@ def compose_round_can_underside(
             if room <= 0.0:
                 raise ValueError("round-can captions do not fit the package bounds")
             scale = min(scale, room / reach_mm)
-        else:
+        elif sin(radians(angle)) > 0.0:
             top_caption = max(top_caption, CAPTION_GAP + text.height)
-    # Vertically, anchor the can low: the top caption and the can bottom
-    # share the full height instead of each taking half.
-    vertical_room = bounds.height - 1.0 - top_caption
+        else:
+            bottom_caption = max(bottom_caption, CAPTION_GAP + text.height)
+    # Vertically, share the full height between what reaches above and below
+    # the centre instead of giving each half.
+    vertical_room = bounds.height - 1.0 - top_caption - bottom_caption
     if vertical_room <= 0.0:
         raise ValueError("round-can captions do not fit the package bounds")
-    up_mm = max(reach_mm if top_caption else 0.0, float(geometry.body_diameter_mm) / 2)
-    scale = min(scale, vertical_room / (up_mm + below_mm))
-    body_radius = float(geometry.body_diameter_mm) * scale / 2.0
-    up = max(reach_mm * scale + top_caption, body_radius)
-    down = below_mm * scale
+    half_mm = float(geometry.body_diameter_mm) / 2.0
+    up_mm = max(
+        reach_mm if top_caption else 0.0, half_mm if tab_below else tab_reach_mm
+    )
+    down_mm = max(
+        reach_mm if bottom_caption else 0.0, tab_reach_mm if tab_below else half_mm
+    )
+    scale = min(scale, vertical_room / (up_mm + down_mm))
+    body_radius = half_mm * scale
+    up = max(
+        reach_mm * scale + top_caption,
+        body_radius if tab_below else tab_reach_mm * scale,
+    )
+    down = tab_reach_mm * scale if tab_below else body_radius
+    if bottom_caption:
+        down = max(down, reach_mm * scale + bottom_caption)
     centre = point_t(
         bounds.left + bounds.width / 2.0,
         bounds.bottom + (bounds.height - (up + down)) / 2.0 + down,
@@ -144,6 +161,7 @@ def compose_round_can_underside(
     primitives: list[primitive_t] = [
         _index_tab(
             centre,
+            tab_angle,
             body_radius,
             tab_mm * scale,
             float(geometry.tab_width_mm) * scale,
@@ -156,7 +174,7 @@ def compose_round_can_underside(
             centre.x + ring * cos(radians(angle)),
             centre.y + ring * sin(radians(angle)),
         )
-        for angle in _PIN_ANGLES_DEGREES
+        for angle in pin_angles
     )
     terminal_radius = max(0.4, float(geometry.pin_diameter_mm) * scale / 2.0)
     for position in terminal_positions:

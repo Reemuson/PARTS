@@ -7,6 +7,7 @@ from functools import partial
 
 from src.packages.materials import TIN_LEAD
 from src.drawing.primitives import (
+    gradient_stop_t,
     primitive_t,
     primitive_bounds,
     text_run_t,
@@ -26,6 +27,7 @@ from src.packages.annotations import (
     axial_appearance_t,
     body_band_t,
     body_termination_appearance_t,
+    smd_finish_t,
     cylindrical_appearance_t,
     package_annotation_t,
     prepared_text_t,
@@ -50,7 +52,17 @@ from src.planning.geometry import point_t, rect_t
 from src.planning.models import package_primitive_plan_t
 
 BLACK = colour_t(0.0, 0.0, 0.0)
-BAND_WIDTH_BODY_FRACTION = 0.09
+ZERO_OHM_BAND_WIDTH_FRACTION = 0.09
+# Band layout in units of one ordinary band width. IEC 60062 asks for a
+# tolerance band at least 1.5 times as wide as the others; the gaps and end
+# margins are drawing choices that keep the reading direction clear.
+TOLERANCE_BAND_WIDTH_RATIO = 1.5
+_BAND_GAP_RATIO = 0.65
+_TOLERANCE_GAP_RATIO = 1.15
+# (reading end, far end) margins. An axial body's ends are rounded, so its
+# bands stand further in than between the flat cap edges of a MELF.
+_AXIAL_END_RATIOS = (0.80, 0.90)
+_MELF_END_RATIOS = (0.55, 0.70)
 _REFERENCE_GAP = 3.0
 _CHIP_MARKING_GAP = 1.5
 
@@ -63,51 +75,53 @@ _AXIAL_PROFILE = axial_visual_profile_t(
     Decimal("0.19"),
 )
 _AXIAL_BODY_OUTLINE = colour_t(0.19, 0.18, 0.16, 0.46)
-_AXIAL_COATINGS = {
-    package_body_colour_t.TAN: colour_t(0.89, 0.81, 0.66),
-    package_body_colour_t.BLUE: colour_t(0.59, 0.74, 0.80),
+
+
+def _rgb(value: str) -> colour_t:
+    """Return the colour of one six-digit sRGB hexadecimal value."""
+    return colour_t(*(int(value[at : at + 2], 16) / 255.0 for at in (0, 2, 4)))
+
+
+_COATINGS = {
+    package_body_colour_t.TAN: _rgb("DCC5A1"),
+    package_body_colour_t.BLUE: _rgb("A9C6D2"),
     package_body_colour_t.BLACK: colour_t(0.28, 0.27, 0.26),
     package_body_colour_t.NATURAL: colour_t(0.80, 0.63, 0.46),
     package_body_colour_t.METALLIC: colour_t(0.70, 0.71, 0.72),
 }
-_AXIAL_METALS = {
-    resistor_colour_t.GOLD: colour_t(0.76, 0.61, 0.23),
-    resistor_colour_t.SILVER: colour_t(0.68, 0.70, 0.72),
-}
-
+# Material-cue band colours, muted like real lacquer. Brown, yellow, violet,
+# grey and white are the print-first alternatives: they keep apart the pairs
+# brown/gold, yellow/gold, violet/blue, grey/silver and white/silver. Silver is
+# darker than the material cue so that it stands out on the blue coating.
 COLOURS = {
-    resistor_colour_t.BLACK: colour_t(0.0, 0.0, 0.0),
-    resistor_colour_t.BROWN: colour_t(150.0 / 255.0, 75.0 / 255.0, 0.0),
-    resistor_colour_t.RED: colour_t(1.0, 48.0 / 255.0, 48.0 / 255.0),
-    resistor_colour_t.ORANGE: colour_t(1.0, 165.0 / 255.0, 0.0),
-    resistor_colour_t.YELLOW: colour_t(1.0, 1.0, 0.0),
-    resistor_colour_t.GREEN: colour_t(0.0, 1.0, 0.0),
-    resistor_colour_t.BLUE: colour_t(0.0, 0.0, 1.0),
-    resistor_colour_t.VIOLET: colour_t(197.0 / 255.0, 32.0 / 255.0, 246.0 / 255.0),
-    resistor_colour_t.GREY: colour_t(128.0 / 255.0, 128.0 / 255.0, 128.0 / 255.0),
-    resistor_colour_t.WHITE: colour_t(1.0, 1.0, 1.0),
-    resistor_colour_t.GOLD: colour_t(1.0, 215.0 / 255.0, 0.0),
-    resistor_colour_t.SILVER: colour_t(169.0 / 255.0, 169.0 / 255.0, 169.0 / 255.0),
+    resistor_colour_t.BLACK: _rgb("232427"),
+    resistor_colour_t.BROWN: _rgb("663825"),
+    resistor_colour_t.RED: _rgb("C92E32"),
+    resistor_colour_t.ORANGE: _rgb("E97824"),
+    resistor_colour_t.YELLOW: _rgb("F5D344"),
+    resistor_colour_t.GREEN: _rgb("36874C"),
+    resistor_colour_t.BLUE: _rgb("245CA4"),
+    resistor_colour_t.VIOLET: _rgb("71368F"),
+    resistor_colour_t.GREY: _rgb("5F646A"),
+    resistor_colour_t.WHITE: _rgb("FBFAF5"),
+    resistor_colour_t.GOLD: _rgb("AB8135"),
+    resistor_colour_t.SILVER: _rgb("9CA1A6"),
 }
 
-# Rows are ordered from the bottom of the band to the top. These reproduce the
-# old renderer's metallic highlight while retaining immutable primitives.
-METALLIC_ROWS = {
-    resistor_colour_t.GOLD: (
-        colour_t(209.0 / 255.0, 176.0 / 255.0, 0.0),
-        colour_t(1.0, 215.0 / 255.0, 0.0),
-        colour_t(1.0, 229.0 / 255.0, 92.0 / 255.0),
-        colour_t(1.0, 240.0 / 255.0, 160.0 / 255.0),
-        colour_t(1.0, 229.0 / 255.0, 92.0 / 255.0),
-        colour_t(1.0, 215.0 / 255.0, 0.0),
+
+def _sheen(*stops: tuple[float, str]) -> tuple[gradient_stop_t, ...]:
+    return tuple(gradient_stop_t(at, _rgb(value)) for at, value in stops)
+
+
+# Top-to-bottom shading of a metallic band: one soft highlight above a darker
+# underside, following the body's curvature. The highlight stays darker than
+# the coatings, or the band would seem to have a gap.
+_METALLIC_SHEEN = {
+    resistor_colour_t.GOLD: _sheen(
+        (0.0, "9D752D"), (0.28, "C9A356"), (0.58, "AB8135"), (1.0, "765620")
     ),
-    resistor_colour_t.SILVER: (
-        colour_t(123.0 / 255.0, 123.0 / 255.0, 123.0 / 255.0),
-        colour_t(146.0 / 255.0, 146.0 / 255.0, 146.0 / 255.0),
-        colour_t(169.0 / 255.0, 169.0 / 255.0, 169.0 / 255.0),
-        colour_t(208.0 / 255.0, 208.0 / 255.0, 208.0 / 255.0),
-        colour_t(169.0 / 255.0, 169.0 / 255.0, 169.0 / 255.0),
-        colour_t(146.0 / 255.0, 146.0 / 255.0, 146.0 / 255.0),
+    resistor_colour_t.SILVER: _sheen(
+        (0.0, "8F949A"), (0.28, "BABFC4"), (0.58, "969BA1"), (1.0, "666C73")
     ),
 }
 
@@ -152,14 +166,7 @@ def compose_axial_resistor_illustration(
         raise ValueError("axial resistor illustration requires an axial package")
     primitives: list[primitive_t] = []
     for body, body_bounds in _body_rows(prepared.content.bodies, bounds):
-        coating = instance.body_colour_override
-        if coating is None:
-            coating = (
-                package_body_colour_t.TAN
-                if isinstance(body, (four_band_encoding_t, zero_ohm_encoding_t))
-                else package_body_colour_t.BLUE
-            )
-        colour = _AXIAL_COATINGS[coating]
+        colour = _body_colour(body, instance)
         plan = compose_axial_cylindrical(
             instance,
             axial_appearance_t(
@@ -167,10 +174,10 @@ def compose_axial_resistor_illustration(
                 TIN_LEAD,
                 surface_finish_t(instance.finish.value),
                 instance.material,
-                body_palette=_axial_palette(colour),
+                body_palette=_coating_palette(colour),
                 body_outline=_AXIAL_BODY_OUTLINE,
             ),
-            package_annotation_t(body_bands=resistor_body_bands(body, axial=True)),
+            package_annotation_t(body_bands=resistor_body_bands(body)),
             body_bounds,
             _AXIAL_PROFILE,
         )
@@ -219,14 +226,18 @@ def compose_melf_resistor_illustration(
         raise ValueError("MELF resistor illustration requires a MELF package")
     primitives: list[primitive_t] = []
     for body, body_bounds in _body_rows(prepared.content.bodies, bounds):
+        colour = _body_colour(body, instance)
         plan = compose_melf(
             instance,
             cylindrical_appearance_t(
-                _body_colour(body),
+                colour,
                 appearance.termination_colour,
                 appearance.material,
+                body_palette=_coating_palette(colour),
             ),
-            package_annotation_t(body_bands=resistor_body_bands(body)),
+            package_annotation_t(
+                body_bands=resistor_body_bands(body, _MELF_END_RATIOS)
+            ),
             body_bounds,
             visual_profile,
         )
@@ -259,7 +270,9 @@ def compose_smd_resistor_illustration(
             style=replace(code.style, fill=fill_t(marking_colour)),
             baseline_from_bottom=code.baseline_from_bottom,
         )
-    appearance = body_termination_appearance_t(body_colour, termination_colour)
+    appearance = body_termination_appearance_t(
+        body_colour, termination_colour, finish=smd_finish_t.CHIP_RESISTOR
+    )
     plan = compose_two_terminal_smd(
         instance,
         appearance,
@@ -381,63 +394,67 @@ def _body_rows(
 
 
 def _body_colour(
-    encoding: band_encoding_t,
+    encoding: band_encoding_t, instance: resolved_package_instance_t
 ) -> colour_t:
-    """Return the established tan four-band or blue five-band base colour."""
-    if isinstance(encoding, (four_band_encoding_t, zero_ohm_encoding_t)):
-        return colour_t(0.95, 0.89, 0.58)
-    return colour_t(0.47, 0.76, 0.83)
+    """Return the chosen coating, or tan for four bands and blue for five."""
+    coating = instance.body_colour_override
+    if coating is None:
+        coating = (
+            package_body_colour_t.TAN
+            if isinstance(encoding, (four_band_encoding_t, zero_ohm_encoding_t))
+            else package_body_colour_t.BLUE
+        )
+    return _COATINGS[coating]
 
 
 def resistor_body_bands(
-    encoding: band_encoding_t, *, axial: bool = False
+    encoding: band_encoding_t,
+    end_ratios: tuple[float, float] = _AXIAL_END_RATIOS,
 ) -> tuple[body_band_t, ...]:
     """Prepare ordered physical bands without exposing encoding policy to packages.
 
-    Band positions follow the conventional four- and five-band layouts. An
-    unspecified tolerance leaves its position empty instead of inventing a
+    An unspecified tolerance leaves its position empty instead of inventing a
     band, so the significant-digit grouping still reads in the right direction.
     """
     if isinstance(encoding, zero_ohm_encoding_t):
-        return (_body_band(0.5, resistor_colour_t.BLACK, axial=axial),)
-    colours = (
-        *encoding.significant_colours,
-        encoding.multiplier_colour,
-        encoding.tolerance_colour,
+        return (_body_band(0.5, ZERO_OHM_BAND_WIDTH_FRACTION, resistor_colour_t.BLACK),)
+    code = (*encoding.significant_colours, encoding.multiplier_colour)
+    reading_end, far_end = end_ratios
+    unit = 1.0 / (
+        reading_end
+        + len(code)
+        + (len(code) - 1) * _BAND_GAP_RATIO
+        + _TOLERANCE_GAP_RATIO
+        + TOLERANCE_BAND_WIDTH_RATIO
+        + far_end
     )
-    positions = (
-        (0.14, 0.29, 0.44, 0.59, 0.84)
-        if len(colours) == 5
-        else (0.15, 0.34, 0.53, 0.83)
-    )
-    return tuple(
-        _body_band(position, colour, axial=axial)
-        for position, colour in zip(positions, colours, strict=True)
-        if colour is not None
-    )
-
-
-def _body_band(
-    position: float, colour: resistor_colour_t, *, axial: bool
-) -> body_band_t:
-    if axial and colour in _AXIAL_METALS:
-        base = _AXIAL_METALS[colour]
-        top, middle, bottom = _axial_palette(base)
-        return body_band_t(
-            position,
-            BAND_WIDTH_BODY_FRACTION,
-            base,
-            (bottom, base, middle, middle, top, base),
+    bands = [
+        _body_band(
+            (reading_end + 0.5 + index * (1.0 + _BAND_GAP_RATIO)) * unit,
+            unit,
+            colour,
         )
+        for index, colour in enumerate(code)
+    ]
+    if encoding.tolerance_colour is not None:
+        width = TOLERANCE_BAND_WIDTH_RATIO * unit
+        bands.append(
+            _body_band(
+                1.0 - far_end * unit - width / 2.0,
+                width,
+                encoding.tolerance_colour,
+            )
+        )
+    return tuple(bands)
+
+
+def _body_band(position: float, width: float, colour: resistor_colour_t) -> body_band_t:
     return body_band_t(
-        position,
-        BAND_WIDTH_BODY_FRACTION,
-        COLOURS[colour],
-        METALLIC_ROWS.get(colour, ()),
+        position, width, COLOURS[colour], _METALLIC_SHEEN.get(colour, ())
     )
 
 
-def _axial_palette(colour: colour_t) -> tuple[colour_t, colour_t, colour_t]:
+def _coating_palette(colour: colour_t) -> tuple[colour_t, colour_t, colour_t]:
     def shade(scale: float, offset: float) -> colour_t:
         return colour_t(
             colour.red * scale + offset,

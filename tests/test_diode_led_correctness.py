@@ -6,7 +6,7 @@ import pytest
 
 from src.config.config_loader import load_job_config
 from src.config.models import decode_schema_v1
-from src.drawing.primitives import rectangle_t, text_run_t
+from src.drawing.primitives import clip_group_t, rectangle_t, text_run_t
 from src.drawing.styles import colour_t
 from src.families.diode.handler import DIODE_FAMILY, led_lens_colour
 from src.families.registry import FAMILY_HANDLERS
@@ -80,9 +80,20 @@ def test_bidirectional_tvs_has_no_cathode_marking_or_captions():
     uni_plan = _package_plan(unidirectional)
     bi_plan = _package_plan(bidirectional)
     assert _captions(bi_plan) == []
-    # The only filled rectangle on an axial body is the polarity band.
-    assert any(isinstance(item, rectangle_t) for item in uni_plan.primitives)
-    assert not any(isinstance(item, rectangle_t) for item in bi_plan.primitives)
+    # The only filled rectangle on an axial body is the polarity band, which
+    # is clipped to the rounded body.
+    assert any(isinstance(item, rectangle_t) for item in _flatten(uni_plan.primitives))
+    assert not any(
+        isinstance(item, rectangle_t) for item in _flatten(bi_plan.primitives)
+    )
+
+
+def _flatten(primitives):
+    for item in primitives:
+        if isinstance(item, clip_group_t):
+            yield from _flatten(item.primitives)
+        else:
+            yield item
 
 
 @pytest.mark.parametrize(

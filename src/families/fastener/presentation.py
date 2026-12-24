@@ -218,11 +218,11 @@ def _nut_line(geometry: nut_geometry_t, imperial: bool) -> str | None:
 def _thread_line(spec: fastener_spec_t, imperial: bool) -> str | None:
     geometry = spec.geometry
     assert isinstance(geometry, screw_geometry_t)
-    threaded = geometry.threaded_length
     # Coverage that follows from the component form or standard (hexagon bolt
     # and screw, set screws) is not repeated; an explicit job value is kept.
-    if threaded.printable and threaded.value_mm < geometry.shank_length_mm:
-        return f"Thread Length = {_length(threaded.value_mm, imperial)}"
+    if geometry.partial_thread_stated:
+        length = _length(geometry.threaded_length.value_mm, imperial)
+        return f"Thread Length = {length}"
     if geometry.coverage is thread_coverage_t.FULL:
         return None if geometry.coverage_inherent else "Fully threaded"
     if (

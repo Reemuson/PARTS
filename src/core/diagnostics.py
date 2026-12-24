@@ -17,6 +17,7 @@ from src.core.errors import config_error_t, parts_error_t
 
 SEVERITY_ERROR = "error"
 SEVERITY_WARNING = "warning"
+SEVERITY_INFO = "info"
 
 STAGE_SCHEMA = "schema"
 STAGE_DECODE = "decode"
@@ -32,8 +33,25 @@ E_LAYOUT_UNSUPPORTED = "E_LAYOUT_UNSUPPORTED"
 E_JOB_EMPTY = "E_JOB_EMPTY"
 E_LABEL_CONTENT_INVALID = "E_LABEL_CONTENT_INVALID"
 E_INVALID = "E_INVALID"
+E_FIELD_NOT_APPLICABLE = "E_FIELD_NOT_APPLICABLE"
+E_PACKAGE_INCOMPATIBLE = "E_PACKAGE_INCOMPATIBLE"
+E_PINOUT_ROLE_UNKNOWN = "E_PINOUT_ROLE_UNKNOWN"
+E_TUBE_BASE_INVALID = "E_TUBE_BASE_INVALID"
+E_TUBE_PINOUT_INVALID = "E_TUBE_PINOUT_INVALID"
+E_TUBE_SPEC_INVALID = "E_TUBE_SPEC_INVALID"
+E_ILLUSTRATION_UNFIT = "E_ILLUSTRATION_UNFIT"
 W_PACKAGE_TEXT_ONLY = "W_PACKAGE_TEXT_ONLY"
 W_TEXT_REDUCED = "W_TEXT_REDUCED"
+W_FIELD_NOT_PRINTED = "W_FIELD_NOT_PRINTED"
+# Compatibility-mode forms of the strict errors above.
+W_VALUE_CONSTRAINT = "W_VALUE_CONSTRAINT"
+W_FIELD_NOT_APPLICABLE = "W_FIELD_NOT_APPLICABLE"
+W_PACKAGE_INCOMPATIBLE = "W_PACKAGE_INCOMPATIBLE"
+W_PINOUT_ROLE_UNKNOWN = "W_PINOUT_ROLE_UNKNOWN"
+W_ILLUSTRATION_TEXT_ONLY = "W_ILLUSTRATION_TEXT_ONLY"
+I_ILLUSTRATION_RESOLVED = "I_ILLUSTRATION_RESOLVED"
+I_PINS_OMITTED = "I_PINS_OMITTED"
+I_DETAIL_NOT_PRINTED = "I_DETAIL_NOT_PRINTED"
 
 ERROR_CODES = (
     E_SCHEMA_INVALID,
@@ -45,8 +63,25 @@ ERROR_CODES = (
     E_JOB_EMPTY,
     E_LABEL_CONTENT_INVALID,
     E_INVALID,
+    E_TUBE_BASE_INVALID,
+    E_TUBE_PINOUT_INVALID,
+    E_TUBE_SPEC_INVALID,
+    E_ILLUSTRATION_UNFIT,
+    E_FIELD_NOT_APPLICABLE,
+    E_PACKAGE_INCOMPATIBLE,
+    E_PINOUT_ROLE_UNKNOWN,
 )
-WARNING_CODES = (W_PACKAGE_TEXT_ONLY, W_TEXT_REDUCED)
+WARNING_CODES = (
+    W_PACKAGE_TEXT_ONLY,
+    W_TEXT_REDUCED,
+    W_FIELD_NOT_PRINTED,
+    W_VALUE_CONSTRAINT,
+    W_FIELD_NOT_APPLICABLE,
+    W_PACKAGE_INCOMPATIBLE,
+    W_PINOUT_ROLE_UNKNOWN,
+    W_ILLUSTRATION_TEXT_ONLY,
+)
+INFO_CODES = (I_ILLUSTRATION_RESOLVED, I_PINS_OMITTED, I_DETAIL_NOT_PRINTED)
 
 _CODE_BY_TITLE = {
     "Unsupported component family": E_FAMILY_UNSUPPORTED,
@@ -54,6 +89,13 @@ _CODE_BY_TITLE = {
     "Invalid fastener specification": E_FASTENER_SPEC_INVALID,
     "Invalid schema-v1 semantic data": E_SEMANTIC_INVALID,
     "Invalid job content": E_LABEL_CONTENT_INVALID,
+    "Invalid vacuum tube base": E_TUBE_BASE_INVALID,
+    "Invalid vacuum tube pinout": E_TUBE_PINOUT_INVALID,
+    "Invalid vacuum tube specification": E_TUBE_SPEC_INVALID,
+    "Illustration does not fit": E_ILLUSTRATION_UNFIT,
+    "Field does not apply": E_FIELD_NOT_APPLICABLE,
+    "Unsuitable package": E_PACKAGE_INCOMPATIBLE,
+    "Unknown terminal role": E_PINOUT_ROLE_UNKNOWN,
 }
 
 _PATH_RE = re.compile(
@@ -112,7 +154,16 @@ class validation_report_t:
 
     @property
     def warnings(self) -> tuple[diagnostic_t, ...]:
-        return tuple(item for item in self.diagnostics if not item.is_error)
+        return tuple(
+            item for item in self.diagnostics if item.severity == SEVERITY_WARNING
+        )
+
+    @property
+    def infos(self) -> tuple[diagnostic_t, ...]:
+        """Choices the engine reports, such as a resolved illustration."""
+        return tuple(
+            item for item in self.diagnostics if item.severity == SEVERITY_INFO
+        )
 
     @property
     def ok(self) -> bool:
@@ -140,7 +191,7 @@ class validation_report_t:
 
 
 class validation_error_t(config_error_t):
-    """Raised by the public API when a job or label has errors.
+    """Raised when a job or label has errors, with the full report.
 
     ``report`` holds every diagnostic found; ``message``/``detail`` carry the
     first error so existing handlers behave as for the fail-first path.
@@ -168,6 +219,11 @@ def _title_for(item: diagnostic_t) -> str:
 
 def _legacy_detail(item: diagnostic_t) -> str:
     return f"{item.path}: {item.message}" if item.path else item.message
+
+
+def error_title(code: str) -> str:
+    """The ``config_error_t`` title that maps back to ``code``."""
+    return next(title for title, item in _CODE_BY_TITLE.items() if item == code)
 
 
 def label_index_of(path: str | None) -> int | None:

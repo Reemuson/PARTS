@@ -3,6 +3,8 @@
 from decimal import Decimal
 from math import atan2, degrees, hypot, isclose
 
+from dataclasses import replace
+
 import pytest
 
 from src.drawing.primitives import (
@@ -26,6 +28,7 @@ from src.packages.annotations import (
     terminal_caption_t,
 )
 from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
+from src.packages.composers.led_round import _ANVIL as LED_ANVIL
 from src.packages.composers.registry import PACKAGE_COMPOSERS
 from src.packages.helpers.dipped_radial import LEAD_COLOUR
 from src.packages.helpers.leaded_side_view import caption_centres
@@ -451,10 +454,13 @@ def test_2n3053_terminal_functions_follow_their_physical_pins():
         if isinstance(item, circle_t) and item.fill == fill_t(CAN_FILL)
     )
     by_text = {run.text: centre_of(run) for run in runs(plan)}
-    left, above, right = (functions[key] for key in ("1", "2", "3"))
+    # Pins 1, 2 and 3 stand left, above and right; turned a quarter to agree
+    # with the symbol they are below, left and above.
+    below, left, above = (functions[key] for key in ("1", "2", "3"))
+    assert (below, left, above) == ("E", "B", "C")
+    assert by_text[below][1] < body.centre.y - body.radius * 0.5
     assert by_text[left][0] < body.centre.x - body.radius * 0.5
     assert by_text[above][1] > body.centre.y + body.radius * 0.5
-    assert by_text[right][0] > body.centre.x + body.radius * 0.5
 
 
 def test_calculated_code_has_distinct_ink_on_the_body():
@@ -516,6 +522,13 @@ def _led_plan(pinout, *, water_clear=False):
     annotation = (
         package_annotation_t() if pinout is None else captions_for(instance, pinout)
     )
+    if pinout is not None:
+        # The diode handler names the cathode terminal through the band.
+        cathode = instance.topology.terminals[pinout.index("K")].terminal_id
+        annotation = replace(
+            annotation,
+            polarity_band=polarity_band_t(cathode, colour_t(0.6, 0.6, 0.6)),
+        )
     return compose(
         instance,
         round_lens_appearance_t(
@@ -563,15 +576,26 @@ def test_led_anvil_faces_inward_for_either_pin_order():
         next(
             item
             for item in plan.primitives
-            if isinstance(item, path_t)
-            and item.fill == fill_t(colour_t(0.45, 0.45, 0.45))
+            if isinstance(item, path_t) and item.fill == fill_t(LED_ANVIL)
         )
         for plan in (lower, upper)
     )
-    lens = next(
-        item for item in lower.primitives if isinstance(item, path_t) and item.stroke
+    lower_lens, upper_lens = (
+        next(
+            item for item in plan.primitives if isinstance(item, path_t) and item.stroke
+        )
+        for plan in (lower, upper)
     )
-    vertical_sum = min(p.y for p in _points(lens)) + max(p.y for p in _points(lens))
+    # The lens axis runs through the dome apex; the flange flat makes the
+    # outline's bounding box asymmetric about it.
+    apex = min(_points(lower_lens), key=lambda p: p.x)
+    vertical_sum = 2.0 * apex.y
     assert [p.y for p in _points(upper_flag)] == pytest.approx(
         [vertical_sum - p.y for p in _points(lower_flag)]
+    )
+    # The whole outline, flat included, mirrors with the pin order.
+    assert sorted((round(p.x, 6), round(p.y, 6)) for p in _points(upper_lens)) == (
+        sorted(
+            (round(p.x, 6), round(vertical_sum - p.y, 6)) for p in _points(lower_lens)
+        )
     )

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import AbstractSet, Any, Callable, Mapping, Sequence
 
 from src.core.units import MM_PER_INCH, POINTS_PER_INCH
@@ -10,10 +10,12 @@ from src.core.units import MM_PER_INCH, POINTS_PER_INCH
 from src.core.diagnostics import (
     SEVERITY_WARNING,
     STAGE_PREFLIGHT,
+    W_FIELD_NOT_PRINTED,
     W_PACKAGE_TEXT_ONLY,
     W_TEXT_REDUCED,
     diagnostic_from_error,
     diagnostic_t,
+    error_title,
 )
 from src.core.errors import config_error_t
 from src.config.models import job_t
@@ -22,17 +24,35 @@ from src.drawing.primitives import (
     rounded_rectangle_t,
 )
 from src.drawing.styles import colour_t, stroke_t
+from src.families.captions import PIN_CAPTION_SIZE, caption_findings
 from src.families.registry import FAMILY_HANDLERS
 from src.packages.models import text_only_package_t
 from src.planning.geometry import rect_t
-from src.planning.models import job_plan_t, label_plan_t, page_plan_t
+from src.planning.models import (
+    job_plan_t,
+    label_plan_t,
+    package_primitive_plan_t,
+    page_plan_t,
+)
 from src.planning.paper_layouts import get_paper_layouts, paper_config_t
 from src.planning.text_metrics import (
     font_metrics_t,
     reportlab_font_metrics_t,
 )
-from src.families.api import text_mode_t
-from src.planning.label_text import compose_detailed_text, compose_value_text
+from src.families.api import (
+    label_plan_error_t,
+    label_planner_t,
+    plan_finding_t,
+    planned_label_t,
+    text_mode_t,
+)
+from src.planning.label_text import (
+    compose_detailed_text,
+    compose_value_text,
+    text_block_t,
+    text_fit_error_t,
+)
+from src.presentation.models import label_content_t
 
 BLACK = colour_t(0.0, 0.0, 0.0)
 # Legacy optional cell outline: 0.1 pt black at 50 % alpha.
@@ -102,7 +122,7 @@ def preflight_job(
     context = make_plan_context(
         job.layout, job.options, metrics=metrics, font_name=font_name
     )
-    plan, _ = plan_labels(job.labels, job.title, context, strict=True)
+    plan, _ = plan_labels(job.labels, job.title, context, fail_first=True)
     assert plan is not None
     return plan
 
@@ -112,14 +132,14 @@ def plan_labels(
     title: str,
     context: plan_context_t,
     *,
-    strict: bool,
+    fail_first: bool,
     sheets: Sequence[int] | None = None,
     skip: AbstractSet[int] = frozenset(),
     progress: progress_callback_t | None = None,
 ) -> tuple[job_plan_t | None, tuple[diagnostic_t, ...]]:
     """Plan decoded labels sheet by sheet.
 
-    ``strict`` raises the first ``config_error_t`` exactly as the CLI path
+    ``fail_first`` raises the first ``config_error_t`` exactly as the CLI path
     does. Otherwise every independent failure is collected, a label that fails
     is left out of later steps, and the plan is ``None`` when any error was
     found. ``sheets`` (zero-based) restricts planning to those sheets, and
@@ -137,7 +157,7 @@ def plan_labels(
     unplannable: set[int] = set(skip)
 
     def fail(error: config_error_t, index: int) -> None:
-        if strict:
+        if fail_first:
             raise error
         found.append(
             diagnostic_from_error(error, stage=STAGE_PREFLIGHT, label_index=index)
@@ -159,13 +179,11 @@ def plan_labels(
             failure = config_error_t(
                 "Unsupported component family", detail=f"labels[{index}]: {error}"
             )
-            if strict:
+            if fail_first:
                 raise failure from error
             fail(failure, index)
             continue
-        warning = _text_only_warning(label, index)
-        if warning is not None:
-            found.append(warning)
+        found.extend(_label_warnings(label, index))
     total = sum(
         1 for index in indices if labels[index] is not None and index not in unplannable
     )
@@ -181,10 +199,9 @@ def plan_labels(
             index = page_start + offset
             if index in unplannable:
                 label = None
-            plan, reductions = _plan_cell(context, label, index, strict, fail)
-            if reductions:
-                found.append(_reduction_warning(index, reductions))
-            plans.append(plan)
+            planned = _plan_cell(context, label, index, fail_first, fail)
+            found.extend(_planning_diagnostics(index, planned))
+            plans.append(planned.plan)
             if label is not None:
                 done += 1
                 if progress is not None:
@@ -197,8 +214,25 @@ def plan_labels(
         )
     if any(item.is_error for item in found):
         return None, tuple(found)
-    warnings = tuple(item.legacy_text for item in found)
+    warnings = tuple(
+        item.legacy_text for item in found if item.severity == SEVERITY_WARNING
+    )
     return job_plan_t(title, tuple(pages), warnings), tuple(found)
+
+
+def _label_warnings(label: Any, index: int) -> tuple[diagnostic_t, ...]:
+    """What is known before planning: a text-only package, contract findings."""
+    text_only = _text_only_warning(label, index)
+    return (*(() if text_only is None else (text_only,)), *label.findings)
+
+
+def _omission(field: str) -> plan_finding_t:
+    return plan_finding_t(
+        W_FIELD_NOT_PRINTED,
+        SEVERITY_WARNING,
+        f"spec.{field}",
+        "not printed: there is no room for it on the label",
+    )
 
 
 def _text_only_warning(label: Any, index: int) -> diagnostic_t | None:
@@ -229,32 +263,56 @@ def _plan_cell(
     context: plan_context_t,
     label: Any,
     index: int,
-    strict: bool,
+    fail_first: bool,
     fail: Callable[[config_error_t, int], None],
-) -> tuple[label_plan_t, tuple[str, ...]]:
+) -> planned_label_t:
     """Plan the cell at ``index``; an empty or failed cell is a blank plan."""
     cell = _cell(context.layout, index % context.capacity)
-    plan = label_plan_t(cell, cell)
-    reductions: tuple[str, ...] = ()
+    blank = planned_label_t(label_plan_t(cell, cell))
+    planned = blank
     if label is not None:
         try:
-            plan, reductions = _plan_label(
+            planned = _plan_label(
                 label, cell, context.font, context.metrics, context.scale
             )
         except config_error_t as error:
             fail(error, index)
-            plan = label_plan_t(cell, cell)
+        except label_plan_error_t as error:
+            named = config_error_t(
+                error_title(error.code),
+                detail=f"labels[{index}].{error.field}: {error}",
+            )
+            if fail_first:
+                raise named from error
+            fail(named, index)
         except (TypeError, ValueError) as error:
             wrapped = config_error_t(
                 "Invalid job content", detail=f"labels[{index}]: {error}"
             )
-            if strict:
+            if fail_first:
                 raise wrapped from error
             fail(wrapped, index)
-            plan = label_plan_t(cell, cell)
     if context.draw_outlines:
-        plan = _with_outline(plan, context.layout)
-    return plan, reductions
+        planned = replace(planned, plan=_with_outline(planned.plan, context.layout))
+    return planned
+
+
+def _planning_diagnostics(index: int, planned: planned_label_t) -> list[diagnostic_t]:
+    found = [_finding_diagnostic(index, item) for item in planned.findings]
+    if planned.reductions:
+        found.append(_reduction_warning(index, planned.reductions))
+    return found
+
+
+def _finding_diagnostic(index: int, finding: plan_finding_t) -> diagnostic_t:
+    return diagnostic_t(
+        finding.code,
+        finding.severity,
+        STAGE_PREFLIGHT,
+        finding.message,
+        f"labels[{index}].{finding.field}",
+        index,
+    )
 
 
 def plan_label_in_context(
@@ -282,15 +340,12 @@ def plan_label_in_context(
             index,
         )
         return None, tuple(found)
-    warning = _text_only_warning(label, index)
-    if warning is not None:
-        found.append(warning)
-    plan, reductions = _plan_cell(context, label, index, False, fail)
-    if reductions:
-        found.append(_reduction_warning(index, reductions))
+    found.extend(_label_warnings(label, index))
+    planned = _plan_cell(context, label, index, False, fail)
+    found.extend(_planning_diagnostics(index, planned))
     if any(item.is_error for item in found):
         return None, tuple(found)
-    return plan, tuple(found)
+    return planned.plan, tuple(found)
 
 
 def _with_outline(plan: label_plan_t, layout: paper_config_t) -> label_plan_t:
@@ -335,8 +390,10 @@ def layout_scale(layout: paper_config_t) -> float:
 
 def _plan_label(
     label, cell: rect_t, font: str, metrics: font_metrics_t, scale: float = 1.0
-) -> tuple[label_plan_t, tuple[str, ...]]:
+) -> planned_label_t:
     handler = FAMILY_HANDLERS.resolve(label)
+    if isinstance(handler, label_planner_t):
+        return handler.plan_label(label, cell, font, metrics, scale)
     content = handler.present(label)
     family_layout = handler.layout_for(label, content)
     inset = HORIZONTAL_INSET * scale
@@ -373,16 +430,8 @@ def _plan_label(
             metrics,
         )
     else:
-        block = compose_detailed_text(
-            content.title,
-            content.secondary_text or content.printable_package_designation,
-            content.specification_lines,
-            text_column,
-            TEXT_CLEARANCE * scale,
-            scale,
-            font,
-            metrics,
-            top_aligned=floor is not None,
+        block, content = _compose_fitting_text(
+            content, text_column, scale, font, metrics, top_aligned=floor is not None
         )
     if floor is not None:
         if block.ink_bottom is None:
@@ -395,7 +444,66 @@ def _plan_label(
             top - (cell.bottom + clearance),
         )
     illustrations = handler.compose_illustrations(label, drawing, font, metrics, scale)
-    return label_plan_t(cell, cell, block.primitives, illustrations), block.reductions
+    reduced: tuple[str, ...] = ()
+    findings = tuple(_omission(field) for field in content.omitted_fields)
+    pinout = getattr(label, "pinout", ())
+    if (
+        handler.captions_pins
+        and pinout
+        and any(isinstance(item, package_primitive_plan_t) for item in illustrations)
+    ):
+        reduced, unnamed = caption_findings(
+            pinout, illustrations, PIN_CAPTION_SIZE * scale
+        )
+        findings += tuple(
+            plan_finding_t(
+                W_FIELD_NOT_PRINTED,
+                SEVERITY_WARNING,
+                f"pinout.{terminal}",
+                "not printed: the terminal names are too long for the package drawing",
+            )
+            for terminal in unnamed
+        )
+    return planned_label_t(
+        label_plan_t(cell, cell, block.primitives, illustrations),
+        (*block.reductions, *reduced),
+        findings,
+    )
+
+
+def _compose_fitting_text(
+    content: label_content_t,
+    column: rect_t,
+    scale: float,
+    font: str,
+    metrics: font_metrics_t,
+    *,
+    top_aligned: bool,
+) -> tuple[text_block_t, label_content_t]:
+    """Compose the text, leaving off optional lines only if it cannot fit.
+
+    Each attempt drops one line, so the loop ends. When only required text is
+    left, the fitting error is raised: required text is never dropped.
+    """
+    while True:
+        try:
+            block = compose_detailed_text(
+                content.title,
+                content.secondary_text or content.printable_package_designation,
+                content.specification_lines,
+                column,
+                TEXT_CLEARANCE * scale,
+                scale,
+                font,
+                metrics,
+                top_aligned=top_aligned,
+            )
+            return block, content
+        except text_fit_error_t as error:
+            shorter = content.without_line(error.line)
+            if shorter is None:
+                raise
+            content = shorter
 
 
 def _cell(layout: paper_config_t, offset: int) -> rect_t:

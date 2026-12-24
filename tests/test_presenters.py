@@ -1,31 +1,33 @@
-from dataclasses import FrozenInstanceError, replace
+from dataclasses import FrozenInstanceError
 import json
 from pathlib import Path
 
 import pytest
 
+from src.config.contract_checks import strictness_t
 from src.config.models import decode_schema_v1
+from src.core.errors import config_error_t
 from src.families.capacitor.models import (
-    capacitor_application_t,
     capacitor_safety_class_t,
     capacitor_technology_t,
 )
 from src.families.capacitor.semantics import resolve_identity
 from src.families.registry import FAMILY_HANDLERS
+from src.presentation.models import label_content_t, select_lines, spec_line_t
 
 
 def present(label):
     return FAMILY_HANDLERS.resolve(label).present(label)
 
 
-def decode(label):
+def decode(label, strictness=strictness_t.STRICT):
     job = {
         "schema_version": 1,
         "title": "present",
         "layout": "AVERY_L7144",
         "labels": [label],
     }
-    return decode_schema_v1(job).labels[0]
+    return decode_schema_v1(job, strictness=strictness).labels[0]
 
 
 def test_resistor_presentation_is_compact_and_deterministic():
@@ -208,7 +210,7 @@ def test_bjt_gain_presentation_by_available_bounds(gain, expected):
         assert lines == ("P_D = 1 W", expected)
 
 
-def test_seven_required_visible_lines_fail_deterministically():
+def test_an_over_full_label_leaves_off_its_least_important_rating():
     label = decode(
         {
             "kind": "transistor",
@@ -226,8 +228,26 @@ def test_seven_required_visible_lines_fail_deterministically():
             },
         }
     )
+    content = present(label)
+    assert content.specification_lines == (
+        "V_CEO = 40 V",
+        "I_C = 1 A",
+        "I_CM = 2 A",
+        "P_D = 1 W",
+        "h_FE \u2265 100",
+        "f_T = 100 MHz",
+    )
+    assert content.omitted_fields == ("base_emitter_on_voltage",)
+
+
+def test_too_many_required_lines_fail_deterministically():
+    line = spec_line_t("required", ("title",))
+    selected = select_lines([line] * 7, drop_order=("other",))
+    assert selected.omitted_fields == ()
     with pytest.raises(ValueError, match="exceeds six lines"):
-        present(label)
+        label_content_t(
+            "Q3", None, (), None, tuple(x.text for x in selected.lines), None, None
+        )
 
 
 def test_capacitor_fixed_format_classification_badge_and_package_separation():
@@ -385,7 +405,8 @@ def test_multilayer_ceramic_display_uses_package_evidence(package_id, classifica
             "subtype": "monolithic",
             "package": {"id": package_id},
             "spec": {"capacitance": "100 nF", "dielectric": "X7R"},
-        }
+        },
+        strictness_t.COMPAT,
     )
     assert present(label).component_classification == classification
     assert resolve_identity(label).technology is (
@@ -412,13 +433,10 @@ def test_safety_class_is_overlay_and_ac_voltage_is_preserved():
     assert content.specification_lines[0] == "V_R = 275 VAC"
 
 
-def test_crossover_is_application_not_technology():
-    base = decode(
-        {"kind": "capacitor", "subtype": "film", "spec": {"capacitance": "1 uF"}}
-    )
-    label = replace(base, subtype="crossover")
-    assert present(label).component_classification == "Film"
-    assert resolve_identity(label).application is capacitor_application_t.CROSSOVER
+def test_crossover_is_an_application_not_a_subtype():
+    label = {"kind": "capacitor", "subtype": "crossover"}
+    with pytest.raises(config_error_t, match="Invalid schema-v1 semantic data"):
+        decode(label | {"spec": {"capacitance": "1 uF"}})
 
 
 def test_variable_range_keeps_test_frequency_attached():
@@ -496,7 +514,7 @@ def test_every_shipped_label_presents_with_at_most_six_nonblank_lines():
             "ZD0152",
             "LED",
             (),
-            "5MM ROUND T/H",
+            "5 mm T-1\u00be",
             (
                 "I_F = 20 mA",
                 "V_F = 1.7 V",
@@ -594,8 +612,14 @@ def test_every_shipped_label_presents_with_at_most_six_nonblank_lines():
             "TO-225-AA",
             ("V_CEO = 100 V", "I_C = 4 A", "I_CM = 5 A", "P_D = 40 W", "h_FE ≥ 750"),
         ),
-        ("transistor", "igbt"): ("IRG4PC50U", "IGBT", (), "TO-247", ("V_CES = 600 V",)),
-        ("transistor", "jfet"): ("J113", "JFET", (), "TO-92", ()),
+        ("transistor", "igbt"): (
+            "IRG4PC50U",
+            "IGBT",
+            (),
+            "TO-247",
+            ("V_CES = 600 V", "I_C = 30 A"),
+        ),
+        ("transistor", "jfet"): ("J113", "JFET", (), "TO-92", ("V_DS = 35 V",)),
         ("transistor", "mosfet"): (
             "IRLZ44N",
             "MOSFET",

@@ -20,7 +20,7 @@ comparisons.
 | --- | --- |
 | `out/labels/` | Default CLI output relative to the working directory |
 | `out/calibration/` | `python -m tools.generate_calibration_sheets` |
-| `out/review/` | `python -m tools.generate_review_galleries` (components, packages, symbols, fasteners, set-screws, nuts, washers, imperial, asme, asme-nuts, asme-washers) |
+| `out/review/` | `python -m tools.generate_review_galleries` (components, packages, symbols, fasteners, set-screws, nuts, washers, imperial, asme, asme-nuts, asme-washers, vacuum-tubes, vacuum-tube-symbols) |
 | `.tmp/pytest/` | Private directories created by `python -m tools.run_tests` |
 | `.tmp/scratch/` | Scratch work and isolated Git exports |
 | `.cache/pytest/`, `.cache/ruff/`, `.cache/mypy/` | Tool caches |
@@ -39,9 +39,9 @@ Python's private temporary directories.
 
 Run `python -m tools.plan_digests` to compare the current plans with
 `tests/fixtures/plan_digests.tsv`. CI runs the same check across every
-supported Python and operating system in its matrix. The tool expects 25
-named shipped and fixture jobs and four named layouts, for 100 plans.
-All 25 listed jobs remain mandatory and are decoded even if their contents
+supported Python and operating system in its matrix. The tool expects 27
+named shipped and fixture jobs and four named layouts, for 108 plans.
+All 27 listed jobs remain mandatory and are decoded even if their contents
 lack job fields. Additional jobs in `config/fixtures/` are covered by the
 shipped-job schema and CLI tests. Extra JSON objects with a job marker outside
 that directory fail the manifest membership check. Other valid JSON is ignored,

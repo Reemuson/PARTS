@@ -5,6 +5,7 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Any, Mapping
 
+from src.families.fastener.contract import FASTENER
 from src.families.fastener.models import fastener_spec_t, fastener_subtype_t
 from src.mechanical.lengths import parse_length
 from src.mechanical.properties import (
@@ -48,8 +49,6 @@ from src.mechanical.threads import (
 )
 from src.mechanical.washers import washer_geometry_t, resolve_washer, washer_request_t
 
-# Fields that only describe a screw: a nut has no nominal length or coverage.
-_SCREW_ONLY = ("length", "thread_coverage", "thread_length")
 _SYSTEMS = {
     property_family_t.TENSILE: "a headed-screw tensile class (ISO 898-1, ISO 3506-1)",
     property_family_t.HARDNESS: "a set screw hardness class (ISO 898-5, ISO 3506-3)",
@@ -187,37 +186,15 @@ def _identify(
     kind: fastener_subtype_t, spec: Mapping[str, Any], path: str
 ) -> tuple[thread_designation_t | None, nominal_size_t | None]:
     """Identity by form: a thread for screws and nuts, the nominal size of the
-    compatible fastener for a washer. Fields of the other kinds are rejected."""
+    compatible fastener for a washer."""
+    _check_applicability(kind, spec, path)
     if kind.is_washer:
-        for name in ("thread", *_SCREW_ONLY, "property_class", "grade"):
-            if name in spec:
-                hint = (
-                    "a washer is identified by nominal_size, not a thread"
-                    if name == "thread"
-                    else "a washer has no thread, property class or grade; "
-                    "hardness_class states its hardness"
-                    if name in ("property_class", "grade")
-                    else "a washer is identified by its nominal size"
-                )
-                raise ValueError(
-                    f"{path}.{name}: does not apply to a {kind.designation}; {hint}"
-                )
         if "nominal_size" not in spec:
             raise ValueError(f"{path}.nominal_size: required for a {kind.designation}")
         try:
             return None, parse_nominal_size(spec["nominal_size"])
         except ValueError as error:
             raise ValueError(f"{path}.nominal_size: {error}") from error
-    for name in ("nominal_size", "hardness_class"):
-        if name in spec:
-            raise ValueError(
-                f"{path}.{name}: does not apply to a {kind.designation}"
-                + (
-                    "; it is identified by its thread"
-                    if name == "nominal_size"
-                    else "; use property_class"
-                )
-            )
     if "thread" not in spec:
         raise ValueError(f"{path}.thread: required for a {kind.designation}")
     try:
@@ -237,16 +214,42 @@ def _identify(
             f"{path}.thread: {thread.series_symbol} is the UNR external thread "
             f"form; a {kind.designation} has an internal thread (UNC or UNF)"
         )
-    if kind.is_nut:
-        for name in _SCREW_ONLY:
-            if name in spec:
-                raise ValueError(
-                    f"{path}.{name}: does not apply to a {kind.designation}; "
-                    "a nut is identified by its thread"
-                )
-    elif "length" not in spec:
+    if not kind.is_nut and "length" not in spec:
         raise ValueError(f"{path}.length: required for a {kind.designation}")
     return thread, None
+
+
+def _check_applicability(
+    kind: fastener_subtype_t, spec: Mapping[str, Any], path: str
+) -> None:
+    """Reject the first field the contract does not list for the subtype."""
+    applicable = FASTENER.subtypes[kind.value].fields
+    for name in FASTENER.definitions:
+        if name not in spec or name in applicable:
+            continue
+        if name == "grade" and not kind.is_washer:
+            continue  # ``_check_grade`` names the grades that do apply
+        raise ValueError(
+            f"{path}.{name}: does not apply to a {kind.designation}; "
+            f"{_applicability_hint(kind, name)}"
+        )
+
+
+def _applicability_hint(kind: fastener_subtype_t, name: str) -> str:
+    if kind.is_washer:
+        if name == "thread":
+            return "a washer is identified by nominal_size, not a thread"
+        if name in ("property_class", "grade"):
+            return (
+                "a washer has no thread, property class or grade; "
+                "hardness_class states its hardness"
+            )
+        return "a washer is identified by its nominal size"
+    if name == "nominal_size":
+        return "it is identified by its thread"
+    if name == "hardness_class":
+        return "use property_class"
+    return "a nut is identified by its thread"
 
 
 def _screw_request(

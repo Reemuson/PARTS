@@ -107,7 +107,7 @@ def test_resistor_prepared_content_is_immutable_and_uses_shared_colours():
     prepared = prepared_resistor_illustration_t(content, ())
     with pytest.raises(FrozenInstanceError):
         setattr(prepared, "codes", ())
-    assert COLOURS[resistor_colour_t.RED].red == pytest.approx(1.0)
+    assert set(COLOURS) == set(resistor_colour_t)
 
 
 def test_complete_shipped_resistor_and_diode_jobs_preflight():

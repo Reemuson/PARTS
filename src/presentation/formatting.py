@@ -20,12 +20,6 @@ def format_value(value: object) -> str:
     return str(value)
 
 
-def add_line(lines: list[str], caption: str, value: object | None) -> None:
-    """Append ``caption = value`` when the value is present."""
-    if value is not None:
-        lines.append(f"{caption} = {format_value(value)}")
-
-
 def format_decimal(value: Decimal) -> str:
     """Format a decimal without trailing fractional zeros."""
     rendered = format(value, "f")

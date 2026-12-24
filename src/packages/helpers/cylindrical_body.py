@@ -27,9 +27,9 @@ _GLASS_PALETTE = (
     colour_t(0.40, 0.16, 0.03),
 )
 _METALLIC_PALETTE = (
-    colour_t(0.90, 0.90, 0.92),
-    colour_t(0.70, 0.70, 0.72),
-    colour_t(0.35, 0.35, 0.38),
+    colour_t(0.82, 0.83, 0.84),
+    colour_t(0.68, 0.70, 0.72),
+    colour_t(0.47, 0.50, 0.53),
 )
 _BLUE_PALETTE = (
     colour_t(0.20, 0.65, 1.00),

@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from src.drawing.primitives import primitive_t, rectangle_t
+from src.drawing.primitives import linear_gradient_t, primitive_t, rectangle_t
 from src.drawing.styles import fill_t, stroke_t
 from src.packages.annotations import body_band_t
-from src.planning.geometry import rect_t
+from src.planning.geometry import point_t, rect_t
 
 
 def compose_body_bands(
@@ -24,20 +24,16 @@ def compose_body_bands(
             width,
             body.height,
         )
-        if band.highlight_rows:
-            row_height = bounds.height / len(band.highlight_rows)
-            for index, colour in enumerate(band.highlight_rows):
-                primitives.append(
-                    rectangle_t(
-                        rect_t(
-                            bounds.left,
-                            bounds.bottom + index * row_height,
-                            bounds.width,
-                            row_height,
-                        ),
-                        fill=fill_t(colour),
-                    )
+        if band.sheen:
+            centre_x = bounds.left + bounds.width / 2.0
+            primitives.append(
+                linear_gradient_t(
+                    bounds,
+                    point_t(centre_x, bounds.top),
+                    point_t(centre_x, bounds.bottom),
+                    band.sheen,
                 )
+            )
         else:
             primitives.append(rectangle_t(bounds, fill=fill_t(band.colour)))
         if outline is not None:

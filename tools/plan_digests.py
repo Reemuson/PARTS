@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "tests" / "fixtures" / "plan_digests.tsv"
 EXPECTED_LAYOUTS = ("AVERY_5260", "AVERY_L7144", "AVERY_L7157", "EJ_RANGE_24")
-EXPECTED_PLAN_COUNT = 100
+EXPECTED_PLAN_COUNT = 108
 EXPECTED_JOBS = (
     "config/examples/capacitor_packages.json",
     "config/examples/electrical_coverage.json",
@@ -31,6 +31,8 @@ EXPECTED_JOBS = (
     "config/examples/mixed_components.json",
     "config/examples/print_acceptance.json",
     "config/examples/smd_resistors.json",
+    "config/examples/vacuum_tube_collection.json",
+    "config/examples/vacuum_tubes.json",
     "config/fixtures/capacitors.json",
     "config/fixtures/diodes.json",
     "config/fixtures/leds.json",

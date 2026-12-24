@@ -31,6 +31,7 @@ def _spec(label: family_label_t) -> fastener_spec_t:
 class fastener_family_handler_t:
     family_id = "fastener"
     layout = STACKED_LAYOUT
+    captions_pins = False
 
     def present(self, label: family_label_t) -> label_content_t:
         return present_fastener(getattr(label, "part_number", None), _spec(label))

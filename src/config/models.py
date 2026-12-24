@@ -6,17 +6,24 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field as dataclass_field
+from dataclasses import dataclass, field as dataclass_field, replace
 from decimal import Decimal, InvalidOperation
 from types import MappingProxyType
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 from src.families.capacitor.models import (
     capacitor_label_t,
     capacitor_marking_t,
     capacitor_spec_t,
 )
-from src.families.capacitor.semantics import POLARISED_SUBTYPES
+from src.families.contract import (
+    CHIP_COMPOSER,
+    FIELD_DEFINITIONS,
+    fields_for,
+    polarised,
+    required_fields,
+)
+from src.families.contract_types import field_type_t
 from src.families.diode.models import diode_label_t, diode_spec_t
 from src.families.fastener.decode import decode_fastener_spec
 from src.families.fastener.models import fastener_label_t
@@ -31,9 +38,17 @@ from src.families.resistor.models import (
     smd_code_t,
 )
 from src.families.transistor.models import transistor_label_t, transistor_spec_t
+from src.families.vacuum_tube.decode import (
+    decode_tube_settings,
+    decode_vacuum_tube_label,
+)
+from src.families.vacuum_tube.models import tube_job_settings_t, vacuum_tube_label_t
 
+from src.config.contract_checks import check_contract, strictness_t
 from src.config.schema_validation import validate_schema_v1
+from src.core.diagnostics import validation_error_t, validation_report_t
 from src.core.errors import config_error_t
+from src.core.units import ELECTRICAL_UNITS, has_usable_exponent, in_base_unit
 from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
 from src.packages.models import (
     resolved_package_instance_t,
@@ -43,13 +58,13 @@ from src.packages.models import (
 from src.packages.resolution import decode_package_reference, resolve_package_reference
 from src.config.semantics import decode_pinout, resolve_symbol
 
-
 label_t = (
     resistor_label_t
     | diode_label_t
     | transistor_label_t
     | capacitor_label_t
     | fastener_label_t
+    | vacuum_tube_label_t
 )
 
 
@@ -71,74 +86,6 @@ class job_t:
 _QUANTITY_RE = re.compile(
     r"^\s*(?P<sign>[+-]?)(?P<number>(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(?P<unit>[^\s]+)\s*$"
 )
-_UNITS = {
-    "Ω": ("resistance", "Ω"),
-    "ohm": ("resistance", "Ω"),
-    "kΩ": ("resistance", "kΩ"),
-    "mΩ": ("resistance", "mΩ"),
-    "MΩ": ("resistance", "MΩ"),
-    "A": ("current", "A"),
-    "mA": ("current", "mA"),
-    "µA": ("current", "µA"),
-    "uA": ("current", "µA"),
-    "V": ("voltage", "V"),
-    "VAC": ("voltage", "VAC"),
-    "VDC": ("voltage", "VDC"),
-    "mV": ("voltage", "mV"),
-    "kV": ("voltage", "kV"),
-    "F": ("capacitance", "F"),
-    "pF": ("capacitance", "pF"),
-    "nF": ("capacitance", "nF"),
-    "µF": ("capacitance", "µF"),
-    "uF": ("capacitance", "µF"),
-    "mF": ("capacitance", "mF"),
-    "W": ("power", "W"),
-    "mW": ("power", "mW"),
-    "s": ("time", "s"),
-    "ms": ("time", "ms"),
-    "µs": ("time", "µs"),
-    "us": ("time", "µs"),
-    "ns": ("time", "ns"),
-    "mcd": ("luminous_intensity", "mcd"),
-    "Hz": ("frequency", "Hz"),
-    "kHz": ("frequency", "kHz"),
-    "MHz": ("frequency", "MHz"),
-    "GHz": ("frequency", "GHz"),
-    "S": ("conductance", "S"),
-    "mS": ("conductance", "mS"),
-    "µS": ("conductance", "µS"),
-    "J": ("energy", "J"),
-    "mJ": ("energy", "mJ"),
-    "µJ": ("energy", "µJ"),
-    "mC": ("charge", "mC"),
-    "µC": ("charge", "µC"),
-    "nC": ("charge", "nC"),
-    "mm": ("length", "mm"),
-    "nm": ("length", "nm"),
-    "°": ("angle", "°"),
-    "%": ("percent", "%"),
-    "°C": ("temperature", "°C"),
-    "C": ("temperature", "°C"),
-    "ppm/°C": ("temperature_coefficient", "ppm/°C"),
-    "ppm/K": ("temperature_coefficient", "ppm/K"),
-}
-# Read-only views for the capability interface.
-ACCEPTED_UNITS: Mapping[str, tuple[str, str]] = MappingProxyType(_UNITS)
-_FIELD_CATEGORY = {
-    "resistance": "resistance",
-    "drain_source_on_resistance": "resistance",
-    "power_rating": "power",
-    "temperature_coefficient": "temperature_coefficient",
-    "reverse_recovery_time": "time",
-    "wavelength": "length",
-    "viewing_angle": "angle",
-    "tolerance": "tolerance",
-    "transconductance": "conductance",
-    "switching_energy": "energy",
-    "gate_charge": "charge",
-    "gate_source_cutoff_voltage": "voltage",
-}
-QUANTITY_FIELD_CATEGORIES = MappingProxyType(_FIELD_CATEGORY)
 _ELECTRICAL = {
     "resistance",
     "current",
@@ -177,24 +124,36 @@ def parse_quantity(
     except InvalidOperation:
         raise _quantity_error(field, "invalid decimal magnitude")
     unit = match["unit"]
-    category_unit = _UNITS.get(unit)
-    if category_unit is None:
+    unit_record = ELECTRICAL_UNITS.get(unit)
+    if unit_record is None:
         raise _quantity_error(field, f"unsupported unit {unit!r}")
-    category, canonical = category_unit
+    category, canonical = unit_record.category, unit_record.canonical
     field_name = field.rsplit(".", 1)[-1]
+    definition = FIELD_DEFINITIONS.get(field_name)
     if not magnitude.is_finite():
         raise _quantity_error(field, "magnitude must be finite")
+    if not has_usable_exponent(magnitude):
+        raise _quantity_error(field, "magnitude is out of range")
     if (
         magnitude < 0
         and category in _ELECTRICAL
-        and field_name != "gate_source_cutoff_voltage"
+        and not (definition is not None and definition.signed)
     ):
-        raise _quantity_error(field, "negative electrical magnitudes are not allowed")
+        hint = (
+            "; enter the magnitude, also for a P-channel or PNP device"
+            if category in ("voltage", "current")
+            else ""
+        )
+        raise _quantity_error(
+            field, f"negative electrical magnitudes are not allowed{hint}"
+        )
     if magnitude < 0 and category == "temperature" and not allow_negative_temperature:
         raise _quantity_error(
             field, "negative values are allowed only in temperature ranges"
         )
-    expected = reference_category or _FIELD_CATEGORY.get(field_name)
+    expected = reference_category
+    if expected is None and definition is not None and definition.always_enforced:
+        expected = definition.category
     if field_name == "tolerance":
         if category not in {"percent", reference_category}:
             raise _quantity_error(
@@ -211,15 +170,22 @@ def _quantity_error(field: str, message: str) -> config_error_t:
     )
 
 
-def decode_schema_v1(data: Any) -> job_t:
+def decode_schema_v1(
+    data: Any, *, strictness: strictness_t = strictness_t.STRICT
+) -> job_t:
+    """Validate and decode a job, raising its first error.
+
+    ``strictness`` decides whether contract findings are errors; see
+    ``config/contract_checks.py``.
+    """
     validate_schema_v1(data)
-    _validate_capacitor_fields(data)
+    settings = decode_job_settings(data)
     labels: list[label_t | None] = []
     for index, raw in enumerate(data["labels"]):
         if raw is None:
             labels.append(None)
         else:
-            labels.append(_decode_label(raw, index))
+            labels.append(decode_label_checked(raw, index, strictness, settings))
     return job_t(
         data["schema_version"],
         data["title"],
@@ -231,65 +197,66 @@ def decode_schema_v1(data: Any) -> job_t:
     )
 
 
-# Capacitor spec fields required by subtype: variable and trimmer capacitors
-# state a capacitance range; every other subtype states one capacitance. The
-# decoder and the capability interface both read this table.
-CAPACITOR_RANGE_SUBTYPES = frozenset({"variable", "trimmer"})
-CAPACITOR_RANGE_REQUIRED_FIELDS = ("minimum_capacitance", "maximum_capacitance")
-CAPACITOR_DEFAULT_REQUIRED_FIELDS = ("capacitance",)
+def decode_job_settings(data: Mapping[str, Any]) -> tube_job_settings_t:
+    """Decode the job-level defaults and definitions that labels refer to."""
+    return decode_tube_settings(data.get("vacuum_tube"))
 
 
-# A resistor ``band_count`` is accepted only for this subtype on this package
-# composer, and then requires a tolerance (see ``_decode_label``).
-BAND_COUNT_SUBTYPE = "fixed"
-BAND_COUNT_COMPOSER_ID = "axial-cylindrical"
-BAND_COUNT_REQUIRED_SPEC_FIELDS = ("tolerance",)
-
-
-def capacitor_required_fields(subtype: str) -> tuple[str, ...]:
-    if subtype in CAPACITOR_RANGE_SUBTYPES:
-        return CAPACITOR_RANGE_REQUIRED_FIELDS
-    return CAPACITOR_DEFAULT_REQUIRED_FIELDS
-
-
-def _validate_capacitor_fields(data: Mapping[str, Any]) -> None:
-    for index, label in enumerate(data["labels"]):
-        _check_capacitor_label(label, index)
-
-
-def _check_capacitor_label(label: Mapping[str, Any] | None, index: int) -> None:
-    if label is None or label["kind"] != "capacitor":
-        return
-    spec = label.get("spec", {})
-    path = f"labels[{index}].spec"
-    missing = sorted(set(capacitor_required_fields(label["subtype"])) - spec.keys())
-    if missing:
-        raise config_error_t(
-            "Invalid schema-v1 configuration",
-            detail=f"{path}.{missing[0]}: required for subtype {label['subtype']}",
-        )
-
-
-def decode_label_checked(raw: Mapping[str, Any], index: int) -> label_t:
+def decode_label_checked(
+    raw: Mapping[str, Any],
+    index: int,
+    strictness: strictness_t = strictness_t.STRICT,
+    settings: tube_job_settings_t = tube_job_settings_t(),
+) -> label_t:
     """Decode one label that already passed schema validation.
 
-    Applies the same per-label checks, in the same order, as
-    ``decode_schema_v1`` and raises the same ``config_error_t``. Labels decode
-    independently of each other and of the job-level fields.
+    ``decode_schema_v1`` decodes every label through this function. Labels
+    decode independently of each other; ``settings`` holds the job-level
+    definitions that a vacuum-tube label may refer to. Contract
+    errors raise ``validation_error_t`` with every finding of the label;
+    findings that do not prevent printing stay on ``label.findings``.
     """
-    _check_capacitor_label(raw, index)
-    return _decode_label(raw, index)
-
-
-def _decode_label(raw: Mapping[str, Any], index: int) -> label_t:
-    kind = raw["kind"]
-    if kind == "fastener":
-        return _decode_fastener_label(raw, index)
-    if kind not in {"resistor", "diode", "transistor", "capacitor"}:
+    decoder = _LABEL_DECODERS.get(raw["kind"])
+    if decoder is None:
         raise config_error_t(
-            "Unsupported component family", detail=f"labels[{index}].kind: {kind}"
+            "Unsupported component family",
+            detail=f"labels[{index}].kind: {raw['kind']}",
         )
-    package_instance = _decode_package_instance(raw.get("package"), index, kind)
+    label = decoder(raw, index, settings)
+    findings = check_contract(raw, label, index, strictness)
+    if any(item.is_error for item in findings):
+        raise validation_error_t(validation_report_t(findings))
+    return replace(label, findings=findings) if findings else label
+
+
+def _check_required_fields(raw: Mapping[str, Any], index: int) -> None:
+    """Report the first required field the subtype lacks, by name."""
+    kind, subtype = raw["kind"], raw["subtype"]
+    required = required_fields(kind, subtype, raw.get("metadata"))
+    missing = sorted(set(required) - raw.get("spec", {}).keys())
+    if not missing:
+        return
+    selector = FIELD_DEFINITIONS[missing[0]].type is field_type_t.ENUM
+    raise config_error_t(
+        "Invalid schema-v1 semantic data"
+        if selector
+        else "Invalid schema-v1 configuration",
+        detail=f"labels[{index}].spec.{missing[0]}: required for subtype {subtype}",
+    )
+
+
+def _decode_tube_label(
+    raw: Mapping[str, Any], index: int, settings: tube_job_settings_t
+) -> label_t:
+    return decode_vacuum_tube_label(raw, f"labels[{index}]", settings, parse_quantity)
+
+
+def _decode_electrical_label(
+    raw: Mapping[str, Any], index: int, _settings: tube_job_settings_t
+) -> label_t:
+    kind = raw["kind"]
+    _check_required_fields(raw, index)
+    package_instance = _decode_package_instance(raw.get("package"), index)
     renderable_package = (
         package_instance
         if isinstance(package_instance, resolved_package_instance_t)
@@ -315,7 +282,7 @@ def _decode_label(raw: Mapping[str, Any], index: int) -> label_t:
         not pinout
         and renderable_package is not None
         and kind == "capacitor"
-        and raw.get("subtype") in POLARISED_SUBTYPES
+        and polarised(kind, raw["subtype"])
         and len(renderable_package.topology.terminals) == 2
     ):
         # Polarised two-terminal capacitors: terminal 1 is positive.
@@ -345,16 +312,17 @@ def _decode_label(raw: Mapping[str, Any], index: int) -> label_t:
         )
         band_count = spec.get("band_count")
         if band_count is not None:
+            band_use = fields_for(kind, raw["subtype"]).get("band_count")
             if (
-                raw["subtype"] != BAND_COUNT_SUBTYPE
+                band_use is None
                 or renderable_package is None
-                or renderable_package.composer_id.value != BAND_COUNT_COMPOSER_ID
+                or renderable_package.composer_id.value not in band_use.composers
             ):
                 raise _quantity_error(
                     f"labels[{index}].spec.band_count",
                     "a band count requires a fixed axial resistor package",
                 )
-            for required in BAND_COUNT_REQUIRED_SPEC_FIELDS:
+            for required in band_use.with_fields:
                 if required not in spec:
                     raise _quantity_error(
                         f"labels[{index}].spec.band_count",
@@ -378,7 +346,7 @@ def _decode_label(raw: Mapping[str, Any], index: int) -> label_t:
                 _decode_resistor_marking(
                     spec.get("marking"),
                     resistance,
-                    common["package_instance"],
+                    renderable_package,
                     f"labels[{index}].spec.marking",
                 ),
                 band_count,
@@ -426,10 +394,9 @@ def _uses_default_axial_diode_pinout(
     )
 
 
-_OHM_FACTORS = {"Ω": Decimal(1), "kΩ": Decimal(1000), "MΩ": Decimal(1000000)}
-
-
-def _decode_fastener_label(raw: Mapping[str, Any], index: int) -> fastener_label_t:
+def _decode_fastener_label(
+    raw: Mapping[str, Any], index: int, _settings: tube_job_settings_t
+) -> fastener_label_t:
     """Mechanical branch: the schema already rejects package, pinout and
     electrical spec fields, so no electrical decoding runs here."""
     try:
@@ -463,9 +430,7 @@ def _decode_resistor_marking(
     """
     if raw is None:
         return None
-    if package_instance is None or package_instance.composer_id.value != (
-        "two-terminal-smd"
-    ):
+    if package_instance is None or package_instance.composer_id.value != CHIP_COMPOSER:
         raise _quantity_error(path, "a marking requires an SMD chip package")
     if raw["kind"] == "unmarked":
         return unmarked_marking_t()
@@ -477,7 +442,7 @@ def _decode_resistor_marking(
             smd_code_t(raw["text"].strip(), smd_code_scheme_t.UNRECOGNISED)
         )
     value, scheme = decoded
-    ohms = resistance.magnitude * _OHM_FACTORS[resistance.unit]
+    ohms = in_base_unit(resistance.magnitude, resistance.unit)
     if value != ohms:
         raise _quantity_error(
             path, f"{raw['text']!r} decodes to {value} Ω, not {ohms} Ω"
@@ -513,35 +478,51 @@ def _optional_quantity(
 
 
 def _decode_spec(spec: Mapping[str, Any], index: int, kind: str) -> dict[str, Any]:
+    """Parse each value as its field definition says; other types pass through."""
     result: dict[str, Any] = {}
     for field, value in spec.items():
         path = f"labels[{index}].spec.{field}"
-        if isinstance(value, str) and field not in {
-            "polarity",
-            "channel",
-            "mode",
-            "directionality",
-            "junction",
-            "lens",
-            "dielectric",
-            "temperature_range",
-            "function",
-            "family",
-            "dc_current_gain_min",
-            "dc_current_gain_max",
-            "breakdown_voltage",
-        }:
+        definition = FIELD_DEFINITIONS[field]
+        if definition.type is field_type_t.QUANTITY:
             reference = None
             if field == "tolerance":
                 reference = "capacitance" if kind == "capacitor" else "resistance"
             result[field] = parse_quantity(value, path, reference_category=reference)
         elif field == "temperature_range":
             result[field] = _parse_temperature_range(value, path)
-        elif field == "breakdown_voltage":
-            result[field] = _parse_quantity_range(value, path, "voltage")
+        elif definition.type is field_type_t.RANGE:
+            assert definition.category is not None
+            result[field] = _parse_quantity_range(value, path, definition.category)
+        elif definition.type is field_type_t.NUMBER:
+            result[field] = _bounded_number(value, path)
         else:
             result[field] = value
     return result
+
+
+_label_decoder_t = Callable[[Mapping[str, Any], int, tube_job_settings_t], label_t]
+_LABEL_DECODERS: Mapping[str, _label_decoder_t] = MappingProxyType(
+    {
+        "resistor": _decode_electrical_label,
+        "diode": _decode_electrical_label,
+        "transistor": _decode_electrical_label,
+        "capacitor": _decode_electrical_label,
+        "fastener": _decode_fastener_label,
+        "vacuum_tube": _decode_tube_label,
+    }
+)
+"""One decoder per kind the engine can render, after schema validation."""
+
+
+def _bounded_number(value: str, path: str) -> str:
+    """Reject an extreme exponent; the contract checks judge other text."""
+    try:
+        number = Decimal(value.strip())
+    except InvalidOperation:
+        return value
+    if number.is_finite() and not has_usable_exponent(number):
+        raise _quantity_error(path, "magnitude is out of range")
+    return value
 
 
 def _parse_temperature_range(value: str, path: str) -> tuple[quantity_t, quantity_t]:
@@ -577,11 +558,9 @@ def _parse_quantity_range(
 
 
 def _decode_package_instance(
-    value: Mapping[str, Any] | None, index: int, kind: str
+    value: Mapping[str, Any] | None, index: int
 ) -> resolved_package_instance_t | text_only_package_t | None:
     if value is None:
-        return None
-    if value is None or kind not in {"resistor", "diode", "transistor", "capacitor"}:
         return None
     path = f"labels[{index}].package"
     selected_id = value.get("id")

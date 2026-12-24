@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Decimal
+from typing import NamedTuple
 
 from src.packages.models import (
     axial_cylindrical_geometry_t,
@@ -26,6 +27,7 @@ from src.packages.models import (
     package_refinement_policy_t,
     printable_designation_t,
     box_geometry_t,
+    edge_divot_t,
     radial_bead_geometry_t,
     radial_can_geometry_t,
     radial_disc_geometry_t,
@@ -39,6 +41,7 @@ from src.packages.models import (
     to204_geometry_t,
     to220_geometry_t,
     to243_geometry_t,
+    top_view_photodiode_geometry_t,
     two_terminal_smd_geometry_t,
 )
 
@@ -92,10 +95,11 @@ def _definition(
     finish: package_finish_t = package_finish_t.MATTE,
     provenance: str = "package geometry provenance not recorded",
     case_terminal: bool = False,
+    designation: str | None = None,
 ) -> package_definition_t:
     return package_definition_t(
         package_id_t(package_id),
-        printable_designation_t(package_id),
+        printable_designation_t(designation or package_id),
         geometry_kind,
         geometry,
         _topology(terminal_count, case_terminal=case_terminal),
@@ -106,6 +110,123 @@ def _definition(
     )
 
 
+class _led_record_t(NamedTuple):
+    """One through-hole LED lamp. Millimetres; the pitch is 2.54 and the
+    square lead 0.5 on every one."""
+
+    package_id: str
+    designation: str
+    # Lens across the view, and length with the flange.
+    diameter: str
+    length: str
+    lead: str
+    flange: str
+    flange_depth: str
+    domed: bool
+    cathode_flat: bool
+    # Drawing number and revision.
+    source: str
+
+
+_LED_LAMPS = (
+    _led_record_t(
+        package_id="LED-3MM",
+        designation="3 mm T-1",
+        diameter="2.9",
+        length="4.6",
+        lead="27",
+        flange="3.2",
+        flange_depth="1",
+        domed=True,
+        cathode_flat=False,
+        source="WP710A10ID, DSAL0505 rev V.12A",
+    ),
+    _led_record_t(
+        package_id="LED-5MM",
+        designation="5 mm T-1¾",
+        diameter="5",
+        length="8.6",
+        lead="27",
+        flange="5.9",
+        flange_depth="1",
+        domed=True,
+        cathode_flat=True,
+        source="WP7113ID, DSAF0012 rev V.14A",
+    ),
+    _led_record_t(
+        package_id="LED-8MM",
+        designation="8 mm round",
+        diameter="8",
+        length="11",
+        lead="27",
+        flange="9",
+        flange_depth="2",
+        domed=True,
+        cathode_flat=True,
+        source="WP793ID, DSAF2465 rev V.10A",
+    ),
+    _led_record_t(
+        package_id="LED-10MM",
+        designation="10 mm round",
+        diameter="10",
+        length="13.5",
+        lead="27",
+        flange="11",
+        flange_depth="2",
+        domed=True,
+        cathode_flat=False,
+        source="WP813ID, DSAE9418 rev V.10A",
+    ),
+    _led_record_t(
+        package_id="LED-5MM-FLAT",
+        designation="5 mm flat top",
+        diameter="5",
+        length="9.6",
+        lead="25",
+        flange="5.9",
+        flange_depth="1",
+        domed=False,
+        cathode_flat=True,
+        source="WP483IDT, DSAF2548 rev V.10A",
+    ),
+    _led_record_t(
+        package_id="LED-RECT-2X5",
+        designation="2 × 5 mm rectangular",
+        diameter="5",
+        length="7",
+        lead="27",
+        flange="5",
+        flange_depth="0",
+        domed=False,
+        cathode_flat=False,
+        source=("WP113IDT, DSAF1525 rev V.10A; 2 mm thick, not seen in this view"),
+    ),
+)
+
+
+def _led_lamp(record: _led_record_t) -> package_definition_t:
+    geometry = led_round_geometry_t(
+        body_diameter_mm=D(record.diameter),
+        body_height_mm=D(record.length),
+        lead_length_mm=D(record.lead),
+        lead_pitch_mm=D("2.54"),
+        lead_width_mm=D("0.5"),
+        flange_diameter_mm=D(record.flange),
+        flange_depth_mm=D(record.flange_depth),
+        domed=record.domed,
+        cathode_flat=record.cathode_flat,
+    )
+    return _definition(
+        record.package_id,
+        package_geometry_kind_t.LED_ROUND,
+        geometry,
+        2,
+        "led-round",
+        designation=record.designation,
+        provenance=f"Kingbright {record.source}, package dimensions, page 1",
+    )
+
+
 def shipped_package_definitions() -> tuple[package_definition_t, ...]:
     """Return the definitions referenced by shipped job configurations."""
     axial = package_geometry_kind_t.AXIAL_CYLINDRICAL
@@ -113,69 +234,99 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
         _definition(
             "DO-201-AA",
             axial,
-            axial_cylindrical_geometry_t(D("8.35"), D("5.3")),
+            axial_cylindrical_geometry_t(D("8.35"), D("5.3"), D("1.25")),
             2,
             "axial-cylindrical",
             policy=AXIAL_REFINEMENTS,
             material=package_material_t.EPOXY,
+            provenance=(
+                "unsourced, illustrative: no maker drawing found under this name; "
+                "lead diameter assumed from onsemi case 267-05 (DO-201AD)"
+            ),
         ),
         _definition(
             "DO-201-AD",
             axial,
-            axial_cylindrical_geometry_t(D("9.0"), D("5.1")),
+            axial_cylindrical_geometry_t(D("9.0"), D("5.1"), D("1.25")),
             2,
             "axial-cylindrical",
             policy=AXIAL_REFINEMENTS,
             material=package_material_t.EPOXY,
+            provenance=(
+                "onsemi case 267-05 issue G and Diodes Inc DO-201AD outline: length "
+                "7.2-9.5 mm, diameter 4.8-5.3 mm, lead 1.2-1.3 mm"
+            ),
         ),
         _definition(
             "DO-204-AH",
             axial,
-            axial_cylindrical_geometry_t(D("3.9"), D("1.7")),
+            axial_cylindrical_geometry_t(D("3.9"), D("1.7"), D("0.5")),
             2,
             "axial-cylindrical",
             policy=AXIAL_REFINEMENTS,
             material=package_material_t.GLASS,
             body_colour=package_body_colour_t.NATURAL,
             finish=package_finish_t.GLOSS,
+            provenance=(
+                "onsemi case 017AG (DO-204AH) issue O: length 3.05-4.56 mm, diameter "
+                "1.53-1.91 mm, lead 0.46-0.533 mm; some makers stop at 3.4 mm length"
+            ),
         ),
         _definition(
             "DO-204-AL",
             axial,
-            axial_cylindrical_geometry_t(D("4.7"), D("2.7")),
+            axial_cylindrical_geometry_t(D("4.7"), D("2.7"), D("0.8")),
             2,
             "axial-cylindrical",
             policy=AXIAL_REFINEMENTS,
             material=package_material_t.EPOXY,
+            provenance=(
+                "Diodes Inc DO-41 (Plastic) 2017-05-15: length 4.06-5.21 mm, "
+                "diameter 2.00-2.72 mm, lead 0.71-0.864 mm"
+            ),
         ),
         _definition(
             "R-6",
             axial,
-            axial_cylindrical_geometry_t(D("8.8"), D("8.8")),
+            axial_cylindrical_geometry_t(D("8.8"), D("8.8"), D("1.27")),
             2,
             "axial-cylindrical",
             policy=AXIAL_REFINEMENTS,
             material=package_material_t.EPOXY,
+            provenance=(
+                "Vishay P600 outline, document 88692: length and diameter 8.6-9.1 "
+                "mm, lead 1.22-1.32 mm"
+            ),
         ),
         _definition(
             "T-18",
             axial,
-            axial_cylindrical_geometry_t(D("8.8"), D("3.5")),
+            axial_cylindrical_geometry_t(D("8.8"), D("3.5"), D("1.0")),
             2,
             "axial-cylindrical",
             policy=AXIAL_REFINEMENTS,
             material=package_material_t.EPOXY,
+            provenance=(
+                "illustrative: no maker drawing found under this name; dimensions "
+                "fall within onsemi case 017AA (8.38-8.89 x 3.30-3.68 mm, lead "
+                "0.94-1.09 mm)"
+            ),
         ),
         _definition(
             "DO-213-AB",
             axial,
-            axial_cylindrical_geometry_t(D("5"), D("2.4")),
+            axial_cylindrical_geometry_t(D("5"), D("2.4"), cap_length_mm=D("0.55")),
             2,
             "melf",
             policy=MELF_REFINEMENTS,
             material=package_material_t.GLASS,
             body_colour=package_body_colour_t.NATURAL,
             finish=package_finish_t.GLOSS,
+            provenance=(
+                "Vishay ZM4728A, document 85786 Rev. 1.7, MELF DO-213AB glass: "
+                "length 4.8-5.2 mm, diameter 2.4-2.6 mm, caps 0.55 mm. Moulded "
+                "full-size MELF variants of this outline are not drawn separately"
+            ),
         ),
         *(
             _definition(
@@ -227,18 +378,23 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
             _definition(
                 package_id,
                 axial,
-                axial_cylindrical_geometry_t(D(length), D(diameter)),
+                axial_cylindrical_geometry_t(
+                    D(length), D(diameter), cap_length_mm=D(cap)
+                ),
                 2,
                 "melf",
                 policy=MELF_REFINEMENTS,
                 material=package_material_t.CERAMIC,
                 body_colour=package_body_colour_t.TAN,
-                provenance=("Vishay MMU/MMA/MMB MELF dimensions, document 28718"),
+                provenance=(
+                    "Vishay MMU/MMA/MMB MELF, document 28963 (2 June 2026), "
+                    "nominal L, D and cap length K"
+                ),
             )
-            for package_id, length, diameter in (
-                ("MELF-0102", "2.2", "1.1"),
-                ("MELF-0204", "3.6", "1.4"),
-                ("MELF-0207", "5.8", "2.2"),
+            for package_id, length, diameter, cap in (
+                ("MELF-0102", "2.2", "1.1", "0.40"),
+                ("MELF-0204", "3.6", "1.4", "0.75"),
+                ("MELF-0207", "5.8", "2.2", "1.15"),
             )
         ),
         _definition(
@@ -271,25 +427,20 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
             3,
             "three-terminal-smd",
         ),
-        _definition(
-            "5MM ROUND T/H",
-            package_geometry_kind_t.LED_ROUND,
-            led_round_geometry_t(*map(D, ("5", "8.6", "17", "2.54", "0.6"))),
-            2,
-            "led-round",
-        ),
+        *(_led_lamp(record) for record in _LED_LAMPS),
         _definition(
             "BPW34",
-            package_geometry_kind_t.INLINE,
-            inline_geometry_t(D("4.65"), D("2"), D("1.1"), D("4.75")),
+            package_geometry_kind_t.TOP_VIEW_PHOTODIODE,
+            top_view_photodiode_geometry_t(*map(D, ("4.65", "4.3", "3", "1.1", "0.7"))),
             2,
             "bpw34",
             material=package_material_t.UNSPECIFIED,
             body_colour=package_body_colour_t.NATURAL,
             provenance=(
-                "Vishay BPW34 datasheet 81521 Rev. 2.1: front view width "
-                "4.65 mm, body height 2 mm, 0.35 mm leads, 5.1 mm outer "
-                "lead span; pitch derives from the documented span and width"
+                "Vishay BPW34 datasheet 81521 Rev. 2.1, top view: 4.65 mm along the "
+                "leads, 4.3 mm across, 3 x 3 mm sensitive area, 0.7 mm lead. Lead "
+                "length shown beyond the body is illustrative: the real leads turn "
+                "down at once"
             ),
         ),
         _definition(
@@ -380,6 +531,11 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
                 ("EIA-7343-31", ("6.10", "4.30", "0.60", "2.40")),
             )
         ),
+        # TO-204 is drawn to a legacy compensation, not to one scale: the 25.4 mm
+        # hole pitch is below JEDEC TO-204AA U (30.15 mm BSC, onsemi Case 1-07)
+        # because the filleted flange is drawn about 32.6 mm wide at the hole
+        # scale. The drawn hole pitch to width (0.78) matches the real part
+        # (0.766), so do not correct the pitch alone.
         _definition(
             "TO-204-AA",
             package_geometry_kind_t.TO204,
@@ -519,8 +675,10 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
         _definition(
             "TO-243-AA",
             package_geometry_kind_t.TO243,
+            # Vishay 72710 nominals: outer leads B1 0.36-0.48 and, last,
+            # centre lead B 0.44-0.56.
             to243_geometry_t(
-                *map(D, ("4.5", "2.5", "0.4", "0.8", "1.5", "1.6", "0.8"))
+                *map(D, ("4.5", "2.5", "0.42", "0.8", "1.5", "1.6", "0.8", "0.5"))
             ),
             3,
             "to243",
@@ -553,8 +711,14 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
         _definition(
             "TO-264",
             package_geometry_kind_t.LARGE_TABBED,
-            # Renesas PRSS0003ZN-A: 20 x 26 mm, 5.45 pitch, 3.3 hole.
-            # Hole offset and lead shoulders are nominal; recesses are omitted.
+            # Renesas PRSS0003ZN-A (TO-264A): 20 x 26 mm, 5.45 pitch, 3.3
+            # hole at 6.0 from the top. Lead shoulders are nominal. Divots:
+            # large at the dimensioned 6.0 hole station, small at 15.0
+            # (measured from the Renesas figure); widths from onsemi Case
+            # 340G reference dimensions N 4.35 and R 2.25; depths measured
+            # from the Renesas figure (illustrative). Other makers differ.
+            # https://www.renesas.com/en/document/psc/package-drawing-264-3pin-prss0003zn
+            # https://www.onsemi.com/pdf/datasheet/mjl21193-d.pdf
             large_tabbed_geometry_t(
                 D("20"),
                 D("26"),
@@ -566,6 +730,10 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
                 D("5.45"),
                 edge_notches=False,
                 lead_form=lead_form_t(D("1.2"), D("2.0"), D("4.0")),
+                edge_divots=(
+                    edge_divot_t(D("6.0"), D("4.35"), D("3.0")),
+                    edge_divot_t(D("15.0"), D("2.25"), D("2.0")),
+                ),
             ),
             3,
             "to264",
@@ -593,6 +761,15 @@ SHIPPED_ALIASES = (
     package_alias_t("MMU-0102", package_id_t("MELF-0102")),
     package_alias_t("MMA-0204", package_id_t("MELF-0204")),
     package_alias_t("MMB-0207", package_id_t("MELF-0207")),
+    package_alias_t("T-1", package_id_t("LED-3MM")),
+    package_alias_t("3MM ROUND T/H", package_id_t("LED-3MM")),
+    package_alias_t("T-1 3/4", package_id_t("LED-5MM")),
+    # The identifier used up to version 0.5.0.
+    package_alias_t("5MM ROUND T/H", package_id_t("LED-5MM")),
+    package_alias_t("8MM ROUND T/H", package_id_t("LED-8MM")),
+    package_alias_t("10MM ROUND T/H", package_id_t("LED-10MM")),
+    package_alias_t("5MM FLAT TOP T/H", package_id_t("LED-5MM-FLAT")),
+    package_alias_t("2X5MM RECT T/H", package_id_t("LED-RECT-2X5")),
     package_alias_t("TANT-A", package_id_t("EIA-3216-18")),
     package_alias_t("TANT-B", package_id_t("EIA-3528-21")),
     package_alias_t("TANT-C", package_id_t("EIA-6032-28")),

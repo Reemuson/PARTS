@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 from src.families.capacitor.models import (
-    capacitor_application_t,
     capacitor_construction_t,
     capacitor_identity_t,
     capacitor_label_t,
     capacitor_safety_class_t,
     capacitor_technology_t,
 )
+from src.families.contract import polarised, subtype_contract
 from src.symbols.models import (
     capacitor_symbol_parameters_t,
     capacitor_function_t,
@@ -18,31 +18,11 @@ from src.symbols.models import (
 )
 from src.symbols.resolution import resolve_symbol_request
 
-FIXED_SUBTYPES = frozenset(
-    {
-        "standard",
-        "ceramic",
-        "monolithic",
-        "film",
-        "mica",
-        "paper",
-        "electrolytic",
-        "tantalum",
-        "polymer",
-        "supercapacitor",
-    }
-)
-POLARISED_SUBTYPES = frozenset(
-    {"electrolytic", "tantalum", "polymer", "supercapacitor"}
-)
-
-
 _TECHNOLOGIES = {
     "standard": capacitor_technology_t.CERAMIC,
     "ceramic": capacitor_technology_t.CERAMIC,
     "monolithic": capacitor_technology_t.CERAMIC_MULTILAYER,
     "film": capacitor_technology_t.FILM,
-    "crossover": capacitor_technology_t.FILM,
     "mica": capacitor_technology_t.MICA,
     "paper": capacitor_technology_t.PAPER,
     "electrolytic": capacitor_technology_t.ALUMINIUM_ELECTROLYTIC,
@@ -63,7 +43,7 @@ def _function(subtype: str) -> capacitor_function_t:
 def _polarisation(subtype: str) -> capacitor_polarisation_t:
     return (
         capacitor_polarisation_t.POLARISED
-        if subtype in POLARISED_SUBTYPES
+        if polarised("capacitor", subtype)
         else capacitor_polarisation_t.NON_POLARISED
     )
 
@@ -88,12 +68,11 @@ def resolve_identity(label: capacitor_label_t) -> capacitor_identity_t:
         None if safety is not None else dielectric,
         _polarisation(subtype),
         safety,
-        capacitor_application_t.CROSSOVER if subtype == "crossover" else None,
     )
 
 
 def resolve_symbol(subtype: str) -> symbol_result_t:
-    if subtype not in FIXED_SUBTYPES | {"variable", "trimmer"}:
+    if subtype_contract("capacitor", subtype) is None:
         raise ValueError(f"unsupported capacitor symbol semantics: {subtype!r}")
     function = _function(subtype)
     polarisation = _polarisation(subtype)
