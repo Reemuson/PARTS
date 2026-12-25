@@ -24,13 +24,16 @@ from src.api import (
 )
 from src.config.models import decode_schema_v1
 from src.drawing.primitives import (
+    arc_to_t,
     circle_t,
     primitive_bounds,
     rounded_rectangle_t,
+    path_t,
     text_run_t,
 )
 from src.drawing.styles import colour_t
 from src.families.vacuum_tube.artwork import HEATER_COLOUR
+from src.families.vacuum_tube.bases import ADDED_BASES as LATER_BASES
 from src.families.vacuum_tube.bases import STANDARD_BASES
 from src.families.vacuum_tube.decode import _RESERVED_BASES
 from src.families.vacuum_tube.models import termination_t, vacuum_tube_label_t
@@ -211,7 +214,7 @@ def test_missing_view_or_position_source_is_refused():
 @pytest.mark.parametrize(
     ("case", "changes", "settings"),
     [
-        ("unknown-base", {"base": "B8A"}, None),
+        ("unknown-base", {"base": "B8Z"}, None),
         ("standard-name", {}, {"bases": {"B9A": CIRCLE}}),
         ("pin-not-on-base", {"base": "B7G"}, None),
     ],
@@ -249,6 +252,9 @@ ADDED_BASES = {
     "DECAL": ("Decal", 11.89, (27, 61, 95, 129, 163, 197, 231, 265, 299, 333)),
     "DUODECAR": ("Duodecar", 19.05, tuple(n * 360 / 13 for n in range(1, 13))),
     "E8-10": ("E8-10", 5.97, (40, 80, 120, 160, 200, 240, 280, 320)),
+    "B8A": ("Rimlock", 11.5, tuple(22.5 + 45 * n for n in range(8))),
+    "NEO-EIGHTAR": ("Neo Eightar", 15.24, tuple(22.5 + 45 * n for n in range(8))),
+    "DUODECAL": ("Duodecal", 27.0, tuple(15 + 30 * n for n in range(12))),
 }
 INFERRED_BASES = ("B13B", "UX4", "UX5", "UX6", "UX7", "DUODECAR")
 _TRIODES = ("a@A", "g@A", "k@A", "h", "h", "a@B", "g@B", "k@B")
@@ -265,6 +271,9 @@ ADDED_TUBES = {
         ("h", *_TRIODES[:3], *_TRIODES[5:], *["nc"] * 4, "h"),
     ),
     "E8-10": ("double_triode", _TRIODES),
+    "B8A": ("pentode", ("h", "a", "nc", "g3", "g2", "g1", "k", "h")),
+    "NEO-EIGHTAR": ("double_triode", _TRIODES),
+    "DUODECAL": ("double_triode", (*_TRIODES, "nc", "nc", "nc", "nc")),
 }
 
 
@@ -349,13 +358,14 @@ STANDARD_NAMES = sorted(
     {
         spelling
         for name, base in STANDARD_BASES.items()
+        if name not in LATER_BASES
         for text in (name, base.designation)
         for spelling in (text, text.lower(), text.upper(), text.swapcase())
     }
 )
 
 
-@pytest.mark.parametrize("name", [name for name in STANDARD_NAMES if "-" not in name])
+@pytest.mark.parametrize("name", [name for name in STANDARD_NAMES if name.isalnum()])
 def test_a_job_cannot_redefine_a_standard_base(name):
     error = _only_error(_el84(), vacuum_tube={"bases": {name: CIRCLE}})
     assert error.code == "E_TUBE_BASE_INVALID"
@@ -363,10 +373,36 @@ def test_a_job_cannot_redefine_a_standard_base(name):
     assert "choose another name" in error.message
 
 
-def test_every_standard_name_and_designation_is_reserved():
-    assert len(STANDARD_BASES) == 12
+def test_the_standard_names_of_0_6_0_are_reserved():
+    assert len(STANDARD_BASES) == 15 and len(LATER_BASES) == 3
     for name, base in STANDARD_BASES.items():
-        assert {name.upper(), base.designation.upper()} <= _RESERVED_BASES
+        names = {name.upper(), base.designation.upper()}
+        assert names.isdisjoint(_RESERVED_BASES) == (name in LATER_BASES)
+        assert name in LATER_BASES or names <= _RESERVED_BASES
+
+
+@pytest.mark.parametrize("name", ("B8A", "b8a", "Rimlock", "DUODECAL"))
+def test_a_job_keeps_its_own_base_under_a_name_added_later(name):
+    """The job's geometry is drawn exactly as under any other name, with a note."""
+
+    def drawn(own_name: str) -> Any:
+        settings = {"bases": {own_name: CIRCLE}}
+        label = _el84(base=own_name)
+        return analyze_label(label, vacuum_tube=settings, layout="EJ_RANGE_24")
+
+    kept, renamed = drawn(name), drawn("MY_BASE")
+    assert kept.report.ok and kept.plan == renamed.plan
+    note = "the job's own base, not the standard base"
+    assert any(note in item.message for item in kept.report.infos)
+    assert not any(note in item.message for item in renamed.report.infos)
+
+
+def test_another_letter_case_of_a_kept_name_is_not_the_standard_base():
+    label = _el84(base="b8a")
+    error = _only_error(label, vacuum_tube={"bases": {"B8A": CIRCLE}})
+    assert "'b8a' differs in letter case from this job's own base 'B8A'" in (
+        error.message
+    )
 
 
 @pytest.mark.parametrize("name", sorted(STANDARD_BASES))
@@ -523,8 +559,28 @@ def test_the_narrow_label_takes_no_symbol():
         assert error.path == "labels[0].illustration"
 
 
-def test_text_only_needs_an_explicit_choice():
+def test_the_automatic_choice_falls_back_to_text():
     label = label_from_vacuum_tube_preset("ech81")
+    narrow = "AVERY_L7144"
+    for item in (label, {**label, "illustration": "auto"}):
+        report = validate_label(item, layout=narrow)
+        assert not report.errors
+        (warning,) = (
+            d for d in report.warnings if d.code == "W_ILLUSTRATION_TEXT_ONLY"
+        )
+        # It says that the base view was tried, and why it is not there.
+        assert "requested auto" in warning.message and "base: " in warning.message
+    for strict in ({"on_unfit": "error"}, {"illustration": "base"}):
+        assert (
+            _only_error({**label, **strict}, layout=narrow).code
+            == "E_ILLUSTRATION_UNFIT"
+        )
+        error = _only_error(label, vacuum_tube=strict, layout=narrow)
+        assert error.code == "E_ILLUSTRATION_UNFIT"
+
+
+def test_a_stated_drawing_becomes_text_only_on_request():
+    label = {**label_from_vacuum_tube_preset("ech81"), "illustration": "base"}
     error = _only_error(label, layout="AVERY_L7144")
     assert error.code == "E_ILLUSTRATION_UNFIT"
     settings = {"on_unfit": "text_only"}
@@ -595,17 +651,11 @@ def test_every_value_is_printed_or_reported(preset_id, layout, strictness):
     options: dict[str, Any] = {"layout": layout, "strictness": strictness}
     analysis = analyze_label(label, **options)
     report = analysis.report
-    if not report.ok:
-        # No silent change to text: the fallback needs the opt-in.
-        assert [item.code for item in report.errors] == ["E_ILLUSTRATION_UNFIT"]
-        label["on_unfit"] = "text_only"
-        analysis = analyze_label(label, **options)
-        report = analysis.report
-        assert "W_ILLUSTRATION_TEXT_ONLY" in _codes(report)
-    else:
-        assert "W_ILLUSTRATION_TEXT_ONLY" not in _codes(report)
     plan = analysis.plan
-    assert plan is not None
+    assert report.ok and plan is not None
+    # No silent change to text.
+    is_text = "W_ILLUSTRATION_TEXT_ONLY" in _codes(report)
+    assert is_text == (not plan.illustrations)
     words = _words(plan)
     reported = {
         str(item.path).removeprefix("labels[0].")
@@ -725,6 +775,39 @@ def test_a_pin_shared_with_the_filament_counts_as_a_heater_pin():
         if inks == {HEATER_COLOUR}
     }
     assert heated == {"1", "5", "7"}
+
+
+def _heated(label: dict[str, Any]) -> set[str]:
+    return {
+        text.split()[0]
+        for text, inks in _pin_inks(label).items()
+        if inks == {HEATER_COLOUR}
+    }
+
+
+def test_a_heater_on_a_top_cap_is_printed_in_colour():
+    pinout = {**_6U7G, "7": "g1", "cap": "h"}
+    assert _heated(_capped("pentode", pinout)) == {"2", "cap"}
+
+
+def test_heater_pins_of_a_base_that_is_not_round_are_printed_in_colour():
+    # Its captions stand in columns, so the marks are taken in pin order instead.
+    label = _el84(base=XY, illustration="base")
+    plan = plan_label(label, layout="EJ_RANGE_24")
+    circles = [
+        item
+        for part in plan.illustrations
+        for item in part.primitives
+        if isinstance(item, circle_t) and item.fill is not None
+    ]
+    assert len(circles) == len(XY["pins"])
+    coloured = {
+        pin["id"]
+        for pin, mark in zip(XY["pins"], circles)
+        if mark.fill is not None and mark.fill.colour == HEATER_COLOUR
+    }
+    heaters = {pin for pin, name in label["pinout"].items() if name == "h"}
+    assert coloured == heaters == {"4", "5"}
 
 
 def test_only_the_job_states_how_heater_pins_print():
@@ -881,7 +964,7 @@ def test_every_rating_behaves_as_advertised(subtype):
 @pytest.mark.parametrize("strictness", ["strict", "compat"])
 def test_tube_errors_are_errors_in_both_modes(strictness):
     cases = [
-        ("E_TUBE_BASE_INVALID", _el84(base="B8A")),
+        ("E_TUBE_BASE_INVALID", _el84(base="B8Z")),
         ("E_TUBE_PINOUT_INVALID", _el84(pinout={"1": "a", "2": "plate"})),
         (
             "E_TUBE_SPEC_INVALID",
@@ -914,6 +997,9 @@ def test_capabilities_list_the_tables_in_use():
         "DECAL",
         "DUODECAR",
         "E8-10",
+        "B8A",
+        "NEO-EIGHTAR",
+        "DUODECAL",
     }
     positions = {item["id"]: item["positions"] for item in tubes["bases"]}
     assert set(positions.values()) == {"mm"}
@@ -975,6 +1061,9 @@ def test_terminal_maps_state_their_scale_and_mark():
         "DECAL": "gap",
         "DUODECAR": "gap",
         "E8-10": "gap",
+        "B8A": "nib",
+        "NEO-EIGHTAR": "spigot",
+        "DUODECAL": "spigot",
     }
     for name, item in maps.items():
         assert item["view"] == "bottom"
@@ -983,6 +1072,39 @@ def test_terminal_maps_state_their_scale_and_mark():
         first = item["terminals"][0]
         circle_mm = 2 * hypot(first["x"], first["y"]) * item["scale"]
         assert circle_mm == pytest.approx(bases[name]["pin_circle_mm"])
+
+
+@pytest.mark.parametrize("layout", ["AVERY_L7157", "AVERY_5260", "EJ_RANGE_24"])
+def test_the_rimlock_nib_stands_outside_the_outline_clear_of_every_caption(layout):
+    label = _on_base("B8A")
+    label["pinout"].update({"1": "k,g3,s", "8": "k,g3,s"})  # the widest neighbours
+    label["pinout"].update({"4": "h", "7": "h"})
+    (drawing,) = plan_label(label, layout=layout).illustrations
+    outline = max(
+        (item for item in drawing.primitives if isinstance(item, circle_t)),
+        key=lambda item: item.radius,
+    )
+    (nib,) = [item for item in drawing.primitives if isinstance(item, path_t)]
+    arc = nib.commands[1]
+    assert isinstance(arc, arc_to_t)
+    centre = arc.bounds.left + arc.bounds.width / 2
+    assert centre == pytest.approx(outline.centre.x)
+    foot = outline.centre.y - outline.radius
+    assert arc.bounds.bottom == pytest.approx(foot - 0.145 * outline.radius)
+    for text in (i for i in drawing.primitives if isinstance(i, text_run_t)):
+        assert (
+            text.bounds.right < arc.bounds.left
+            or text.bounds.left > arc.bounds.right
+            or text.bounds.top < arc.bounds.bottom
+            or text.bounds.bottom > foot
+        ), text.text
+
+
+@pytest.mark.parametrize("own", [CIRCLE, XY])
+def test_a_custom_base_may_have_a_nib(own):
+    label = _el84(base={**own, "key": "nib"}, illustration="base")
+    (drawing,) = plan_label(label, layout="EJ_RANGE_24").illustrations
+    assert any(isinstance(item, path_t) for item in drawing.primitives)
 
 
 def test_terminal_maps_are_fresh_copies():

@@ -596,7 +596,7 @@ def test_every_shipped_label_presents_with_at_most_six_nonblank_lines():
             "BC547",
             "BJT",
             (),
-            "TO-92",
+            "TO-226-AA",
             (
                 "V_CEO = 45 V",
                 "I_CM = 100 mA",
@@ -619,7 +619,7 @@ def test_every_shipped_label_presents_with_at_most_six_nonblank_lines():
             "TO-247",
             ("V_CES = 600 V", "I_C = 30 A"),
         ),
-        ("transistor", "jfet"): ("J113", "JFET", (), "TO-92", ("V_DS = 35 V",)),
+        ("transistor", "jfet"): ("J113", "JFET", (), "TO-226-AA", ("V_DS = 35 V",)),
         ("transistor", "mosfet"): (
             "IRLZ44N",
             "MOSFET",

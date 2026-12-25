@@ -60,7 +60,10 @@ from src.families.vacuum_tube.topology import (
     subtype_electrodes,
 )
 from src.mechanical.standards import PRODUCT_STANDARDS
-from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
+from src.packages.catalogue import (
+    RETIRED_PACKAGE_NAMES,
+    SHIPPED_PACKAGE_CATALOGUE,
+)
 from src.packages.models import package_definition_t
 from src.packages.resolution import BODY_STYLES, package_geometry_fields
 from src.planning.paper_layouts import get_paper_layouts
@@ -290,9 +293,16 @@ def _packages() -> dict[str, Any]:
         "applicability": "engine",
         "applicability_note": (
             "Each subtype names a package profile. A package in neither list of "
-            "the profile is incompatible. A text-only package suits any subtype whose "
-            "profile names at least one package."
+            "the profile is incompatible. An unusual package is accepted but should "
+            "not be offered. A text-only package that a profile does not name is "
+            "unusual, unless the profile names no package at all."
         ),
+        "retired_names": dict(RETIRED_PACKAGE_NAMES),
+        "alias_subtypes": {
+            alias.value: list(alias.subtypes)
+            for alias in catalogue.aliases
+            if alias.subtypes
+        },
         "classes": {name: list(ids) for name, ids in PACKAGE_CLASSES.items()},
         "profiles": _profiles(),
         "role_matching": {

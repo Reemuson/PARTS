@@ -34,7 +34,7 @@ from src.planning.text_metrics import reportlab_font_metrics_t
 
 LAYOUTS = ("AVERY_L7144", "AVERY_L7157", "EJ_RANGE_24", "AVERY_5260")
 INLINE = (
-    "TO-92",
+    "TO-226-AA",
     "TO-218-AA",
     "TO-220-AB",
     "TO-225-AA",

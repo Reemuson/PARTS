@@ -151,6 +151,7 @@ class base_key_t(Enum):
     GAP = "gap"
     SPIGOT = "spigot"
     DOT = "dot"
+    NIB = "nib"
 
 
 class termination_t(Enum):
@@ -186,6 +187,8 @@ class tube_base_t:
     optional_external: tuple[external_terminal_t, ...] = ()
     pin_circle_mm: float | None = None
     numbering: numbering_basis_t = numbering_basis_t.STATED
+    # A job's own base under a name that a standard base was given later.
+    shadows_standard: bool = False
 
     @property
     def terminals(self) -> frozenset[str]:
@@ -204,8 +207,15 @@ class heater_pins_t(Enum):
 class illustration_choice_t:
     illustration: illustration_t = illustration_t.AUTO
     illustration_source: choice_source_t = choice_source_t.ENGINE
-    on_unfit: on_unfit_t = on_unfit_t.ERROR
+    on_unfit: on_unfit_t | None = None  # stated by the job or label
     heater_pins: heater_pins_t = heater_pins_t.COLOUR  # stated by the job only
+
+    @property
+    def falls_back_to_text(self) -> bool:
+        """An automatic choice may end as text; a stated drawing only if asked."""
+        if self.on_unfit is None:
+            return self.illustration is illustration_t.AUTO
+        return self.on_unfit is on_unfit_t.TEXT_ONLY
 
 
 @dataclass(frozen=True, slots=True)

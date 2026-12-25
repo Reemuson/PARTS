@@ -32,6 +32,11 @@ class smd_finish_t(Enum):
     CHIP_RESISTOR = "chip_resistor"
     # Ceramic chip capacitor: outlined terminations, no overcoat.
     CERAMIC_CHIP = "ceramic_chip"
+    # Chip LED: pale substrate with a clear lens block between the terminations.
+    LED_CHIP = "led_chip"
+    # Moulded LED: reflector cavity with a round or a nearly full-size window.
+    LED_ROUND_CAVITY = "led_round_cavity"
+    LED_WINDOW = "led_window"
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,6 +58,7 @@ class body_termination_appearance_t:
     # Moulded bodies (SMD diodes) carry a thin darker outline; chips do not.
     body_outline: colour_t | None = None
     finish: smd_finish_t = smd_finish_t.FLAT
+    lens_colour: colour_t | None = None
 
 
 @dataclass(frozen=True, slots=True)

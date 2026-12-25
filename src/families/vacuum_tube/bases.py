@@ -104,7 +104,8 @@ def _numbered(count: int, *, gap: bool = False) -> tuple[str | None, ...]:
 # UX4, UX6 and UX7 have two larger pins: 0.156 in against 0.125 in for the others.
 _LARGE_PIN = 0.156 / 0.125
 # B7G, B9A and octal pins are numbered clockwise from the gap or key, seen from
-# below, by convention; Magnoval, Decal and E8-10 are numbered in the same way.
+# below, by convention; Magnoval, Decal, E8-10, Rimlock, Neo Eightar and Duodecal
+# are numbered in the same way.
 # For B13B, UX4, UX5, UX6, UX7 and Duodecar that order is read from sheets that
 # do not state their view, so it is an inference.
 # The UX4 gauge spaces the larger pins 1 and 4 by 0.468 in and pins 2 and 3 by
@@ -120,6 +121,14 @@ _STANDARD_PINS: dict[str, tube_base_t] = {
     ),
     "OCTAL": _circle(
         "Octal", _numbered(8), base_key_t.SPIGOT, 22.5, pin_circle_mm=17.45
+    ),
+    # A nib on the side of the envelope, between pins 8 and 1, turns the tube.
+    "B8A": _circle("Rimlock", _numbered(8), base_key_t.NIB, 22.5, pin_circle_mm=11.5),
+    "NEO-EIGHTAR": _circle(
+        "Neo Eightar", _numbered(8), base_key_t.SPIGOT, 22.5, pin_circle_mm=15.24
+    ),
+    "DUODECAL": _circle(
+        "Duodecal", _numbered(12), base_key_t.SPIGOT, 15.0, pin_circle_mm=27.0
     ),
     "B13B": replace(
         _circle(
@@ -200,6 +209,9 @@ STANDARD_BASES: dict[str, tube_base_t] = {
     name: replace(base, optional_external=_OPTIONAL_TOP_CAPS)
     for name, base in _STANDARD_PINS.items()
 }
+# Added after 0.6.0, when a job could already have a base of its own by this name.
+# That base is kept. Add the name of every later standard base here.
+ADDED_BASES = frozenset(("B8A", "NEO-EIGHTAR", "DUODECAL"))
 
 
 def _fail(case: str, message: str) -> NoReturn:

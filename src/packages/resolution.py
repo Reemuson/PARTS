@@ -90,6 +90,7 @@ def resolve_package_reference(
         definition.composer_id,
         refinement.body_colour,
         refinement.specified_dimensions,
+        catalogue.printed_alias(reference.selected_id),
     )
 
 

@@ -59,6 +59,10 @@ and pure functions.
 | Replay | completed plan, geometry, styles, primitives, ReportLab canvas | configuration, presenters, catalogues, components, semantic selectors |
 | Publishing (CLI step) | filesystem and completed plan | component meaning, layout policy |
 
+`tests/test_render_dependencies.py` states the allowed imports of each layer in
+its `LAYERS` table. It reads both import forms and refuses a module that belongs to
+no layer and any import cycle.
+
 Preflight is the orchestration entry point for typed jobs. Primitive geometry
 uses the narrow types in `planning/geometry.py`, and replay consumes the
 completed types in `planning/models.py`. Planning constructs those models
@@ -389,7 +393,7 @@ presentation.
 Replay tests use synthetic completed plans. They cover primitive replay, page and
 cell replay, and save/clip/restore behaviour, including exception restoration.
 Dependency tests protect typed decode and replay. The committed regression
-manifest covers 100 plans from 25 named jobs on four layouts. The tool owns
+manifest covers 108 plans from 27 named jobs on four layouts. The tool owns
 membership; the fixture owns the expected hashes. See the
 [manifest workflow](development.md#plan-regression-manifest).
 

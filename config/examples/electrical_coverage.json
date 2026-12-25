@@ -1252,7 +1252,7 @@
 			"kind": "capacitor",
 			"subtype": "tantalum",
 			"package": {
-				"id": "TANT-D"
+				"id": "EIA-7343-31"
 			},
 			"spec": {
 				"capacitance": "47 µF",

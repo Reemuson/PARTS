@@ -135,7 +135,7 @@ def _body(primitives, colour=EPOXY):
 # -- caption to terminal association -----------------------------------------
 
 HORIZONTAL = (
-    "TO-92",
+    "TO-226-AA",
     "TO-218-AA",
     "TO-220-AB",
     "TO-220-AC",
@@ -151,10 +151,23 @@ HORIZONTAL = (
     "LED-RECT-2X5",
 )
 # BPW34 is drawn from the top, with a lead and its caption on each side.
-SMD_SIDE = ("DO-214-AA", "DO-214-AB", "DO-214-AC", "DO-213-AB", "BPW34")
+SMD_SIDE = (
+    "DO-214-AA",
+    "DO-214-AB",
+    "DO-214-AC",
+    "DO-213-AB",
+    "BPW34",
+    "PLCC-2-3528",
+    "LED-2835",
+)
 MELF = ("MELF-0102", "MELF-0204", "MELF-0207")
 AXIAL = ("DO-201-AA", "DO-201-AD", "DO-204-AH", "DO-204-AL", "R-6", "T-18", "CAP-AXIAL")
-TANTALUM = ("EIA-3216-18", "EIA-3528-21", "EIA-6032-28", "EIA-7343-31")
+TANTALUM = tuple(
+    item.package_id.value
+    for item in SHIPPED_PACKAGE_CATALOGUE.definitions
+    if item.package_id.value.startswith("EIA-")
+)
+PRESS_PACK = ("DO-200-AA", "DO-200-AB", "DO-200-AC")
 BELOW = ("CAP-RADIAL",)
 
 
@@ -173,7 +186,7 @@ def test_each_caption_is_centred_on_its_lead(package_id, layout):
         assert caption.bounds.left - end == pytest.approx(0.8)
 
 
-@pytest.mark.parametrize("package_id", ["TO-92", "TO-220-AB"])
+@pytest.mark.parametrize("package_id", ["TO-226-AA", "TO-220-AB"])
 def test_wide_terminal_names_fan_evenly_and_stay_beside_their_leads(package_id):
     primitives = _plan_of(package_id, triac=True)
     captions = sorted(_captions(primitives), key=lambda run: run.bounds.bottom)
@@ -309,6 +322,8 @@ def test_can_captions_sit_radially_on_their_own_pins(package_id, layout):
 def test_every_captioned_package_has_an_offset_test():
     measured = {*HORIZONTAL, *SMD_SIDE, *MELF, *AXIAL, *TANTALUM, *BELOW, *CANS}
     measured |= {"SOT-23", "SOT-323"}
+    # Measured in test_package_suitability.py.
+    measured |= {"CAP-TANTALUM", *PRESS_PACK}
     captioned = {
         item.package_id.value
         for item in SHIPPED_PACKAGE_CATALOGUE.definitions
@@ -341,7 +356,7 @@ def test_drawn_leads_keep_terminal_order_and_pitch(package_id, layout):
 
 
 def test_to92_is_a_flat_face_with_a_narrow_moulded_edge():
-    primitives = _plan_of("TO-92")
+    primitives = _plan_of("TO-226-AA")
     face, *bands = _of(primitives, path_t)
     assert face.fill == fill_t(EPOXY)
     xs = [p.x for p in _points(face)]

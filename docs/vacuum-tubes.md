@@ -198,6 +198,9 @@ that a symbol can be drawn.
 | `B7G` | 7 and a gap | 9.53 mm pin circle |
 | `B9A` | 9 and a gap | 11.89 mm pin circle |
 | `OCTAL` | 8 and a spigot | 17.45 mm pin circle |
+| `B8A` (Rimlock) | 8 and a side nib | 11.5 mm pin circle |
+| `NEO-EIGHTAR` | 8 and a spigot | 15.24 mm pin circle |
+| `DUODECAL` | 12 and a spigot | 27 mm pin circle |
 | `B13B` | 13 and a gap | 16.65 mm pin circle (interpreted from the ZM1020 sheet) |
 | `UX4` | 4, pins 1 and 4 larger | 16.26 mm pin circle |
 | `UX5` | 5 | 19.05 mm pin circle |
@@ -211,20 +214,26 @@ that a symbol can be drawn.
 `UX5`, `UX6` and `UX7` are common names for the small 5, 6 and 7-pin bases,
 following `UX4`.
 
-A job cannot give a custom base the name or the printed designation of any
-standard base, in any letter case: `standard-name`. These are the names in the
-table, which `capabilities()["vacuum_tubes"]["bases"]` lists as `id`; choose
-another name. A base added in a later release is reserved in the same way. The
+A job cannot give a custom base the name or the printed designation of a
+standard base of version 0.6.0, in any letter case: `standard-name`. These are the
+names in the table, which `capabilities()["vacuum_tubes"]["bases"]` lists as `id`;
+choose another name. Bases added later (`B8A`, `NEO-EIGHTAR` and `DUODECAL`) do not
+take a name from an existing job. Its own base under `B8A`, `RIMLOCK` or `DUODECAL`
+is drawn, never the standard one, and `I_DETAIL_NOT_PRINTED` at `base` says so. In
+such a job the name must be written in the same letter case. The
 `designation` of a custom base is only printed text, so it may be a standard one,
 also for a base written directly in a label.
 
-Every base is drawn from below, key or gap down. This holds for every label and
+The nib and the spigots show which way the tube is turned. Their size is not to
+scale with the pin circle.
+
+Every base is drawn from below, key, nib or gap down. This holds for every label and
 every base, standard or custom. The label prints no view caption, so read pin
 positions as seen from the pin side of the tube. It describes this drawing, not
 the maker's sheet. B7G, B9A and octal pins are
 numbered clockwise from the gap or key, seen from below, by convention;
-`MAGNOVAL`, `DECAL` and `E8-10` are read by the same convention, although their
-base pages do not state the view either. For `B13B`, `UX4`,
+`B8A`, `NEO-EIGHTAR`, `DUODECAL`, `MAGNOVAL`, `DECAL` and `E8-10` are read by the
+same convention, although their base pages do not state the view either. For `B13B`, `UX4`,
 `UX5`, `UX6`, `UX7` and `DUODECAR`, the order comes from sheets that do not state
 their view, so the numbering is reported as inferred. For a custom base, set
 `numbering_basis` to `stated` or `inferred`. Without it, the report says it is
@@ -242,7 +251,7 @@ is drawn from the same record. Its shape is not specific to tubes.
 | `positions` | `dimensioned` or `schematic` |
 | `unit`, `scale` | `mm` and millimetres per coordinate unit for dimensioned positions, otherwise `null` |
 | `outline` | `shape` (`circle` or `rectangle`), `width`, `height`, centred on the origin |
-| `mark` | orientation mark: `shape` (`none`, `gap`, `spigot` or `dot`) and `x`, `y` of the gap, dot or spigot rib; `null` for `none` |
+| `mark` | orientation mark: `shape` (`none`, `gap`, `spigot`, `dot` or `nib`) and `x`, `y` of the gap, dot, spigot rib or foot of the nib; `null` for `none` |
 | `terminals` | in the order of the base's `terminals`: `id`, `x`, `y` and `size` relative to an ordinary pin |
 | `external` | optional terminals outside the plane of the base, so without a position, in order: `id`, `kind` (`top_cap`), `name` in words, and `requires`, the `id` that must also be used, or `null` |
 
@@ -280,8 +289,8 @@ object can be written directly in a label's `base`.
   optional `outline`, `width_mm` and `height_mm`.
 - `positions_from` is `mm` when the positions come from dimensions, or
   `schematic`. The second is reported, not printed.
-- `termination` is `pins` or `flying_leads`. `key` is `none`, `gap`, `spigot`
-  or `dot`. `top_caps` lists up to 8 caps by identifier; unlike the optional caps
+- `termination` is `pins` or `flying_leads`. `key` is `none`, `gap`, `spigot`,
+  `dot` or `nib`. `top_caps` lists up to 8 caps by identifier; unlike the optional caps
   of a standard base, one that the pinout leaves out is reported.
 
 Each invalid definition has its own named message, for example
@@ -295,14 +304,16 @@ not part of the bottom view.
 
 | Mode | Label |
 | --- | --- |
-| `auto` | `symbol_base` if it fits, otherwise `base` |
+| `auto` | `symbol_base` if it fits, otherwise `base`, otherwise `text_only` |
 | `symbol_base` | schematic symbol with pin numbers, if there is room for them, and base view |
 | `base` | base view with every pin captioned |
 | `symbol` | schematic symbol with pin numbers; undrawn pins are listed |
 | `text_only` | identification, values and the full pinout as an aligned table |
 
 Set `illustration` and `on_unfit` in the job's `vacuum_tube` object as defaults,
-or in a label to override them. `on_unfit` is `error` (default) or `text_only`.
+or in a label to override them. `on_unfit` is `error` or `text_only` and applies to
+every illustration. Without it, `auto` falls back to text only, and a stated
+illustration that does not fit is an error.
 A report always contains `I_ILLUSTRATION_RESOLVED` with the request, where it
 came from and what was drawn. A text-only label also gives
 `W_ILLUSTRATION_TEXT_ONLY`.
@@ -325,6 +336,7 @@ and `I_DETAIL_NOT_PRINTED` at `illustration` gives the reason. Of the presets,
 that is ECL82 and ECH81 on `AVERY_L7157` and `AVERY_5260`, 5636 on `AVERY_L7157`
 and `EJ_RANGE_24`, and 6AK5 on all three. If `symbol_base` is requested, it is
 also ZM1020 on `AVERY_L7157` and `AVERY_5260`, and ZM1040 on all three.
+For a numbered symbol without the base view, set `illustration` to `symbol`.
 
 The symbol is drawn from the pinout, not from a picture for each subtype:
 electrodes that share a pin are drawn joined. PARTS then reads the connections
@@ -360,7 +372,7 @@ change. `EJ_RANGE_24` stacks the symbol above the base view; `AVERY_L7157` and
 
 Dense presets print smaller text, within 85 % of nominal except where the
 required values need less (ECL82 on `AVERY_L7157`). On `AVERY_L7144`
-6BL8, ECL82, ECH81 and the numeric indicators also need `on_unfit: text_only`. These are
+6BL8, ECL82, ECH81 and the numeric indicators are printed as text only. These are
 left off:
 
 | Layout | Preset | Left off |

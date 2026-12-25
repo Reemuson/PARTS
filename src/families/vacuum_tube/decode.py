@@ -6,12 +6,16 @@ import re
 from dataclasses import replace
 from decimal import Decimal, InvalidOperation
 from types import MappingProxyType
-from typing import Any, Callable, Mapping, NoReturn, TypeVar
+from typing import Any, Callable, Iterable, Mapping, NoReturn, TypeVar
 
 from src.core.errors import config_error_t
 from src.core.units import ELECTRICAL_UNITS
 from src.families.models import quantity_t
-from src.families.vacuum_tube.bases import STANDARD_BASES, decode_base_definition
+from src.families.vacuum_tube.bases import (
+    ADDED_BASES,
+    STANDARD_BASES,
+    decode_base_definition,
+)
 from src.families.vacuum_tube.fields import FIELDS, SUBTYPES
 from src.families.vacuum_tube.models import (
     choice_source_t,
@@ -46,13 +50,21 @@ BASE_ERROR = "Invalid vacuum tube base"
 PINOUT_ERROR = "Invalid vacuum tube pinout"
 SPEC_ERROR = "Invalid vacuum tube specification"
 SETTINGS_PATH = "vacuum_tube"
-# A job cannot redefine a standard base, by its name or printed designation, in
-# any letter case.
-_RESERVED_BASES = frozenset(
-    text.upper()
-    for name, base in STANDARD_BASES.items()
-    for text in (name, base.designation)
-)
+
+
+def _spellings(names: Iterable[str]) -> frozenset[str]:
+    """The names and printed designations of standard bases, in upper case."""
+    return frozenset(
+        text.upper()
+        for name in names
+        for text in (name, STANDARD_BASES[name].designation)
+    )
+
+
+# A job cannot redefine these, in any letter case. It keeps a base of its own under
+# the name of one that was added later.
+_RESERVED_BASES = _spellings(STANDARD_BASES.keys() - ADDED_BASES)
+_ADDED_NAMES = _spellings(ADDED_BASES)
 # Input bounds, checked before parsing. The longest label text is far shorter.
 MAXIMUM_TEXT = 200
 MAXIMUM_NUMBER_TEXT = 60
@@ -85,9 +97,10 @@ def decode_tube_settings(raw: Mapping[str, Any] | None) -> tube_job_settings_t:
         if name.upper() in _RESERVED_BASES:
             message = f"{name!r} is a standard base; choose another name"
             _fail(BASE_ERROR, path, f"standard-name: {message}")
-        bases.append(
-            (name, _guard(BASE_ERROR, path, decode_base_definition, definition))
-        )
+        base = _guard(BASE_ERROR, path, decode_base_definition, definition)
+        if name.upper() in _ADDED_NAMES:
+            base = replace(base, shadows_standard=True)
+        bases.append((name, base))
     engine = illustration_choice_t()
     choice = _choice(raw, engine, choice_source_t.JOB)
     return tube_job_settings_t(choice, tuple(bases))
@@ -144,10 +157,20 @@ def decode_vacuum_tube_label(
 def _decode_base(raw: Any, path: str, settings: tube_job_settings_t) -> tube_base_t:
     if isinstance(raw, Mapping):
         return _guard(BASE_ERROR, path, decode_base_definition, raw)
-    base = settings.base(raw) or STANDARD_BASES.get(raw.upper())
+    own = {name.upper(): name for name, _ in settings.bases}
+    base = settings.base(raw)
+    # Another letter case of a job's own name must not select a standard base.
+    if base is None and raw.upper() not in own:
+        base = STANDARD_BASES.get(raw.upper())
     if base is None:
-        own = (name for name, _ in settings.bases)
-        known = ", ".join((*STANDARD_BASES, *own))
+        if raw.upper() in own:
+            _fail(
+                BASE_ERROR,
+                path,
+                f"unknown-base: {raw!r} differs in letter case from this job's "
+                f"own base {own[raw.upper()]!r}",
+            )
+        known = ", ".join(dict.fromkeys((*STANDARD_BASES, *own.values())))
         _fail(BASE_ERROR, path, f"unknown-base: {raw!r} is not one of {known}")
     return base
 

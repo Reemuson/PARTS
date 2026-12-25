@@ -44,7 +44,6 @@ from src.families.vacuum_tube.layout import (
 )
 from src.families.vacuum_tube.models import (
     illustration_t,
-    on_unfit_t,
     tube_topology_t,
     vacuum_tube_label_t,
 )
@@ -219,7 +218,7 @@ class vacuum_tube_family_handler_t:
             return _planned(cell, tube, drawing, findings)
         why = "; ".join(reasons)
         if choice.illustration is illustration_t.TEXT_ONLY or (
-            choice.on_unfit is on_unfit_t.ERROR
+            not choice.falls_back_to_text
         ):
             raise label_plan_error_t(E_ILLUSTRATION_UNFIT, ILLUSTRATION_FIELD, why)
         try:
@@ -269,7 +268,7 @@ def _tube(label: family_label_t) -> vacuum_tube_label_t:
 
 
 def _candidates(choice: illustration_t) -> tuple[illustration_t, ...]:
-    """``auto`` prefers symbol and base view, then the base view alone."""
+    """``auto`` prefers symbol and base view, then the base view; text comes last."""
     if choice is illustration_t.AUTO:
         return (illustration_t.SYMBOL_BASE, illustration_t.BASE)
     return (choice,)

@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from decimal import Decimal
-
 from src.families.models import quantity_t
 
 
@@ -18,12 +16,6 @@ def format_value(value: object) -> str:
     ):
         return f"{format_quantity(value[0])}–{format_quantity(value[1])}"
     return str(value)
-
-
-def format_decimal(value: Decimal) -> str:
-    """Format a decimal without trailing fractional zeros."""
-    rendered = format(value, "f")
-    return rendered.rstrip("0").rstrip(".") if "." in rendered else rendered
 
 
 # Units written without a separating space (SI Brochure 5.4.3: plane angle in

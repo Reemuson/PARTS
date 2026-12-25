@@ -129,8 +129,9 @@ def base_roles(function: str) -> tuple[str, ...]:
 class package_profile_t:
     """Which packages suit a subtype, and what its terminals may be called.
 
-    A package in neither set is unsuitable; text-only package records suit any
-    subtype. An ``unusual`` package is accepted without comment. ``roles`` is
+    A package in neither set is unsuitable, except that a text-only record is then
+    unusual. An ``unusual`` package is accepted without comment, but a picker
+    should not offer it. ``roles`` is
     empty when the family prints no terminal captions. ``contradicting_roles``
     name terminals of another device; any other name is used without change.
     """

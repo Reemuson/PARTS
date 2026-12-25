@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import NamedTuple
+from types import MappingProxyType
+from typing import Mapping, NamedTuple
 
 from src.packages.models import (
     axial_cylindrical_geometry_t,
@@ -42,6 +43,7 @@ from src.packages.models import (
     to220_geometry_t,
     to243_geometry_t,
     top_view_photodiode_geometry_t,
+    press_pack_geometry_t,
     two_terminal_smd_geometry_t,
 )
 
@@ -108,6 +110,13 @@ def _definition(
         policy,
         kind,
     )
+
+
+# Moulded tantalum body length, body width, terminal length seen, terminal width.
+_TANTALUM_3216 = ("2.40", "1.60", "0.40", "1.20")
+_TANTALUM_3528 = ("2.70", "2.80", "0.40", "2.20")
+_TANTALUM_6032 = ("4.80", "3.20", "0.60", "2.20")
+_TANTALUM_7343 = ("6.10", "4.30", "0.60", "2.40")
 
 
 class _led_record_t(NamedTuple):
@@ -521,14 +530,103 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
                 body_colour=package_body_colour_t.TAN,
                 provenance=(
                     "EIA-535-BAAC moulded tantalum case sizes (KEMET T491, "
-                    "AVX TAJ case A-D)"
+                    "document T2005)"
                 ),
             )
+            # Height codes differ only in the third number: a top view draws them
+            # alike. Lengths are L - 2S, S and F of the KEMET table.
             for package_id, values in (
-                ("EIA-3216-18", ("2.40", "1.60", "0.40", "1.20")),
-                ("EIA-3528-21", ("2.70", "2.80", "0.40", "2.20")),
-                ("EIA-6032-28", ("4.80", "3.20", "0.60", "2.20")),
-                ("EIA-7343-31", ("6.10", "4.30", "0.60", "2.40")),
+                ("EIA-3216-12", _TANTALUM_3216),
+                ("EIA-3216-18", _TANTALUM_3216),
+                ("EIA-3528-12", _TANTALUM_3528),
+                ("EIA-3528-21", _TANTALUM_3528),
+                ("EIA-6032-15", _TANTALUM_6032),
+                ("EIA-6032-28", _TANTALUM_6032),
+                ("EIA-7343-20", _TANTALUM_7343),
+                ("EIA-7343-31", _TANTALUM_7343),
+                ("EIA-7343-43", _TANTALUM_7343),
+                ("EIA-7360-38", ("6.10", "6.00", "0.60", "4.10")),
+            )
+        ),
+        _definition(
+            "CAP-TANTALUM",
+            package_geometry_kind_t.RADIAL_CAN,
+            radial_can_geometry_t(D("5"), D("7.62"), D("2.54"), D("0.51")),
+            2,
+            "capacitor-drop",
+            policy=PARAMETRIC_REFINEMENTS,
+            kind=package_definition_kind_t.PARAMETRIC,
+            material=package_material_t.EPOXY,
+            body_colour=package_body_colour_t.TAN,
+            provenance=(
+                "parametric dipped tantalum; default 5 x 7.62 mm largest body at "
+                "2.54 mm pitch, 0.51 mm wire (Vishay 199D, document 40020, "
+                "case B; D 4.4-9.6 mm and H 7.11-16.5 mm over cases A-F)"
+            ),
+        ),
+        *(
+            _definition(
+                package_id,
+                package_geometry_kind_t.TWO_TERMINAL_SMD,
+                two_terminal_smd_geometry_t(*map(D, values)),
+                2,
+                "two-terminal-smd",
+                body_colour=package_body_colour_t.NATURAL,
+                provenance=provenance,
+            )
+            for package_id, values, provenance in (
+                (
+                    "PLCC-2-3528",
+                    ("3.2", "2.8", "0.15", "2.2"),
+                    "Kingbright SMD LED catalogue 2015 p.18, AA3528: 3.5 x 2.8 mm "
+                    "over terminals, 2.4 mm cavity; makers put either electrode at "
+                    "the marked corner, so the mark follows the job",
+                ),
+                (
+                    "LED-2835",
+                    ("3.2", "2.8", "0.15", "2.0"),
+                    "Bridgelux DS544-2 Figure 10: 3.5 x 2.8 mm over terminals, "
+                    "corner cathode mark; terminal projection and window are read "
+                    "from the figure",
+                ),
+            )
+        ),
+        *(
+            _definition(
+                package_id,
+                package_geometry_kind_t.PRESS_PACK,
+                geometry,
+                2,
+                "press-pack",
+                material=package_material_t.CERAMIC,
+                body_colour=package_body_colour_t.NATURAL,
+                provenance=(
+                    f"Vishay outline document {document}, largest diameters and "
+                    "height; ribs are schematic"
+                ),
+            )
+            for package_id, document, geometry in (
+                (
+                    "DO-200-AA",
+                    "95248",
+                    press_pack_geometry_t(
+                        D("42"), D("38"), D("19"), D("14.4"), D("0.3"), 1
+                    ),
+                ),
+                (
+                    "DO-200-AB",
+                    "95246",
+                    press_pack_geometry_t(
+                        D("58.5"), D("53"), D("34"), D("26.9"), D("0.8"), 4
+                    ),
+                ),
+                (
+                    "DO-200-AC",
+                    "95247",
+                    press_pack_geometry_t(
+                        D("74.5"), D("67"), D("47.5"), D("27.5"), D("1"), 4
+                    ),
+                ),
             )
         ),
         # TO-204 is drawn to a legacy compensation, not to one scale: the 25.4 mm
@@ -583,8 +681,10 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
             finish=package_finish_t.METALLIC,
         ),
         _definition(
-            "TO-92",
+            "TO-226-AA",
             package_geometry_kind_t.INLINE,
+            # Body, 1.27 mm pitch and lead width are within the Bourns outline
+            # MD-TO92-001-a (4.44-5.21 x 4.32-5.34 mm). The leads are shortened.
             inline_geometry_t(
                 D("4.8"),
                 D("4.8"),
@@ -594,6 +694,10 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
             ),
             3,
             "to92",
+            provenance=(
+                "Bourns TO-92 outline, titled TO-226AA, JEDEC Publication 95; "
+                "https://www.bourns.com/pdfs/TO-92pkg.pdf"
+            ),
         ),
         _definition(
             "TO-218-AA",
@@ -742,7 +846,19 @@ def shipped_package_definitions() -> tuple[package_definition_t, ...]:
 
 
 SHIPPED_ALIASES = (
+    # Former JEDEC names and the names makers print for the same outline. A name
+    # that makers use for more than one outline (TO-220, DO-27) is not an alias.
+    package_alias_t("DO-35", package_id_t("DO-204-AH")),
     package_alias_t("DO-41", package_id_t("DO-204-AL")),
+    package_alias_t("SMA", package_id_t("DO-214-AC")),
+    package_alias_t("SMB", package_id_t("DO-214-AA")),
+    package_alias_t("SMC", package_id_t("DO-214-AB")),
+    package_alias_t("TO-3", package_id_t("TO-204-AA")),
+    package_alias_t("TO-39", package_id_t("TO-205-AD")),
+    package_alias_t("TO-18", package_id_t("TO-206-AA")),
+    # The identifier used up to version 0.6.0.
+    package_alias_t("TO-92", package_id_t("TO-226-AA")),
+    package_alias_t("TO-126", package_id_t("TO-225-AA")),
     package_alias_t("SOT-89", package_id_t("TO-243-AA")),
     package_alias_t("SC-62", package_id_t("TO-243-AA")),
     package_alias_t("0402M", package_id_t("01005")),
@@ -762,18 +878,37 @@ SHIPPED_ALIASES = (
     package_alias_t("MMA-0204", package_id_t("MELF-0204")),
     package_alias_t("MMB-0207", package_id_t("MELF-0207")),
     package_alias_t("T-1", package_id_t("LED-3MM")),
-    package_alias_t("3MM ROUND T/H", package_id_t("LED-3MM")),
-    package_alias_t("T-1 3/4", package_id_t("LED-5MM")),
+    package_alias_t("3MM ROUND T/H", package_id_t("LED-3MM"), printed=False),
+    # The designation already says T-1¾.
+    package_alias_t("T-1 3/4", package_id_t("LED-5MM"), printed=False),
     # The identifier used up to version 0.5.0.
-    package_alias_t("5MM ROUND T/H", package_id_t("LED-5MM")),
-    package_alias_t("8MM ROUND T/H", package_id_t("LED-8MM")),
-    package_alias_t("10MM ROUND T/H", package_id_t("LED-10MM")),
-    package_alias_t("5MM FLAT TOP T/H", package_id_t("LED-5MM-FLAT")),
-    package_alias_t("2X5MM RECT T/H", package_id_t("LED-RECT-2X5")),
-    package_alias_t("TANT-A", package_id_t("EIA-3216-18")),
-    package_alias_t("TANT-B", package_id_t("EIA-3528-21")),
-    package_alias_t("TANT-C", package_id_t("EIA-6032-28")),
-    package_alias_t("TANT-D", package_id_t("EIA-7343-31")),
+    package_alias_t("5MM ROUND T/H", package_id_t("LED-5MM"), printed=False),
+    package_alias_t("8MM ROUND T/H", package_id_t("LED-8MM"), printed=False),
+    package_alias_t("10MM ROUND T/H", package_id_t("LED-10MM"), printed=False),
+    package_alias_t("5MM FLAT TOP T/H", package_id_t("LED-5MM-FLAT"), printed=False),
+    package_alias_t("2X5MM RECT T/H", package_id_t("LED-RECT-2X5"), printed=False),
+    # Vishay 293D and KEMET T491 agree on cases A to D. They do not agree on E
+    # (EIA-7343-43 or EIA-7360-38), so no further letter is a name here.
+    *(
+        package_alias_t(name, package_id_t(canonical), subtypes=("tantalum",))
+        for name, canonical in (
+            ("Case A", "EIA-3216-18"),
+            ("Case B", "EIA-3528-21"),
+            ("Case C", "EIA-6032-28"),
+            ("Case D", "EIA-7343-31"),
+        )
+    ),
+)
+
+# Names that earlier versions accepted, with the package each one selected. They
+# are refused with that package in the message: nothing is replaced silently.
+RETIRED_PACKAGE_NAMES: Mapping[str, str] = MappingProxyType(
+    {
+        "TANT-A": "EIA-3216-18",
+        "TANT-B": "EIA-3528-21",
+        "TANT-C": "EIA-6032-28",
+        "TANT-D": "EIA-7343-31",
+    }
 )
 
 
@@ -814,6 +949,25 @@ class package_catalogue_t:
                 return self.resolve(alias.canonical_id.value)
         raise KeyError(key)
 
+    def alias(self, key: str) -> package_alias_t | None:
+        return next((item for item in self.aliases if item.value == key), None)
+
+    def printed_alias(self, key: str) -> str | None:
+        """The alias itself when ``key`` is one that a label prints."""
+        return next(
+            (a.value for a in self.aliases if a.value == key and a.printed), None
+        )
+
+    def similar_names(self, key: str) -> tuple[str, ...]:
+        """Accepted names that differ in case or only lack the variant suffix."""
+        wanted = key.strip().casefold()
+        names = [item.package_id.value for item in self.definitions]
+        names.extend(item.package_id.value for item in self.text_only_records)
+        names.extend(alias.value for alias in self.aliases)
+        same = tuple(name for name in names if name.casefold() == wanted)
+        variants = (n for n in names if n.casefold().startswith(f"{wanted}-"))
+        return same or tuple(variants)
+
     def definition(self, selected_id: str) -> package_definition_t:
         record = self.resolve(selected_id)
         if not isinstance(record, package_definition_t):
@@ -833,6 +987,10 @@ SHIPPED_PACKAGE_CATALOGUE = package_catalogue_t(
     shipped_package_definitions(),
     text_only_records=(
         text_only_package_t(package_id_t("DO-200"), printable_designation_t("DO-200")),
+        # No dimensioned outline was found for it.
+        text_only_package_t(
+            package_id_t("DO-200-AD"), printable_designation_t("DO-200-AD")
+        ),
     ),
     aliases=SHIPPED_ALIASES,
 )

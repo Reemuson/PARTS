@@ -120,7 +120,12 @@ def test_packages_match_the_catalogue() -> None:
             alias.canonical_id
         )
     text_only = [i["id"] for i in records.values() if not i["renderable"]]
-    assert text_only == ["DO-200"]
+    assert text_only == ["DO-200", "DO-200-AD"]
+    retired = CAPS["packages"]["retired_names"]
+    assert set(retired) == {"TANT-A", "TANT-B", "TANT-C", "TANT-D"}
+    assert set(retired.values()) <= set(records) and not set(retired) & listed
+    contextual = CAPS["packages"]["alias_subtypes"]
+    assert contextual == {f"Case {letter}": ["tantalum"] for letter in "ABCD"}
     assert CAPS["packages"]["applicability"] == "engine"
 
 

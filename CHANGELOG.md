@@ -1,5 +1,64 @@
 # Changelog
 
+## 0.6.1 — 2026-12-25
+
+### Breaking
+
+- The canonical identifier of `TO-92` is `TO-226-AA`. Jobs with `TO-92` stay valid
+  and draw the same package; their labels print `TO-226-AA (TO-92)`, or
+  `TO-226-AA` where the longer name does not fit. `capabilities()` and the artwork
+  catalogue list `TO-226-AA`.
+- The names `TANT-A` to `TANT-D` are removed. A job that uses one is refused, and the
+  message names the package to use instead: `EIA-3216-18`, `EIA-3528-21`,
+  `EIA-6032-28` or `EIA-7343-31`. `capabilities()` lists the pairs as `retired_names`.
+
+### Added
+
+- Tantalum capacitors: moulded sizes `EIA-3216-12`, `EIA-3528-12`, `EIA-6032-15`,
+  `EIA-7343-20`, `EIA-7343-43` and `EIA-7360-38`, and the dipped radial body
+  `CAP-TANTALUM`. `Case A` to `Case D` are names of the standard sizes on tantalum
+  capacitors only.
+- Drawings of the press-packs `DO-200-AA`, `DO-200-AB` and `DO-200-AC`. `DO-200-AD` is
+  accepted as text only, as `DO-200` is.
+- Surface-mount LEDs: packages `PLCC-2-3528` and `LED-2835`.
+- `TO-218-AA` and `TO-247` for dual diodes.
+- Package names `DO-35`, `SMA`, `SMB`, `SMC`, `TO-3`, `TO-39`, `TO-18` and `TO-126`
+  select the standard outline.
+- Vacuum tubes: Rimlock (`B8A`), Neo Eightar (`NEO-EIGHTAR`) and Duodecal
+  (`DUODECAL`) bases, and the key `nib` for a base that is turned by a nib on the
+  side of the envelope.
+
+### Changed
+
+- `capabilities()`: the `compatible` packages of each profile are now the usual ones
+  for that component. A package that only shares its outline moved to `unusual`
+  (chip size 2512 on a diode, for example). Every pair that 0.6.0 accepted is still
+  accepted without comment. Mica, paper, monolithic, polymer and supercapacitor parts
+  and several diode and transistor types have a profile of their own.
+- BPW34 is drawn larger, so that its cathode mark is legible.
+- Vacuum tubes: a label with the automatic illustration that has no room for a base
+  view is printed as text only, with the warning `W_ILLUSTRATION_TEXT_ONLY`. It was
+  an error. A stated illustration that does not fit is still one, and
+  `on_unfit: error` keeps the error for the automatic choice too.
+- A job's own base under `B8A`, `RIMLOCK` or `DUODECAL`, now names of standard bases,
+  is kept and drawn as before, with a note in the report.
+- A label whose job uses another name for a package prints it after the standard
+  designation, `DO-214-AA (SMB)`, where that makes no text smaller. Labels
+  for jobs that use the standard designation are unchanged.
+- An unknown package is reported as unknown, with near names where there are any.
+
+### Fixed
+
+- Chip LEDs are drawn as LEDs, with the emission colour, at a legible size. They were
+  drawn as small black diodes.
+- A moulded aluminium polymer chip is drawn with a black moulded body and no invented
+  polarity band. It had the brown body of a ceramic chip.
+- A number with an exponent too large to represent is reported as out of range on
+  every platform.
+- A marking that disagrees with its value is reported in plain digits, not in
+  exponent form.
+- The README and specification state the printed fields as they are.
+
 ## 0.6.0 — 2026-12-25
 
 ### Breaking

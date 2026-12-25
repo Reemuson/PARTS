@@ -174,6 +174,13 @@ refinements are applied. It owns no refinements or alternate policy. A reference
 using an alias can supply the refinements permitted by the canonical definition.
 
 A geometry-changing or topology-changing variant is a package definition, not an alias.
+A name that makers use for more than one outline, such as `TO-220` or `DO-27`, is
+not an alias either: PARTS refuses it and names the near ones.
+
+A label prints the canonical designation. When the job used an alias, the alias
+follows in parentheses, `DO-214-AA (SMB)`, unless that would make any text smaller
+or leave a line off. Parametric bodies and former identifiers ending in `T/H` print
+no alias. The job file keeps the name it was given.
 
 `TO-243-AA` is the three-lead SOT-89/SC-62 package with physical terminals
 `1`, `2`, and `3`. Its broad heat-transfer feature is construction associated with
@@ -428,10 +435,10 @@ The established subtype orders are:
 | Group | Order |
 |---|---|
 | BJT and Darlington | `V_CEO`, `I_C`, `I_CM`, `P_D`, `h_FE`, `f_T`, `V_BE(on)` |
-| MOSFET | `V_DS`, `I_D`, `I_DM`, `R_DS(on)`, `V_GS(th)`, `Q_G` |
-| JFET | `I_DSS`, `V_GS(off)`, `g_m` |
-| IGBT | `V_CES`, `V_CE(sat)`, `V_GE(max)`, `E_sw`, `Q_G` |
-| SCR and TRIAC | Only their explicitly supported populated fields |
+| MOSFET | `V_DS`, `I_D`, `I_DM`, `R_DS(on)`, `P_D`, `V_GS(th)`, `Q_G` |
+| JFET | `V_DS`, `I_D`, `P_D`, `I_DSS`, `V_GS(off)`, `g_m` |
+| IGBT | `V_CES`, `I_C`, `P_D`, `V_CE(sat)`, `V_GE(max)`, `E_sw`, `Q_G` |
+| SCR and TRIAC | `V_DRM`, `I_T(RMS)`, `I_GT`, `V_GT`, `I_H` |
 
 Polarity, channel, mode, and pin assignments are semantic selectors. They are not specification lines.
 
@@ -441,7 +448,7 @@ Polarity, channel, mode, and pin assignments are semantic selectors. They are no
   symbol resolution.
 - Every transistor package shows its pinout as upper-case pin functions
   (`E`, `B`, `C`, `G`, `D`, `S`) in terminal order. Captions never overlap.
-- TO-92, TO-126/TO-225, TO-218, TO-247 and TO-264 use one front-view
+- TO-226 (TO-92), TO-126/TO-225, TO-218, TO-247 and TO-264 use one front-view
   construction: body, any exposed tab and mounting hole, vertical leads, and
   the lead-caption row. As a visual-profile choice, leads are drawn no longer
   than the body is tall.
@@ -557,19 +564,29 @@ importance (section 6); no presenter truncates.
 | Package | Definition | Composer | Notes |
 |---|---|---|---|
 | Ceramic disc | `CAP-DISC` (parametric diameter, pitch) | `capacitor-disc` | front view, round body |
-| Dipped bead | `CAP-BEAD` (parametric) | `capacitor-bead` | monolithic ceramic or dipped tantalum |
+| Dipped bead | `CAP-BEAD` (parametric) | `capacitor-bead` | monolithic ceramic, dipped mica or film, or dipped tantalum |
+| Dipped tantalum | `CAP-TANTALUM` (diameter, height, pitch) | `capacitor-drop` | narrow body, straight leads, `+` on the body |
 | MLCC | chip sizes `0201`–`2512` | `two-terminal-smd` | same definitions as chip resistors; ceramic body, no polarity, no invented marking |
 | Radial electrolytic | `CAP-RADIAL` (diameter, height, pitch) | `radial-can` | aluminium, polymer, supercapacitor |
 | Box film | `CAP-BOX` (length, height, thickness, pitch) | `box` | non-polarised |
 | Axial electrolytic | `CAP-AXIAL` (length, diameter) | `axial-cylindrical` | coloured sleeve |
-| Moulded tantalum | `EIA-3216-18`, `EIA-3528-21`, `EIA-6032-28`, `EIA-7343-31` (aliases `TANT-A`…`TANT-D`) | `two-terminal-smd` | EIA-535-BAAC case sizes |
+| Moulded chip | `EIA-3216-12`, `EIA-3216-18`, `EIA-3528-12`, `EIA-3528-21`, `EIA-6032-15`, `EIA-6032-28`, `EIA-7343-20`, `EIA-7343-31`, `EIA-7343-43`, `EIA-7360-38` | `two-terminal-smd` | tantalum; 7343 sizes also aluminium polymer |
+
+`Case A` to `Case D` name `EIA-3216-18`, `EIA-3528-21`, `EIA-6032-28` and
+`EIA-7343-31` on a tantalum capacitor only; on any other part they are an
+unsuitable package. Other case letters are not accepted, because makers use them
+for different sizes. `TANT-A` to `TANT-D`, accepted up to 0.6.0, are refused with
+the size that replaces them, and `capabilities()` lists them as `retired_names`.
 
 Polarity marking follows the technology convention:
 
 - Aluminium electrolytic, aluminium polymer and supercapacitors mark the
   **negative** terminal with a stripe (radial can, axial sleeve).
 - Tantalum marks the **positive** terminal with a band (moulded chip).
-- A dipped tantalum bead has no drawable band; its `+`/`−` captions identify
+- A dipped tantalum (`CAP-TANTALUM`) carries `+` on the body beside the positive
+  lead. A moulded aluminium polymer chip has no band; its captions identify the
+  terminals.
+- A dipped tantalum bead (`CAP-BEAD`) has no drawable band; its `+`/`−` captions identify
   the terminals.
 - Every polarised part shows `+` and `−` captions. The polarised symbol is the
   IEC 60617 form: hollow positive plate on the left with `+`, solid negative

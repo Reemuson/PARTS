@@ -483,27 +483,41 @@ def _compose_fitting_text(
     """Compose the text, leaving off optional lines only if it cannot fit.
 
     Each attempt drops one line, so the loop ends. When only required text is
-    left, the fitting error is raised: required text is never dropped.
+    left, the fitting error is raised: required text is never dropped. The
+    package alias comes last: it is added when it makes nothing smaller.
     """
+    secondary = content.secondary_text or content.printable_package_designation
+
+    def compose(second_row: str | None) -> text_block_t:
+        return compose_detailed_text(
+            content.title,
+            second_row,
+            content.specification_lines,
+            column,
+            TEXT_CLEARANCE * scale,
+            scale,
+            font,
+            metrics,
+            top_aligned=top_aligned,
+        )
+
     while True:
         try:
-            block = compose_detailed_text(
-                content.title,
-                content.secondary_text or content.printable_package_designation,
-                content.specification_lines,
-                column,
-                TEXT_CLEARANCE * scale,
-                scale,
-                font,
-                metrics,
-                top_aligned=top_aligned,
-            )
-            return block, content
+            block = compose(secondary)
+            break
         except text_fit_error_t as error:
             shorter = content.without_line(error.line)
             if shorter is None:
                 raise
             content = shorter
+    if secondary and content.package_alias:
+        try:
+            named = compose(f"{secondary} ({content.package_alias})")
+        except text_fit_error_t:
+            return block, content
+        if named.reductions == block.reductions:
+            return named, content
+    return block, content
 
 
 def _cell(layout: paper_config_t, offset: int) -> rect_t:

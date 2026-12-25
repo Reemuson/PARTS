@@ -1,7 +1,9 @@
-"""Dipped radial ceramic capacitors with formed leads (legacy construction).
+"""Dipped radial capacitors with formed leads (legacy construction).
 
-Shared by the ceramic disc (``DISC``) and the rectangular dipped monolithic
-THT ceramic (``BLOCK``, catalogue ``CAP-BEAD``). Front view, leads down:
+Shared by the ceramic disc (``DISC``), the rectangular dipped monolithic THT
+ceramic (``BLOCK``, catalogue ``CAP-BEAD``) and the dipped tantalum (``DROP``,
+catalogue ``CAP-TANTALUM``), whose body narrows to straight leads and carries a
+``+`` beside the positive lead when it is known. Front view, leads down:
 
 * the body carries a 1 pt rim in its ink colour;
 * each lead leaves the body bottom near the centre, bends 45 degrees out (or
@@ -24,6 +26,8 @@ from math import hypot
 from src.packages.materials import TIN_LEAD
 from src.drawing.primitives import (
     circle_t,
+    close_path_t,
+    curve_to_t,
     line_t,
     line_to_t,
     move_to_t,
@@ -59,6 +63,9 @@ _BLOCK_LONG_LEG_BODY_FRACTION = 1.2
 _DISC_EXIT = 0.28
 _BLOCK_EXIT = 0.55
 _BLOCK_CORNER = 0.18
+# Width of the lead end of a drop, as a fraction of its largest width.
+_DROP_FOOT = 0.62
+_QUARTER_CIRCLE = 0.5523
 _SLEEVE_WIDTH = 1.25
 _MIN_LEAD_WIDTH = 0.8
 _CALCULATED_INK = fill_t(colour_t(0.25, 0.25, 0.25))
@@ -67,6 +74,7 @@ _CALCULATED_INK = fill_t(colour_t(0.25, 0.25, 0.25))
 class dipped_body_t(Enum):
     DISC = "disc"
     BLOCK = "block"
+    DROP = "drop"
 
 
 def compose_dipped_radial(
@@ -114,6 +122,8 @@ def compose_dipped_radial(
         )
         primitives.extend(_sleeve(exit_point, bend, lead_width, ink, overlap))
     primitives.append(_body(body, layout.body, appearance.body_colour, ink))
+    if body is dipped_body_t.DROP:
+        primitives.extend(_positive_mark(instance, annotation, layout.body))
     if annotation.body_marking is not None:
         marking = _on_body_marking(annotation.body_marking, layout.body, body)
         if annotation.calculated_body_marking:
@@ -154,6 +164,9 @@ def _layout(
     exit_mm = (_DISC_EXIT if body is dipped_body_t.DISC else _BLOCK_EXIT) * (
         width_mm / 2.0
     )
+    if body is dipped_body_t.DROP:
+        # Straight leads where the narrow end is wide enough for the pitch.
+        exit_mm = min(pitch_mm / 2.0, exit_mm)
     kink_mm = abs(pitch_mm / 2.0 - exit_mm)
     straight_mm = height_mm * _STRAIGHT_LEAD_BODY_FRACTION
     total_w = max(width_mm, pitch_mm + 1.0)
@@ -171,7 +184,7 @@ def _layout(
         available.width / total_w,
         available.height / total_h,
     )
-    if body is dipped_body_t.BLOCK:
+    if body is not dipped_body_t.DISC:
         # Lengthen the legs into spare height: body scale and pitch are kept.
         longest_mm = height_mm * _BLOCK_LONG_LEG_BODY_FRACTION
         spare_mm = available.height / scale - total_h
@@ -247,6 +260,58 @@ def _body(
             stroke=rim,
             fill=fill_t(colour),
         )
+    if body is dipped_body_t.DROP:
+        return _drop(box, rim, fill_t(colour))
     return rounded_rectangle_t(
         box, min(box.width, box.height) * _BLOCK_CORNER, stroke=rim, fill=fill_t(colour)
     )
+
+
+def _drop(box: rect_t, rim: stroke_t, fill: fill_t) -> path_t:
+    """Round head narrowing to the lead end (illustrative dipped profile)."""
+    cx, right, top = box.left + box.width / 2.0, box.right, box.bottom + box.height
+    foot = box.width * _DROP_FOOT / 2.0
+    shoulder = top - box.width / 2.0
+    lift = box.width / 2.0 * _QUARTER_CIRCLE
+    waist = box.bottom + (shoulder - box.bottom) * 0.45
+
+    def curve(*values: tuple[float, float]) -> curve_to_t:
+        return curve_to_t(*(point_t(*value) for value in values))
+
+    return path_t(
+        (
+            move_to_t(point_t(cx - foot, box.bottom)),
+            line_to_t(point_t(cx + foot, box.bottom)),
+            curve((cx + foot * 1.15, box.bottom), (right, waist), (right, shoulder)),
+            curve((right, shoulder + lift), (cx + lift, top), (cx, top)),
+            curve((cx - lift, top), (box.left, shoulder + lift), (box.left, shoulder)),
+            curve(
+                (box.left, waist),
+                (cx - foot * 1.15, box.bottom),
+                (cx - foot, box.bottom),
+            ),
+            close_path_t(),
+        ),
+        stroke=rim,
+        fill=fill,
+    )
+
+
+def _positive_mark(
+    instance: resolved_package_instance_t, annotation: package_annotation_t, box: rect_t
+) -> list[primitive_t]:
+    band = annotation.polarity_band
+    if band is None:
+        return []
+    ids = tuple(item.terminal_id for item in instance.topology.terminals)
+    if band.terminal_id not in ids:
+        raise ValueError("polarity band terminal is not in package topology")
+    side = -1.0 if ids.index(band.terminal_id) == 0 else 1.0
+    x = box.left + box.width / 2.0 + side * box.width * 0.17
+    y = box.bottom + box.height * 0.32
+    half = box.width * 0.13
+    stroke = stroke_t(band.colour, max(0.5, box.width * 0.07))
+    return [
+        line_t(point_t(x - half, y), point_t(x + half, y), stroke),
+        line_t(point_t(x, y - half), point_t(x, y + half), stroke),
+    ]

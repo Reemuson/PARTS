@@ -302,6 +302,23 @@ def test_contradictory_or_misplaced_resistor_marking_fails(marking, package, mes
     assert message in error.value.detail
 
 
+@pytest.mark.parametrize(
+    ("text", "resistance", "expected"),
+    (
+        ("473", "4.7 kΩ", "'473' decodes to 47000 Ω, not 4700 Ω"),
+        ("4R7", "0.47 Ω", "'4R7' decodes to 4.7 Ω, not 0.47 Ω"),
+        ("0", "10 mΩ", "'0' decodes to 0 Ω, not 0.01 Ω"),
+        ("01Z", "100 Ω", "'01Z' decodes to 0.1 Ω, not 100 Ω"),
+    ),
+)
+def test_a_marking_mismatch_is_told_in_plain_digits(text, resistance, expected):
+    label = _chip_resistor({"kind": "code", "text": text})
+    label["labels"][0]["spec"]["resistance"] = resistance
+    with pytest.raises(config_error_t) as error:
+        decode_schema_v1(label)
+    assert error.value.detail == f"labels[0].spec.marking: {expected}"
+
+
 @pytest.mark.parametrize("text", ("ZZZ", "A7", "N12"))
 def test_unrecognised_resistor_marking_is_kept_without_decoding(text):
     from src.families.resistor.models import (

@@ -336,7 +336,21 @@ def test_a_negative_rating_is_told_to_give_the_magnitude() -> None:
 
 
 @pytest.mark.parametrize("mode", api.STRICTNESS_MODES)
-@pytest.mark.parametrize("exponent", ("999999999", "-999999999", "1000", "-1000"))
+@pytest.mark.parametrize(
+    "exponent",
+    (
+        "1000",
+        "-1000",
+        "999999999",
+        "-999999999",
+        # Decimal itself refuses these: the first two in a 32-bit build such as
+        # the browser runtime, the last two everywhere.
+        "425000001",
+        "-850000000",
+        "1000000000000000000",
+        "-99999999999999999999",
+    ),
+)
 def test_an_extreme_exponent_is_an_invalid_value(exponent: str, mode: str) -> None:
     number = f"1e{exponent}"
     fields = [
@@ -355,6 +369,17 @@ def test_an_extreme_exponent_is_an_invalid_value(exponent: str, mode: str) -> No
         assert [(item.code, item.path) for item in report.errors] == [
             ("E_VALUE_INVALID", f"labels[0].spec.{name}")
         ]
+        assert "magnitude is out of range" in report.errors[0].message
+
+
+@pytest.mark.parametrize("exponent", ("1", "425000001", "1000000000000000000"))
+def test_an_unknown_unit_is_reported_before_an_extreme_exponent(exponent: str) -> None:
+    report = api.validate_label(
+        _label("resistor", "fixed", {"resistance": f"1e{exponent} xyz"})
+    )
+    assert ["unsupported unit 'xyz'" in item.message for item in report.errors] == [
+        True
+    ]
 
 
 @pytest.mark.parametrize("unit", ("Ω", "ohm", "mΩ", "kΩ", "MΩ"))

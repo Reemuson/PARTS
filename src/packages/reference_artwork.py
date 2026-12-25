@@ -31,12 +31,17 @@ def reference_package_label(definition: package_definition_t) -> dict[str, Any]:
             "subtype": "photodiode",
             **base,
         }
-    if composer in {"capacitor-disc", "capacitor-bead", "radial-can", "box"} or (
-        package_id.startswith(("CAP-", "EIA-"))
-    ):
+    if composer in {
+        "capacitor-disc",
+        "capacitor-bead",
+        "capacitor-drop",
+        "radial-can",
+        "box",
+    } or (package_id.startswith(("CAP-", "EIA-"))):
         subtype = {
             "capacitor-disc": "ceramic",
             "capacitor-bead": "monolithic",
+            "capacitor-drop": "tantalum",
             "radial-can": "electrolytic",
             "box": "film",
         }.get(composer, "tantalum" if package_id.startswith("EIA-") else "electrolytic")
@@ -46,7 +51,7 @@ def reference_package_label(definition: package_definition_t) -> dict[str, Any]:
             **base,
             "spec": {"capacitance": "10 µF" if subtype != "ceramic" else "100 nF"},
         }
-    if composer == "led-round":
+    if composer == "led-round" or package_id in {"LED-2835", "PLCC-2-3528"}:
         return {
             "kind": "diode",
             "subtype": "led",

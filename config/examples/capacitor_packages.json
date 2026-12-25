@@ -164,7 +164,7 @@
 			"kind": "capacitor",
 			"subtype": "tantalum",
 			"package": {
-				"id": "TANT-D"
+				"id": "Case D"
 			},
 			"spec": {
 				"capacitance": "47 µF",

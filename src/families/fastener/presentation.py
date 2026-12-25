@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
+from src.core.units import format_decimal
 from src.families.fastener.models import fastener_spec_t
 from src.mechanical.properties import finish_t, material_t
 from src.mechanical.lengths import inch_text
@@ -26,7 +27,6 @@ from src.mechanical.resolution import (
 )
 from src.mechanical.sources import dimension_meaning_t
 from src.mechanical.washers import washer_geometry_t
-from src.presentation.formatting import format_decimal
 from src.presentation.models import label_content_t
 
 _MATERIALS = {

@@ -6,12 +6,14 @@ from dataclasses import replace
 from decimal import Decimal
 
 from src.drawing.primitives import (
+    circle_t,
     close_path_t,
     line_to_t,
     move_to_t,
     path_t,
     primitive_t,
     rectangle_t,
+    rounded_rectangle_t,
     validate_primitive_bounds,
 )
 from src.drawing.styles import colour_t, fill_t, stroke_t
@@ -47,6 +49,16 @@ _FOLD_WIDTH_PAD_FRACTION = 0.3
 _FOLD = colour_t(0.58, 0.58, 0.58)
 _CERAMIC_EDGE = colour_t(0.80, 0.79, 0.76)
 _CERAMIC_MARGIN_HEIGHT_FRACTION = 0.07
+_LED_FINISHES = frozenset(
+    {smd_finish_t.LED_CHIP, smd_finish_t.LED_ROUND_CAVITY, smd_finish_t.LED_WINDOW}
+)
+# Lens width and height as fractions of the body. The round cavity is 2.4 mm in a
+# 2.8 mm body (Kingbright AA3528); the others are read from outline figures.
+_LED_CHIP_LENS = (0.74, 0.84)
+_LED_CAVITY_HEIGHT_FRACTION = 2.4 / 2.8
+_LED_WINDOW = (0.84, 0.86)
+_LED_LENS_EDGE = stroke_t(colour_t(0.45, 0.45, 0.45), _OUTLINE_WIDTH)
+_LED_CORNER_HEIGHT_FRACTION = 0.25
 _TERMINATION_EDGE = stroke_t(colour_t(0.45, 0.45, 0.45), _OUTLINE_WIDTH)
 
 
@@ -110,7 +122,9 @@ def compose_two_terminal_smd(
         primitives[2] = _bevelled(body, appearance.body_colour, band_index)
         # The band sits inboard of the bevel.
         inset = body.height * _BEVEL_HEIGHT_FRACTION
-    if annotation.polarity_band is not None:
+    if appearance.finish in _LED_FINISHES:
+        primitives.extend(_led_details(appearance, body, band_index, annotation))
+    elif annotation.polarity_band is not None:
         # Legacy cathode stripe: inside the body at the marked end.
         band_width = body.width * _BAND_WIDTH_FRACTION
         band_left = (
@@ -200,6 +214,72 @@ def _bevelled(body: rect_t, colour: colour_t, index: int) -> path_t:
         ),
         fill=fill_t(colour),
     )
+
+
+def _led_details(
+    appearance: body_termination_appearance_t,
+    body: rect_t,
+    band_index: int | None,
+    annotation: package_annotation_t,
+) -> list[primitive_t]:
+    """Lens or reflector window, with a mark at the cathode when it is known."""
+    if appearance.lens_colour is None:
+        raise ValueError("LED finish requires a lens colour")
+    lens = fill_t(appearance.lens_colour)
+    cx, cy = body.left + body.width / 2.0, body.bottom + body.height / 2.0
+    result: list[primitive_t] = []
+    band = annotation.polarity_band
+    if appearance.finish is smd_finish_t.LED_CHIP:
+        width, height = (
+            body.width * _LED_CHIP_LENS[0],
+            body.height * _LED_CHIP_LENS[1],
+        )
+        if band is not None:
+            # In the substrate margin between the lens and the cathode end.
+            margin = (body.width - width) / 2.0
+            left = body.left if band_index == 0 else body.right - margin
+            result.append(
+                filled_rect(rect_t(left, body.bottom, margin, body.height), band.colour)
+            )
+        result.append(
+            rounded_rectangle_t(
+                rect_t(cx - width / 2.0, cy - height / 2.0, width, height),
+                height * 0.12,
+                stroke=_LED_LENS_EDGE,
+                fill=lens,
+            )
+        )
+        return result
+    if appearance.finish is smd_finish_t.LED_ROUND_CAVITY:
+        radius = body.height * _LED_CAVITY_HEIGHT_FRACTION / 2.0
+        result.append(
+            circle_t(point_t(cx, cy), radius, stroke=_LED_LENS_EDGE, fill=lens)
+        )
+    else:
+        width, height = body.width * _LED_WINDOW[0], body.height * _LED_WINDOW[1]
+        result.append(
+            rounded_rectangle_t(
+                rect_t(cx - width / 2.0, cy - height / 2.0, width, height),
+                height * 0.1,
+                stroke=_LED_LENS_EDGE,
+                fill=lens,
+            )
+        )
+    if band is not None:
+        cut = body.height * _LED_CORNER_HEIGHT_FRACTION
+        x, inward = (body.left, cut) if band_index == 0 else (body.right, -cut)
+        result.append(
+            path_t(
+                (
+                    move_to_t(point_t(x, body.bottom)),
+                    line_to_t(point_t(x + inward, body.bottom)),
+                    line_to_t(point_t(x, body.bottom + cut)),
+                    close_path_t(),
+                ),
+                fill=fill_t(band.colour),
+            )
+        )
+    return result
 
 
 def _finish_details(

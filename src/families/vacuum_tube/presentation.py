@@ -12,6 +12,7 @@ import re
 from dataclasses import dataclass, replace
 from decimal import Decimal
 
+from src.core.units import format_decimal
 from src.families.vacuum_tube.fields import FIELDS, SUBTYPES
 from src.families.vacuum_tube.models import (
     heater_kind_t,
@@ -24,7 +25,7 @@ from src.families.vacuum_tube.models import (
     vacuum_tube_label_t,
 )
 from src.families.vacuum_tube.topology import UNCONNECTED, pin_caption
-from src.presentation.formatting import format_decimal, format_quantity
+from src.presentation.formatting import format_quantity
 from src.presentation.text_markup import literal
 
 # Printed as a reversed tag; a system that is not stated has none.
@@ -200,6 +201,9 @@ def notes(label: vacuum_tube_label_t) -> tuple[note_t, ...]:
     assert label.base is not None and label.topology is not None
     found: list[note_t] = []
     base = label.base
+    if base.shadows_standard:
+        text = "this is the job's own base, not the standard base of the same name"
+        found.append(note_t("base", text))
     if base.numbering is numbering_basis_t.INFERRED:
         found.append(note_t("base", "the pin numbering of this base is inferred"))
     elif base.numbering is numbering_basis_t.NOT_STATED:

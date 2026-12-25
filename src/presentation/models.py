@@ -41,6 +41,9 @@ class label_content_t:
     # Optional identity-row text replacing the package designation, for a
     # family whose established layout shows classification there instead.
     secondary_text: str | None = None
+    # The name the job used for the package. It follows the secondary text in
+    # parentheses only where that costs no other text any size.
+    package_alias: str | None = None
     line_fields: tuple[tuple[str, ...], ...] = ()
     drop_order: tuple[str, ...] = ()
     omitted_fields: tuple[str, ...] = ()
@@ -123,6 +126,16 @@ def printable_package_designation(label: object) -> str | None:
     if isinstance(instance, text_only_package_t):
         return instance.printable_designation.value
     return None
+
+
+def supplied_package_alias(label: object) -> str | None:
+    """The alias a job used for its package, unless the designation holds it."""
+    instance = getattr(label, "package_instance", None)
+    if not isinstance(instance, resolved_package_instance_t):
+        return None
+    alias = instance.supplied_alias
+    designation = instance.definition.printable_designation.value
+    return None if alias is None or alias in designation else alias
 
 
 def drawable_package_instance(label: object) -> resolved_package_instance_t | None:

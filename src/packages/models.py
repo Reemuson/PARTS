@@ -42,8 +42,18 @@ class printable_designation_t:
 
 @dataclass(frozen=True, slots=True)
 class package_alias_t:
+    """Another accepted name of a package.
+
+    ``printed`` is false for an identifier that only older jobs use: it names
+    nothing a reader of the label would recognise.
+    """
+
     value: str
     canonical_id: package_id_t
+    printed: bool = True
+    # The component subtypes the name belongs to; empty when it means the same
+    # package on every component.
+    subtypes: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         _required_text(self.value, "package alias")
@@ -552,6 +562,37 @@ class box_geometry_t:
         )
 
 
+@dataclass(frozen=True, slots=True)
+class press_pack_geometry_t:
+    """Disc press-pack seen from the side, between its two pole faces."""
+
+    flange_diameter_mm: Decimal
+    body_diameter_mm: Decimal
+    pole_diameter_mm: Decimal
+    height_mm: Decimal
+    # How far each pole face stands beyond the flange or the ceramic.
+    pole_step_mm: Decimal
+    # Schematic: outlines show the creepage ribs without dimensions.
+    rib_count: int
+
+    def __post_init__(self) -> None:
+        _positive_values(
+            (
+                ("flange diameter", self.flange_diameter_mm),
+                ("body diameter", self.body_diameter_mm),
+                ("pole diameter", self.pole_diameter_mm),
+                ("height", self.height_mm),
+                ("pole step", self.pole_step_mm),
+            )
+        )
+        if not (
+            self.pole_diameter_mm < self.body_diameter_mm < self.flange_diameter_mm
+        ):
+            raise ValueError("press-pack diameters must grow from pole to flange")
+        if not 1 <= self.rib_count <= 8:
+            raise ValueError("press-pack rib count must be 1 to 8")
+
+
 package_geometry_t: TypeAlias = (
     axial_cylindrical_geometry_t
     | two_terminal_smd_geometry_t
@@ -569,6 +610,7 @@ package_geometry_t: TypeAlias = (
     | to243_geometry_t
     | radial_can_geometry_t
     | box_geometry_t
+    | press_pack_geometry_t
 )
 
 
@@ -596,6 +638,7 @@ class package_geometry_kind_t(Enum):
     RADIAL_CAN = "radial_can"
     BOX = "box"
     TOP_VIEW_PHOTODIODE = "top_view_photodiode"
+    PRESS_PACK = "press_pack"
 
 
 class package_material_t(Enum):
@@ -695,6 +738,8 @@ class resolved_package_instance_t:
     composer_id: package_composer_id_t
     body_colour_override: package_body_colour_t | None = None
     specified_dimensions: frozenset[str] = frozenset()
+    # The alias the job used, when it is one a label prints.
+    supplied_alias: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -726,5 +771,6 @@ def geometry_matches_kind(
         package_geometry_kind_t.RADIAL_CAN: radial_can_geometry_t,
         package_geometry_kind_t.BOX: box_geometry_t,
         package_geometry_kind_t.TOP_VIEW_PHOTODIODE: top_view_photodiode_geometry_t,
+        package_geometry_kind_t.PRESS_PACK: press_pack_geometry_t,
     }
     return isinstance(geometry, expected_types[kind])

@@ -115,6 +115,31 @@ def compose_capacitor_bead(
     )
 
 
+def compose_capacitor_drop(
+    instance: resolved_package_instance_t,
+    appearance: package_appearance_t,
+    annotation: package_annotation_t,
+    bounds: rect_t,
+    visual_profile: composer_visual_profile_t,
+) -> package_primitive_plan_t:
+    """Epoxy-dipped tantalum: largest diameter D and height H, as makers state."""
+    g, body, profile = _inputs(
+        instance, appearance, visual_profile, radial_can_geometry_t, "drop"
+    )
+    return compose_dipped_radial(
+        instance,
+        body,
+        annotation,
+        bounds,
+        profile,
+        body=dipped_body_t.DROP,
+        body_width_mm=float(g.body_diameter_mm),
+        body_height_mm=float(g.body_height_mm),
+        lead_pitch_mm=float(g.lead_pitch_mm),
+        lead_diameter_mm=float(g.lead_diameter_mm),
+    )
+
+
 def compose_radial_can(
     instance: resolved_package_instance_t,
     appearance: package_appearance_t,

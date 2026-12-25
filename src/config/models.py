@@ -48,8 +48,17 @@ from src.config.contract_checks import check_contract, strictness_t
 from src.config.schema_validation import validate_schema_v1
 from src.core.diagnostics import validation_error_t, validation_report_t
 from src.core.errors import config_error_t
-from src.core.units import ELECTRICAL_UNITS, has_usable_exponent, in_base_unit
-from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
+from src.core.units import (
+    ELECTRICAL_UNITS,
+    format_decimal,
+    has_usable_exponent,
+    in_base_unit,
+    is_exponent_form,
+)
+from src.packages.catalogue import (
+    RETIRED_PACKAGE_NAMES,
+    SHIPPED_PACKAGE_CATALOGUE,
+)
 from src.packages.models import (
     resolved_package_instance_t,
     terminal_assignment_t,
@@ -119,14 +128,16 @@ def parse_quantity(
         raise _quantity_error(
             field, "expected a decimal magnitude followed by a recognised unit"
         )
-    try:
-        magnitude = Decimal(f"{match['sign']}{match['number']}")
-    except InvalidOperation:
-        raise _quantity_error(field, "invalid decimal magnitude")
+    # The unit first: how large an exponent Decimal takes depends on the platform.
     unit = match["unit"]
     unit_record = ELECTRICAL_UNITS.get(unit)
     if unit_record is None:
         raise _quantity_error(field, f"unsupported unit {unit!r}")
+    try:
+        magnitude = Decimal(f"{match['sign']}{match['number']}")
+    except InvalidOperation:
+        # The pattern admits only numbers, so the exponent is past Decimal's limit.
+        raise _quantity_error(field, "magnitude is out of range")
     category, canonical = unit_record.category, unit_record.canonical
     field_name = field.rsplit(".", 1)[-1]
     definition = FIELD_DEFINITIONS.get(field_name)
@@ -445,7 +456,9 @@ def _decode_resistor_marking(
     ohms = in_base_unit(resistance.magnitude, resistance.unit)
     if value != ohms:
         raise _quantity_error(
-            path, f"{raw['text']!r} decodes to {value} Ω, not {ohms} Ω"
+            path,
+            f"{raw['text']!r} decodes to {format_decimal(value)} Ω, "
+            f"not {format_decimal(ohms)} Ω",
         )
     return printed_marking_t(smd_code_t(raw["text"].strip().upper(), scheme))
 
@@ -519,6 +532,8 @@ def _bounded_number(value: str, path: str) -> str:
     try:
         number = Decimal(value.strip())
     except InvalidOperation:
+        if is_exponent_form(value):
+            raise _quantity_error(path, "magnitude is out of range")
         return value
     if number.is_finite() and not has_usable_exponent(number):
         raise _quantity_error(path, "magnitude is out of range")
@@ -570,6 +585,21 @@ def _decode_package_instance(
         )
     try:
         record = SHIPPED_PACKAGE_CATALOGUE.resolve(selected_id)
+    except KeyError as error:
+        retired = RETIRED_PACKAGE_NAMES.get(selected_id)
+        if retired is not None:
+            raise config_error_t(
+                "Invalid schema-v1 semantic data",
+                detail=f"{path}: package name {selected_id!r} was removed in PARTS "
+                f"0.6.1; use {retired}, the same package",
+            ) from error
+        similar = " or ".join(SHIPPED_PACKAGE_CATALOGUE.similar_names(selected_id))
+        raise config_error_t(
+            "Invalid schema-v1 semantic data",
+            detail=f"{path}: unknown package {selected_id!r}"
+            + (f"; did you mean {similar}?" if similar else ""),
+        ) from error
+    try:
         if isinstance(record, text_only_package_t):
             if set(value) != {"id"}:
                 raise ValueError("text-only package records accept only an id")

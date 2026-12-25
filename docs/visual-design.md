@@ -284,7 +284,7 @@ nominal, uniformly and only as far as the bounds allow:
 
 | Package | Maximum, × nominal | Reason |
 |---|---|---|
-| TO-92 | 1.3 | captions centred on the 1.27 mm pitch |
+| TO-226-AA (TO-92) | 1.3 | captions centred on the 1.27 mm pitch |
 | SOT-23, SOT-323 | 2 | recognition and captions |
 | TO-243 | 1.3 | recognition, without drawing it taller than TO-220 |
 | Dipped ceramics | 1.5 | legible on-body codes |
@@ -406,11 +406,12 @@ establishes the values. Nothing here is verified by physical printing.
 | CAP-RADIAL | vented top, crimp, stripe, longer positive lead | Family: Nichicon UPW; default size parametric |
 | CAP-BOX | square-shouldered box, two straight leads | Family: WIMA MKS 2 |
 | CAP-AXIAL | sleeve, end groove, polarity captions, axial leads | Family: Vishay 021 ASM |
-| EIA-3216-18, 3528-21, 6032-28, 7343-31 | moulded block, folded terminals; positive-end bevel and band when polarity is known | Sourced: KEMET T491; EIA-535-BAAC sizes |
+| CAP-TANTALUM | dipped body narrowing to two straight leads; `+` beside the positive lead when polarity is known | Family: Vishay 199D (40020); default size case B; body curve illustrative |
+| EIA-3216-12, 3216-18, 3528-12, 3528-21, 6032-15, 6032-28, 7343-20, 7343-31, 7343-43, 7360-38 | moulded block, folded terminals; positive-end bevel and band when polarity is known | Sourced: KEMET T491; EIA-535-BAAC sizes |
 | TO-204-AA | diamond flange, rim, two holes, two sealed pins | Sourced outline with legacy compensation (see catalogue) |
 | TO-205-AD | round can, rim, index tab, 90° lead circle | Sourced: TT Electronics 2N3053 p.3 |
 | TO-206-AA | small can, longer tab, tight lead circle | Sourced: onsemi 206AA |
-| TO-92 | flat face, near-square, narrow moulded edge, three close leads | Sourced outline: onsemi 29-11; edge width illustrative |
+| TO-226-AA | flat face, near-square, narrow moulded edge, three close leads | Sourced outline: onsemi 29-11; edge width illustrative |
 | TO-218-AA | chamfered metal tab, hole, half-round side recesses | Representative: onsemi 340D; chamfer and recess nominal |
 | TO-220-AB | full-width tab, large hole, three shouldered leads | Sourced: onsemi 221A |
 | TO-220-AC | as AB with the two outer leads | Sourced: onsemi 221B-04 |
@@ -418,13 +419,16 @@ establishes the values. Nothing here is verified by physical printing.
 | TO-243-AA | chamfered tab, wider centre lead, bevelled flat body | Sourced: Vishay 72710; chamfer and bevel sizes illustrative |
 | TO-247 | side recesses at the hole station, large hole, long leads | Representative: Diodes TO247 Standard |
 | TO-264 | large and small edge divots, wide body, small hole | Representative: Renesas PRSS0003ZN-A, onsemi 340G widths; depths measured from the figure |
-| DO-200 | text only | No illustration |
+| PLCC-2-3528 | white body, round 2.4 mm cavity in the emission colour; corner mark at the cathode when it is known | Sourced: Kingbright AA3528; terminal projection from the figure |
+| LED-2835 | white body, nearly full-size window; corner mark at the cathode when it is known | Sourced outline: Bridgelux DS544-2; window from the figure |
+| DO-200-AA, AB, AC | side view: pole faces, ribbed ceramic, wide flange at the cathode end | Sourced: Vishay 95248, 95246, 95247; ribs schematic |
+| DO-200, DO-200-AD | text only | No illustration; no dimensioned outline |
 
 Drawing notes:
 
 | Package | Dimensions and design choices |
 |---|---|
-| TO-92 | Straight nominal 1.27 mm pitch, 4.8 mm face and equal leads. The onsemi Case 29-11 flat face; each edge band is 7 % of the width, less than the drawing's flank, by owner choice. No end view or curved flank. Formed leads vary by part. |
+| TO-226-AA (TO-92) | Straight nominal 1.27 mm pitch, 4.8 mm face and equal leads. The onsemi Case 29-11 flat face; each edge band is 7 % of the width, less than the drawing's flank, by owner choice. No end view or curved flank. Formed leads vary by part. |
 | TO-220 AB and AC | 10 mm body and tab width, Ø3.8 mm hole 2.8 mm from the tab top and 2.54 mm grid. AC uses the two outer positions with an empty centre slot, following [onsemi Case 221B](https://www.onsemi.com/pdf/datasheet/mbr735-d.pdf). |
 | TO-225 | 7.8 × 11 mm face, 2.28 mm pitch and Ø3.2 mm hole at 3.75 mm, within the [Diodes TO-126 drawing](https://www.diodes.com/assets/Package-Files/TO126.pdf) ranges. Three lugs of 0.65 hole radius. |
 | TO-218 | The 15 × 20.3 mm outline, 5.45 mm pitch and Ø4.1 mm hole are within the [onsemi Case 340D](https://www.onsemi.com/download/data-sheet/pdf/tip35a-d.pdf) limits. The tab split, offset, chamfer and recess are nominal. The owner's TIP35C record uses the earlier TO-218 variant. |
@@ -433,6 +437,12 @@ Drawing notes:
 | TO-243 / SOT-89 | 4.5 × 2.5 mm moulded face, 1.5 mm lead pitch, 0.42 mm outer and 0.5 mm centre leads from the [Vishay SOT-89 outline](https://www.vishay.com/docs/72710/72710.pdf). The tab is associated with pin 2. |
 | TO-204, TO-205, TO-206 | The enlarged region holds the flange, ringed pins and radial captions. The TO-205/TO-206 lead circles follow [TT Electronics 2N3053](https://www.ttelectronics.com/TTElectronics/media/ProductFiles/Datasheet/2N3053.pdf) and [onsemi Case 206AA](https://www.onsemi.com/download/package-drawing/pdf/206aa.pdf). The TO-204 flange and seals retain the legacy appearance. |
 | Through-hole LEDs | Emitting end left and parallel tin leads right, 2.54 mm pitch, 0.5 mm square lead. Lens, length, flange and cathode flat follow page 1 of the Kingbright drawings [WP710A10ID](https://www.kingbrightusa.com/images/catalog/SPEC/WP710A10ID.pdf) (DSAL0505 V.12A), [WP7113ID](https://www.kingbrightusa.com/images/catalog/SPEC/WP7113ID.pdf) (DSAF0012 V.14A), [WP793ID](https://www.kingbrightusa.com/images/catalog/SPEC/WP793ID.pdf) (DSAF2465 V.10A), [WP813ID](https://www.kingbrightusa.com/images/catalog/SPEC/WP813ID.pdf) (DSAE9418 V.10A), [WP483IDT](https://www.kingbrightusa.com/images/catalog/SPEC/WP483IDT.pdf) (DSAF2548 V.10A) and [WP113IDT](https://www.kingbrightusa.com/images/catalog/SPEC/WP113IDT.pdf) (DSAF1525 V.10A). Displayed leads are shortened: up to 5 mm, 0.6 of body length, from 3.5 to 5.16 mm, and no longer in total than the 5 mm dome; above 5 mm, 2 mm. Lamps above 5 mm are fitted as the 10 mm lamp would be, so 8 and 10 mm keep their ratio, and a 5 mm lamp is at most 1.16 times their scale. Small region sizes therefore compress the ratios, but body height and length always rise with lamp size. The leadframe profile is illustrative. |
+
+**Chip LEDs.** Sizes 0402 to 1206 share the chip outline of resistors and
+capacitors. An LED there has a white substrate, a lens in the emission colour and
+a dark bar at the cathode end when the job names it. Makers mark chip LEDs in
+several ways (a bar, a T, a green line), so the bar is illustrative. An LED with no
+wavelength or lens has a neutral lens.
 
 **LED material and polarity.** A clear lens reveals the internal metal and
 uses a soft wavelength glow in the dome. A diffused lens uses a denser tint.

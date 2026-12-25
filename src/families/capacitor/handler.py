@@ -17,7 +17,7 @@ from __future__ import annotations
 from dataclasses import replace
 from decimal import Decimal
 
-from src.packages.materials import CERAMIC, CERAMIC_INK, TIN_LEAD
+from src.packages.materials import CERAMIC, CERAMIC_INK, EPOXY, TIN_LEAD
 from src.families.capacitor.models import capacitor_label_t
 from src.drawing.primitives import text_run_t
 from src.drawing.styles import colour_t, fill_t, text_style_t
@@ -34,7 +34,7 @@ from src.families.capacitor.encodings import capacitance_code
 from src.families.capacitor.models import capacitor_identity_t, capacitor_technology_t
 from src.families.capacitor.presentation import present_capacitor
 from src.families.capacitor.semantics import resolve_identity
-from src.families.contract import supports_composer
+from src.families.contract import PACKAGE_CLASS_BY_ID, supports_composer
 from src.families.models import printed_text_marking_t, quantity_t
 from src.packages.annotations import (
     MIN_BODY_MARKING_SIZE,
@@ -87,14 +87,14 @@ _BODY_COLOURS = {
 }
 # Legacy dipped-ceramic ink (#c27f49) for the established tan body (#e2ad58).
 _CERAMIC_INK = CERAMIC_INK
-_DIPPED_COMPOSERS = frozenset({"capacitor-disc", "capacitor-bead"})
+_DIPPED_COMPOSERS = frozenset({"capacitor-disc", "capacitor-bead", "capacitor-drop"})
 # Documented small-package enlargement for dipped ceramics so on-body codes
 # stay legible (docs/visual-design.md §6).
 DIPPED_ENLARGEMENT = Decimal("1.5")
 _MLCC_BODY = colour_t(0.78, 0.63, 0.45)
 _TANTALUM_BODY = colour_t(0.93, 0.74, 0.22)
 _STRIPED_COMPOSERS = frozenset(
-    {"radial-can", "box", "axial-cylindrical", "two-terminal-smd"}
+    {"radial-can", "box", "axial-cylindrical", "two-terminal-smd", "capacitor-drop"}
 )
 _NEGATIVE_MARKED = frozenset(
     {
@@ -285,18 +285,27 @@ def _body_colour(
     if instance.composer_id.value == "two-terminal-smd":
         if technology is capacitor_technology_t.TANTALUM:
             return _TANTALUM_BODY
-        return _MLCC_BODY
+        return EPOXY if _is_moulded(instance) else _MLCC_BODY
     if technology is capacitor_technology_t.TANTALUM:
         return _TANTALUM_BODY
     return _BODY_COLOURS[instance.body_colour.value]
 
 
+def _is_moulded(instance: resolved_package_instance_t) -> bool:
+    package_id = instance.definition.package_id.value
+    return PACKAGE_CLASS_BY_ID.get(package_id) == "moulded_tantalum"
+
+
 def _smd_finish(
-    technology: capacitor_technology_t, band: polarity_band_t | None
+    instance: resolved_package_instance_t,
+    technology: capacitor_technology_t,
+    band: polarity_band_t | None,
 ) -> smd_finish_t:
     if technology is capacitor_technology_t.TANTALUM:
         # The bevel is a polarity cue, so it needs the same assignment.
         return smd_finish_t.MOULDED if band is None else smd_finish_t.TANTALUM
+    if _is_moulded(instance):
+        return smd_finish_t.MOULDED
     if technology in {
         capacitor_technology_t.CERAMIC,
         capacitor_technology_t.CERAMIC_MULTILAYER,
@@ -314,7 +323,7 @@ def _appearance(
     composer_id = instance.composer_id.value
     if composer_id == "two-terminal-smd":
         return body_termination_appearance_t(
-            body, SILVER, finish=_smd_finish(technology, band)
+            body, SILVER, finish=_smd_finish(instance, technology, band)
         )
     if composer_id == "axial-cylindrical":
         return axial_appearance_t(
@@ -369,6 +378,9 @@ def _polarity_band(
     if technology is capacitor_technology_t.TANTALUM:
         return polarity_band_t(_terminal_with(label, "+"), TANTALUM_BAND)
     if technology in _NEGATIVE_MARKED:
+        if _is_moulded(instance):
+            # No sourced mark for a moulded polymer chip; the captions identify it.
+            return None
         return polarity_band_t(_terminal_with(label, "-"), LIGHT_STRIPE)
     return None
 

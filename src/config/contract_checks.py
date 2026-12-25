@@ -48,6 +48,7 @@ from src.families.contract_types import (
 )
 from src.families.models import label_base_t, quantity_t
 from src.mechanical.resolution import screw_geometry_t
+from src.packages.catalogue import SHIPPED_PACKAGE_CATALOGUE
 from src.packages.models import resolved_package_instance_t
 
 
@@ -167,6 +168,14 @@ def _package_findings(
             _PACKAGE,
             "package.id",
             f"{package_id} does not suit subtype {label.subtype}: {profile.reason}",
+        )
+    alias = SHIPPED_PACKAGE_CATALOGUE.alias(raw["package"]["id"])
+    if alias is not None and alias.subtypes and label.subtype not in alias.subtypes:
+        yield (
+            _PACKAGE,
+            "package.id",
+            f"{alias.value} is a name for {' or '.join(alias.subtypes)} parts only; "
+            f"use {package_id}",
         )
     if not isinstance(package, resolved_package_instance_t):
         return

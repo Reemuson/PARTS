@@ -284,6 +284,9 @@ Compare text with `field_definitions.<field>.known_values` after removing what
 compare: ignore case and a final number, split at `joined_by`, and replace
 `spellings` first (`N/C` is `NC`). A role of the profile's `contradicting_roles`
 is an error; any other name outside `pinout_roles` is a warning.
+A picker offers the `compatible` packages of a profile. `unusual` ones are accepted when a
+job states them. `packages.retired_names` maps names that are no longer accepted to their
+replacements, and `packages.alias_subtypes` lists aliases that only some subtypes accept.
 Package suitability, expected ratings and terminal roles are engineering
 judgement, not datasheet requirements.
 

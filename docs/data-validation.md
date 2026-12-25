@@ -32,10 +32,11 @@ aliases follow the marking conventions cited in the resistor encoder.
 | B13B pin circle | The 16.65 mm dimension on the ZM1020 and ZM1040 sheets. Reading it as the pin circle is an interpretation. |
 | UX4 geometry | RCA HB-3 handbook, BASES 2 (8-56): the 0.640 in gauge circle, pin spacings of 0.468 and 0.437 in, and pin diameters of 0.156 and 0.125 in. |
 | UX5, UX6 and UX7 geometry | RCA HB-3 handbook, BASES 5 (3-55), 6 (3-55) and 8 (5-55). |
-| Magnoval and Decal geometry | Philips Data Handbook, Electron Tubes Part 4, "Dimensions of bases", January 1969, page 3. |
+| Magnoval, Decal and Duodecal geometry | Philips Data Handbook, Electron Tubes Part 4, "Dimensions of bases", January 1969, page 3. |
+| Rimlock (B8A) and Neo Eightar geometry | The same, page 2. The nib projects at most 1.6 mm; its width and the body diameter are not dimensioned and were measured on the drawing. |
 | Duodecar and E8-10 geometry | RCA HB-3 handbook, BASES 20qA (3-62) and 11 (4-58). |
 | Status of base sources | Dated handbooks, not the standards themselves. IEC 67 was not opened. |
-| Pin order | B7G, B9A and octal follow the usual convention, and Magnoval, Decal and E8-10 are read by it, although their base pages do not state the view. B13B, UX4, UX5, UX6, UX7 and Duodecar are reported as inferred. Each preset records what its sheet states. |
+| Pin order | B7G, B9A and octal follow the usual convention, and Rimlock, Neo Eightar, Duodecal, Magnoval, Decal and E8-10 are read by it, although their base pages do not state the view. B13B, UX4, UX5, UX6, UX7 and Duodecar are reported as inferred. Each preset records what its sheet states. |
 
 The labels are not a design reference. Scans, maker diagrams and logos are not
 part of this repository.

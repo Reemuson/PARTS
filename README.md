@@ -40,16 +40,19 @@ component or an unsuitable package is an error. For a job written for version 0.
 
 | Family | Shipped subtype coverage |
 |---|---|
-| Resistor | Fixed resistors, including printed SMD markings and resistor code references |
-| Diode | Rectifier, fast-recovery, Schottky, signal, zener, TVS, varactor, dual-series, LED, and photodiode |
+| Resistor | Fixed and adjustable resistors, rheostats, potentiometers and trimmers, including printed SMD markings and resistor code references |
+| Diode | Standard, rectifier, fast-recovery, Schottky, signal, zener, TVS, varactor, tunnel, dual (series, common anode, common cathode), LED, and photodiode |
 | Transistor | BJT, Darlington, MOSFET, JFET, IGBT, SCR, and TRIAC |
-| Capacitor | Ceramic, monolithic, electrolytic, tantalum, film, polymer, and supercapacitor |
+| Capacitor | Standard, ceramic, monolithic, electrolytic, tantalum, film, paper, mica, polymer, supercapacitor, variable, and trimmer |
 | Fastener | Metric and Unified inch screws, bolts, set screws, nuts and plain washers |
+| Vacuum tube | Diodes, rectifiers, triodes to heptodes and their combinations, tuning and numeric indicators, voltage regulators and references, and thyratrons |
 
 The shipped package catalogue includes axial, MELF, SMD, leaded transistor,
 LED, photodiode, and capacitor constructions. Unsupported component families
 and unknown package identifiers are rejected explicitly. Integrated-circuit
-labels, a GUI, and database integration are not supported yet.
+labels and database integration are not supported yet. PARTS itself has no
+graphical interface; Label Designer, a separate web application, runs it in
+the browser.
 
 ## Job files and paper
 
@@ -115,7 +118,7 @@ test workspaces, output locations and historical reproduction. See
 
 ## License
 
-PARTS v0.6.0 is source-available under the
+PARTS v0.6.1 is source-available under the
 [PolyForm Shield License 1.0.0](LICENSE). Alternative commercial licensing is
 available by separate written agreement with the PARTS copyright holder.
 See [NOTICE](NOTICE) for historical MIT grants, upstream notices and distribution

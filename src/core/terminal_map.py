@@ -42,6 +42,7 @@ class mark_t(Enum):
     GAP = "gap"
     SPIGOT = "spigot"
     DOT = "dot"
+    NIB = "nib"
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,7 +54,7 @@ class map_outline_t:
 
 @dataclass(frozen=True, slots=True)
 class map_mark_t:
-    """``x, y`` is the gap, the dot or the rib of the spigot."""
+    """``x, y`` is the gap, the dot, the rib of the spigot or the foot of the nib."""
 
     shape: mark_t
     x: float | None = None

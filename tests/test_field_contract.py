@@ -275,7 +275,7 @@ def test_every_package_behaves_as_advertised(kind: str, subtype: str) -> None:
 def test_every_package_has_one_class() -> None:
     catalogue = {
         item.package_id.value for item in SHIPPED_PACKAGE_CATALOGUE.definitions
-    } | {"DO-200"}
+    } | {"DO-200", "DO-200-AD"}
     assert set(PACKAGE_CLASS_BY_ID) == catalogue
     assert sum(map(len, PACKAGE_CLASSES.values())) == len(catalogue)
 
@@ -328,7 +328,8 @@ def test_terminal_roles_behave_as_advertised(kind: str, subtype: str) -> None:
     profile = CAPS["packages"]["profiles"][record["package_profile"]]
     if not profile["compatible"]:
         return
-    package = profile["compatible"][0]
+    # A text-only package has no terminals to name.
+    package = next(i for i in profile["compatible"] if PACKAGES[i]["renderable"])
     spec = _base_spec(kind, subtype)
     path = "labels[0].pinout.1"
 

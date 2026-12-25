@@ -7,6 +7,7 @@ from src.presentation.formatting import format_value
 from src.presentation.models import (
     label_content_t,
     printable_package_designation,
+    supplied_package_alias,
     drawable_package_instance,
 )
 
@@ -29,6 +30,7 @@ def present_diode(label: diode_label_t) -> label_content_t:
         line_fields=tuple(line.fields for line in selected.lines),
         drop_order=drop_order("diode", label.subtype),
         omitted_fields=selected.omitted_fields,
+        package_alias=supplied_package_alias(label),
     )
 
 

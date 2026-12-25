@@ -10,10 +10,12 @@ from src.packages.composers.capacitor_bodies import (
     compose_box,
     compose_capacitor_bead,
     compose_capacitor_disc,
+    compose_capacitor_drop,
     compose_radial_can,
 )
 from src.packages.composers.led_round import compose_led_round
 from src.packages.composers.melf import compose_melf
+from src.packages.composers.press_pack import compose_press_pack
 from src.packages.composers.round_can import compose_round_can_underside
 from src.packages.composers.smd_two_terminal import compose_two_terminal_smd
 from src.packages.composers.smd_three_terminal import compose_three_terminal_smd
@@ -52,6 +54,12 @@ PACKAGE_COMPOSERS = package_composer_registry_t(
         ),
         composer_registration_t(
             package_composer_id_t("capacitor-bead"), compose_capacitor_bead
+        ),
+        composer_registration_t(
+            package_composer_id_t("capacitor-drop"), compose_capacitor_drop
+        ),
+        composer_registration_t(
+            package_composer_id_t("press-pack"), compose_press_pack
         ),
         composer_registration_t(
             package_composer_id_t("radial-can"), compose_radial_can

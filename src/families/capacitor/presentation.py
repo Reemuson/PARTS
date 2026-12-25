@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 from functools import partial
 
+from src.core.units import format_decimal
 from src.families.capacitor.models import capacitor_label_t
 from src.families.capacitor.models import (
     capacitor_identity_t,
@@ -25,7 +26,6 @@ from src.packages.models import (
 )
 from src.presentation.text_markup import knockout
 from src.presentation.formatting import (
-    format_decimal,
     format_quantity,
     format_value,
 )
@@ -33,6 +33,7 @@ from src.presentation.models import (
     drawable_package_instance,
     label_content_t,
     printable_package_designation,
+    supplied_package_alias,
     select_lines,
     spec_line_t,
 )
@@ -99,7 +100,13 @@ def present_capacitor(label: capacitor_label_t) -> label_content_t:
         drop_order=dropped,
         omitted_fields=selected.omitted_fields,
     )
-    return replace(content, secondary_text=_secondary_text(content, label))
+    return replace(
+        content,
+        secondary_text=_secondary_text(content, label),
+        package_alias=(
+            supplied_package_alias(label) if _shows_designation(label) else None
+        ),
+    )
 
 
 def _nominal_line(label: capacitor_label_t, values: rating_values_t) -> str | None:
@@ -212,12 +219,17 @@ def _secondary_text(content: label_content_t, label: capacitor_label_t) -> str:
     if isinstance(record, text_only_package_t):
         parts.append(record.printable_designation.value)
     instance = drawable_package_instance(label)
-    if (
-        instance is not None
-        and instance.definition.kind is not package_definition_kind_t.PARAMETRIC
-    ):
+    if instance is not None and _shows_designation(label):
         parts.append(instance.definition.printable_designation.value)
     return "  ".join(part for part in parts if part)
+
+
+def _shows_designation(label: capacitor_label_t) -> bool:
+    instance = drawable_package_instance(label)
+    return (
+        instance is not None
+        and instance.definition.kind is not package_definition_kind_t.PARAMETRIC
+    )
 
 
 def _knockout_tolerance(lines: tuple[str, ...]) -> tuple[str, ...]:

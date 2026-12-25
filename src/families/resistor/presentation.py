@@ -11,6 +11,7 @@ from src.presentation.text_markup import knockout
 from src.presentation.formatting import format_quantity
 from src.presentation.models import (
     printable_package_designation,
+    supplied_package_alias,
     label_content_t,
     drawable_package_instance,
     spec_line_t,
@@ -46,8 +47,10 @@ def present_resistor(label: resistor_label_t) -> label_content_t:
     )
     instance = drawable_package_instance(label)
     designation = printable_package_designation(label)
+    alias = supplied_package_alias(label)
     if instance is not None and instance.composer_id.value == "axial-cylindrical":
         designation = "Axial"
+        alias = None
     return label_content_t(
         label.part_number or resistance,
         subtype_label("resistor", label.subtype),
@@ -58,6 +61,7 @@ def present_resistor(label: resistor_label_t) -> label_content_t:
         instance,
         line_fields=tuple(line.fields for line in lines),
         drop_order=drop_order("resistor", label.subtype),
+        package_alias=alias,
     )
 
 

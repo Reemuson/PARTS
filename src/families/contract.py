@@ -244,6 +244,7 @@ _CAPACITOR_COMPOSERS = (
     "box",
     "capacitor-bead",
     "capacitor-disc",
+    "capacitor-drop",
     "radial-can",
     CHIP_COMPOSER,
 )
@@ -307,10 +308,10 @@ _LOSSES = tuple(_LOSS_CAPTIONS)
 _CAPACITORS = {
     "standard": _capacitor("Ceramic", "capacitor_ceramic", synonym_of="ceramic"),
     "ceramic": _capacitor("Ceramic", "capacitor_ceramic"),
-    "monolithic": _capacitor("Multilayer Ceramic", "capacitor_ceramic"),
+    "monolithic": _capacitor("Multilayer Ceramic", "capacitor_multilayer"),
     "film": _capacitor("Film", "capacitor_film", expected=("esr",)),
-    "mica": _capacitor("Mica", "capacitor_ceramic"),
-    "paper": _capacitor("Paper", "capacitor_film"),
+    "mica": _capacitor("Mica", "capacitor_mica"),
+    "paper": _capacitor("Paper", "capacitor_paper"),
     "electrolytic": _capacitor(
         "Aluminium Electrolytic", "capacitor_electrolytic", expected=_LOSSES
     ),
@@ -322,7 +323,7 @@ _CAPACITORS = {
     ),
     "polymer": _capacitor("Aluminium Polymer", "capacitor_polymer", expected=_LOSSES),
     "supercapacitor": _capacitor(
-        "Supercapacitor", "capacitor_electrolytic", expected=_LOSSES
+        "Supercapacitor", "capacitor_supercapacitor", expected=_LOSSES
     ),
     "variable": _capacitor("Variable", "capacitor_adjustable", adjustable=True),
     "trimmer": _capacitor("Trimmer", "capacitor_adjustable", adjustable=True),
@@ -439,17 +440,17 @@ def _diode(
 
 _DIODES = {
     "standard": _diode("standard", "Diode", "diode", _RECTIFYING),
-    "rectifier": _diode("rectifier", "Rectifier Diode", "diode", _RECTIFYING),
+    "rectifier": _diode("rectifier", "Rectifier Diode", "diode_rectifier", _RECTIFYING),
     "signal": _diode(
-        "signal", "Signal Diode", "diode", _RECTIFYING | _JUNCTION_CAPACITANCE
+        "signal", "Signal Diode", "diode_signal", _RECTIFYING | _JUNCTION_CAPACITANCE
     ),
     "fast_recovery": _diode(
-        "fast_recovery", "Fast-Recovery Diode", "diode", _RECTIFYING
+        "fast_recovery", "Fast-Recovery Diode", "diode_rectifier", _RECTIFYING
     ),
     "zener": _diode(
         "zener",
         "Zener Diode",
-        "diode",
+        "diode_zener",
         (
             "zener_voltage",
             "zener_test_current",
@@ -459,7 +460,7 @@ _DIODES = {
         ),
     ),
     "schottky": _diode(
-        "schottky", "Schottky Diode", "diode", _GENERAL | _JUNCTION_CAPACITANCE
+        "schottky", "Schottky Diode", "diode_schottky", _GENERAL | _JUNCTION_CAPACITANCE
     ),
     "led": _diode(
         "led",
@@ -484,13 +485,13 @@ _DIODES = {
     "varactor": _diode(
         "varactor",
         "Varactor Diode",
-        "diode",
+        "diode_small",
         _JUNCTION_CAPACITANCE | {"reverse_voltage", "forward_current"},
     ),
     "tunnel": _diode(
         "tunnel",
         "Tunnel Diode",
-        "diode",
+        "diode_small",
         _JUNCTION_CAPACITANCE
         | {"forward_current", "forward_voltage", "power_dissipation"},
     ),
@@ -524,8 +525,11 @@ _DIODE_COMPOSERS = frozenset(
         "three-terminal-smd",
         "round-can",
         "led-round",
+        "to218",
         "to220",
+        "to247",
         "bpw34",
+        "press-pack",
     }
 )
 
@@ -662,8 +666,8 @@ def _transistor(
 _TRANSISTORS = {
     "bjt": _transistor("BJT", _BJT, "bjt", _BJT_DROP_ORDER),
     "darlington": _transistor("Darlington Transistor", _BJT, "bjt", _BJT_DROP_ORDER),
-    "mosfet": _transistor("MOSFET", _MOSFET, "fet", _MOSFET_DROP_ORDER),
-    "jfet": _transistor("JFET", _JFET, "fet"),
+    "mosfet": _transistor("MOSFET", _MOSFET, "mosfet", _MOSFET_DROP_ORDER),
+    "jfet": _transistor("JFET", _JFET, "jfet"),
     "igbt": _transistor("IGBT", _IGBT, "igbt", _IGBT_DROP_ORDER),
     "scr": _transistor("SCR", _THYRISTOR, "scr"),
     "triac": _transistor("TRIAC", _THYRISTOR, "triac"),
@@ -671,8 +675,8 @@ _TRANSISTORS = {
 
 # ------------------------------------------------------------------- packages
 
-# Text-only package records print a designation and draw nothing; they suit any
-# subtype that takes a package.
+# Text-only package records print a designation and draw nothing. Any subtype that
+# takes a package accepts them; a profile names the ones that are usual for it.
 TEXT_ONLY_CLASS = "text_only"
 PACKAGE_CLASSES: Mapping[str, tuple[str, ...]] = MappingProxyType(
     {
@@ -692,11 +696,18 @@ PACKAGE_CLASSES: Mapping[str, tuple[str, ...]] = MappingProxyType(
         "melf_diode": ("DO-213-AB",),
         "moulded_smd_diode": ("DO-214-AA", "DO-214-AB", "DO-214-AC"),
         "moulded_tantalum": (
+            "EIA-3216-12",
             "EIA-3216-18",
+            "EIA-3528-12",
             "EIA-3528-21",
+            "EIA-6032-15",
             "EIA-6032-28",
+            "EIA-7343-20",
             "EIA-7343-31",
+            "EIA-7343-43",
+            "EIA-7360-38",
         ),
+        "dipped_tantalum": ("CAP-TANTALUM",),
         "axial_semiconductor": (
             "DO-201-AA",
             "DO-201-AD",
@@ -711,10 +722,10 @@ PACKAGE_CLASSES: Mapping[str, tuple[str, ...]] = MappingProxyType(
         "smd_three_lead": ("SOT-23", "SOT-323"),
         "smd_power": ("TO-243-AA",),
         "leaded_three": (
-            "TO-92",
             "TO-218-AA",
             "TO-220-AB",
             "TO-225-AA",
+            "TO-226-AA",
             "TO-247",
             "TO-264",
         ),
@@ -728,8 +739,10 @@ PACKAGE_CLASSES: Mapping[str, tuple[str, ...]] = MappingProxyType(
             "LED-5MM-FLAT",
             "LED-RECT-2X5",
         ),
+        "led_surface": ("LED-2835", "PLCC-2-3528"),
         "photodiode_body": ("BPW34",),
-        TEXT_ONLY_CLASS: ("DO-200",),
+        "press_pack": ("DO-200-AA", "DO-200-AB", "DO-200-AC"),
+        TEXT_ONLY_CLASS: ("DO-200", "DO-200-AD"),
     }
 )
 PACKAGE_CLASS_BY_ID: Mapping[str, str] = MappingProxyType(
@@ -774,6 +787,24 @@ def _profile(
     )
 
 
+def _narrowed(
+    base: package_profile_t, compatible: tuple[str, ...], reason: str | None = None
+) -> package_profile_t:
+    """A profile that accepts what ``base`` accepts but calls less of it usual."""
+    chosen = _profile(compatible, (), base.terminal_count, "", "").compatible
+    accepted = base.compatible | base.unusual
+    if not chosen <= accepted:
+        raise ValueError(f"not in the base profile: {sorted(chosen - accepted)}")
+    return replace(
+        base,
+        compatible=chosen,
+        unusual=accepted - chosen,
+        reason=base.reason if reason is None else reason,
+    )
+
+
+# A shared outline does not make a package usual for a part: "unusual" means that a
+# job may state it, not that a picker should offer it.
 _RESISTOR_PROFILES = {
     "resistor_fixed": _profile(
         ("axial_resistor", "chip", "melf"),
@@ -786,41 +817,74 @@ _RESISTOR_PROFILES = {
         (), (), 3, "", "no potentiometer or trimmer body is catalogued"
     ),
 }
+_CERAMIC_CAPACITOR = _profile(
+    (
+        *("01005", "0201", "0402", "0603", "0805", "1206", "1210", "1812"),
+        *("CAP-DISC", "CAP-BEAD", "CAP-BOX", "CAP-AXIAL"),
+    ),
+    ("CAP-RADIAL", "chip"),
+    2,
+    "",
+    "it uses a disc, bead, box, axial or chip body",
+)
+_FILM_CAPACITOR = _profile(
+    (
+        *("0603", "0805", "1206", "1210", "1812"),
+        *("CAP-BOX", "CAP-AXIAL", "CAP-BEAD"),
+    ),
+    ("CAP-DISC", "CAP-RADIAL", "chip"),
+    2,
+    "",
+    "it uses a box, axial, dipped or chip body",
+)
+_ELECTROLYTIC_CAPACITOR = _profile(
+    ("CAP-RADIAL", "CAP-AXIAL"),
+    ("CAP-BOX", "CAP-DISC", "CAP-BEAD", "chip", "moulded_tantalum"),
+    2,
+    "+ -",
+    "it uses a radial can or axial body",
+)
 _CAPACITOR_PROFILES = {
-    "capacitor_ceramic": _profile(
-        ("CAP-DISC", "CAP-BEAD", "CAP-BOX", "CAP-AXIAL", "chip"),
-        ("CAP-RADIAL",),
-        2,
-        "",
-        "it uses a disc, bead, box, axial or chip body",
+    "capacitor_ceramic": _CERAMIC_CAPACITOR,
+    "capacitor_multilayer": _narrowed(
+        _CERAMIC_CAPACITOR,
+        (
+            *("01005", "0201", "0402", "0603", "0805", "1206", "1210", "1812"),
+            *("CAP-BEAD", "CAP-BOX", "CAP-AXIAL"),
+        ),
     ),
-    "capacitor_film": _profile(
-        ("CAP-BOX", "CAP-AXIAL", "CAP-RADIAL", "chip"),
-        ("CAP-DISC", "CAP-BEAD"),
-        2,
-        "",
-        "it uses a box, axial, radial or chip body",
+    # Chip mica: Cornell Dubilier types MC and MCN, 0805, 1210, 1812 (and 2220).
+    "capacitor_mica": _narrowed(
+        _CERAMIC_CAPACITOR,
+        ("CAP-BEAD", "0805", "1210", "1812"),
+        "it uses a dipped or chip body",
     ),
-    "capacitor_electrolytic": _profile(
-        ("CAP-RADIAL", "CAP-AXIAL", "CAP-BOX"),
-        ("CAP-DISC", "CAP-BEAD", "chip", "moulded_tantalum"),
-        2,
-        "+ -",
-        "it uses a radial can, axial or box body",
+    "capacitor_film": _FILM_CAPACITOR,
+    "capacitor_paper": _narrowed(
+        _FILM_CAPACITOR, ("CAP-AXIAL", "CAP-BOX"), "it uses an axial or box body"
+    ),
+    "capacitor_electrolytic": _ELECTROLYTIC_CAPACITOR,
+    "capacitor_supercapacitor": _narrowed(
+        _ELECTROLYTIC_CAPACITOR,
+        ("CAP-RADIAL", "CAP-BOX"),
+        "it uses a radial can or box body",
     ),
     "capacitor_polymer": _profile(
-        ("CAP-RADIAL", "CAP-AXIAL", "CAP-BOX", "moulded_tantalum"),
-        ("CAP-DISC", "CAP-BEAD", "chip"),
+        ("CAP-RADIAL", "EIA-7343-20", "EIA-7343-31", "EIA-7343-43"),
+        ("CAP-AXIAL", "CAP-BOX", "CAP-DISC", "CAP-BEAD", "chip", "moulded_tantalum"),
         2,
         "+ -",
-        "it uses a radial can, axial, box or moulded chip body",
+        "it uses a radial can or moulded chip body",
     ),
     "capacitor_tantalum": _profile(
-        ("moulded_tantalum", "CAP-BEAD", "CAP-RADIAL", "CAP-AXIAL"),
-        ("CAP-DISC", "CAP-BOX", "chip"),
+        (
+            *("moulded_tantalum", "dipped_tantalum", "CAP-BEAD", "CAP-AXIAL"),
+            *("0402", "0603", "0805"),
+        ),
+        ("CAP-RADIAL", "CAP-DISC", "CAP-BOX", "chip"),
         2,
         "+ -",
-        "it uses a moulded chip, bead, radial or axial body",
+        "it uses a moulded chip, dipped or axial body",
     ),
     "capacitor_adjustable": _profile(
         (), ("radial_capacitor", "chip"), 2, "", "no trimmer body is catalogued"
@@ -841,6 +905,8 @@ _DIODE_PROFILES = {
             "moulded_smd_diode",
             "smd_three_lead",
             "leaded_two",
+            "press_pack",
+            TEXT_ONLY_CLASS,
         ),
         ("chip", "TO-205-AD", "TO-206-AA", "TO-220-AB"),
         2,
@@ -849,23 +915,26 @@ _DIODE_PROFILES = {
         _NOT_DIODE_ROLES,
     ),
     "diode_led": _profile(
-        ("led_lens", "chip"),
-        ("smd_three_lead", "axial_semiconductor", "TO-205-AD", "TO-206-AA"),
+        ("led_lens", "led_surface", "0402", "0603", "0805", "1206"),
+        ("chip", "smd_three_lead", "axial_semiconductor", "TO-205-AD", "TO-206-AA"),
         2,
         _DIODE_ROLES,
         "it uses a lens or chip body",
         _NOT_DIODE_ROLES,
     ),
     "diode_photo": _profile(
-        ("photodiode_body", "led_lens", "TO-205-AD", "TO-206-AA"),
-        ("chip", "smd_three_lead"),
+        (
+            *("photodiode_body", "LED-3MM", "LED-5MM", "LED-5MM-FLAT"),
+            *("LED-RECT-2X5", "TO-205-AD", "TO-206-AA", "1206"),
+        ),
+        ("led_lens", "led_surface", "chip", "smd_three_lead"),
         2,
         _DIODE_ROLES,
         "it uses a windowed or lens body",
         _NOT_DIODE_ROLES,
     ),
     "diode_dual": _profile(
-        ("smd_three_lead", "TO-220-AB"),
+        ("smd_three_lead", "TO-218-AA", "TO-220-AB", "TO-247"),
         ("TO-205-AD", "TO-206-AA"),
         3,
         _DIODE_ROLES,
@@ -873,12 +942,46 @@ _DIODE_PROFILES = {
         _NOT_DIODE_ROLES,
     ),
 }
-_DIODE_PROFILES["diode_tvs"] = replace(
-    _DIODE_PROFILES["diode"],
-    roles=tuple(f"{_DIODE_ROLES} IO GND VCC".split()),
-    # D is a data line of a protection array.
-    contradicting_roles=tuple("B E G S MT".split()),
-)
+_GLASS_DIODES = ("DO-204-AH", "MELF-0102", "MELF-0204", "smd_three_lead")
+_SMALL_CHIPS = ("0402", "0603", "0805", "1206")
+_POWER_AXIAL = ("DO-201-AA", "DO-201-AD", "DO-204-AL", "T-18")
+_DIODE_PROFILES |= {
+    "diode_rectifier": _narrowed(
+        _DIODE_PROFILES["diode"],
+        (
+            *(*_POWER_AXIAL, "R-6", "melf_diode", "moulded_smd_diode"),
+            *("leaded_two", "press_pack", TEXT_ONLY_CLASS),
+        ),
+    ),
+    "diode_schottky": _narrowed(
+        _DIODE_PROFILES["diode"],
+        (
+            *(*_GLASS_DIODES, *_SMALL_CHIPS, *_POWER_AXIAL),
+            *("R-6", "melf_diode", "moulded_smd_diode", "leaded_two"),
+        ),
+    ),
+    "diode_signal": _narrowed(
+        _DIODE_PROFILES["diode"], (*_GLASS_DIODES, *_SMALL_CHIPS, "DO-204-AL")
+    ),
+    "diode_zener": _narrowed(
+        _DIODE_PROFILES["diode"],
+        # 0603: Comchip CZRU52C.
+        (*_GLASS_DIODES, *_POWER_AXIAL, "melf_diode", "moulded_smd_diode", "0603"),
+    ),
+    "diode_small": _narrowed(_DIODE_PROFILES["diode"], (*_GLASS_DIODES, "TO-206-AA")),
+    "diode_tvs": replace(
+        _narrowed(
+            _DIODE_PROFILES["diode"],
+            (
+                *(*_SMALL_CHIPS, "0201", *_POWER_AXIAL, "R-6", "smd_three_lead"),
+                *("melf_diode", "moulded_smd_diode"),
+            ),
+        ),
+        roles=tuple(f"{_DIODE_ROLES} IO GND VCC".split()),
+        # D is a data line of a protection array.
+        contradicting_roles=tuple("B E G S MT".split()),
+    ),
+}
 
 
 def _transistor_profile(roles: str, contradicting_roles: str) -> package_profile_t:
@@ -902,6 +1005,31 @@ _TRANSISTOR_PROFILES = {
     "scr": _transistor_profile("A K G", "B C D E S MT"),
     "triac": _transistor_profile("MT1 MT2 A1 A2 T1 T2 G", "B C D E S K"),
 }
+
+_POWER_TABS = ("TO-218-AA", "TO-220-AB", "TO-247", "TO-264")
+_TRANSISTOR_PROFILES |= {
+    "mosfet": _narrowed(
+        _TRANSISTOR_PROFILES["fet"],
+        ("leaded_three", "TO-204-AA", "TO-205-AD", "smd_three_lead", "smd_power"),
+    ),
+    "jfet": _narrowed(
+        _TRANSISTOR_PROFILES["fet"],
+        (
+            *("TO-226-AA", "TO-205-AD", "TO-206-AA", "smd_three_lead", "smd_power"),
+            "TO-247",  # silicon carbide, such as onsemi UJ3N065025K3S
+        ),
+    ),
+    "igbt": _narrowed(_TRANSISTOR_PROFILES["igbt"], (*_POWER_TABS, "TO-204-AA")),
+    "scr": _narrowed(
+        _TRANSISTOR_PROFILES["scr"],
+        ("leaded_three", "metal_can", "SOT-23", "smd_power"),
+    ),
+    "triac": _narrowed(
+        _TRANSISTOR_PROFILES["triac"],
+        ("leaded_three", "TO-204-AA", "TO-205-AD", "smd_power"),
+    ),
+}
+del _TRANSISTOR_PROFILES["fet"]
 
 # --------------------------------------------------------------- registration
 
@@ -1043,11 +1171,12 @@ def package_suitability(
         return None
     if not profile.compatible and not profile.unusual:
         return suitability_t.INCOMPATIBLE
-    if PACKAGE_CLASS_BY_ID.get(package_id) == TEXT_ONLY_CLASS:
-        return suitability_t.COMPATIBLE
     if package_id in profile.compatible:
         return suitability_t.COMPATIBLE
-    if package_id in profile.unusual:
+    if (
+        package_id in profile.unusual
+        or PACKAGE_CLASS_BY_ID.get(package_id) == TEXT_ONLY_CLASS
+    ):
         return suitability_t.UNUSUAL
     return suitability_t.INCOMPATIBLE
 

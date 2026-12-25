@@ -1,5 +1,6 @@
 """Diode-family package, annotation, appearance, and symbol planning policy."""
 
+from dataclasses import replace
 from decimal import Decimal
 
 from src.packages.materials import SOLDER_TERMINAL, TIN_LEAD, EPOXY as MATERIAL_EPOXY
@@ -16,7 +17,7 @@ from src.families.api import (
     scale_strokes,
 )
 from src.families.api import family_label_t, family_layout_t
-from src.families.contract import supports_composer
+from src.families.contract import PACKAGE_CLASS_BY_ID, supports_composer
 from src.families.diode.presentation import present_diode
 from src.families.models import quantity_t
 from src.packages.annotations import (
@@ -40,6 +41,7 @@ from src.packages.models import (
 )
 from src.packages.visual_profiles import (
     axial_visual_profile_t,
+    package_visual_profile_t,
 )
 from src.packages.visual_profiles import nominal_package_profile
 from src.planning.geometry import rect_t
@@ -57,6 +59,7 @@ EPOXY = MATERIAL_EPOXY
 SMD_TERMINATION = SOLDER_TERMINAL
 SMD_OUTLINE = colour_t(0.20, 0.20, 0.20)
 SMD_STRIPE = colour_t(0.60, 0.60, 0.60)
+_LED_BODY_EDGE = colour_t(0.55, 0.55, 0.55)
 _PHOTODIODE_BODY = colour_t(0.86, 0.93, 0.96)
 TAN = colour_t(0.7, 0.5, 0.3)
 
@@ -157,7 +160,7 @@ def _compose_package(
             if not cathodes
             else polarity_band_t(
                 cathodes[0],
-                _band_colour(instance),
+                _band_colour(label, instance),
             )
         ),
     )
@@ -176,11 +179,25 @@ def _compose_package(
         if instance.definition.geometry_kind
         is package_geometry_kind_t.AXIAL_CYLINDRICAL
         and instance.composer_id.value != "melf"
-        else physical
+        else _physical_profile(instance, physical)
     )
     return PACKAGE_COMPOSERS.resolve(instance.composer_id)(
         instance, _appearance(label, instance), annotation, bounds, profile
     )
+
+
+def _physical_profile(
+    instance: resolved_package_instance_t, nominal: package_visual_profile_t
+) -> package_visual_profile_t:
+    """The nominal profile, except where it would leave the part unreadable."""
+    package_id = instance.definition.package_id.value
+    if PACKAGE_CLASS_BY_ID.get(package_id) in {"chip", "led_surface"}:
+        # As for chip resistors and capacitors.
+        return package_visual_profile_t("diode-chip", Decimal("8"), Decimal("2"))
+    if instance.composer_id.value in {"bpw34", "press-pack"}:
+        # A 5 mm body would hide its cathode mark; a press-pack fills its space.
+        return replace(nominal, maximum_fit_scale=Decimal("2"))
+    return nominal
 
 
 # Emission bands for indicator LEDs by peak or dominant wavelength (nm).
@@ -274,6 +291,8 @@ def _appearance(label: diode_label_t, instance: resolved_package_instance_t):
     if instance.composer_id.value == "melf":
         return cylindrical_appearance_t(body, SILVER, instance.material)
     if instance.composer_id.value == "two-terminal-smd":
+        if label.subtype == "led":
+            return _surface_led_appearance(label, instance)
         # Legacy moulded SMD diode: epoxy body, outline, light terminations.
         return body_termination_appearance_t(
             EPOXY if body == BLACK else body,
@@ -295,12 +314,30 @@ def _appearance(label: diode_label_t, instance: resolved_package_instance_t):
     return body_lead_appearance_t(EPOXY if body == BLACK else body, SILVER)
 
 
+def _surface_led_appearance(
+    label: diode_label_t, instance: resolved_package_instance_t
+) -> body_termination_appearance_t:
+    finish = {
+        "PLCC-2-3528": smd_finish_t.LED_ROUND_CAVITY,
+        "LED-2835": smd_finish_t.LED_WINDOW,
+    }.get(instance.definition.package_id.value, smd_finish_t.LED_CHIP)
+    return body_termination_appearance_t(
+        WHITE,
+        SMD_TERMINATION,
+        _LED_BODY_EDGE,
+        finish,
+        led_lens_colour(label),
+    )
+
+
 DIODE_FAMILY = diode_family_handler_t()
 
 
-def _band_colour(instance: resolved_package_instance_t) -> colour_t:
+def _band_colour(
+    label: diode_label_t, instance: resolved_package_instance_t
+) -> colour_t:
     if instance.composer_id.value == "bpw34":
         return _DARK_MARK
     if instance.composer_id.value == "two-terminal-smd":
-        return SMD_STRIPE
+        return _DARK_MARK if label.subtype == "led" else SMD_STRIPE
     return WHITE

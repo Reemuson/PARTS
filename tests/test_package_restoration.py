@@ -100,7 +100,7 @@ def centre_of(run: text_run_t) -> tuple[float, float]:
 # -- horizontal inline packages ----------------------------------------------
 
 INLINE = [
-    "TO-92",
+    "TO-226-AA",
     "TO-225-AA",
     "TO-220-AB",
     "TO-247",

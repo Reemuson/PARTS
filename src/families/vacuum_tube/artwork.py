@@ -23,6 +23,7 @@ from src.core.terminal_map import (
     view_t,
 )
 from src.drawing.primitives import (
+    arc_to_t,
     circle_t,
     close_path_t,
     line_t,
@@ -94,6 +95,8 @@ _NUMBER_OTHER_DISTANCE = 1.5
 # Orientation marks, as heights relative to the outline half-size.
 _DOT_Y = -0.86
 _RIB_Y = -0.265
+# The Rimlock nib projects at most 1.6 mm from a body of about 22 mm diameter.
+_NIB_RADIUS = 0.145
 # A top-cap row, in caption sizes: its mark from the left edge of the view, and
 # the space that keeps pin captions from reading as further rows.
 _CAP_MARK_X = 0.9
@@ -600,6 +603,8 @@ def base_terminal_map(base: tube_base_t) -> terminal_map_t:
         mark = map_mark_t(mark_t.SPIGOT, 0.0, _RIB_Y)
     elif base.key is base_key_t.DOT:
         mark = map_mark_t(mark_t.DOT, 0.0, _DOT_Y)
+    elif base.key is base_key_t.NIB:
+        mark = map_mark_t(mark_t.NIB, 0.0, -min(1.0, 1.0 / base.aspect))
     # Only a pin circle gives a scale: a base keeps no other millimetre size.
     scale = None
     if base.positions is pin_position_t.DIMENSIONED and base.pin_circle_mm:
@@ -690,8 +695,9 @@ class _base_view_t:
         self, area: rect_t, radius: float, size: float
     ) -> dict[str, _box_t] | None:
         """Caption boxes, or ``None`` when the drawing does not fit."""
-        # A top cap lowers the centre, and flying leads reach past the outline.
-        if self.centre(area, size)[1] - radius * self.lead_reach < area.bottom:
+        # A top cap lowers the centre; flying leads and a nib reach past the outline.
+        reach = max(self.lead_reach, self.nib_reach)
+        if self.centre(area, size)[1] - radius * reach < area.bottom:
             return None
         placed = (
             self.place_radial(area, radius, size)
@@ -715,6 +721,11 @@ class _base_view_t:
                 return None
         x, y = self.centre(area, size)
         pin_boxes = [placed[pin.terminal] for pin, _ in self.positions]
+        if self.nib_reach:
+            half = _NIB_RADIUS * radius
+            nib = _box_t("", x - half, y - self.nib_reach * radius, 2 * half, half)
+            if any(nib.overlaps(box, gap, gap) for box in pin_boxes):
+                return None
         for cap in self.caps:
             row = self.cap_row(area, placed[cap.terminal], size)
             if row.distance(x, y) < radius + 1.0:
@@ -799,6 +810,14 @@ class _base_view_t:
         """Outer end of the drawing relative to the outline."""
         return 1.18 if self.base.termination is termination_t.FLYING_LEADS else 1.0
 
+    @property
+    def nib_reach(self) -> float:
+        """Lower end of a nib relative to the outline; 0 without one."""
+        mark = self.map.mark
+        if mark.shape is not mark_t.NIB or mark.y is None:
+            return 0.0
+        return _NIB_RADIUS - mark.y
+
     def ink(self, pin: tube_pin_t) -> colour_t:
         """The colour of a connected pin; one electrode of the heater is enough."""
         is_heater = any(item.name in _HEATER_ELECTRODES for item in pin.electrodes)
@@ -874,7 +893,7 @@ class _base_view_t:
     def draw_key(
         self, x: float, y: float, radius: float, width: float
     ) -> list[primitive_t]:
-        """Key at the bottom: spigot with its rib, or a dot. A gap needs none."""
+        """Key at the bottom: spigot with its rib, dot or nib. A gap needs none."""
         stroke = stroke_t(_BLACK, 0.8 * width)
         mark = self.map.mark
         if mark.x is None or mark.y is None:
@@ -893,6 +912,11 @@ class _base_view_t:
         if mark.shape is mark_t.DOT:
             place = point_t(x + mark.x * radius, y + mark.y * radius)
             return [circle_t(place, 0.07 * radius, None, fill_t(_BLACK))]
+        if mark.shape is mark_t.NIB:
+            nib, foot = _NIB_RADIUS * radius, y + mark.y * radius
+            bounds = rect_t(x - nib, foot - nib, 2 * nib, 2 * nib)
+            start = move_to_t(point_t(x - nib, foot))
+            return [path_t((start, arc_to_t(bounds, 180.0, 180.0)), stroke)]
         return []
 
 

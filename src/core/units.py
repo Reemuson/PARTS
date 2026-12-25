@@ -1,5 +1,6 @@
 """Exact length conversion, PDF point scale and electrical unit spellings."""
 
+import re
 from dataclasses import dataclass
 from decimal import Decimal
 from types import MappingProxyType
@@ -98,3 +99,22 @@ def in_base_unit(magnitude: Decimal, unit: str) -> Decimal:
 
 def has_usable_exponent(magnitude: Decimal) -> bool:
     return abs(magnitude.adjusted()) <= MAX_DECIMAL_EXPONENT
+
+
+_EXPONENT_FORM = re.compile(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)[eE][+-]?\d+")
+
+
+def is_exponent_form(text: str) -> bool:
+    """Whether text is a number with an exponent, however large.
+
+    ``Decimal`` raises ``InvalidOperation`` for an exponent past its own limit,
+    and that limit is far lower on a 32-bit build such as Pyodide. Text of this
+    form that it refuses is therefore out of range, not malformed.
+    """
+    return _EXPONENT_FORM.fullmatch(text.strip().replace("_", "")) is not None
+
+
+def format_decimal(value: Decimal) -> str:
+    """Format a decimal in plain digits, without trailing fractional zeros."""
+    rendered = format(value, "f")
+    return rendered.rstrip("0").rstrip(".") if "." in rendered else rendered
